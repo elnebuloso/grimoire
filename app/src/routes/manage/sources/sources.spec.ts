@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { saveSettings } from '#lib/server/settings.js';
+import * as sourceList from './+layout.server';
 import * as sourcePage from './[id]/[[tab=tab]]/+page.server';
 import type { AccessResult } from '#lib/server/admin/source-access.js';
 
@@ -58,6 +59,14 @@ async function saveSource(id: string, fields: Record<string, string>) {
 	return sourcePage.actions.save({
 		request: formRequest(fields),
 		params: { id },
+		locals: { user: ADMIN }
+	} as never);
+}
+
+function checkNew(fields: Record<string, string>) {
+	return sourcePage.actions.check({
+		request: formRequest(fields),
+		params: { id: 'new' },
 		locals: { user: ADMIN }
 	} as never);
 }
@@ -536,6 +545,57 @@ describe('source page', () => {
 	});
 });
 
+describe('the first step of a new source', () => {
+	const first = { ...SOURCE, name: '', suggestedName: '' };
+
+	it('reports the pages, suggests a name and carries the token only encrypted', async () => {
+		checkAccess.mockResolvedValueOnce({ message: 'Reachable', pages: 42 });
+		const result = await checkNew(first);
+		expect(result).toMatchObject({
+			found: { pages: 42, wholeRepository: false, name: 'Auth' },
+			values: { name: 'Auth', path: 'docs/', encryptedToken: expect.stringMatching(/.+/) }
+		});
+		expect(result).not.toHaveProperty('error');
+		expect(JSON.stringify(result)).not.toContain(TOKEN);
+		expect(db.prepare('SELECT count(*) AS n FROM sources').get()).toEqual({ n: 0 });
+	});
+
+	it('suggests again for another repository, but keeps a name that was typed', async () => {
+		const other = { ...first, gitUrl: 'https://gitlab.example.com/platform/billing.git' };
+		expect(await checkNew({ ...other, name: 'Auth', suggestedName: 'Auth' })).toMatchObject({
+			values: { name: 'Billing' }
+		});
+		expect(await checkNew({ ...other, name: 'Mine', suggestedName: 'Auth' })).toMatchObject({
+			values: { name: 'Mine' }
+		});
+	});
+
+	it.each([
+		[{ gitUrl: 'git@gitlab.example.com:a.git' }, 'gitUrl'],
+		[{ branch: '' }, 'branch'],
+		[{ path: '../docs' }, 'path']
+	])('refuses %j at its field', async (changes, field) => {
+		expect(await checkNew({ ...first, ...changes })).toMatchObject({
+			status: 400,
+			data: { field }
+		});
+	});
+
+	it('passes on what the Git server refused', async () => {
+		checkAccess.mockResolvedValueOnce({ error: 'No branch main.', field: 'branch' });
+		expect(await checkNew(first)).toMatchObject({ status: 400, data: { field: 'branch' } });
+	});
+
+	it('leaves a created source in the list with its sync running', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		syncPending.mockReturnValueOnce(true);
+		const url = new URL('https://grimoire.example/manage/sources/1');
+		expect(await sourceList.load({ url, depends: () => {} } as never)).toMatchObject({
+			sources: { rows: [{ name: 'Auth Service', syncing: true }] }
+		});
+	});
+});
+
 describe('duplicate sources', () => {
 	// `docs/` written as `./docs` and the URL in other case still match.
 	beforeEach(async () => {
@@ -599,6 +659,21 @@ describe('duplicate sources', () => {
 		const saved = await thrown(() => saveSource('new', { ...inner, confirmOverlap: 'on' }));
 		expect(isRedirect(saved)).toBe(true);
 		expect(sourceCount()).toBe(2);
+	});
+
+	it('names every overlap at once', async () => {
+		await thrown(() => saveSource('new', { ...SOURCE, name: 'Runbooks', path: 'runbooks' }));
+		expect(await checkNew({ ...SOURCE, name: '', path: '' })).toMatchObject({
+			error: expect.stringContaining('"Auth Service", "Runbooks"'),
+			overlap: true,
+			found: { wholeRepository: true }
+		});
+	});
+
+	it('refuses a duplicate in the first step, before asking the Git server', async () => {
+		checkAccess.mockClear();
+		expect(await checkNew(duplicate)).toMatchObject({ status: 400, data: { field: 'path' } });
+		expect(checkAccess).not.toHaveBeenCalled();
 	});
 
 	it('sees no overlap where the outer source excludes the inner directory', async () => {

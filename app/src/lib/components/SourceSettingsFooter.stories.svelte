@@ -6,7 +6,7 @@
 	const { Story } = defineMeta({
 		title: 'SourceSettingsFooter',
 		component: SourceSettingsFooter,
-		args: { form: 'source', isNew: false, cancelHref: '/manage/sources' }
+		args: { form: 'source', cancelHref: '/manage/sources' }
 	});
 </script>
 
@@ -24,7 +24,7 @@
 
 <Story
 	name="Refused as a whole"
-	args={{ isNew: true, refusal: { error: 'The Git server cannot be reached.' } }}
+	args={{ step: 2, refusal: { error: 'The Git server cannot be reached.' } }}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('alert')).toHaveTextContent('The Git server cannot be reached.');
 		await expect(canvas.getByRole('button', { name: 'Create source' })).toBeVisible();

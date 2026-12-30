@@ -12,6 +12,7 @@ import {
 	saveSource,
 	savingChanges,
 	sourceProblem,
+	suggestedName,
 	storedSource,
 	type SourceForm
 } from './sources';
@@ -86,6 +87,16 @@ describe('sourceProblem', () => {
 	it('accepts exclusions up to the length a glob may have', () => {
 		const form = sourceForm({ exclusions: `docs/drafts/**\n${'a'.repeat(1000)}` });
 		expect(sourceProblem(db, undefined, undefined, form)).toBeUndefined();
+	});
+});
+
+describe('suggestedName', () => {
+	it.each([
+		['https://gitlab.example.com/platform/auth.git', 'Auth'],
+		['https://github.com/acme/billing-docs_v2/', 'Billing docs v2'],
+		['https://git.example.com/', '']
+	])('names %s "%s"', (gitUrl, name) => {
+		expect(suggestedName(gitUrl)).toBe(name);
 	});
 });
 

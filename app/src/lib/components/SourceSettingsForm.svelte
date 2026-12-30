@@ -19,12 +19,16 @@
 	import type { SourceFields } from '#lib/source-fields.js';
 
 	/**
-	 * The settings of a source, new or saved, posting to `?/save`, with a connection test posting
-	 * to `?/test`. Its buttons are in `SourceSettingsFooter`. Saving a source as public asks first. An entered token comes back only
-	 * encrypted, in `encryptedToken`, and the field is emptied after every answer.
+	 * The settings of a source. A saved one posts to `?/save`, with a connection test posting to
+	 * `?/test`. A new one is entered in two steps: the repository, posted to `?/check`, then the
+	 * name, schedule and visibility, posted to `?/save` with everything of the first step. Its
+	 * buttons are in `SourceSettingsFooter`. Saving a source as public asks first. An entered token
+	 * comes back only encrypted, in `encryptedToken`, and the field is emptied after every answer.
 	 */
 	let {
 		id,
+		step = 1,
+		found,
 		values,
 		refusal,
 		access,
@@ -37,6 +41,10 @@
 	}: {
 		/** Names the form for the buttons outside of it. */
 		id: string;
+		/** Which step of a new source shows; a saved one has none. */
+		step?: 1 | 2;
+		/** What the first step found in the repository, and the name it suggested. */
+		found?: { pages: number; wholeRepository: boolean; name: string };
 		values: SourceFields & { removeToken: boolean; encryptedToken: string };
 		/** Why the last save or test was refused; `overlap` asks for the confirmation box. */
 		refusal?: Refusal & { overlap?: boolean };
@@ -53,7 +61,11 @@
 		instanceTitle: string;
 	} = $props();
 
+	// More than a documentation usually has: rather a whole repository entered by mistake.
+	const MANY_PAGES = 1000;
+
 	let testPending = $state(false);
+	const checking = $derived(!source && step === 1);
 
 	// Saving a source as public opens it to everyone: asked once, then the same submit again.
 	let askPublic = $state(false);
@@ -63,10 +75,10 @@
 
 	// Runs before the submit handler of `enhance`, which it keeps from posting until confirmed.
 	function confirmPublic(event: SubmitEvent) {
-		const testing = event.submitter?.getAttribute('formaction') === '?/test';
+		const saving = !checking && event.submitter?.getAttribute('formaction') !== '?/test';
 		const data = new FormData(event.currentTarget as HTMLFormElement, event.submitter);
 		const becomesPublic = data.get('visibility') === 'public' && source?.visibility !== 'public';
-		if (testing || publicConfirmed || !becomesPublic) {
+		if (!saving || publicConfirmed || !becomesPublic) {
 			publicConfirmed = false;
 			return;
 		}
@@ -92,6 +104,16 @@
 	export function forget() {
 		savedFields = String(sent());
 	}
+
+	// The next step starts at its first field; the button that led there may be gone.
+	// svelte-ignore state_referenced_locally
+	let shownStep = step;
+	$effect(() => {
+		if (step === shownStep) return;
+		shownStep = step;
+		const first = formElement?.elements.namedItem(step === 1 ? 'gitUrl' : 'name');
+		if (first instanceof HTMLElement) first.focus();
+	});
 
 	type Section = 'repository' | 'access' | 'schedule' | 'general';
 	const SECTION_OF_FIELD: Record<string, Section> = {
@@ -155,148 +177,7 @@
 {#snippet gitlab()}{m.source_token_gitlab()} <code>read_repository</code>{/snippet}
 {#snippet github()}{m.source_token_github()} <code>Contents: read-only</code>{/snippet}
 
-<!-- In place: the connection test answers without reloading what was typed and where it was
-scrolled to; saving a new source leads to it. -->
-<form
-	{id}
-	class="source-form"
-	method="post"
-	action="?/save"
-	novalidate
-	bind:this={formElement}
-	onsubmit={confirmPublic}
-	oninput={(event) => {
-		entered = Object.fromEntries(
-			[...new FormData(event.currentTarget)].map(([name, value]) => [name, String(value)])
-		);
-	}}
-	use:enhance={(input) => {
-		const testing = input.action.search === '?/test';
-		const isNew = !source;
-		const name = String(input.formData.get('name'));
-		if (testing) testPending = true;
-		const submit = submitWithMessage({
-			at: 'save',
-			success: (result) => {
-				if (testing) return undefined;
-				if (isNew) return m.source_created({ name });
-				const reindexing = result.type === 'success' && result.data?.reindexing === true;
-				return reindexing ? m.source_saved_sync({ name }) : m.source_saved({ name });
-			}
-		})(input) as SubmitResult;
-		return async (output) => {
-			// A new source leads to itself, saved.
-			if (output.result.type === 'redirect') forget();
-			await submit(output);
-			testPending = false;
-			// The answer carries an entered token back only encrypted; as after a reload, the page
-			// keeps no plain copy of it.
-			const token = input.formElement.elements.namedItem('token');
-			if (token instanceof HTMLInputElement) token.value = '';
-			if (!testing && output.result.type === 'success') forget();
-		};
-	}}
->
-	<!-- Enter in a field submits with the first submit button: saving, not the connection test
-	further down. -->
-	<button class="default-submit" tabindex="-1" aria-hidden="true"></button>
-	<!-- Hidden like the stars it explains; screen readers announce `required` instead. -->
-	<p class="hint" aria-hidden="true">{m.source_required_legend()}</p>
-	<FormSection
-		title={m.source_section_repository()}
-		value={shown.path || m.source_whole_repository()}
-		lead={m.source_section_repository_lead()}
-		bind:open={opened.repository}
-	>
-		<TextField
-			label={m.field_path()}
-			name="path"
-			value={values.path}
-			mono
-			error={errorAt('path')}
-		/>
-		<div class="stacked">
-			<TextField
-				label={m.field_git_url()}
-				name="gitUrl"
-				type="url"
-				required
-				value={values.gitUrl}
-				aria-describedby={errorAt('gitUrl') ? undefined : 'git-url-hint'}
-				error={errorAt('gitUrl')}
-			/>
-			{#if !errorAt('gitUrl')}
-				<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
-			{/if}
-		</div>
-		<TextField
-			label={m.field_branch()}
-			name="branch"
-			required
-			value={values.branch}
-			mono
-			error={errorAt('branch')}
-		/>
-		<TextAreaField
-			label={m.field_exclusions()}
-			name="exclusions"
-			value={values.exclusions}
-			error={errorAt('exclusions')}
-		/>
-	</FormSection>
-	<FormSection
-		title={m.source_section_access()}
-		value={shown.token ? m.source_with_token() : m.source_without_token()}
-		lead={m.source_section_access_lead()}
-		bind:open={opened.access}
-	>
-		<DescriptionList
-			items={[
-				['GitLab', gitlab],
-				['GitHub', github],
-				['Forgejo', m.source_token_forgejo()]
-			]}
-		/>
-		<div class="fields">
-			<TextField label={m.field_username()} name="username" value={values.username} />
-			<div class="stacked">
-				<TextField
-					label={values.encryptedToken
-						? m.field_token_entered()
-						: source?.hasToken
-							? m.field_token_stored()
-							: m.field_token_none_stored()}
-					name="token"
-					type="password"
-					autocomplete="off"
-					error={errorAt('token')}
-				/>
-				{#if values.encryptedToken}
-					<ChoiceField name="discardToken" label={m.field_remove_entered_token()} />
-				{:else if source?.hasToken}
-					<ChoiceField
-						name="removeToken"
-						checked={values.removeToken}
-						label={m.field_remove_stored_token()}
-					/>
-				{/if}
-			</div>
-		</div>
-		<input type="hidden" name="encryptedToken" value={values.encryptedToken} />
-		{#if access}
-			{#if 'error' in access}
-				<p class="notice alert" role="alert">{access.error}</p>
-			{:else}
-				<p class="notice reachable" role="status">
-					<CircleCheck size={18} aria-hidden="true" />
-					{access.message}
-				</p>
-			{/if}
-		{/if}
-		<button class="test" formaction="?/test" disabled={testPending} aria-busy={testPending}
-			>{m.access_test()}</button
-		>
-	</FormSection>
+{#snippet schedule()}
 	<FormSection
 		title={m.source_section_schedule()}
 		value={[VISIBILITY_LABEL[shown.visibility](), shown.paused ? m.state_paused() : shown.schedule]
@@ -319,7 +200,9 @@ scrolled to; saving a new source leads to it. -->
 				<DateTime value={nextCheck} {timeZone} />
 			</p>
 		{/if}
-		<ChoiceField name="paused" checked={values.paused} label={m.field_paused()} />
+		{#if source}
+			<ChoiceField name="paused" checked={values.paused} label={m.field_paused()} />
+		{/if}
 		<fieldset>
 			<legend>{m.visibility()}</legend>
 			<ChoiceField
@@ -338,6 +221,9 @@ scrolled to; saving a new source leads to it. -->
 			/>
 		</fieldset>
 	</FormSection>
+{/snippet}
+
+{#snippet general()}
 	<FormSection title={m.source_section_general()} value={shown.name} bind:open={opened.general}>
 		{#if source}
 			<TextField
@@ -349,7 +235,16 @@ scrolled to; saving a new source leads to it. -->
 				error={errorAt('name')}
 			/>
 		{:else}
-			<NameField label={m.field_name()} name="name" value={values.name} error={errorAt('name')} />
+			<div class="stacked">
+				<NameField
+					label={m.field_name()}
+					name="name"
+					value={values.name}
+					aria-describedby="name-hint"
+					error={errorAt('name')}
+				/>
+				<p class="hint" id="name-hint">{m.field_name_hint({ max: MAX_NAME_LENGTH })}</p>
+			</div>
 		{/if}
 		<div class="stacked">
 			<TextField
@@ -360,18 +255,201 @@ scrolled to; saving a new source leads to it. -->
 			/>
 			<p class="hint" id="description-hint">{m.field_description_hint()}</p>
 		</div>
-		<div class="stacked">
-			<TextField
-				label={m.field_docs_url()}
-				name="docsUrl"
-				type="url"
-				value={values.docsUrl}
-				aria-describedby="docs-url-hint"
-				error={errorAt('docsUrl')}
-			/>
-			<p class="hint" id="docs-url-hint">{m.field_docs_url_hint()}</p>
-		</div>
+		{#if source}
+			<div class="stacked">
+				<TextField
+					label={m.field_docs_url()}
+					name="docsUrl"
+					type="url"
+					value={values.docsUrl}
+					aria-describedby="docs-url-hint"
+					error={errorAt('docsUrl')}
+				/>
+				<p class="hint" id="docs-url-hint">{m.field_docs_url_hint()}</p>
+			</div>
+		{/if}
 	</FormSection>
+{/snippet}
+
+{#snippet path()}
+	<div class="stacked">
+		<TextField
+			label={m.field_path()}
+			name="path"
+			value={values.path}
+			mono
+			aria-describedby="path-hint"
+			error={errorAt('path')}
+		/>
+		<p class="hint" id="path-hint">{m.field_path_hint()}</p>
+	</div>
+{/snippet}
+
+<!-- In place: the connection test answers without reloading what was typed and where it was
+scrolled to; saving a new source leads to it. -->
+<form
+	{id}
+	class="source-form"
+	method="post"
+	action={checking ? '?/check' : '?/save'}
+	novalidate
+	bind:this={formElement}
+	onsubmit={confirmPublic}
+	oninput={(event) => {
+		entered = Object.fromEntries(
+			[...new FormData(event.currentTarget)].map(([name, value]) => [name, String(value)])
+		);
+	}}
+	use:enhance={(input) => {
+		const testing = input.action.search === '?/test';
+		const saving = input.action.search === '?/save';
+		const isNew = !source;
+		const name = String(input.formData.get('name'));
+		if (testing) testPending = true;
+		const submit = submitWithMessage({
+			at: 'save',
+			success: (result) => {
+				if (!saving) return undefined;
+				if (isNew) return m.source_created({ name });
+				const reindexing = result.type === 'success' && result.data?.reindexing === true;
+				return reindexing ? m.source_saved_sync({ name }) : m.source_saved({ name });
+			}
+		})(input) as SubmitResult;
+		return async (output) => {
+			// A new source leads to itself, saved.
+			if (output.result.type === 'redirect') forget();
+			await submit(output);
+			testPending = false;
+			// The answer carries an entered token back only encrypted; as after a reload, the page
+			// keeps no plain copy of it.
+			const token = input.formElement.elements.namedItem('token');
+			if (token instanceof HTMLInputElement) token.value = '';
+			if (saving && output.result.type === 'success') forget();
+		};
+	}}
+>
+	<!-- Enter in a field submits with the first submit button: saving or the next step, not the
+	connection test further down. -->
+	<button class="default-submit" tabindex="-1" aria-hidden="true"></button>
+	<!-- Hidden like the stars it explains; screen readers announce `required` instead. -->
+	<p class="hint" aria-hidden="true">{m.source_required_legend()}</p>
+	<!-- Hidden, not removed: every post carries both steps. -->
+	<div hidden={!source && !checking}>
+		<FormSection
+			title={m.source_section_repository()}
+			value={shown.path || m.source_whole_repository()}
+			lead={m.source_section_repository_lead()}
+			bind:open={opened.repository}
+		>
+			{#if source}{@render path()}{/if}
+			<div class="stacked">
+				<TextField
+					label={m.field_git_url()}
+					name="gitUrl"
+					type="url"
+					required
+					value={values.gitUrl}
+					aria-describedby={errorAt('gitUrl') ? undefined : 'git-url-hint'}
+					error={errorAt('gitUrl')}
+				/>
+				{#if !errorAt('gitUrl')}
+					<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
+				{/if}
+			</div>
+			<TextField
+				label={m.field_branch()}
+				name="branch"
+				required
+				value={values.branch}
+				mono
+				error={errorAt('branch')}
+			/>
+			{#if !source}{@render path()}{/if}
+			<TextAreaField
+				label={m.field_exclusions()}
+				name="exclusions"
+				value={values.exclusions}
+				error={errorAt('exclusions')}
+			/>
+		</FormSection>
+		<FormSection
+			title={m.source_section_access()}
+			value={shown.token ? m.source_with_token() : m.source_without_token()}
+			lead={m.source_section_access_lead()}
+			bind:open={opened.access}
+		>
+			<DescriptionList
+				items={[
+					['GitLab', gitlab],
+					['GitHub', github],
+					['Forgejo', m.source_token_forgejo()]
+				]}
+			/>
+			<div class="fields">
+				<TextField label={m.field_username()} name="username" value={values.username} />
+				<div class="stacked">
+					<TextField
+						label={values.encryptedToken
+							? m.field_token_entered()
+							: source?.hasToken
+								? m.field_token_stored()
+								: m.field_token_none_stored()}
+						name="token"
+						type="password"
+						autocomplete="off"
+						error={errorAt('token')}
+					/>
+					{#if values.encryptedToken}
+						<ChoiceField name="discardToken" label={m.field_remove_entered_token()} />
+					{:else if source?.hasToken}
+						<ChoiceField
+							name="removeToken"
+							checked={values.removeToken}
+							label={m.field_remove_stored_token()}
+						/>
+					{/if}
+				</div>
+			</div>
+			<input type="hidden" name="encryptedToken" value={values.encryptedToken} />
+			{#if source}
+				{#if access}
+					{#if 'error' in access}
+						<p class="notice alert" role="alert">{access.error}</p>
+					{:else}
+						<p class="notice reachable" role="status">
+							<CircleCheck size={18} aria-hidden="true" />
+							{access.message}
+						</p>
+					{/if}
+				{/if}
+				<button class="test" formaction="?/test" disabled={testPending} aria-busy={testPending}
+					>{m.access_test()}</button
+				>
+			{/if}
+		</FormSection>
+	</div>
+	{#if source}
+		{@render schedule()}
+		{@render general()}
+	{:else}
+		<div hidden={checking}>
+			{#if found}
+				<div class="found">
+					<p class="notice" role="status">{m.source_found({ count: found.pages })}</p>
+					{#if found.wholeRepository || found.pages === 0 || found.pages > MANY_PAGES}
+						<div class="notice warn">
+							{#if found.wholeRepository}<p>{m.source_found_whole()}</p>{/if}
+							{#if found.pages === 0}<p>{m.source_found_none()}</p>{/if}
+							{#if found.pages > MANY_PAGES}<p>{m.source_found_many()}</p>{/if}
+						</div>
+					{/if}
+				</div>
+			{/if}
+			<input type="hidden" name="suggestedName" value={found?.name ?? ''} />
+			{@render general()}
+			{@render schedule()}
+		</div>
+	{/if}
 </form>
 <ConfirmDialog
 	bind:open={askPublic}
@@ -403,6 +481,14 @@ scrolled to; saving a new source leads to it. -->
 	.stacked {
 		display: grid;
 		gap: var(--s2);
+	}
+	.found,
+	.found .warn {
+		display: grid;
+		gap: var(--s2);
+	}
+	.found {
+		padding-block: var(--s3);
 	}
 	.test {
 		justify-self: start;

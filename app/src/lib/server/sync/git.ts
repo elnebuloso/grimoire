@@ -124,8 +124,52 @@ export async function remotePathExists(
 	path: string,
 	timeoutMs: number
 ): Promise<boolean> {
+	const directory = treePath(path);
+	if (directory === '') return true;
+	return withTree(remote, branch, timeoutMs, (dir) => isDirectory(dir, directory));
+}
+
+/**
+ * The Markdown files below `path` on `branch`, relative to the repository root; undefined when
+ * `path` is no directory there. Downloads the tree of the latest commit, no file contents.
+ */
+// shortcut: directories linked by a symlink are not followed, as the sync does; count from a
+// checkout once a source with linked directories needs the exact number.
+export async function remoteMarkdownFiles(
+	remote: GitRemote,
+	branch: string,
+	path: string,
+	timeoutMs: number
+): Promise<string[] | undefined> {
+	const directory = treePath(path);
+	return withTree(remote, branch, timeoutMs, async (dir) => {
+		if (!(await isDirectory(dir, directory))) return undefined;
+		const files = await git(['-C', dir, 'ls-tree', '-r', '-z', '--name-only', `HEAD:${directory}`]);
+		return files
+			.split('\0')
+			.filter((file) => file.endsWith('.md'))
+			.map((file) => posix.join(directory, file));
+	});
+}
+
+/** `path` as Git names it in a tree; empty for the whole repository. */
+function treePath(path: string): string {
 	const directory = posix.normalize(path.trim() || '.').replace(/\/+$/, '');
-	if (directory === '.') return true;
+	return directory === '.' ? '' : directory;
+}
+
+async function isDirectory(dir: string, directory: string): Promise<boolean> {
+	const type = await git(['-C', dir, 'cat-file', '-t', `HEAD:${directory}`]).catch(() => '');
+	return type.trim() === 'tree';
+}
+
+/** Runs `read` on a clone of the latest commit of `branch` that holds its tree only. */
+async function withTree<Result>(
+	remote: GitRemote,
+	branch: string,
+	timeoutMs: number,
+	read: (dir: string) => Promise<Result>
+): Promise<Result> {
 	const dir = mkdtempSync(join(tmpdir(), 'grimoire-path-'));
 	try {
 		const connection = await connect(remote);
@@ -145,8 +189,7 @@ export async function remotePathExists(
 			connection,
 			timeoutMs
 		);
-		const type = await git(['-C', dir, 'cat-file', '-t', `HEAD:${directory}`]).catch(() => '');
-		return type.trim() === 'tree';
+		return await read(dir);
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -220,7 +263,8 @@ async function git(
 		const { stdout } = await run('git', args, {
 			env: { ...process.env, ...(connection?.environment ?? gitEnvironment()) },
 			timeout: timeoutMs,
-			maxBuffer: 16 * 1024 * 1024
+			// The file list of a repository with hundreds of thousands of files has to fit.
+			maxBuffer: 64 * 1024 * 1024
 		});
 		return stdout;
 	} catch (error) {

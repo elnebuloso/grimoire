@@ -7,7 +7,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '../db/schema';
 import * as git from '../sync/git';
 import { saveSource, savingChanges, type SourceForm } from './sources';
-import { checkSourceAccess } from './source-access';
+import { checkAccess, checkSourceAccess } from './source-access';
 
 const repositories = vi.hoisted(() => ({ directory: '' }));
 
@@ -27,6 +27,15 @@ vi.mock('../sync/git', async (original) => {
 		),
 		remotePathExists: vi.fn((remote: git.GitRemote, ...rest: [string, string, number]) =>
 			actual.remotePathExists(
+				{
+					...remote,
+					url: remote.url.replace('https://git.example/', `file://${repositories.directory}/`)
+				},
+				...rest
+			)
+		),
+		remoteMarkdownFiles: vi.fn((remote: git.GitRemote, ...rest: [string, string, number]) =>
+			actual.remoteMarkdownFiles(
 				{
 					...remote,
 					url: remote.url.replace('https://git.example/', `file://${repositories.directory}/`)
@@ -70,6 +79,9 @@ beforeAll(() => {
 	execFileSync('git', ['init', '--quiet', '--initial-branch=main', work]);
 	mkdirSync(join(work, 'docs'));
 	writeFileSync(join(work, 'docs', 'index.md'), '# Docs\n');
+	mkdirSync(join(work, 'docs', 'drafts'));
+	writeFileSync(join(work, 'docs', 'drafts', 'ü.md'), '# Draft\n');
+	writeFileSync(join(work, 'docs', 'logo.svg'), '<svg/>');
 	writeFileSync(join(work, 'README.md'), '# Platform\n');
 	run('add', '.');
 	run('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '--quiet', '-m', 'x');
@@ -90,6 +102,25 @@ function storedSource(token = 'glpat-stored') {
 	if (source === 'not-found') throw new Error('source not saved');
 	return source.id;
 }
+
+describe('checkAccess counting pages', () => {
+	it.each([
+		['docs/', '', 2],
+		['./docs', 'docs/drafts/**', 1],
+		['', '', 3],
+		['', '**/*.md', 0]
+	])('counts the Markdown files of path "%s" without "%s"', async (path, exclusions, pages) => {
+		expect(
+			await checkAccess(KEY, undefined, form({ path, exclusions }), LOCAL, true)
+		).toMatchObject({ pages });
+	});
+
+	it.each(['guides', 'README.md'])('refuses %s, which is no directory', async (path) => {
+		expect(await checkAccess(KEY, undefined, form({ path }), LOCAL, true)).toMatchObject({
+			field: 'path'
+		});
+	});
+});
 
 describe('checkSourceAccess', () => {
 	it('reports the branch and its commit when the repository can be read', async () => {

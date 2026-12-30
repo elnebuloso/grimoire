@@ -93,8 +93,17 @@ second time, not even on another branch; what counts as the same and the message
     can push to that branch therefore tells every connected agent what to do. Add a branch that
     only changes through reviewed merge requests.
 
-The form of a source groups its fields into **General**, **Repository**, **Access** and
-**Schedule and visibility**; **Test connection** sits at the end of **Access**.
+A new source is entered in two steps. The first asks for the repository and its access; **Next**
+checks them as described under [Test connection](#test-connection), refuses documentation that is
+[already registered](#documentation-that-is-already-registered) and counts the Markdown files the
+path and the exclusions select. The second names that number, points out an empty path and more than
+1,000 pages, and asks for name, short description, schedule and visibility. It suggests a name from
+the repository; **Create source** starts the first sync. Files in directories that are symbolic
+links are indexed but not counted.
+
+A saved source groups its fields under **Edit** into **Repository**, **Access**, **Schedule and
+visibility** and **Name and description**; **Test connection** sits at the end of **Access**.
+**Documentation site** and **Paused** are only there, not in the steps of a new source.
 
 | Field | Rule |
 |---|---|
@@ -102,7 +111,7 @@ The form of a source groups its fields into **General**, **Repository**, **Acces
 | **Short description** | Optional. Agents see it in `sources` and use it to choose where to search: name what the documentation covers, such as `Login, sessions and tokens of the auth service`. |
 | **Git URL (HTTPS)** | `https://` only: the clone URL of the repository, usually ending in `.git`. Username and token go in their own fields, never in the URL. |
 | **Documentation site** | Optional: the address where the root of **Path in the repository** is published. The start page leads there from the source and from every search hit, to whoever may read the source. The address of a section is built as MkDocs and Zensical do by default (`guides/setup.md` is `guides/setup/`); with `use_directory_urls: false` the hits lead nowhere, so leave the field empty: they then lead to the file in the repository. Agents do not see it. |
-| **Path in the repository** | Relative to the repository root, such as `docs`; a trailing slash is dropped; empty for the whole repository; no `..`. |
+| **Path in the repository** | Relative to the repository root, such as `docs`; a trailing slash is dropped; no `..`. Empty means the whole repository, which can be a great many pages. |
 | **Exclusions** | Glob patterns relative to the repository root, one per line, such as `docs/drafts/**`, at most 1,000 characters and 4 groups in braces `{ }` each. One that matches no page is named after saving, once the sync has ended, and stays under **Warnings** on **Status**. They keep pages out of the index, not the files those pages include: a page that includes an excluded file (`--8<-- "docs/drafts/note.md"`) shows its text, as the site does. |
 | **Schedule** | Cron with five fields in the instance's time zone, such as `0 6 * * 1-5` for weekdays at 6:00; empty uses the global schedule the label shows. The next three runs show below the field as you type; `Not a valid schedule yet.` there means saving will be refused. A schedule that never runs, such as `0 0 30 2 *`, is rejected. |
 | **Visibility** | **Internal** for a new source: read with the API key of every user and, logged in, in the search on the start page; listed on the start page to everyone, without its content. **Public**: anyone who can reach grimoire, without an API key, over MCP and HTTP and in the search on the start page. Switch either way at any time; content read while a source was public cannot be taken back by making it internal. |
@@ -126,7 +135,7 @@ The form of a source groups its fields into **General**, **Repository**, **Acces
 ### Test connection
 
 **Test connection** checks that the Git server answers, accepts the username and token, and has
-the branch with the path as a directory; it needs no name yet. Saving runs the same check whenever
+the branch with the path as a directory. Saving runs the same check whenever
 Git URL, branch, path, username or token changed, and saves only when it passes. A large repository
 can take up to a minute.
 
@@ -134,7 +143,7 @@ can take up to a minute.
 |---|---|
 | `Reachable: branch main is at commit 3f2a9c1d8e4b.` | Nothing. |
 | `The repository has no branch main.` | Correct **Branch**. |
-| `The path docs does not exist on branch main.` | Correct **Path in the repository**: it is relative to the repository root and names a directory; leave it empty for the whole repository. |
+| `The path docs does not exist on branch main.` | Correct **Path in the repository**: it is relative to the repository root and names the directory that holds the documentation. |
 | `Access refused, or there is no repository at this URL: …` | Check the Git URL, then the token and its scope. |
 | `The Git server cannot be reached: …` | Check the host name; a firewall or a Git server down is outside grimoire. |
 | `The Git server redirects this URL to <url>. Enter that as Git URL, then test or save again.` | Enter the URL named as **Git URL**. GitLab redirects a project path without `.git`, and the old path of a moved project. grimoire never follows a redirect itself: a moved path can later lead to another project. |

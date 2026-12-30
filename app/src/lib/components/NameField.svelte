@@ -22,7 +22,9 @@
 
 	const errorId = $props.id();
 
-	let typed = $derived(value);
+	// On its own, so new props with the same value do not undo what was typed.
+	const given = $derived(value);
+	let typed = $derived(given);
 	const slug = $derived(slugify(typed));
 </script>
 

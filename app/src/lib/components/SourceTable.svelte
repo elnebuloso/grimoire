@@ -10,6 +10,8 @@
 		lastCheck: string | null;
 		error: boolean;
 		paused: boolean;
+		/** Whether a sync is queued or running. */
+		syncing?: boolean;
 	}
 </script>
 
@@ -111,7 +113,7 @@
 				{/if}
 			</td>
 		{/if}
-		<td><StatusBadge state={sourceState(source)} /></td>
+		<td><StatusBadge state={sourceState(source, source.syncing)} /></td>
 		{#if !beside}<td class="actions">{@render actions(source)}</td>{/if}
 	{/snippet}
 </DataTable>

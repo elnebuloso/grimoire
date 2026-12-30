@@ -1,10 +1,24 @@
+import { matchesGlob } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import { setImmediate } from 'node:timers/promises';
 import type { Refusal } from '#lib/forms.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { ConnectionPolicy } from '../sync/connection-policy';
-import { checkRemote, redirectTarget, remotePathExists, type GitRemote } from '../sync/git';
+import {
+	checkRemote,
+	redirectTarget,
+	remoteMarkdownFiles,
+	remotePathExists,
+	type GitRemote
+} from '../sync/git';
 import { decryptSecret } from '../secret-encryption';
-import { remoteProblem, storedSource, type SourceForm, type StoredSource } from './sources';
+import {
+	exclusionList,
+	remoteProblem,
+	storedSource,
+	type SourceForm,
+	type StoredSource
+} from './sources';
 
 // The admin waits for this in the browser; a server that is up answers within a second or two.
 const ACCESS_TIMEOUT_MS = 15 * 1000;
@@ -13,9 +27,9 @@ const PATH_TIMEOUT_MS = 60 * 1000;
 
 /**
  * What the Git server answered: a report when the source can be read, otherwise why not, with
- * `field` naming the form field the refusal is about.
+ * `field` naming the form field the refusal is about. `pages` is there when they were counted.
  */
-export type AccessResult = { message: string } | Refusal;
+export type AccessResult = { message: string; pages?: number } | Refusal;
 
 /**
  * Asks the Git server whether the source in `form` can be read; a URL that could not be saved is
@@ -39,13 +53,15 @@ export async function checkSourceAccess(
  * credentials are accepted, the branch exists and has the path, if the server may connect to it
  * at all. Uses the token of `stored`, the source as
  * `storedSource` read it, unless a new one is entered or its removal is asked for. Contacts the
- * URL without checking it: `remoteProblem` must have passed it.
+ * URL without checking it: `remoteProblem` must have passed it. `countPages` also counts the pages
+ * the path and the exclusions select.
  */
 export async function checkAccess(
 	key: Buffer,
 	stored: StoredSource | undefined,
 	form: SourceForm,
-	policy: ConnectionPolicy
+	policy: ConnectionPolicy,
+	countPages = false
 ): Promise<AccessResult> {
 	const enteredToken = form.token.trim();
 	let storedToken: string | undefined;
@@ -70,13 +86,20 @@ export async function checkAccess(
 		case 'ok': {
 			const path = form.path.trim();
 			let exists: boolean;
+			let pages: number | undefined;
 			try {
-				exists = await remotePathExists(remote, branch, path, PATH_TIMEOUT_MS);
+				if (countPages) {
+					const files = await remoteMarkdownFiles(remote, branch, path, PATH_TIMEOUT_MS);
+					exists = files !== undefined;
+					pages = files && (await countIncluded(files, exclusionList(form.exclusions)));
+				} else {
+					exists = await remotePathExists(remote, branch, path, PATH_TIMEOUT_MS);
+				}
 			} catch (error) {
 				return { error: m.access_unreachable({ detail: (error as Error).message }) };
 			}
 			if (!exists) return { error: m.access_path_missing({ path, branch }), field: 'path' };
-			return { message: m.access_ok({ branch, commit: check.commit.slice(0, 12) }) };
+			return { message: m.access_ok({ branch, commit: check.commit.slice(0, 12) }), pages };
 		}
 		case 'no-branch':
 			return { error: m.access_no_branch({ branch }), field: 'branch' };
@@ -96,4 +119,14 @@ export async function checkAccess(
 			};
 		}
 	}
+}
+
+async function countIncluded(files: string[], exclusions: string[]): Promise<number> {
+	let count = 0;
+	for (const file of files) {
+		if (!exclusions.some((pattern) => matchesGlob(file, pattern))) count++;
+		// Thousands of files times the patterns take a while: other requests go in between.
+		await setImmediate();
+	}
+	return count;
 }

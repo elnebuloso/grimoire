@@ -11,13 +11,17 @@
 	 */
 	let {
 		form,
-		isNew,
+		step,
+		onback,
 		refusal,
 		cancelHref
 	}: {
 		/** The `id` of the form. */
 		form: string;
-		isNew: boolean;
+		/** The step of a new source; undefined for a saved one. */
+		step?: 1 | 2;
+		/** Leads from the second step back to the first. */
+		onback?: () => void;
 		refusal?: Refusal & { overlap?: boolean };
 		cancelHref: string;
 	} = $props();
@@ -35,9 +39,15 @@
 	{/if}
 	<FormError message={refusal?.field ? undefined : refusal?.error} />
 	<Message at="save">
-		<button class="primary" {form}>{isNew ? m.source_create() : m.save()}</button>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
-		<a class="button" href={cancelHref}>{m.dialog_cancel()}</a>
+		<button class="primary" {form}
+			>{step === 1 ? m.source_next() : step === 2 ? m.source_create() : m.save()}</button
+		>
+		{#if step === 2}
+			<button type="button" onclick={onback}>{m.source_back()}</button>
+		{:else}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+			<a class="button" href={cancelHref}>{m.dialog_cancel()}</a>
+		{/if}
 	</Message>
 </div>
 

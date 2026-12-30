@@ -123,11 +123,32 @@ export function sourceProblem(
 		}
 	}
 
-	const remoteIssue = remoteProblem(stored, form);
-	if (remoteIssue) return remoteIssue;
+	const locationIssue = locationProblem(stored, form);
+	if (locationIssue) return locationIssue;
 
 	const docsUrlProblem = checkDocsUrl(form.docsUrl.trim());
 	if (docsUrlProblem) return { error: docsUrlProblem, field: 'docsUrl' };
+
+	const schedule = form.schedule.trim();
+	if (schedule) {
+		try {
+			parseSchedule(schedule);
+		} catch (error) {
+			// The detail comes from the cron parser and stays English.
+			return { error: m.error_schedule({ detail: (error as Error).message }), field: 'schedule' };
+		}
+	}
+
+	return undefined;
+}
+
+/** Why no documentation can be read from where `form` says; undefined when the Git server may be asked. */
+export function locationProblem(
+	stored: StoredSource | undefined,
+	form: SourceForm
+): Refusal | undefined {
+	const remoteIssue = remoteProblem(stored, form);
+	if (remoteIssue) return remoteIssue;
 
 	if (!form.branch.trim()) return { error: m.error_branch(), field: 'branch' };
 
@@ -148,16 +169,6 @@ export function sourceProblem(
 			error: m.error_exclusion_braces({ max: MAX_EXCLUSION_BRACES }),
 			field: 'exclusions'
 		};
-	}
-
-	const schedule = form.schedule.trim();
-	if (schedule) {
-		try {
-			parseSchedule(schedule);
-		} catch (error) {
-			// The detail comes from the cron parser and stays English.
-			return { error: m.error_schedule({ detail: (error as Error).message }), field: 'schedule' };
-		}
 	}
 
 	return undefined;
@@ -192,23 +203,33 @@ export function storedSource(
 		.get(sourceId) as StoredSource | undefined;
 }
 
-function exclusionsJson(exclusions: string): string {
-	return JSON.stringify(
-		exclusions
-			.split('\n')
-			.map((line) => line.trim())
-			.filter(Boolean)
-	);
+/** The patterns entered one per line. */
+export function exclusionList(exclusions: string): string[] {
+	return exclusions
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean);
 }
 
-/** Another source `form` would duplicate or overlap, named in the message. */
+function exclusionsJson(exclusions: string): string {
+	return JSON.stringify(exclusionList(exclusions));
+}
+
+/** A name for a new source, from the last part of its Git URL. */
+export function suggestedName(gitUrl: string): string {
+	const repository = new URL(gitUrl.trim()).pathname.replace(/\/+$/, '').split('/').at(-1)!;
+	const words = repository.replace(/\.git$/i, '').replace(/[-_]+/g, ' ');
+	return (words.charAt(0).toUpperCase() + words.slice(1)).trim().slice(0, MAX_NAME_LENGTH);
+}
+
+/** The other sources `form` would duplicate or overlap, named in the message. */
 export interface SourceConflict {
 	kind: Overlap;
-	name: string;
+	names: string[];
 }
 
 /**
- * The source that `form` would duplicate, else one it would overlap; undefined when there is
+ * The sources that `form` would duplicate, else all it would overlap; undefined when there are
  * none. A source that keeps its Git URL and path is not checked, so one that already was a
  * duplicate stays editable.
  */
@@ -228,7 +249,7 @@ export function sourceConflict(
 	const candidate = {
 		gitUrl: form.gitUrl,
 		path: form.path,
-		exclusions: JSON.parse(exclusionsJson(form.exclusions)) as string[]
+		exclusions: exclusionList(form.exclusions)
 	};
 	const others = db
 		.prepare('SELECT name, git_url, path, exclusions FROM sources WHERE id IS NOT :source')
@@ -246,7 +267,12 @@ export function sourceConflict(
 		});
 		return kind ? [{ kind, name: other.name }] : [];
 	});
-	return conflicts.find((conflict) => conflict.kind === 'duplicate') ?? conflicts[0];
+	const named = (kind: Overlap) =>
+		conflicts.filter((conflict) => conflict.kind === kind).map(({ name }) => name);
+	const duplicates = named('duplicate');
+	if (duplicates.length > 0) return { kind: 'duplicate', names: duplicates };
+	const overlaps = named('overlap');
+	return overlaps.length > 0 ? { kind: 'overlap', names: overlaps } : undefined;
 }
 
 /** What saving a form changes about a source. */

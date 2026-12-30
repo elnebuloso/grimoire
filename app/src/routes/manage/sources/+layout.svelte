@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
@@ -8,6 +8,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { sourceAddress } from '#lib/source-address.js';
+	import { pollSyncEnd } from './[id]/[[tab=tab]]/sync-poll';
 	import type { LayoutProps } from './$types';
 
 	/** The list of sources, with the open one beside it in a `Panel`. */
@@ -23,6 +24,14 @@
 			? m.source_preview_title({ file: preview.file })
 			: SOURCE_TABS[tab as keyof typeof SOURCE_TABS]();
 		return `${shown} · ${source.name}`;
+	});
+
+	// Only the list reloads: the open source follows its own sync and says how it ended.
+	$effect(() => {
+		const stops = data.sources.rows
+			.filter((source) => source.syncing)
+			.map((source) => pollSyncEnd(source.id, () => void invalidate('app:sources')));
+		return () => stops.forEach((stop) => stop());
 	});
 
 	// Closed, the panel gives the focus back to what opened it.

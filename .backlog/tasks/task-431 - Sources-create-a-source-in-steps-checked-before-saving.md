@@ -1,23 +1,54 @@
 ---
 id: TASK-431
 title: 'Sources: create a source in steps, checked before saving'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:47:14Z'
-updated_date: '2026-12-30T20:47:49Z'
+updated_date: '2026-12-30T23:58:03Z'
 field_updated_at:
-  content: '2026-12-30T20:47:49.915Z'
+  status: '2026-12-30T23:58:03.040Z'
+  assignee: '2026-12-30T23:41:38.384Z'
+  content: '2026-12-30T23:58:03.040Z'
 labels:
   - admin
 milestone: Night blue UI
 dependencies:
   - TASK-430
+modified_files:
+  - app/messages/de.json
+  - app/messages/en.json
+  - app/src/lib/components/NameField.svelte
+  - app/src/lib/components/SourceSettingsFooter.stories.svelte
+  - app/src/lib/components/SourceSettingsFooter.svelte
+  - app/src/lib/components/SourceSettingsForm.stories.svelte
+  - app/src/lib/components/SourceSettingsForm.svelte
+  - app/src/lib/components/SourceTable.svelte
+  - app/src/lib/server/admin/source-access.spec.ts
+  - app/src/lib/server/admin/source-access.ts
+  - app/src/lib/server/admin/sources.spec.ts
+  - app/src/lib/server/admin/sources.ts
+  - app/src/lib/server/sync/git.ts
+  - app/src/routes/manage/manage.e2e.ts
+  - app/src/routes/manage/sources/+layout.server.ts
+  - app/src/routes/manage/sources/+layout.svelte
+  - app/src/routes/manage/sources/[id]/[[tab=tab]]/+page.server.ts
+  - app/src/routes/manage/sources/[id]/[[tab=tab]]/+page.svelte
+  - app/src/routes/manage/sources/sources.spec.ts
+  - docs/handbook/admin.md
 priority: high
 type: feature
 ordinal: 493000
 workflow_history:
   - at: '2026-12-30T20:47:16Z'
     status: To Do
+  - at: '2026-12-30T23:41:38Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T23:58:03Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -41,7 +72,35 @@ The number of pages needs the tree of the branch: `remotePathExists` already fet
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Next refuses a bad address, branch, path or duplicate at its field, and names all overlaps at once
-- [ ] #2 The second step names the number of pages found, and an empty path or very many pages are pointed out
-- [ ] #3 A created source appears in the list with its first sync running
+- [x] #1 Next refuses a bad address, branch, path or duplicate at its field, and names all overlaps at once
+- [x] #2 The second step names the number of pages found, and an empty path or very many pages are pointed out
+- [x] #3 A created source appears in the list with its first sync running
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. git.ts: list the Markdown files below a path from the blob-less clone remotePathExists already makes
+2. source-access.ts: checkAccess optionally counts the pages the exclusions leave
+3. sources.ts: locationProblem (URL, branch, path, exclusions) split from sourceProblem; sourceConflict names all overlaps; name suggested from the repository
+4. Action ?/check for /manage/sources/new; one form with both steps, the token travels in the existing encrypted field
+5. The list shows a running sync
+6. Texts, specs, stories, manage.e2e.ts, the handbook paragraphs on the form
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- Both steps are one form: the first posts to `?/check`, the second to `?/save` with everything of the first; the token travels in the existing `encryptedToken` field.
+- Overlaps do not stop Next: step 2 names all of them and asks for the confirmation. A duplicate is refused in step 1 before the Git server is asked.
+- The number of pages comes from the tree of the branch. Directories linked by a symlink are not counted, although the sync follows them.
+- Documentation site and Paused are not in the steps, only under Edit, as the task lists the fields of step 2.
+- The list of sources now shows "syncing…" and follows it; before, it never showed a running sync.
+- `NameField` lost what was typed when its parent passed new props with the same value; fixed there.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+New source in two steps with a check of address, access, branch, path, duplicate and all overlaps, and the number of pages before it is created. Verified with specs, stories in light and dark, all of manage.e2e.ts, and by hand in the agent environment (4,762 pages for the whole fixture repository).
+<!-- SECTION:FINAL_SUMMARY:END -->

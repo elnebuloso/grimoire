@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto, refreshAll } from '$app/navigation';
+	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Message from '#lib/components/Message.svelte';
 	import Panel from '#lib/components/Panel.svelte';
@@ -88,9 +88,35 @@
 		settingsAnswer ?? (kept?.id === data.source?.id ? kept?.form : undefined)
 	);
 
+	// A new source is entered in two steps. The second follows a check that found the repository, and
+	// a refusal at a field of the first leads back there.
+	const FIRST_STEP_FIELDS = ['gitUrl', 'branch', 'path', 'exclusions', 'token'];
+	let step = $state<1 | 2>(1);
+	let found = $state.raw<{ pages: number; wholeRepository: boolean; name: string }>();
+	function follow(result: typeof settingsAnswer) {
+		if (!result) return;
+		if ('found' in result && result.found) {
+			found = result.found;
+			step = 2;
+		} else if ('field' in result && FIRST_STEP_FIELDS.includes(result.field ?? '')) step = 1;
+	}
+	// Once at the start too: without JavaScript the answer comes as a new page.
+	// svelte-ignore state_referenced_locally
+	follow(settingsAnswer);
+	$effect(() => follow(settingsAnswer));
+	// The next new source starts empty, also when the panel stayed open in between.
+	afterNavigate(({ from, to }) => {
+		if (!from || from.params?.id === to?.params?.id) return;
+		kept = undefined;
+		found = undefined;
+		step = 1;
+	});
+
 	// What the settings form shows: what was sent, after a refusal or a test, else what is stored.
 	const settingsForm = $derived({
 		id: 'source-settings',
+		step,
+		found,
 		values: answer?.values ?? {
 			...(data.source ? toSourceFields(data.source) : NEW_SOURCE_FIELDS),
 			removeToken: false,
@@ -142,6 +168,8 @@
 				>
 			</form>
 		</div>
+	{:else}
+		<p class="muted">{step === 1 ? m.source_step_repository() : m.source_step_name()}</p>
 	{/if}
 	<Message at="panel" />
 {/snippet}
@@ -156,7 +184,8 @@
 {#snippet footer()}
 	<SourceSettingsFooter
 		form={settingsForm.id}
-		isNew={!data.source}
+		step={data.source ? undefined : step}
+		onback={() => (step = 1)}
 		refusal={settingsForm.refusal}
 		cancelHref={sourceListAddress(page.url)}
 	/>
@@ -165,7 +194,7 @@
 <Panel
 	title={data.source?.name ?? m.source_new()}
 	closeHref={sourceListAddress(page.url)}
-	view="{page.url.pathname} {data.preview?.file}"
+	view="{page.url.pathname} {data.preview?.file} {step}"
 	tabs={data.source ? tabs : undefined}
 	tabsLabel={m.source_tabs()}
 	{facts}

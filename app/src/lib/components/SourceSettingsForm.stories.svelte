@@ -44,7 +44,7 @@
 	<SourceSettingsForm {...args} />
 	<SourceSettingsFooter
 		form={args.id}
-		isNew={!args.source}
+		step={args.source ? undefined : (args.step ?? 1)}
 		refusal={args.refusal}
 		cancelHref="/manage/sources"
 	/>
@@ -127,7 +127,9 @@
 		// Its section opened by itself.
 		await expect(path).toBeVisible();
 		await expect(path).toHaveAttribute('aria-invalid', 'true');
-		await expect(path).toHaveAccessibleDescription('The path docs does not exist on branch main.');
+		await expect(path).toHaveAccessibleDescription(
+			/^The path docs does not exist on branch main\./
+		);
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}
@@ -158,19 +160,60 @@
 </Story>
 
 <Story
-	name="A new source"
+	name="A new source, first its repository"
 	args={{
 		source: undefined,
 		values: { ...NEW_SOURCE_FIELDS, removeToken: false, encryptedToken: '' }
 	}}
-	play={async ({ canvas }) => {
-		await expect(canvas.getByRole('button', { name: 'Create source' })).toBeVisible();
+	play={async ({ canvas, canvasElement }) => {
+		await expect(canvas.getByRole('button', { name: 'Next' })).toBeVisible();
+		await expect(canvas.queryByRole('button', { name: 'Test connection' })).toBeNull();
 		await expect(canvas.getByLabelText('Access token (none stored)')).toBeVisible();
 		await expect(canvas.getByText('* Required field')).toBeVisible();
-		for (const label of ['Name', 'Git URL (HTTPS)', 'Branch']) {
+		for (const label of ['Git URL (HTTPS)', 'Branch']) {
 			await expect(canvas.getByLabelText(label)).toBeRequired();
 		}
-		await expect(canvas.getByLabelText(/^Path in the repository/)).not.toBeRequired();
+		await expect(canvas.getByLabelText('Path in the repository')).not.toBeRequired();
+		await expect(canvas.getByLabelText('Name')).not.toBeVisible();
+		await expect(canvasElement.querySelector('form')).toHaveAttribute('action', '?/check');
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="A new source, then its name"
+	args={{
+		source: undefined,
+		step: 2,
+		found: { pages: 42, wholeRepository: false, name: 'Billing docs' }
+	}}
+	play={async ({ canvas, canvasElement }) => {
+		await expect(canvas.getByRole('button', { name: 'Create source' })).toBeVisible();
+		await expect(canvas.getByRole('button', { name: 'Back' })).toBeVisible();
+		await expect(canvas.getByText('Connection works. 42 pages found.')).toBeVisible();
+		await expect(canvas.queryByText(/whole repository will be indexed/)).toBeNull();
+		await expect(canvas.getByLabelText('Name')).toHaveValue('Billing docs');
+		// Out of sight, but sent along.
+		await expect(canvas.getByLabelText('Branch')).not.toBeVisible();
+		const form = canvasElement.querySelector('form')!;
+		await expect(form).toHaveAttribute('action', '?/save');
+		await expect(new FormData(form).get('path')).toBe('docs');
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="A new source of a whole repository with very many pages"
+	args={{
+		source: undefined,
+		step: 2,
+		found: { pages: 4755, wholeRepository: true, name: 'Billing docs' }
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText(/whole repository will be indexed/)).toBeVisible();
+		await expect(canvas.getByText(/a great many pages\. If not all/)).toBeVisible();
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}

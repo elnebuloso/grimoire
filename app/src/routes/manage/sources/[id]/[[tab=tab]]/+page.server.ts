@@ -9,12 +9,14 @@ import { redactUrl } from '#lib/server/redact-url.js';
 import { connectionPolicy } from '#lib/server/sync/connection-policy.js';
 import { nextRun } from '#lib/server/sync/schedule.js';
 import { checkAccess, checkSourceAccess } from '#lib/server/admin/source-access.js';
+import { directoryKey } from '#lib/server/admin/duplicates.js';
 import { readFormSecret } from '#lib/server/admin/form-secret.js';
 import { readSourceFields } from '#lib/source-fields.js';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	changeSourceSlug,
 	findSource,
+	locationProblem,
 	newSlugProblem,
 	parseIdParam,
 	saveSource,
@@ -22,6 +24,7 @@ import {
 	sourceConflict,
 	sourceProblem,
 	storedSource,
+	suggestedName,
 	type SourceConflict,
 	type SourceForm,
 	type SourceSettings,
@@ -121,10 +124,12 @@ function conflictAnswer(
 	overlapConfirmed: boolean
 ): (Refusal & { overlap?: true }) | undefined {
 	if (conflict?.kind === 'duplicate')
-		return { error: m.error_source_duplicate({ name: conflict.name }), field: 'path' };
+		return { error: m.error_source_duplicate({ name: conflict.names[0] }), field: 'path' };
 	if (conflict?.kind === 'overlap' && !overlapConfirmed) {
 		return {
-			error: m.warning_source_overlap({ name: conflict.name }),
+			error: m.warning_source_overlap({
+				names: conflict.names.map((name) => m.quoted_name({ name })).join(', ')
+			}),
 			field: 'confirmOverlap',
 			overlap: true
 		};
@@ -139,6 +144,38 @@ function settingsOf(stored: StoredSource | undefined): string {
 }
 
 export const actions = {
+	/** The first step of a new source: everything about its repository, before it gets a name. */
+	check: async ({ request, params }) => {
+		if (sourceFor(params)) error(404);
+		const data = await request.formData();
+		const { form, values, damaged } = readSourceForm(data);
+		const problem = damaged ?? locationProblem(undefined, form);
+		if (problem) return fail(400, { ...problem, values });
+		const conflict = sourceConflict(database(), undefined, undefined, form);
+		if (conflict?.kind === 'duplicate')
+			return fail(400, { ...conflictAnswer(conflict, false)!, values });
+		const access = await checkAccess(
+			ENCRYPTION_KEY.sourceTokens,
+			undefined,
+			form,
+			connectionPolicy(GIT_ALLOWED_HOSTS),
+			true
+		);
+		if ('error' in access) return fail(400, { ...access, values });
+		// A name nobody typed follows the repository, also when that changes on a way back.
+		const name = suggestedName(form.gitUrl);
+		const typed = form.name.trim() && form.name !== data.get('suggestedName');
+		return {
+			// Overlaps do not hold up the second step: it asks for their confirmation.
+			...conflictAnswer(conflict, false),
+			found: {
+				pages: access.pages ?? 0,
+				wholeRepository: directoryKey(form.path) === '',
+				name
+			},
+			values: typed ? values : { ...values, name }
+		};
+	},
 	save: async ({ request, params }) => {
 		const source = sourceFor(params);
 		const data = await request.formData();

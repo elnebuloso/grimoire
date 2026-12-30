@@ -77,7 +77,7 @@ async function openSources(page: Page) {
 }
 
 /** The sync state in the head of a source page while a sync runs. */
-const syncing = (page: Page) => page.getByRole('main').getByText('syncing…', { exact: true });
+const syncing = (page: Page) => page.locator('[data-panel]').getByText('syncing…', { exact: true });
 
 async function sourceTab(page: Page, name: string) {
 	await page.getByRole('navigation', { name: 'Source' }).getByRole('link', { name }).click();
@@ -255,43 +255,53 @@ test('creates a source and never shows its token', async ({ page }) => {
 	await asAdmin(page);
 	await openSources(page);
 	await page.getByRole('link', { name: 'New source' }).click();
-	// Refused from the end of the long form: the field has the focus, its message is in view.
-	await page.getByRole('button', { name: 'Create source' }).click();
-	await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
-	await expect(page.getByRole('alert')).toHaveText('Enter a name.');
-	await expect(page.getByRole('alert')).toBeInViewport();
-	// Typed key by key: the slug next to the field follows every keystroke.
-	await page.getByLabel('Name', { exact: true }).pressSequentially('Auth Service');
-	await expect(notice(page)).toHaveText('Slug: auth-service');
-	await page.getByLabel('Short description').fill('Login and billing');
+	const next = page.getByRole('button', { name: 'Next' });
+	const create = page.getByRole('button', { name: 'Create source' });
+	// Refused at the first field: it has the focus, its message is in view.
 	await page.getByLabel('Git URL').fill('git@localhost:auth.git');
-	await page.getByRole('button', { name: 'Create source' }).click();
+	await next.click();
 	await expect(page.getByLabel('Git URL')).toBeFocused();
 	await expect(page.getByLabel('Git URL')).toHaveAccessibleDescription(/starts with https:/);
+	await expect(page.getByRole('alert')).toBeInViewport();
 	await page.getByLabel('Git URL').fill(GIT_URL);
 	await page.getByLabel('Username').fill('deploy');
 	await page.getByLabel('Access token').fill(TOKEN);
-	// The test answers in place: a reload would drop this mark.
-	await page.evaluate(() => Object.assign(window, { notReloaded: true }));
-	await page.getByRole('button', { name: 'Test connection' }).click();
-	const reachable = page
-		.getByRole('main')
-		.getByRole('status')
-		.filter({ hasText: 'Reachable: branch main is at commit' });
-	await expect(reachable).toBeVisible();
-	await expect(reachable.locator('svg')).toBeVisible();
-	expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
-	// The repository has no `docs/` yet: nothing is saved, and the path field says why.
+	// The repository has no `docs/` yet: the path field says why it goes no further.
 	await page.getByLabel('Path in the repository').fill('docs');
-	await page.getByRole('button', { name: 'Create source' }).click();
+	// The check answers in place: a reload would drop this mark.
+	await page.evaluate(() => Object.assign(window, { notReloaded: true }));
+	await next.click();
 	await expect(page.getByRole('alert')).toHaveText('The path docs does not exist on branch main.');
 	await expect(page.getByLabel('Path in the repository')).toHaveAttribute('aria-invalid', 'true');
 	pushCommit('docs', () => {
 		mkdirSync(join(WORK, 'docs'));
 		writeFileSync(join(WORK, 'docs', 'index.md'), '# Auth\n');
 	});
-	await page.getByRole('button', { name: 'Create source' }).click();
+	await next.click();
+	await expect(page.getByText('Connection works. 1 pages found.')).toBeVisible();
+	expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
+	expect(await page.content()).not.toContain(TOKEN);
 
+	const name = page.getByLabel('Name', { exact: true });
+	await expect(name).toBeFocused();
+	await expect(name).toHaveValue('Auth');
+	await name.fill('');
+	await create.click();
+	await expect(name).toBeFocused();
+	await expect(page.getByRole('alert')).toHaveText('Enter a name.');
+	// Typed key by key: the slug next to the field follows every keystroke.
+	await name.pressSequentially('Auth Service');
+	await expect(notice(page).filter({ hasText: 'Slug' })).toHaveText('Slug: auth-service');
+	await page.getByLabel('Short description').fill('Login and billing');
+	// One step back and forth again loses nothing.
+	await page.getByRole('button', { name: 'Back' }).click();
+	await expect(page.getByLabel('Git URL')).toBeFocused();
+	await next.click();
+	await expect(name).toHaveValue('Auth Service');
+	await create.click();
+
+	const row = page.getByRole('row', { name: /Auth Service/ });
+	await expect(row).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
 	await sourceTab(page, 'Edit');
 	for (const section of ['Repository', 'Access', 'Name and description']) {
@@ -316,6 +326,9 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	// The sync saving started may still run: "Sync now" would join it, and it read the old commit.
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
 	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
+	// The list follows the sync too, also of a source whose page was opened after it ended.
+	const row = page.getByRole('row', { name: /Auth Service/ });
+	await expect(row).not.toContainText('syncing…', { timeout: 15_000 });
 
 	await page.getByRole('button', { name: 'Sync now' }).click();
 
