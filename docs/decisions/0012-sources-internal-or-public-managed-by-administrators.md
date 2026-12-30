@@ -2,11 +2,12 @@
 
 | | |
 |---|---|
-| Status | Accepted |
+| Status | Superseded |
 | Date | 2026-11-08 |
 | Deciders | Projectowner |
 | Covers | What a source is, who may read it with and without an API key, what the start page shows, and who adds, changes and deletes a source |
 | Supersedes | 0004, 0007, 0010 |
+| Superseded by | 0016 |
 
 ## Context
 

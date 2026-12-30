@@ -1,18 +1,37 @@
 ---
 id: TASK-421
 title: 'ADR: Start lists sources without their stats'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:46:53Z'
+updated_date: '2026-12-30T20:54:54Z'
+field_updated_at:
+  status: '2026-12-30T20:54:54.034Z'
+  assignee: '2026-12-30T20:53:58.935Z'
+  content: '2026-12-30T20:54:54.034Z'
 labels: []
 milestone: Night blue UI
 dependencies: []
+modified_files:
+  - docs/decisions/0016-sources-internal-or-public-managed-by-administrators.md
+  - docs/decisions/0012-sources-internal-or-public-managed-by-administrators.md
+  - docs/decisions/0013-every-user-owns-their-api-keys.md
+  - docs/decisions/README.md
+  - docs/CONCEPT.md
 priority: high
 type: docs
 ordinal: 483000
 workflow_history:
   - at: '2026-12-30T20:46:55Z'
     status: To Do
+  - at: '2026-12-30T20:53:58Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T20:54:54Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -33,7 +52,13 @@ The rules for ADRs are in `.claude/rules/agent-plugin-charter/adrs.md`: no paths
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The new ADR restates what stays in force of ADR 0012 and changes only what Start shows and links
-- [ ] #2 ADR 0012 is marked superseded and docs/decisions/README.md lists both
-- [ ] #3 The owner has accepted the text
+- [x] #1 The new ADR restates what stays in force of ADR 0012 and changes only what Start shows and links
+- [x] #2 ADR 0012 is marked superseded and docs/decisions/README.md lists both
+- [x] #3 The owner has accepted the text
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+ADR 0016 supersedes ADR 0012 whole. Changed: Start shows name, description, visibility and number of pages, and a source there leads to its documentation site or its repository, never for an internal source to a visitor. ADR 0012 is marked superseded, the index lists both, ADR 0013 and docs/CONCEPT.md point to 0016. The owner accepted the text on 2026-12-30. Documentation only, no tests run; TASK-429 builds it.
+<!-- SECTION:FINAL_SUMMARY:END -->

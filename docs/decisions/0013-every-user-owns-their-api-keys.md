@@ -23,7 +23,7 @@ the code and later ADRs already relied on it; the consolidation accepts it.
 - **Every API key has an owner**, the user who created it. Keys that existed before owners did
   belong to the first administrator.
 - **Every user creates and manages their own keys**, whatever their roles.
-- **A key reads what ADR 0012 lets keys read**: public and internal sources, all of them or a
+- **A key reads what ADR 0016 lets keys read**: public and internal sources, all of them or a
   selection. Its owner's roles add nothing to it.
 - **Administrators see every key**, with its owner and its use, **and may revoke any of them.**
 - **Deleting a user revokes their keys.**

@@ -45,7 +45,7 @@ Sync ──► grimoire
 
 A **source** is one documentation path in one Git repository, on one branch: what one MkDocs or
 Zensical site renders. Two paths in one repository are two sources. Nothing groups sources; an
-agent searches everything or names the sources it wants (ADR 0012). Each source has a slug, unique
+agent searches everything or names the sources it wants (ADR 0016). Each source has a slug, unique
 on the instance, that is part of every ID it yields. The same repository path is registered once
 (ADR 0014).
 

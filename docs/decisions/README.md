@@ -13,7 +13,8 @@
 | [0009](0009-export-and-import-of-an-instance.md) | Export and import of an instance | Accepted | |
 | [0010](0010-sources-internal-or-public-managed-by-administrators.md) | Sources are internal or public, managed by administrators | Superseded | [0012](0012-sources-internal-or-public-managed-by-administrators.md), [0013](0013-every-user-owns-their-api-keys.md), [0014](0014-one-source-per-repository-path.md) |
 | [0011](0011-login-through-openid-connect-linked-explicitly.md) | Log in through OpenID Connect providers, linked explicitly | Accepted | |
-| [0012](0012-sources-internal-or-public-managed-by-administrators.md) | Sources are internal or public, managed by administrators | Accepted | |
+| [0012](0012-sources-internal-or-public-managed-by-administrators.md) | Sources are internal or public, managed by administrators | Superseded | [0016](0016-sources-internal-or-public-managed-by-administrators.md) |
 | [0013](0013-every-user-owns-their-api-keys.md) | Every user owns their API keys | Accepted | |
 | [0014](0014-one-source-per-repository-path.md) | One source per repository path | Accepted | |
 | [0015](0015-users-with-roles.md) | Users with roles | Accepted | |
+| [0016](0016-sources-internal-or-public-managed-by-administrators.md) | Sources are internal or public, managed by administrators | Accepted | |
