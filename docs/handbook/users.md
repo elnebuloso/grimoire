@@ -10,7 +10,7 @@
 
 The invitation comes by mail, or from the admin directly when the instance sends no mail. Its
 link opens a form with your email address filled in; that address is your login. The password
-needs at least 12 characters. Creating the account logs you in and opens **My API keys**, where
+needs at least 12 characters. Creating the account logs you in and opens **API keys**, where
 the first key connects an agent; later logins open the start page.
 
 The link works once and for 7 days. A newer invitation to the same address replaces it. Logging
@@ -30,7 +30,7 @@ then log in through that provider.
 The login page shows **Log in with …** for each provider the instance offers. A provider logs you
 in to the account it is linked to. Your first login through it creates an account only if an admin
 allowed the domain of your address there; otherwise you need an invitation. A login that creates
-the account opens **My API keys**, unless it started from another page.
+the account opens **API keys**, unless it started from another page.
 
 Refusals, and what to do:
 
@@ -54,7 +54,7 @@ Refusals, and what to do:
 
 ### Linking a provider to your account
 
-Open the menu under your address at the top right and choose **Login and password**. Under
+Open the menu under your address at the top right and choose **Account**. Under
 **Identity providers**, enter your password and choose **Link …**, then log in at the provider. From then on that provider logs you in to this account, whatever address it reports.
 Linking ends your sessions in other browsers; the one you use stays logged in.
 One link per provider; a provider account linked to someone else is refused with
@@ -64,7 +64,7 @@ An account without a password cannot link another provider: set one first.
 
 ### Setting a first password
 
-An account created through an identity provider has no password. Under **Login and password** in
+An account created through an identity provider has no password. Under **Account** in
 the menu under your address, **Send me a link** mails a link to your address; it works once,
 within an hour. Where the instance sends no mail, ask an admin for a link instead: it works once, within 24 hours. Setting the password ends
 all your sessions, also the one in the browser you use; log in again with the new password.
@@ -81,8 +81,8 @@ added, ask an admin.
 
 ## API keys
 
-**Account** at the top opens **My API keys**; the tab **Login and password** beside it holds your
-password and identity providers. A key reads all sources, public and internal, including future
+**API keys** at the top lists your keys; **Account**, in the menu with your email address, holds
+your password and identity providers. A key reads all sources, public and internal, including future
 ones, or a selection of them; public sources need no key.
 
 - The key is shown once, in the dialog after **Create key**, together with the `claude mcp add`

@@ -33,7 +33,7 @@
 	<h2>{email}</h2>
 	<Preferences {theme} />
 	<!-- A link inside the menu is no click beside it: close the menu for the page it opens. -->
-	<a href={resolve('/account')} onclick={() => menu?.hidePopover()}>{m.user_menu_account()}</a>
+	<a href={resolve('/account')} onclick={() => menu?.hidePopover()}>{m.account_title()}</a>
 	<!-- Not enhanced: logging out leads to the login page, a plain form page. -->
 	<form method="post" action="/logout">
 		<button>{m.header_log_out()}</button>

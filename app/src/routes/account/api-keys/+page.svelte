@@ -132,7 +132,7 @@
 	/>
 {/snippet}
 
-<PageHead title={m.api_keys_own()}>
+<PageHead title={m.api_keys()}>
 	<p>
 		{m.apikeys_lead_before()} <code>Authorization: Bearer &lt;key&gt;</code>{m.apikeys_lead_after()}
 		<a href="{resolve('/')}#connect">{m.start_connect_heading()}</a>.

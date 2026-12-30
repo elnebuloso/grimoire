@@ -3,12 +3,15 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Area } from '#lib/areas.js';
 
-	/** The areas a logged-in user may enter, the current one marked. */
-	let { current, mayManage }: { current: Area; mayManage: boolean } = $props();
+	/** The areas the viewer may enter; the bookmark hangs above the current one. */
+	let { current, loggedIn, mayManage }: { current: Area; loggedIn: boolean; mayManage: boolean } =
+		$props();
 
 	const areas = $derived([
 		{ area: 'start', href: resolve('/'), label: m.area_start() },
-		{ area: 'account', href: resolve('/account/api-keys'), label: m.area_account() },
+		...(loggedIn
+			? [{ area: 'keys', href: resolve('/account/api-keys'), label: m.api_keys() }]
+			: []),
 		...(mayManage ? [{ area: 'manage', href: resolve('/manage'), label: m.area_manage() }] : [])
 	]);
 </script>
@@ -23,27 +26,30 @@
 <style>
 	nav {
 		display: flex;
-		gap: 2px;
-		padding: 3px;
-		background: var(--surface);
-		border-radius: var(--r-control);
+		gap: var(--s1);
+		height: 100%;
 	}
 	a {
-		display: inline-flex;
+		position: relative;
+		display: flex;
 		align-items: center;
-		min-height: 32px;
-		padding: 0 var(--s3);
+		padding: 0 14px;
 		color: var(--muted);
-		border-radius: var(--r-mark);
-		font-size: var(--fs-5);
+		font-weight: 500;
 		text-decoration: none;
 	}
-	a:hover {
-		color: var(--ink);
-	}
+	a:hover,
 	a[aria-current] {
 		color: var(--ink);
-		background: var(--selected);
-		font-weight: 500;
+	}
+	a[aria-current]::after {
+		content: '';
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 14px;
+		width: 13px;
+		height: 17px;
+		background: var(--bookmark);
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%);
 	}
 </style>

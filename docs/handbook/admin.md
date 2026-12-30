@@ -45,7 +45,7 @@ For a login that is accepted and then asked for again, or forms failing with
 
 ## Changing the password
 
-**Login and password** in the menu under your address. The new password needs at least 12 characters. All your other
+**Account** in the menu under your address. The new password needs at least 12 characters. All your other
 sessions are logged out; the browser you changed it in stays logged in.
 
 ## Forgot your password?
@@ -75,13 +75,12 @@ sessions are logged out; the browser you changed it in stays logged in.
 Only admins add, change, sync, rename and delete sources; users read them and create their own API
 keys (see [Your account and API keys](users.md)).
 
-`Management > Content > Sources` lists every source and starts **New source**. This list, the
+`Management > Sources` lists every source and starts **New source**. This list, the
 users, all API keys and the queries without results show 25 rows a page, the start page 10; filters,
 sort and page stand in the address, so a filtered list can be bookmarked or sent to someone. A source opens in a
 panel beside the list, on its **Status**; **Pages**, **History** and **Settings** are its other tabs, and **Delete source**
-sits under **Danger zone** on **Settings**. The numbers beside
-the sidebar entries count what needs you: sources with a sync error, dead links, duplicate pairs
-and invitations not yet accepted.
+sits under **Danger zone** on **Settings**. The red number beside
+**Sources** counts the sources with a sync error.
 
 To serve two paths of one repository, add it twice, as two sources, and name each for what it
 holds, such as `Billing API` and `Billing runbooks`. The same repository and path cannot be added a
@@ -172,8 +171,8 @@ as they are is saved without the check, even if it already has a duplicate.
 
 ### Duplicate sources
 
-`Management > Quality > Duplicate sources` lists every pair of sources that hold the same documentation, judged
-by the same rule as saving a source:
+`Management > Overview` lists every pair of sources that hold the same documentation under
+**Needs attention**, judged by the same rule as saving a source:
 
 - **Duplicate**: same repository and path, on any branch, created before the check existed. Keep
   one: delete the other, after moving any API key limited to it. Agents find every page of a
@@ -242,7 +241,7 @@ behind the syncs queued before it. The source shows `syncing…` until it ends, 
 whether it succeeded.
 
 **Paused** on a source stops polling for it, for example while its repository moves or its token
-is replaced; index, schedule and settings stay. `Management > System > Settings > Pause all syncs` does the
+is replaced; index, schedule and settings stay. `Management > Settings > Pause all syncs` does the
 same for every source without changing them: a source paused on its own stays paused when you
 untick it. A sync already running finishes. **Sync now** works in both cases.
 
@@ -252,7 +251,7 @@ It keeps the newest 100 lines.
 
 ## Checking what agents get
 
-- `Management > Quality > Dead links` lists links that lead nowhere, by source; authors fix them in Git.
+- `Management > Dead links` lists links that lead nowhere, by source; authors fix them in Git.
 - On the **Pages** tab of a source, every page links to a preview: the page exactly as `read` returns it, split into
   snippets with ID and estimated tokens. Use it to find sections that came out too large, too small
   or under a misleading title.
@@ -264,7 +263,7 @@ It keeps the newest 100 lines.
 
 ## Queries without results
 
-`Management > Quality > Queries without results` lists questions agents asked with `query` that found nothing,
+`Management > Queries without results` lists questions agents asked with `query` that found nothing,
 or that found hits while some of their words occur in no searched source, once per set of sources
 asked for, with how often and when last. Search matches words, not synonyms: such a question
 means the documentation lacks the topic or names it differently.
@@ -288,17 +287,17 @@ sources.
 
 ## API keys
 
-Your own keys: **Account** at the top, as for every user (see
+Your own keys: **API keys** at the top, as for every user (see
 [API keys](users.md#api-keys)).
 
-`Management > Access > All API keys` lists every key with its owner, sources, expiry, last use and
+`Management > All API keys` lists every key with its owner, sources, expiry, last use and
 requests per day for the last 90 days. The owner's address leads to that account under **Users**;
 **Keys** there lists only that account's keys. **Revoke** stops a key with the next request, whoever owns it; only the owner
 changes its sources or expiry. Revoke keys that leaked or have not been used for a long time.
 
 ## Users
 
-`Management > Access > Users`. The tab **Users** lists the accounts, the tab **Invitations** the
+`Management > Users`. The tab **Users** lists the accounts, the tab **Invitations** the
 invitations not yet accepted. **Make admin**, **Remove admin role**, **Password link** and
 **Delete** sit in the **…** menu at the end of each account's row. **Keys** counts the account's
 API keys and leads to them under **All API keys**.
@@ -335,14 +334,14 @@ once, within 24 hours; a new link voids the earlier ones. The current password s
 the link is used, and using it ends every session of the account. Whoever holds the link can take
 over the account, admins included: pass it on only to its owner. For another admin's account it
 asks for your current password first. Your own account has no such link;
-change your password under **Login and password**. Each link is logged with who created it for whom.
+change your password under **Account**. Each link is logged with who created it for whom.
 
 ### Roles
 
 **Make admin** gives a user everything this page describes, and asks for your current password
 first, so that a browser left logged in cannot create a second admin. `Wrong current password.`
 leaves the dialog open to try again; an account that logs in only through an identity provider
-sets a password under **Login and password** before it can make admins. **Remove admin role** leaves the
+sets a password under **Account** before it can make admins. **Remove admin role** leaves the
 account and its keys as they are and closes the management area to it.
 
 `The last admin keeps the role: make another user an admin first.`: an instance without admin

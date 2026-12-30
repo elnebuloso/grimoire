@@ -48,7 +48,7 @@ rarer they are across all snippets, the higher it ranks.
   comes on top of the budget.
 - A question that finds nothing answers with `No results for …` (the exact texts are under
   [Errors](agents.md#errors)). With an API key, such a question is listed for the admins under
-  `Management > Quality > Queries without results`, and so is one with a
+  `Management > Queries without results`, and so is one with a
   `Not in any searched source:` line, with those words.
 - `Not in any searched source:` closes an answer whose question has words that no snippet of
   the searched sources contains, such as

@@ -322,7 +322,14 @@ export function groupProblems(found: Problem[]): ProblemGroup[] {
 			.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 		return ofKind.length === 0
 			? []
-			: [{ kind, total: ofKind.length, shown: ofKind.slice(0, SHOWN_PER_GROUP) }];
+			: [
+					{
+						kind,
+						total: ofKind.length,
+						// Duplicates have no list of their own to lead to.
+						shown: kind === 'duplicate' ? ofKind : ofKind.slice(0, SHOWN_PER_GROUP)
+					}
+				];
 	});
 }
 
@@ -335,27 +342,13 @@ export interface Dashboard {
 	attention: ProblemGroup[];
 }
 
-const overlapsByRequest = new WeakMap<object, ReturnType<typeof findSourceOverlaps>>();
-
-function findSourceOverlaps(db: DatabaseSync) {
+/** Every pair of sources that hold the same documentation, or some of it. */
+export function sourceOverlaps(db: DatabaseSync) {
 	return findOverlaps(listSources(db));
 }
 
-/**
- * Every pair of sources that hold the same documentation, or some of it. With `request`, an
- * object that lives as long as the request such as its `locals`, the layout and the page of one
- * request compare the sources once.
- */
-export function sourceOverlaps(db: DatabaseSync, request?: object) {
-	const cached = request && overlapsByRequest.get(request);
-	if (cached) return cached;
-	const pairs = findSourceOverlaps(db);
-	if (request) overlapsByRequest.set(request, pairs);
-	return pairs;
-}
-
 /** The overview of every source and key for the admins. */
-export function dashboard(db: DatabaseSync, request?: object): Dashboard {
+export function dashboard(db: DatabaseSync): Dashboard {
 	const sources = sourceStats(db);
 	const sum = (figure: 'pages' | 'snippets' | 'tokens' | 'deadLinks') =>
 		sources.reduce((total, source) => total + source[figure], 0);
@@ -376,38 +369,26 @@ export function dashboard(db: DatabaseSync, request?: object): Dashboard {
 			deadLinks: sum('deadLinks'),
 			apiKeys
 		},
-		attention: groupProblems(problems(health, sourceOverlaps(db, request)))
+		attention: groupProblems(problems(health, sourceOverlaps(db)))
 	};
 }
 
 /** The sources that hold the same documentation as the given one, or some of it. */
 export function overlapsOf(
 	db: DatabaseSync,
-	sourceId: number,
-	request?: object
+	sourceId: number
 ): { overlap: Overlap; other: SourceRef }[] {
-	return sourceOverlaps(db, request).flatMap(({ kind, first, second }) => {
+	return sourceOverlaps(db).flatMap(({ kind, first, second }) => {
 		if (first.id === sourceId) return [{ overlap: kind, other: sourceRef(second) }];
 		if (second.id === sourceId) return [{ overlap: kind, other: sourceRef(first) }];
 		return [];
 	});
 }
 
-/** What the management navigation counts: only what needs an admin to act. */
-export interface ManagementCounts {
-	failedSources: number;
-	deadLinks: number;
-	duplicates: number;
-	invitations: number;
-}
-
-export function managementCounts(db: DatabaseSync, request?: object): ManagementCounts {
-	const count = (sql: string) => (db.prepare(sql).get() as { count: number }).count;
-	return {
-		failedSources: count('SELECT count(*) AS count FROM sources WHERE error IS NOT NULL'),
-		// Cached per index generation: a scan of every link would run on each page of the area.
-		deadLinks: sourceStats(db).reduce((sum, source) => sum + source.deadLinks, 0),
-		duplicates: sourceOverlaps(db, request).length,
-		invitations: count('SELECT count(*) AS count FROM invitations')
-	};
+/** How many sources have a sync error, which the management navigation shows on every page. */
+export function countFailedSources(db: DatabaseSync): number {
+	const { count } = db
+		.prepare('SELECT count(*) AS count FROM sources WHERE error IS NOT NULL')
+		.get() as { count: number };
+	return count;
 }

@@ -12,79 +12,23 @@
 		exact?: boolean;
 		href: string;
 		label: string;
-		/** What needs action, shown above zero; `describe` says what the number counts. */
-		count?: number;
-		describe?: (count: number) => string;
 	}
 
 	// Matched by route, not by href: on the server `resolve` gives relative hrefs, which never equal
 	// the pathname, so the current item would only be marked once the page hydrates.
-	const groups: { label?: string; entries: Entry[] }[] = $derived([
+	const entries: Entry[] = [
+		{ route: '/manage', exact: true, href: resolve('/manage'), label: m.admin_overview() },
+		{ route: '/manage/sources', href: resolve('/manage/sources'), label: m.sources() },
+		{ route: '/manage/dead-links', href: resolve('/manage/dead-links'), label: m.dead_links() },
 		{
-			entries: [
-				{ route: '/manage', exact: true, href: resolve('/manage'), label: m.admin_overview() }
-			]
+			route: '/manage/missed-queries',
+			href: resolve('/manage/missed-queries'),
+			label: m.missed_title()
 		},
-		{
-			label: m.manage_group_content(),
-			entries: [
-				{
-					route: '/manage/sources',
-					href: resolve('/manage/sources'),
-					label: m.sources(),
-					count: data.counts.failedSources,
-					describe: (count) => m.manage_count_failed({ count })
-				}
-			]
-		},
-		{
-			label: m.manage_group_quality(),
-			entries: [
-				{
-					route: '/manage/dead-links',
-					href: resolve('/manage/dead-links'),
-					label: m.dead_links(),
-					count: data.counts.deadLinks,
-					describe: (count) => m.manage_count_dead_links({ count })
-				},
-				{
-					route: '/manage/duplicates',
-					href: resolve('/manage/duplicates'),
-					label: m.duplicates_title(),
-					count: data.counts.duplicates,
-					describe: (count) => m.manage_count_pairs({ count })
-				},
-				{
-					route: '/manage/missed-queries',
-					href: resolve('/manage/missed-queries'),
-					label: m.missed_title()
-				}
-			]
-		},
-		{
-			label: m.manage_group_access(),
-			entries: [
-				{
-					route: '/manage/users',
-					// The count is of invitations, so it leads to them while there are any.
-					href:
-						data.counts.invitations > 0
-							? `${resolve('/manage/users')}?tab=invitations`
-							: resolve('/manage/users'),
-					label: m.users_title(),
-					count: data.counts.invitations,
-					describe: (count) => m.manage_count_invitations({ count })
-				},
-				{ route: '/manage/api-keys', href: resolve('/manage/api-keys'), label: m.api_keys_all() }
-			]
-		},
-		{
-			label: m.manage_group_system(),
-			entries: [
-				{ route: '/manage/settings', href: resolve('/manage/settings'), label: m.settings_title() }
-			]
-		}
-	]);
+		{ route: '/manage/users', href: resolve('/manage/users'), label: m.users_title() },
+		{ route: '/manage/api-keys', href: resolve('/manage/api-keys'), label: m.api_keys_all() },
+		{ route: '/manage/settings', href: resolve('/manage/settings'), label: m.settings_title() }
+	];
 
 	function current(entry: Entry): 'page' | 'true' | undefined {
 		const route = page.route.id ?? '';
@@ -96,23 +40,21 @@
 
 <div class="area">
 	<nav aria-label={m.manage_nav()}>
-		{#each groups as group, index (index)}
-			{#if group.label}<h2>{group.label}</h2>{/if}
-			<ul>
-				{#each group.entries as entry (entry.route)}
-					<li>
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in `groups` -->
-						<a href={entry.href} aria-current={current(entry)}>
-							{entry.label}
-							{#if entry.count && entry.describe}
-								<span class="count" aria-hidden="true">{entry.count}</span>
-								<span class="sr-only">{entry.describe(entry.count)}</span>
-							{/if}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{/each}
+		<ul>
+			{#each entries as entry (entry.route)}
+				<li>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in `entries` -->
+					<a href={entry.href} aria-current={current(entry)}>
+						{entry.label}
+						<!-- The only number: something is broken, seen from every page. -->
+						{#if entry.route === '/manage/sources' && data.failedSources > 0}
+							<span class="count" aria-hidden="true">{data.failedSources}</span>
+							<span class="sr-only">{m.manage_count_failed({ count: data.failedSources })}</span>
+						{/if}
+					</a>
+				</li>
+			{/each}
+		</ul>
 	</nav>
 
 	<div class="content">
@@ -123,7 +65,7 @@
 <style>
 	.area {
 		display: grid;
-		grid-template-columns: 13rem minmax(0, 1fr);
+		grid-template-columns: 14.5rem minmax(0, 1fr);
 		align-items: start;
 		gap: var(--s6);
 	}
@@ -139,55 +81,49 @@
 	nav {
 		position: sticky;
 		top: calc(var(--head) + var(--s4));
-		display: grid;
-		gap: var(--s1);
-	}
-	h2 {
-		margin: var(--s4) 0 0;
-		padding-inline: var(--s3);
-		color: var(--muted);
-		font-size: var(--fs-1);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
 	}
 	ul {
 		display: grid;
-		gap: 2px;
 		list-style: none;
 	}
 	a {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: var(--s2);
-		min-height: 34px;
-		padding: 0 var(--s3);
+		min-height: 39px;
+		padding: 0 var(--s3) 0 38px;
 		color: var(--muted);
-		font-size: var(--fs-5);
+		font-weight: 500;
 		text-decoration: none;
-		border-radius: var(--r-control);
-		transition:
-			color var(--t),
-			background-color var(--t);
+		transition: color var(--t);
 	}
-	a:hover {
-		color: var(--ink);
-	}
+	a:hover,
 	a[aria-current] {
 		color: var(--ink);
-		background: var(--selected);
-		font-weight: 500;
+	}
+	/* The bookmark lies beside the current item, as it does in a list. */
+	a[aria-current]::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: 0;
+		width: 24px;
+		height: 14px;
+		background: var(--bookmark);
+		clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%);
 	}
 	.count {
+		min-width: 20px;
 		margin-inline-start: auto;
-		padding: 0 var(--s2);
-		color: var(--ink);
-		background: var(--surface);
+		padding: 0 6px;
+		color: var(--on-destructive);
+		background: var(--destructive);
 		border-radius: 999px;
-		font-size: var(--fs-1);
+		font-size: var(--fs-3);
 		font-weight: 600;
+		line-height: 20px;
+		text-align: center;
 	}
-	/* Read by screen readers in place of the number, which alone would not say what it counts. */
 	.content {
 		display: grid;
 		gap: var(--s5);

@@ -26,10 +26,7 @@
 			'aria-pressed',
 			'true'
 		);
-		await expect(canvas.getByRole('link', { name: 'Login and password' })).toHaveAttribute(
-			'href',
-			'/account'
-		);
+		await expect(canvas.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
 		const logOut = canvas.getByRole('button', { name: 'Log out' });
 		await expect(logOut.closest('form')).toHaveAttribute('action', '/logout');
 	}}

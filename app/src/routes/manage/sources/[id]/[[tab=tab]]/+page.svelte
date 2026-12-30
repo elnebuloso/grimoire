@@ -12,6 +12,7 @@
 	import { submitWithMessage } from '#lib/forms.js';
 	import { message, say } from '#lib/message.svelte.js';
 	import { NEW_SOURCE_FIELDS, toSourceFields } from '#lib/source-fields.js';
+	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
 	import { sourceState } from '#lib/source-state.js';
 	import HistoryTab from './HistoryTab.svelte';
@@ -48,24 +49,13 @@
 	});
 
 	const tabHref = (tab?: 'pages' | 'history' | 'settings') =>
-		sourceAddress(page.url, data.source!.id, { tab });
+		sourceAddress(page.url, data.source?.id ?? 'new', { tab });
 	const tabs = $derived(
-		data.source
-			? [
-					{ href: tabHref(), label: m.source_status(), current: data.tab === 'status' },
-					{ href: tabHref('pages'), label: m.pages(), current: data.tab === 'pages' },
-					{
-						href: tabHref('history'),
-						label: m.source_tab_history(),
-						current: data.tab === 'history'
-					},
-					{
-						href: tabHref('settings'),
-						label: m.source_settings(),
-						current: data.tab === 'settings'
-					}
-				]
-			: []
+		(['status', 'pages', 'history', 'settings'] as const).map((tab) => ({
+			href: tabHref(tab === 'status' ? undefined : tab),
+			label: SOURCE_TABS[tab](),
+			current: data.tab === tab
+		}))
 	);
 
 	const headState = $derived(

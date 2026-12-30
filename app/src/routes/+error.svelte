@@ -25,6 +25,7 @@
 
 <style>
 	section {
+		max-width: 30rem;
 		gap: var(--s5);
 		padding-block: var(--s6);
 	}

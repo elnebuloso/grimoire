@@ -64,6 +64,8 @@
 	--attention-ink: light-dark(#443003, #f4e4bc);
 	--destructive: light-dark(#a51d2b, #ff5c6c);
 	--on-destructive: light-dark(#fbf3f4, #1a0606);
+	--logo-book: light-dark(#1f2c4d, #e3e8f2);
+	--logo-ribbon: light-dark(#f5785a, #f5785a);
 
 	--hover: light-dark(rgb(23 32 58 / 0.06), rgb(255 255 255 / 0.07));
 	--shade: light-dark(rgb(23 32 58 / 0.15), rgb(0 0 0 / 0.4));

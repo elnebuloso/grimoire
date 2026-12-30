@@ -37,7 +37,7 @@ function sourceFor(params: { id: string }): SourceSettings | undefined {
 	return source;
 }
 
-export const load: PageServerLoad = ({ params, url, locals }) => {
+export const load: PageServerLoad = ({ params, url }) => {
 	const source = sourceFor(params);
 	// A new source has its settings only.
 	if (!source && params.tab) error(404);
@@ -59,7 +59,7 @@ export const load: PageServerLoad = ({ params, url, locals }) => {
 				history: tab === 'history',
 				deadLinks: tab === 'status'
 			}),
-		overlaps: source && tab === 'status' ? overlapsOf(database(), source.id, locals) : [],
+		overlaps: source && tab === 'status' ? overlapsOf(database(), source.id) : [],
 		syncPending: source !== undefined && syncPending(source.id),
 		preview:
 			source && previewFile

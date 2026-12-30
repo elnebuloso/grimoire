@@ -7,6 +7,7 @@
 	import SourceLabel from '#lib/components/SourceLabel.svelte';
 	import SourceTable from '#lib/components/SourceTable.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { sourceAddress } from '#lib/source-address.js';
 	import type { LayoutProps } from './$types';
 
@@ -17,9 +18,12 @@
 	const open = $derived(page.params.id);
 	// Set here for the open source too: the title goes back with it when the panel closes.
 	const documentTitle = $derived.by(() => {
-		if (page.data.preview) return m.source_preview_title({ file: page.data.preview.file });
-		if (page.data.source) return m.source_title({ name: page.data.source.name });
-		return open ? m.source_new() : m.sources();
+		const { source, preview, tab } = page.data;
+		if (!source) return open ? m.source_new() : m.sources();
+		const shown = preview
+			? m.source_preview_title({ file: preview.file })
+			: SOURCE_TABS[tab as keyof typeof SOURCE_TABS]();
+		return `${shown} · ${source.name}`;
 	});
 
 	// Closed, the panel gives the focus back to what opened it.

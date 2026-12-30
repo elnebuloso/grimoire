@@ -11,7 +11,7 @@ import {
 	dashboard,
 	deadLinks,
 	groupProblems,
-	managementCounts,
+	countFailedSources,
 	overlapsOf,
 	previewPage,
 	sourceHealth,
@@ -253,25 +253,14 @@ describe('dashboard', () => {
 		insertLink(deploy, null, 'fine/index', false);
 	});
 
-	it('counts failed sources, dead links, duplicate pairs and waiting invitations', () => {
-		expect(managementCounts(db)).toEqual({
-			failedSources: 2,
-			deadLinks: 1,
-			duplicates: 0,
-			invitations: 0
-		});
-		db.exec(`
-			INSERT INTO sources (id, slug, name, git_url, branch, path)
-			VALUES (8, 'auth-copy', 'Auth copy', 'https://git.example.com/auth.git', 'main', 'docs/');
-			INSERT INTO users (id, email) VALUES (1, 'admin@example.com');
-			INSERT INTO invitations (email, token_hash, invited_by, sent_at, expires_at)
-			VALUES ('new@example.com', 'hash', 1, '2026-11-01T00:00:00Z', '2026-11-08T00:00:00Z');
-		`);
-		expect(managementCounts(db)).toMatchObject({ duplicates: 1, invitations: 1 });
+	it('counts the sources with a sync error', () => {
+		expect(countFailedSources(db)).toBe(2);
+		db.exec('UPDATE sources SET error = NULL');
+		expect(countFailedSources(db)).toBe(0);
 	});
 
 	it('counts the dead links of the new index after a sync', () => {
-		expect(managementCounts(db).deadLinks).toBe(1);
+		expect(dashboard(db).totals.deadLinks).toBe(1);
 
 		const deploy = Number(
 			db
@@ -285,7 +274,7 @@ describe('dashboard', () => {
 		insertLink(deploy, null, 'fine/moved', true);
 		db.exec('UPDATE sources SET index_generation = 1 WHERE id = 5');
 
-		expect(managementCounts(db).deadLinks).toBe(2);
+		expect(dashboard(db).totals.deadLinks).toBe(2);
 	});
 
 	it('adds up the figures of all sources and counts the API keys', () => {

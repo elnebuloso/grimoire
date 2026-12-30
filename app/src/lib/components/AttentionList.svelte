@@ -20,9 +20,9 @@
 	};
 
 	const sources = resolve('/manage/sources');
-	const ALL: Record<Problem['kind'], string> = {
+	// Duplicates are always shown in full.
+	const ALL: Record<Exclude<Problem['kind'], 'duplicate'>, string> = {
 		error: `${sources}${sourceFilterQuery('status', 'error')}`,
-		duplicate: resolve('/manage/duplicates'),
 		warnings: `${sources}${sourceFilterQuery('warnings', 'yes')}`,
 		deadLinks: resolve('/manage/dead-links'),
 		paused: `${sources}${sourceFilterQuery('status', 'paused')}`,
@@ -90,7 +90,7 @@
 					</li>
 				{/each}
 			</ul>
-			{#if group.total > group.shown.length}
+			{#if group.kind !== 'duplicate' && group.total > group.shown.length}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
 				<a class="all" href={ALL[group.kind]} aria-describedby="attention-{group.kind}"
 					>{m.attention_show_all({ count: group.total })}</a

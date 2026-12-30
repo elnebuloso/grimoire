@@ -134,7 +134,7 @@ test('sets up the admin account with the token from the server log', async ({ pa
 	await create.getByRole('button', { name: 'Create admin account' }).click();
 
 	await expect(page).toHaveURL('/manage');
-	await expect(page.getByRole('heading', { name: 'Manage grimoire' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
 	// Nothing to sync yet: the first step, not "every source is synced".
 	const attention = page.getByRole('region', { name: 'Needs attention' });
 	await expect(attention).toContainText('No sources yet.');
@@ -178,9 +178,9 @@ test('offers the login action while logged out, and the account and management o
 	await expect(page.getByRole('button', { name: EMAIL })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Log in' })).toHaveCount(0);
 	await page.getByRole('button', { name: EMAIL }).click();
-	await page.getByRole('link', { name: 'Login and password' }).click();
+	await page.getByRole('link', { name: 'Account' }).click();
 	await expect(page).toHaveURL('/account');
-	await area(page, 'Account').click();
+	await area(page, 'API keys').click();
 	await expect(page).toHaveURL('/account/api-keys');
 	await area(page, 'Management').click();
 	await expect(page).toHaveURL('/manage');
@@ -583,7 +583,14 @@ test('leads through the management area with one navigation that marks the curre
 		'aria-current',
 		'true'
 	);
-	await expect(navigation.getByRole('link', { name: 'My API keys' })).toHaveCount(0);
+	// Given up as a page; an address that never was one keeps both menus too.
+	await page.goto('/manage/duplicates');
+	await expect(page).toHaveURL('/manage');
+	const missing = await page.goto('/manage/no/such/page');
+	expect(missing?.status()).toBe(404);
+	await expect(page.getByRole('heading', { name: 'This page does not exist.' })).toBeVisible();
+	await expect(navigation).toBeVisible();
+	await expect(area(page, 'Management')).toHaveAttribute('aria-current', 'true');
 
 	// The server already marks it, so the link is right before the page hydrates.
 	const html = await (await page.request.get('/manage/settings')).text();
@@ -605,6 +612,10 @@ test('names pages in the browser tab from the first response and keeps them out 
 	await expectTitle(page, '/', 'grimoire');
 	await expectTitle(page, '/login', 'Log in to grimoire');
 	await expectTitle(page, '/no/such/page', 'Page not found – grimoire');
+	for (const icon of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) {
+		await expect(page.locator(`link[href$="/${icon}"]`)).toHaveCount(1);
+		expect((await page.request.get(`/${icon}`)).status()).toBe(200);
+	}
 
 	await asAdmin(page);
 	await expectTitle(page, '/manage/settings', 'Settings – grimoire');
@@ -612,7 +623,7 @@ test('names pages in the browser tab from the first response and keeps them out 
 	await page.goto('/manage');
 	await openSources(page);
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
-	await expect(page).toHaveTitle('Source Auth Service – grimoire');
+	await expect(page).toHaveTitle('Status · Auth Service – grimoire');
 });
 
 test('shows the error page in the layout to a user without the role and on a finished setup', async ({
@@ -649,7 +660,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	request
 }) => {
 	await asAdmin(page);
-	await area(page, 'Account').click();
+	await area(page, 'API keys').click();
 	await expect(page).toHaveURL('/account/api-keys');
 	await page.getByRole('button', { name: 'New key' }).click();
 	const dialog = page.getByRole('dialog');
@@ -710,10 +721,6 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await asAdmin(page);
 	await invite(page, writer);
 	await expect(message(page)).toContainText(`Invitation sent to ${writer}.`);
-	// The count beside Users is of invitations, and leads to them.
-	await expect(
-		page.getByRole('navigation', { name: 'Management' }).getByRole('link', { name: /^Users/ })
-	).toHaveAttribute('href', /\/manage\/users\?tab=invitations$/);
 	await page.getByRole('link', { name: 'Invitations (1)' }).click();
 	await expect(page.getByRole('row', { name: new RegExp(writer) })).toContainText('Send again');
 
@@ -734,7 +741,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	expect((await page.goto('/manage/sources/new'))?.status()).toBe(403);
 
 	await page.goto('/');
-	await area(page, 'Account').click();
+	await area(page, 'API keys').click();
 	await expect(page).toHaveURL('/account/api-keys');
 	await page.getByRole('button', { name: 'New key' }).click();
 	await page.getByRole('dialog').getByRole('textbox', { name: 'Name' }).fill('writer-laptop');
@@ -881,7 +888,7 @@ test('changes the password and logs in with the new one', async ({ page }) => {
 	const newPassword = 'staple battery horse';
 	await asAdmin(page);
 	await page.getByRole('button', { name: EMAIL }).click();
-	await page.getByRole('link', { name: 'Login and password' }).click();
+	await page.getByRole('link', { name: 'Account' }).click();
 	await expect(page.getByLabel('Email address')).toHaveValue(EMAIL);
 	await expect(page.getByLabel('Email address')).toHaveAttribute('autocomplete', 'username');
 

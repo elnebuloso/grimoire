@@ -4,23 +4,22 @@
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import AreaSwitch from './AreaSwitch.svelte';
 	import AuthLayout from './AuthLayout.svelte';
+	import Logo from './Logo.svelte';
 	import Preferences from './Preferences.svelte';
 	import UserMenu from './UserMenu.svelte';
-	import favicon from '#lib/assets/favicon.svg';
 	import { releaseNotesUrl } from '#lib/release.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Area } from '#lib/areas.js';
 	import type { Theme } from '#lib/theme.js';
 
 	/**
-	 * The frame of every page: brand, area switch and user menu above, version and links below.
+	 * The frame of every page: brand, areas, help and user menu above, version and links below.
 	 * A page of getting in (`auth`) sits in an `AuthLayout` instead of below the header.
 	 */
 	let {
 		user,
 		area,
 		auth,
-		narrow = false,
 		theme,
 		instanceTitle,
 		version,
@@ -30,13 +29,13 @@
 		area: Area;
 		/** A page of getting in: one card, or a wide page with cards of its own. */
 		auth?: 'card' | 'wide';
-		/** A page with a single form sits in a narrow column. */
-		narrow?: boolean;
 		theme: Theme | 'system';
 		instanceTitle: string;
 		version: string;
 		children: Snippet;
 	} = $props();
+
+	const HANDBOOK = 'https://elnebuloso.github.io/grimoire/';
 
 	const releaseNotes = $derived(releaseNotesUrl(version));
 	const loggedIn = $derived(user !== null && !auth);
@@ -51,20 +50,23 @@
 {:else}
 	<header>
 		<a class="brand" href={resolve('/')}>
-			<img src={favicon} alt="" width="32" height="32" />
+			<Logo size={34} />
 			<span>{instanceTitle}</span>
 		</a>
+		<AreaSwitch current={area} {loggedIn} mayManage={user?.mayManage ?? false} />
+		<a class="help" href={HANDBOOK}>{m.header_help()}</a>
 		{#if loggedIn && user}
-			<AreaSwitch current={area} mayManage={user.mayManage} />
 			<UserMenu email={user.name} {theme} />
 		{:else}
 			<!-- A full request: the login page loads no data, so a client-side navigation would never
 			reach the server hook that sends a first visit on to the setup. -->
-			<a class="login" href={resolve('/login')} data-sveltekit-reload>{m.header_log_in()}</a>
+			<a class="button primary" href={resolve('/login')} data-sveltekit-reload
+				>{m.header_log_in()}</a
+			>
 		{/if}
 	</header>
 
-	<main id="main" class:narrow tabindex="-1">
+	<main id="main" tabindex="-1">
 		{@render children()}
 	</main>
 {/if}
@@ -91,14 +93,12 @@
 				/>
 			</svg>
 		</a>
-		<a
-			class="icon"
-			href="https://elnebuloso.github.io/grimoire/"
-			aria-label={m.footer_docs()}
-			title={m.footer_docs()}
-		>
-			<BookOpen size={20} aria-hidden="true" />
-		</a>
+		<!-- Elsewhere it is "Help" in the top menu. -->
+		{#if auth}
+			<a class="icon" href={HANDBOOK} aria-label={m.footer_docs()} title={m.footer_docs()}>
+				<BookOpen size={20} aria-hidden="true" />
+			</a>
+		{/if}
 	</div>
 </footer>
 
@@ -141,12 +141,16 @@
 		gap: var(--s3);
 		margin-inline-end: auto;
 		color: var(--ink);
+		font-size: var(--fs-7);
 		font-weight: 600;
 		letter-spacing: -0.01em;
 		text-decoration: none;
 	}
-	.login {
-		font-size: var(--fs-5);
+	.help {
+		color: var(--muted);
+	}
+	.help:hover {
+		color: var(--ink);
 	}
 
 	main {
@@ -156,14 +160,6 @@
 	}
 	main > :global(*) {
 		min-width: 0;
-	}
-	main.narrow {
-		justify-items: start;
-		padding-block-start: var(--s7);
-	}
-	main.narrow > :global(*) {
-		width: 100%;
-		max-width: 30rem;
 	}
 	main.auth {
 		padding-block: var(--s7);

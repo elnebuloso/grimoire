@@ -1,12 +1,15 @@
 ---
 id: TASK-428
 title: 'UI: top menu, side menu and new logo'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:47:08Z'
-updated_date: '2026-12-30T22:26:56Z'
+updated_date: '2026-12-30T22:44:19Z'
 field_updated_at:
-  content: '2026-12-30T22:26:56.991Z'
+  status: '2026-12-30T22:44:19.886Z'
+  assignee: '2026-12-30T22:27:22.007Z'
+  content: '2026-12-30T22:44:19.886Z'
 labels:
   - admin
 milestone: Night blue UI
@@ -18,6 +21,13 @@ ordinal: 490000
 workflow_history:
   - at: '2026-12-30T20:47:10Z'
     status: To Do
+  - at: '2026-12-30T22:27:22Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T22:44:19Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5]}
 ---
 
 ## Description
@@ -45,11 +55,11 @@ The clickable draft `docs/ux/entwurf/index.html` shows it (ignored by git, on th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Menus, names and numbers are as described for visitor, user and admin
-- [ ] #2 An error inside Management shows both menus
-- [ ] #3 The new logo and tab icon appear in both schemes
-- [ ] #4 /manage/duplicates leads to the overview
-- [ ] #5 The favicon of the app is the new one, as SVG and ICO, on every page including login and setup
+- [x] #1 Menus, names and numbers are as described for visitor, user and admin
+- [x] #2 An error inside Management shows both menus
+- [x] #3 The new logo and tab icon appear in both schemes
+- [x] #4 /manage/duplicates leads to the overview
+- [x] #5 The favicon of the app is the new one, as SVG and ICO, on every page including login and setup
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -58,4 +68,12 @@ The clickable draft `docs/ux/entwurf/index.html` shows it (ignored by git, on th
 Message.svelte sticks to the top of the window below the title: once the top menu stays in view, its top has to clear the menu.
 
 Done with TASK-427 already: the top menu is 64 px high and stays in view, Message and the side menu stick below it.
+
+Unknown addresses below /manage are matched by manage/[...rest], so their error keeps both menus too. An error of the access check (a user without the role) renders without the side menu, which they may not use. /manage/duplicates answers 308 to the overview, which lists duplicates in full; TASK-436 ranks them. The handbook icon of the footer stays on the login pages only, which have no top menu. The web manifest and the larger icons of docs/brand/logo/web are not used.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Top menu Start, API keys, Management, Help and the menu with the email address; side menu as a plain list with one red number for sync errors; the bookmark marks the current place in both. New logo as Logo.svelte in the colours of the scheme shown, new tab icons in app/static linked from app.html. Browser titles name tab and source, headings use the words of the menu. Verified: make lint, all 1430 specs and stories, 29 e2e tests, and by hand as visitor, user and admin in light and dark.
+<!-- SECTION:FINAL_SUMMARY:END -->

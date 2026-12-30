@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
-	import favicon from '#lib/assets/favicon.svg';
+	import Logo from './Logo.svelte';
 
 	/**
 	 * The page type of getting in: the brand above one card in a narrow column. `wide` leaves the
@@ -16,7 +16,7 @@
 
 <div class="auth" class:wide>
 	<a class="brand" href={resolve('/')}>
-		<img src={favicon} alt="" width="40" height="40" />
+		<Logo size={40} />
 		<span>{instanceTitle}</span>
 	</a>
 	{#if wide}

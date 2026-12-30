@@ -27,6 +27,8 @@ colors:
     attention-ink: "#F4E4BC"
     destructive: "#FF5C6C"
     on-destructive: "#1A0606"
+    logo-book: "#E3E8F2"
+    logo-ribbon: "#F5785A"
   light:
     page: "#DCE1EA"
     surface: "#E8ECF2"
@@ -50,6 +52,8 @@ colors:
     attention-ink: "#443003"
     destructive: "#A51D2B"
     on-destructive: "#FBF3F4"
+    logo-book: "#1F2C4D"
+    logo-ribbon: "#F5785A"
 typography:
   question:
     fontFamily: IBM Plex Sans
@@ -301,6 +305,8 @@ Every colour has a role and a value in each scheme, under the same name.
 - **Error:** always with "!" and a word, so nobody has to tell its red from the coral.
 - **Attention:** something waits for a person but is not broken, such as a paused source.
 - **Destructive:** the button that deletes, and the number of errors in the side menu.
+- **Logo book and logo ribbon:** the symbol only. Its ribbon keeps one coral in both schemes, as the
+  guidelines ask.
 
 On a well, the plain name colours the mark or heading (`error`) and the `-ink` name the running text
 (`error-ink`). Text keeps at least 4.5:1 against its ground, bookmarks and edges 3:1.

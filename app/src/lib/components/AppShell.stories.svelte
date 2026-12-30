@@ -15,7 +15,8 @@
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('link', { name: 'Acme Docs' })).toHaveAttribute('href', '/');
 		await expect(canvas.getByRole('link', { name: 'Log in' })).toBeVisible();
-		await expect(canvas.queryByRole('navigation', { name: 'Areas' })).toBeNull();
+		await expect(canvas.getByRole('navigation', { name: 'Areas' })).toHaveTextContent(/^Start$/);
+		await expect(canvas.getByRole('link', { name: 'Help' })).toBeVisible();
 		await expect(canvas.getByRole('form', { name: 'Language' })).toBeVisible();
 		await expect(canvas.getByRole('form', { name: 'Theme' })).toBeVisible();
 		await expect(canvas.getByRole('main')).toHaveTextContent('The page');
@@ -30,7 +31,7 @@
 	name="User without a role"
 	play={async ({ canvas }) => {
 		const areas = canvas.getByRole('navigation', { name: 'Areas' });
-		await expect(areas).toHaveTextContent('StartAccount');
+		await expect(areas).toHaveTextContent('StartAPI keys');
 		await expect(canvas.queryByRole('link', { name: 'Management' })).toBeNull();
 		await expect(canvas.getByRole('button', { name: 'lin@example.com' })).toBeVisible();
 		await expect(canvas.queryByRole('link', { name: 'Log in' })).toBeNull();
@@ -39,7 +40,7 @@
 	}}
 >
 	{#snippet template()}
-		<AppShell {...frame} {user} area="account"><p>The page</p></AppShell>
+		<AppShell {...frame} {user} area="keys"><p>The page</p></AppShell>
 	{/snippet}
 </Story>
 

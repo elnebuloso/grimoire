@@ -3,7 +3,7 @@
 !!! info "Prerequisites"
     - Reader: agent developer.
     - Required access: the address of the instance, such as `https://grimoire.example.com`, and
-      for sources that are not public an API key, created under **My API keys** (see
+      for sources that are not public an API key, created under **API keys** (see
       [API keys](users.md#api-keys)).
 
     New to grimoire? Read [Concepts](index.md) first.
@@ -49,7 +49,7 @@ claude mcp add --transport http --scope user grimoire https://grimoire.example.c
 it to the current project only.
 
 The start page `/` of the instance shows this command with its address and server name filled in;
-creating a key under **My API keys** shows it with the key filled in as well. On the start page,
+creating a key under **API keys** shows it with the key filled in as well. On the start page,
 **Try a query** answers what an agent gets: without logging in from the public sources,
 logged in from what an API key of yours reads.
 

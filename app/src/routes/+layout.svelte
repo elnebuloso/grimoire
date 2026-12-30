@@ -4,7 +4,6 @@
 	import { page } from '$app/state';
 	import AppShell from '#lib/components/AppShell.svelte';
 	import { clearMessage } from '#lib/message.svelte.js';
-	import favicon from '#lib/assets/favicon.svg';
 	import { areaOf } from '#lib/areas.js';
 	import type { LayoutProps } from './$types';
 
@@ -29,19 +28,12 @@
 		return undefined;
 	}
 	const auth = $derived(authKind(page.route.id));
-	// The error page sits in a narrow column.
-	const narrow = $derived(page.error !== null);
 </script>
-
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
 
 <AppShell
 	user={data.user ?? null}
 	area={areaOf(page.url.pathname)}
 	{auth}
-	{narrow}
 	theme={data.theme}
 	instanceTitle={data.instanceTitle}
 	version={data.version}

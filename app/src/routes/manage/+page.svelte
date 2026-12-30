@@ -12,7 +12,7 @@
 	const count = (value: number) => value.toLocaleString(getLocale());
 </script>
 
-<PageHead title={m.admin_title({ name: data.instanceTitle })} namesInstance />
+<PageHead title={m.admin_overview()} />
 
 {#if data.syncsPaused}
 	<p class="notice warn" role="status">
@@ -46,7 +46,7 @@
 		{/if}
 	</section>
 	<section class="sheet" aria-labelledby="overview">
-		<h2 id="overview">{m.admin_overview()}</h2>
+		<h2 id="overview">{m.admin_totals()}</h2>
 		<DescriptionList
 			numbers
 			items={[
