@@ -4,6 +4,9 @@ title: 'Finish the redesign: handbook, logo everywhere, rules, remove docs/ux'
 status: To Do
 assignee: []
 created_date: '2026-12-30T20:47:35Z'
+updated_date: '2026-12-30T20:49:44Z'
+field_updated_at:
+  content: '2026-12-30T20:49:44.457Z'
 labels: []
 milestone: Night blue UI
 dependencies:
@@ -35,7 +38,8 @@ The handbook names menus and buttons that are gone, README and handbook show the
 
 ### What to build
 - `docs/handbook/`: every named menu item, button and page, first `admin.md`, `users.md`, `agents.md`.
-- The new logo in `README.md`, `logo.png`, `logo.svg`, `docs/handbook/assets/` and `zensical.toml`, taken from `docs/brand/logo/`.
+- The logo files in the root of the repository, `logo.svg` and `logo.png`, replaced by the final new ones from `docs/brand/logo/`, so that `README.md` shows the new logo on GitHub with the release. GitHub has a light and a dark scheme: use `<picture>` with both versions, or a version that works on both, such as the app icon.
+- The handbook site: `docs/handbook/assets/logo.png` is logo and favicon there (`logo` and `favicon` in `zensical.toml`).
 - `.claude/rules/ui-components.md`: panel, square corners, bookmark, where what belongs (edit in the panel, confirm in a dialog), pointing to `docs/DESIGN.md` for the look instead of repeating it.
 - Compare `docs/DESIGN.md` with what was built.
 - Delete `docs/ux/` and its line in `.gitignore`, `docs/HANDOFF.md` without the pointers to it.
@@ -50,4 +54,6 @@ Ask the owner before deleting `docs/ux/`: it is not in Git, so it is gone for go
 - [ ] #2 The old logo is nowhere in the repository except the history
 - [ ] #3 Every entry of the review checklist is done, a task, or dropped with a reason
 - [ ] #4 docs/DESIGN.md matches the app, and docs/ux/ is deleted after the owner agreed
+- [ ] #5 logo.svg and logo.png in the root are the new logo, and README.md shows it well in the light and the dark scheme of GitHub
+- [ ] #6 The handbook site has the new logo and favicon
 <!-- AC:END -->

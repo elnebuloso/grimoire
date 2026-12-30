@@ -4,6 +4,9 @@ title: 'UI: top menu, side menu and new logo'
 status: To Do
 assignee: []
 created_date: '2026-12-30T20:47:08Z'
+updated_date: '2026-12-30T20:49:43Z'
+field_updated_at:
+  content: '2026-12-30T20:49:43.769Z'
 labels:
   - admin
 milestone: Night blue UI
@@ -33,7 +36,7 @@ workflow_history:
 - A number only when something is broken (sync errors), in red. None for dead links, duplicates and invitations.
 - `/manage/duplicates` redirects to the overview.
 - An error page inside Management keeps both menus (`manage/+error.svelte`).
-- Logo and tab icon from `docs/brand/logo/`: the symbol for the scheme shown, `web/favicon.svg` as tab icon.
+- Logo and tab icon from `docs/brand/logo/`: the symbol for the scheme shown, `web/favicon.svg` as tab icon with `favicon.ico` for browsers that take no SVG, and `apple-touch-icon.png`. The old `app/src/lib/assets/favicon.svg` is also the logo in `AppShell` and `AuthLayout`: replace both uses.
 - Browser titles name tab and source ("Pages · Platform docs"); heading, menu and browser title use the same word.
 
 ### Notes for the implementer
@@ -46,4 +49,5 @@ The clickable draft `docs/ux/entwurf/index.html` shows it (ignored by git, on th
 - [ ] #2 An error inside Management shows both menus
 - [ ] #3 The new logo and tab icon appear in both schemes
 - [ ] #4 /manage/duplicates leads to the overview
+- [ ] #5 The favicon of the app is the new one, as SVG and ICO, on every page including login and setup
 <!-- AC:END -->
