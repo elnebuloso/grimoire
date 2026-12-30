@@ -7,7 +7,7 @@ Measured in the agent's shell (4 cores):
 | Run | Time |
 |---|---|
 | `make lint` (prettier and eslint, then svelte-check) | 61 s |
-| `make test`: specs, browser specs and every story in light and dark | 200 s |
+| `make test`: specs, browser specs and every story in light and dark | 140 s |
 | `make test TEST=--project=server` | 70 s |
 | `make test TEST=--project=browser` (`*.svelte.spec.ts`) | 17 s |
 | `make test TEST=--project=storybook` | 80 s: every story twice, in a light and a dark browser |
@@ -16,20 +16,19 @@ Measured in the agent's shell (4 cores):
 | `make test TEST=<one *.stories.svelte>` | 50 s, both schemes and the browser start included |
 | `make test TEST=--changed` | what the changed files reach: nothing changed 15 s |
 | `make build` | 24 s |
-| `make e2e`, production build plus all browser tests | 90 s, of which `manage.e2e.ts` takes most |
+| `make e2e`, production build plus all browser tests | 126 s, of which `manage.e2e.ts` takes most |
 | `make e2e E2E=<one *.e2e.ts>` | 26 s for `theme` or `language`, 85 s for `manage`, the build included |
 | `make format` | 10 s; fixes what the prettier part of `make lint` would report |
 | `make benchmark` | about 11 minutes (three indexing runs per documentation, eight documentations), of which Kubernetes takes most; up to 880 MB of memory |
 
-Measured on 2026-11-06; `make test`, the server project and `sync.spec.ts` again on 2026-11-07.
+Measured on 2026-11-06; `make test`, the server project and `sync.spec.ts` again on 2026-11-07; `make test` (with
+`make lint` beside it) and `make e2e` on 2026-12-30.
 Every spec, story and e2e file also passes on its own.
 
 - `make test` prints a "JavaScript heap out of memory" crash even when everything passes:
   `sync.spec.ts` runs an indexing child out of memory on purpose. Only the summary at the end
   counts.
-- `make test` runs under `prlimit --core=1`, so that child leaves no core dump: a crash handler set
-  as core pattern (WSL's, apport) took about 8 s per dump. Running vitest without the target brings
-  those seconds back.
+- Run vitest through `make test`: it keeps that crash from writing a core dump, about 8 s each.
 - svelte-check run alone may see stale messages: the Paraglide output under
   `app/src/lib/paraglide` is generated, and `make lint` compiles it first.
 
@@ -82,4 +81,6 @@ once into `app/.benchmark/` and takes minutes.
   one, so the commit shows which IDs moved.
 - New vendored copies mean a new fixture commit in `documentations.ts` and a new baseline, in one
   commit.
+- Timing is noisy. Rerun one documentation with
+  `cd app && BENCHMARK=1 TZ=UTC LANG=C npx vitest --run --project=benchmark -t "^fastapi "`.
 - The principle, the meaning of each number and the workflow are in `app/benchmark/README.md`.

@@ -73,8 +73,7 @@ curl notes below apply otherwise.
 - A dev server started before an update can run old server code against a newer indexing
   worker, which is read from disk at every sync: after a pull that touches `sync/`, restart
   `make dev` or the agent environment (`make agent-stop && make agent-start`).
-- Close the Playwright MCP browser (`browser_close`) once a check by hand is done: it stays open
-  in WSL otherwise, and a hung page blocks every later call until it is closed.
+- A hung page in the Playwright MCP browser blocks every later call until `browser_close`.
 - Never click a destructive action with the Playwright MCP browser outside the agent environment.
 - Sources added to the agent database by hand with made-up Git URLs are synced by its scheduler
   within seconds and end with a sync error; reset afterwards. `make agent-many-sources` adds 500

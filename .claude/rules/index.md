@@ -79,6 +79,7 @@ before working in its area.
 | `.claude/memory/trying-by-hand.md` | the agent environment, its fixture data, curl, the Playwright MCP browser, `docker exec` |
 | `.claude/memory/ui.md` | messages, components or stories |
 | `.claude/memory/database.md` | a schema change, `/setup`, export or import |
+| `.claude/memory/sync-and-search.md` | the sync, the indexing process or the search index |
 | `.claude/memory/releases-and-handbook.md` | a release or a page in `docs/handbook/` |
 | `.claude/memory/release-notes.md` | writing the summary of a published release |
 

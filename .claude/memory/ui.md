@@ -13,6 +13,8 @@
   „Password link for {email}“.
 - `getByLabel('Name')` also matches the `SourcePicker` search; use
   `getByRole('textbox', { name: 'Name' })`.
+- **`ConfirmDialog` with `password`** renders the field only while the dialog is open: a hidden
+  required field of the form would fail the validity check that opens the dialog.
 - **A new language is data, not code:** `app/messages/<locale>.json` with every key, and the locale
   in `locales` of `app/project.inlang/settings.json`. The switch in the header lists it on its own.
 

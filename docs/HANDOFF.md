@@ -34,22 +34,8 @@
 
 - **New skill `.claude/skills/ponytail-audit-to-backlog-tasks/`**: kept generic on purpose (no
   grimoire specifics); the owner moves it to `~/.claude/skills/` later. Not yet run for real.
-- **`ConfirmDialog` with `password`** renders the field only while the dialog is open: a hidden
-  required field of the form would fail the validity check that opens the dialog.
-- **`deleteStaleIndex` on the unchanged path of a sync** is safe only because the queue chains
-  the runs of one source and `syncSource` has no caller outside the queue. Keep it that way.
-- **Search lookups run on rowid ranges per source**, cached per `index_generation`; every write of
-  pages/snippets must go through `replaceSourceIndex`.
-- **`--changed` misses `sync.spec.ts`** for changes in `index-source.ts` / `index-pages.ts` (the
-  child loads them outside Vite): run it by name.
-- **A new field on `IndexJob`** also goes into `scripts/image-smoke.sh`; `make image && make
-  image-smoke` before the push.
 - **`backlog cleanup` is interactive** and cannot be driven from the agent's shell; the owner runs
   it.
-- **`make test TEST="<file> -t '<two words>'"` breaks** on the space; filter by one word.
-- **Benchmark** takes ~12 min, timing is noisy; rerun one documentation with
-  `cd app && BENCHMARK=1 TZ=UTC LANG=C npx vitest --run --project=benchmark -t "^fastapi "`.
-- **Playwright MCP screenshots** only below the repository (`.playwright-mcp/`).
 - **Not bugs, decided on purpose:** visitors see internal source names and stats on the start page
   (ADR 0012); "Did not fit" / "Not in any searched source" / "Found in other sources" come on top
   of the token budget; OIDC-only accounts need a password before linking, exporting or making
