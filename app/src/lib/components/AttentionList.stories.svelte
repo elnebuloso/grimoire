@@ -121,6 +121,27 @@
 />
 
 <Story
+	name="One source overlapping two others"
+	args={{
+		groups: [
+			{
+				kind: 'duplicate',
+				total: 2,
+				shown: [
+					overlap,
+					{ ...overlap, other: { sourceId: 6, source: 'billing-web', name: 'Billing Web' } }
+				]
+			}
+		]
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+		await expect(canvas.getByRole('link', { name: /Billing API/ })).toBeVisible();
+		await expect(canvas.getByRole('link', { name: /Billing Web/ })).toBeVisible();
+	}}
+/>
+
+<Story
 	name="Empty"
 	args={{ groups: [] }}
 	play={async ({ canvas }) => {
