@@ -17,7 +17,7 @@ loaded on demand: read the file before working in its area.
 ## Git and Backlog
 
 - Update with `git fetch origin && git rebase origin/main`, in place of the `git pull --rebase` of
-  the charter's `base.md`. VS Code fetches in the background; a fetch at the same moment writes
+  the charter's `commits.md`. VS Code fetches in the background; a fetch at the same moment writes
   `main` twice into `.git/FETCH_HEAD`, and `git pull --rebase` stops with "Cannot rebase onto
   multiple branches", also with `origin main` named.
 - `backlog task list --plain | head` crashes (Bun, "Error is not a constructor"); use `--limit`
