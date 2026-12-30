@@ -108,6 +108,7 @@
 			name="scope"
 			value="all"
 			checked={access.allSources}
+			onchange={() => (access.allSources = true)}
 			label={m.apikeys_scope_all()}
 		/>
 		<ChoiceField
@@ -115,10 +116,12 @@
 			name="scope"
 			value="selected"
 			checked={!access.allSources}
+			onchange={() => (access.allSources = false)}
 			label={m.apikeys_scope_selected()}
 			{...markRefusal(refusal, 'scope', errorId)}
 		/>
-		<div class="sources">
+		<!-- Hidden, not removed: a choice made before survives switching back and forth. -->
+		<div class="sources" hidden={access.allSources}>
 			<SourcePicker
 				sources={data.sources}
 				selected={access.sources}

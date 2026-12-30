@@ -604,6 +604,8 @@ test('creates an API key that works for its source until it is revoked', async (
 	await page.getByRole('button', { name: 'New key' }).click();
 	const dialog = page.getByRole('dialog');
 	await dialog.getByRole('textbox', { name: 'Name' }).fill('ci');
+	// No source can be ticked while the key would get all of them.
+	await expect(dialog.getByRole('checkbox', { name: /auth-service/ })).toBeHidden();
 	await dialog.getByLabel('Only these:').check();
 	await dialog.getByRole('button', { name: 'Create key' }).click();
 	await expect(dialog.getByRole('alert')).toHaveText('Choose all sources or at least one.');
