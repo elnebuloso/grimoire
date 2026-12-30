@@ -4,7 +4,19 @@
 
 - **1.16.0 is released** with its release notes summary: the audit of 2026-11-09 (TASK-411 …
   TASK-419, all Done) and required-field markers in the source settings (TASK-410).
-- Nothing is in progress.
+- **Not pushed yet:** the commits after `origin/main` hold three fixes, a `feat(mcp)`, the reworked rules and
+  the new logo. Pushing cuts a release (1.17.0 expected). Two of the fixes are crashes that very likely hit production:
+  the search on Start since 1.10.0, the Management overview with overlapping sources since 0.14.0. So push before
+  the redesign ships. Run
+  `make lint`, `make test`, `make e2e` first.
+
+## Next: redesign of the UI
+
+- **Read `docs/ux/DESIGN.md` first**, from the top; section 8 has the order of work and the traps. The clickable draft
+  is `docs/ux/entwurf/index.html`. Both are ignored by git and exist only on this machine.
+- The design is agreed with the owner, no code of the app is changed for it yet, and there are no tasks.
+- The new logo is in `docs/brand/logo/`; the app, the README and the handbook still show the old one.
+- First step: cut the work into Backlog tasks along section 8 and show them to the owner.
 
 ## Open decisions (owner)
 
@@ -41,11 +53,15 @@
   of the token budget; OIDC-only accounts need a password before linking, exporting or making
   admins; exclusions do not apply to includes; API keys need no password to create.
 - **The agent instructions are at 995 of 999 characters** (`operations.spec.ts`).
-- **The agent environment is stopped.** `make agent-start`, then `make agent-reset`.
+- **The agent environment** may still run with data left by the UX review: `make agent-reset` first. After a restart its
+  sync begins with the first page view.
 
 ## Working with the owner
 
-- Replies in German, short. Source, commits, tasks, docs and release notes in English.
+- Replies in German, very short, one small question at a time, best as A or B with a recommendation. Show looks as an
+  image or in the browser, dark first; the draft is there for that.
+- Compare a look with similar products (context7.com) before proposing it.
+- Source, commits, tasks, docs and release notes in English.
 - Per task: targeted tests plus `make format`, local commit. Before a push: `make lint`,
   `make test`, `make e2e`; findings get their own commit.
 - A fix to a feature not released yet is committed as that feature's `feat`, not `fix`.
