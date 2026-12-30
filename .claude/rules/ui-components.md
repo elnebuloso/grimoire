@@ -58,6 +58,9 @@ next to it.
 
 ## Styling
 
+- **`docs/DESIGN.md` describes the look:** which colour, shape and type has which role and why, with
+  the do's and don'ts. Read it before changing how something looks. The binding values are in
+  `app/src/app.css`; a colour changes in both files in the same commit.
 - **Design values only through tokens.** Colours, shadows, radii, spacing, fonts and the transition
   are custom properties in `app/src/app.css`; components and pages use `var(--…)` and contain no
   raw value of their own. A new token comes into `app/src/app.css` with a light and a dark value;

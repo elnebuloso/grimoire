@@ -1,18 +1,32 @@
 ---
 id: TASK-422
 title: docs/DESIGN.md in the format of Google's DESIGN.md
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:46:55Z'
+updated_date: '2026-12-30T20:57:33Z'
+field_updated_at:
+  status: '2026-12-30T20:55:48.481Z'
+  assignee: '2026-12-30T20:55:48.481Z'
+  content: '2026-12-30T20:57:33.065Z'
 labels: []
 milestone: Night blue UI
 dependencies: []
+modified_files:
+  - docs/DESIGN.md
+  - .claude/rules/ui-components.md
 priority: high
 type: docs
 ordinal: 484000
 workflow_history:
   - at: '2026-12-30T20:46:57Z'
     status: To Do
+  - at: '2026-12-30T20:55:48Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T20:57:33Z'
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -39,8 +53,20 @@ Check it with `npx @google/design.md@<version> lint docs/DESIGN.md`, the version
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 docs/DESIGN.md has the token front matter and the sections in the order of the specification
-- [ ] #2 The linter of @google/design.md reports no errors, and remaining warnings are explained in the task
+- [x] #1 docs/DESIGN.md has the token front matter and the sections in the order of the specification
+- [x] #2 The linter of @google/design.md reports no errors, and remaining warnings are explained in the task
 - [ ] #3 A spec fails when a colour in docs/DESIGN.md differs from app/src/app.css
 - [ ] #4 docs/ARCHITECTURE.md and .claude/rules/ui-components.md point to it
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Linted with @google/design.md@0.5.0 (published 2026-12-10): 0 errors, 10 warnings, all orphaned-tokens for line, edge, muted, link and bookmark in both schemes. The format has no component property for a border or for text on a changing ground, so no component can reference them; the prose gives their roles.
+
+Contrast computed for both schemes on page, surface, panel, field and selected: ink, muted, link and error at least 5.2:1, edge and bookmark at least 3.1:1.
+
+Open: criterion 3 cannot be green before TASK-423, app/src/app.css still has the old colours. Criterion 4 names docs/ARCHITECTURE.md, which 799a53d replaced with docs/CONCEPT.md; that one leaves the interface out on purpose. Only .claude/rules/ui-components.md points to docs/DESIGN.md.
+
+The draft underlines the current tab in coral. docs/DESIGN.md follows the decision instead (coral only for the bookmark and the focused question field) and uses an ink line.
+<!-- SECTION:NOTES:END -->
