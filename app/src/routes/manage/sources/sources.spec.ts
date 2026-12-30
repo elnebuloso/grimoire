@@ -288,6 +288,24 @@ describe('source page', () => {
 		expect(requestSyncInBackground).not.toHaveBeenCalled();
 	});
 
+	it('checks a new slug without changing it', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		await thrown(() => saveSource('new', { ...SOURCE, name: 'Billing', path: 'billing/' }));
+		const check = (slug: string) =>
+			sourcePage.actions.checkSlug({
+				request: formRequest({ slug }),
+				params: { id: '1' },
+				locals: { user: ADMIN }
+			} as never);
+
+		expect(await check('billing')).toMatchObject({
+			status: 400,
+			data: { error: 'The slug "billing" is taken.', field: 'slug' }
+		});
+		expect(await check('login')).toEqual({ slugFree: true });
+		expect(loadSource('1')).toMatchObject({ source: { slug: 'auth-service' } });
+	});
+
 	it('saves the documentation URL and keeps the entered values when it is invalid', async () => {
 		await thrown(() => saveSource('new', { ...SOURCE, docsUrl: 'https://docs.example.com/auth/' }));
 		expect(loadSource('1')).toMatchObject({

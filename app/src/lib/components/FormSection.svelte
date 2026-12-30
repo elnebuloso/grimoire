@@ -1,30 +1,77 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	/** One part of a long form: a sheet with a heading, a sentence on what it is for, the fields. */
-	let { title, lead, children }: { title: string; lead?: string; children: Snippet } = $props();
-
-	const headingId = $props.id();
+	/** One part of a long form that opens and closes; closed, it names what is set in it. */
+	let {
+		title,
+		value,
+		lead,
+		open = $bindable(false),
+		children
+	}: {
+		title: string;
+		/** What is set, in a few words. */
+		value?: string;
+		/** What the part is for. */
+		lead?: string;
+		open?: boolean;
+		children: Snippet;
+	} = $props();
 </script>
 
-<section class="sheet" aria-labelledby={headingId}>
-	<div class="head">
-		<h2 id={headingId}>{title}</h2>
+<details bind:open>
+	<summary>
+		<span>{title}</span>
+		{#if value && !open}<span class="value">{value}</span>{/if}
+	</summary>
+	<div class="fields">
 		{#if lead}<p class="muted">{lead}</p>{/if}
+		{@render children()}
 	</div>
-	{@render children()}
-</section>
+</details>
 
 <style>
-	section {
+	details {
+		border-bottom: 1px solid var(--line);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: var(--s3);
+		width: auto;
+		padding: var(--s3) 0;
+		list-style: none;
+	}
+	/* The arrow points right while closed, down while open. */
+	summary::before {
+		content: '';
+		flex: none;
+		width: 8px;
+		height: 8px;
+		margin-inline: 2px;
+		border: solid var(--muted);
+		border-width: 0 2px 2px 0;
+		rotate: -45deg;
+	}
+	details[open] > summary::before {
+		rotate: 45deg;
+	}
+	.value {
+		min-width: 0;
+		margin-inline-start: auto;
+		overflow: hidden;
+		color: var(--muted);
+		font-weight: 400;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	summary span:first-child {
+		flex: none;
+	}
+	.fields {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s4);
-	}
-	.head {
-		display: grid;
-		gap: var(--s1);
-	}
-	p {
-		max-width: 60ch;
+		padding: var(--s1) 0 var(--s5);
 	}
 </style>

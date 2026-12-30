@@ -62,10 +62,11 @@ the button above. The clicks, by key too, are those of the actions inside. -->
 	.menu:not(:popover-open):has(:global(dialog[open])) {
 		display: contents;
 	}
-	.menu:not(:popover-open) > :global(form) {
+	.menu:not(:popover-open) > :global(:not(dialog)) {
 		display: none;
 	}
 	/* The actions as a list of texts; not the buttons of their dialogs. */
+	.menu > :global(button),
 	.menu > :global(form) > :global(button) {
 		justify-content: start;
 		width: 100%;
@@ -74,6 +75,7 @@ the button above. The clicks, by key too, are those of the actions inside. -->
 		border-radius: var(--r-mark);
 		font-weight: 400;
 	}
+	.menu > :global(button:hover),
 	.menu > :global(form) > :global(button:hover) {
 		background: var(--hover);
 	}

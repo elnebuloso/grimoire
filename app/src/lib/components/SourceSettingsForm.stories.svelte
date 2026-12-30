@@ -1,7 +1,9 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, userEvent, waitFor, within } from 'storybook/test';
+	import type { ComponentProps } from 'svelte';
 	import { NEW_SOURCE_FIELDS } from '#lib/source-fields.js';
+	import SourceSettingsFooter from './SourceSettingsFooter.svelte';
 	import SourceSettingsForm from './SourceSettingsForm.svelte';
 
 	const values = {
@@ -12,12 +14,13 @@
 		removeToken: false,
 		encryptedToken: ''
 	};
-	const saved = { name: 'Billing docs', visibility: 'internal', hasToken: true };
+	const saved = { name: 'Billing docs', visibility: 'internal', hasToken: true, schedule: null };
 
 	const { Story } = defineMeta({
 		title: 'SourceSettingsForm',
 		component: SourceSettingsForm,
 		args: {
+			id: 'source',
 			values,
 			source: saved,
 			globalSchedule: '*/15 * * * *',
@@ -37,10 +40,22 @@
 	}
 </script>
 
+{#snippet withButtons(args: ComponentProps<typeof SourceSettingsForm>)}
+	<SourceSettingsForm {...args} />
+	<SourceSettingsFooter
+		form={args.id}
+		isNew={!args.source}
+		refusal={args.refusal}
+		cancelHref="/manage/sources"
+	/>
+{/snippet}
+
 <Story
 	name="Tests the connection, then saves"
 	play={async ({ canvas }) => {
 		const posts = recordPosts();
+		await expect(canvas.getByText('with a token')).toBeVisible();
+		await userEvent.click(canvas.getByText('Access'));
 		await expect(
 			canvas.getByLabelText('Access token (stored; leave empty to keep it)')
 		).toHaveValue('');
@@ -49,14 +64,22 @@
 		await waitFor(() => expect(posts).toEqual(['?/test', 'save']));
 		await expect(canvas.queryByRole('dialog')).toBeNull();
 	}}
-/>
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
 
 <Story
 	name="Asks before making a source public"
 	play={async ({ canvasElement, canvas }) => {
 		const posts = recordPosts();
 		const page = within(canvasElement.ownerDocument.body);
+		await userEvent.click(canvas.getByText('Schedule and visibility'));
 		await userEvent.click(canvas.getByRole('radio', { name: /public/i }));
+
+		// Closed again, the section names what is entered now.
+		await userEvent.click(canvas.getByText('Schedule and visibility'));
+		await expect(canvas.getByText('public', { exact: true })).toBeVisible();
+		await userEvent.click(canvas.getByText('Access'));
 
 		// A connection test of the public source asks nothing.
 		await userEvent.click(canvas.getByRole('button', { name: 'Test connection' }));
@@ -75,7 +98,9 @@
 		);
 		await waitFor(() => expect(posts).toEqual(['?/test', 'save']));
 	}}
-/>
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
 
 <Story
 	name="Refused on a field, with the overlap to confirm"
@@ -90,17 +115,47 @@
 		await expect(canvas.getByRole('alert')).toHaveTextContent('overlaps with "Billing API"');
 		await expect(canvas.getByRole('checkbox', { name: /indexed twice/ })).toBeVisible();
 	}}
-/>
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
 
 <Story
 	name="The path refused by the Git server"
 	args={{ refusal: { error: 'The path docs does not exist on branch main.', field: 'path' } }}
 	play={async ({ canvas }) => {
 		const path = canvas.getByRole('textbox', { name: /^Path in the repository/ });
+		// Its section opened by itself.
+		await expect(path).toBeVisible();
 		await expect(path).toHaveAttribute('aria-invalid', 'true');
 		await expect(path).toHaveAccessibleDescription('The path docs does not exist on branch main.');
 	}}
-/>
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="After a failed sync, open where it is corrected"
+	args={{ syncError: 'access' }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByLabelText('Username')).toBeVisible();
+		await expect(canvas.getByLabelText('Branch')).not.toBeVisible();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="The next check, only of what is stored"
+	args={{ nextCheck: '2026-11-06T09:00:00Z' }}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByText('Schedule and visibility'));
+		await expect(canvas.getByText(/Next check:/)).toBeVisible();
+		await userEvent.type(canvas.getByRole('textbox', { name: /^Schedule/ }), 'every day');
+		await expect(canvas.queryByText(/Next check:/)).toBeNull();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
 
 <Story
 	name="A new source"
@@ -117,4 +172,6 @@
 		}
 		await expect(canvas.getByLabelText(/^Path in the repository/)).not.toBeRequired();
 	}}
-/>
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>

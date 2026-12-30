@@ -86,6 +86,10 @@ async function sourceTab(page: Page, name: string) {
 	).toHaveAttribute('aria-current', 'page');
 }
 
+/** Opens a section of the form of a source. */
+const openSection = (page: Page, title: string) =>
+	page.locator('summary').filter({ hasText: title }).click();
+
 const area = (page: Page, name: string) =>
 	page.getByRole('navigation', { name: 'Areas' }).getByRole('link', { name });
 
@@ -289,7 +293,10 @@ test('creates a source and never shows its token', async ({ page }) => {
 	await page.getByRole('button', { name: 'Create source' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
-	await sourceTab(page, 'Settings');
+	await sourceTab(page, 'Edit');
+	for (const section of ['Repository', 'Access', 'Name and description']) {
+		await openSection(page, section);
+	}
 	await expect(page.getByLabel('Short description')).toHaveValue('Login and billing');
 	await expect(page.getByLabel('Git URL')).toHaveValue(GIT_URL);
 	await expect(page.getByLabel('Access token')).toHaveValue('');
@@ -341,7 +348,7 @@ test('opens a source beside the list, which keeps its place, and asks before cha
 
 	await row.click();
 	await expect(panel).toBeVisible();
-	await expect(page).toHaveURL(/\/manage\/sources\/\d+\?search=auth$/);
+	await expect(page).toHaveURL(/\/manage\/sources\/\d+\/settings\?search=auth$/);
 	// Another tab takes the place of the first: one step back closes.
 	await sourceTab(page, 'History');
 	await page.goBack();
@@ -350,11 +357,12 @@ test('opens a source beside the list, which keeps its place, and asks before cha
 	await expect(row).toBeFocused();
 
 	await row.press('Enter');
-	await sourceTab(page, 'Settings');
+	await expect(page).toHaveURL(/\/manage\/sources\/\d+\/settings\?search=auth$/);
+	await openSection(page, 'Name and description');
 	const description = page.getByLabel('Short description');
 	await description.fill('Not saved yet');
 	await sourceTab(page, 'Status');
-	await sourceTab(page, 'Settings');
+	await sourceTab(page, 'Edit');
 	await expect(description).toHaveValue('Not saved yet');
 
 	for (const leave of [
@@ -373,12 +381,49 @@ test('opens a source beside the list, which keeps its place, and asks before cha
 	await expect(row).toBeFocused();
 });
 
+test('opens a source that fails to sync where it is corrected, and changes its slug once it is free', async ({
+	page
+}) => {
+	await asAdmin(page);
+	await openSources(page);
+	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
+	const failure = page.getByRole('alert').filter({ hasText: 'The sync fails.' });
+	await expect(failure).toContainText('source path "docs" does not exist');
+	await expect(failure).toBeInViewport();
+	await expect(page.getByLabel('Path in the repository')).toBeInViewport();
+	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeInViewport();
+	await page.keyboard.press('Escape');
+
+	const changeSlug = async (to: string) => {
+		await page.getByRole('button', { name: 'Actions for Auth Service' }).click();
+		await page.getByRole('button', { name: 'Change the slug of Auth Service' }).click();
+		await page.getByLabel('New slug').fill(to);
+		await page.getByRole('button', { name: 'Continue' }).click();
+	};
+	const dialog = page.getByRole('dialog');
+	await changeSlug('auth-service');
+	await expect(dialog.getByRole('alert')).toHaveText('That is the current slug.');
+	await expect(dialog.getByLabel('Type auth-service to confirm')).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	for (const [from, to] of [
+		['auth-service', 'login'],
+		['login', 'auth-service']
+	]) {
+		await changeSlug(to);
+		await dialog.getByLabel(`Type ${from} to confirm`).fill(from);
+		await dialog.getByRole('button', { name: 'Change the slug' }).click();
+		await expect(message(page)).toContainText('Slug changed.');
+		await expect(dialog).toBeHidden();
+	}
+	await expect(page).toHaveURL('/manage/sources');
+});
+
 test('keeps a tested token that is not saved yet when syncing now', async ({ page }) => {
 	const rotated = 'glpat-rotated-e2e-token';
 	await asAdmin(page);
 	await openSources(page);
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
-	await sourceTab(page, 'Settings');
+	await openSection(page, 'Access');
 	await page.getByLabel('Access token').fill(rotated);
 	await page.getByRole('button', { name: 'Test connection' }).click();
 	// The token is accepted: only the path the repository lost is refused.
@@ -464,8 +509,10 @@ test('imports the export on the setup page of an empty instance with another key
 	await sidebar(page)
 		.getByRole('link', { name: /^Sources/ })
 		.click();
+	// The overview links the source too, to another tab.
+	await expect(page).toHaveURL(`${other}/manage/sources`);
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
-	await sourceTab(page, 'Settings');
+	await openSection(page, 'Access');
 	await expect(page.getByText('stored; leave empty to keep it')).toBeVisible();
 	// The stored token decrypts under this instance's key: the connection test sends it, and only
 	// the path the repository lost is refused.
@@ -500,7 +547,7 @@ test('links the documentation of a source only once its URL is set', async ({ pa
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
 	await expect(page.getByRole('link', { name: 'Documentation', exact: true })).toHaveCount(0);
 
-	await sourceTab(page, 'Settings');
+	await openSection(page, 'Name and description');
 	await page.getByLabel('Documentation site').fill(docsUrl);
 	await page.getByRole('button', { name: 'Save' }).click();
 
@@ -674,7 +721,7 @@ test('names pages in the browser tab from the first response and keeps them out 
 	await page.goto('/manage');
 	await openSources(page);
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
-	await expect(page).toHaveTitle('Status · Auth Service – grimoire');
+	await expect(page).toHaveTitle('Edit · Auth Service – grimoire');
 });
 
 test('shows the error page in the layout to a user without the role and on a finished setup', async ({

@@ -2,7 +2,6 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, userEvent, waitFor } from 'storybook/test';
 	import ConfirmAction from './ConfirmAction.svelte';
-	import TextField from './TextField.svelte';
 
 	const { Story } = defineMeta({ title: 'ConfirmAction', component: ConfirmAction });
 
@@ -22,11 +21,6 @@
 		danger: true,
 		success: 'Key laptop revoked.'
 	};
-</script>
-
-<script lang="ts">
-	let slug = $state('billing-docs');
-	let slugError = $state<string>();
 </script>
 
 <Story
@@ -63,55 +57,25 @@
 />
 
 <Story
-	name="With a field on the page and a typed slug"
+	name="With a typed slug"
 	args={{
-		action: '?/slug',
-		label: 'Change the slug',
-		title: 'Change the slug of Billing docs?',
-		consequence: 'IDs and URLs that agents have stored stop working.',
+		action: '?/delete',
+		label: 'Delete source',
+		title: 'Delete the source Billing docs?',
+		consequence: 'Its index goes with it.',
 		typed: { value: 'billing-docs', label: 'Type billing-docs to confirm' },
-		success: 'Slug changed.'
+		success: 'Source deleted.'
 	}}
 	play={async ({ canvas }) => {
 		const submitted = recordSubmits();
-		const field = canvas.getByLabelText('New slug');
-		await userEvent.clear(field);
-		// A wrong field on the page is said there, before the dialog covers it.
-		await userEvent.click(canvas.getByRole('button', { name: 'Change the slug' }));
-		await expect(canvas.queryByRole('dialog')).toBeNull();
-		await waitFor(() => expect(field).toHaveFocus());
-		await expect(field).toHaveAccessibleDescription('Enter a slug.');
-		await userEvent.type(field, 'billing');
-		await userEvent.click(canvas.getByRole('button', { name: 'Change the slug' }));
-		const dialog = canvas.getByRole('dialog', { name: 'Change the slug of Billing docs?' });
-		const confirm = canvas.getAllByRole('button', { name: 'Change the slug' }).at(-1)!;
-		await expect(dialog).toContainElement(confirm);
+		await userEvent.click(canvas.getByRole('button', { name: 'Delete source' }));
+		const confirm = canvas.getAllByRole('button', { name: 'Delete source' }).at(-1)!;
 		await expect(confirm).toBeDisabled();
 		await userEvent.type(canvas.getByLabelText('Type billing-docs to confirm'), 'billing-docs');
 		await userEvent.click(confirm);
 		await expect(submitted).toHaveBeenCalledOnce();
 	}}
->
-	{#snippet template(args)}
-		<ConfirmAction
-			{...args}
-			check={() => {
-				slugError = slug ? undefined : 'Enter a slug.';
-				return !slugError;
-			}}
-		>
-			<TextField
-				label="New slug"
-				name="slug"
-				required
-				value="billing-docs"
-				mono
-				error={slugError}
-				oninput={(event) => (slug = event.currentTarget.value)}
-			/>
-		</ConfirmAction>
-	{/snippet}
-</Story>
+/>
 
 <Story
 	name="Asks for the current password"

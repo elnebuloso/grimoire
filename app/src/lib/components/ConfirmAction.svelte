@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { enhance, type ActionResult } from '$app/forms';
-	import { focusRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { submitWithMessage, type Refusal } from '#lib/forms.js';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	/**
 	 * A form action that asks first. Its button opens a `ConfirmDialog`; confirmed, the form posts,
 	 * the dialog shows a refusal or closes and a `Message` reports success. `children` are the form's
-	 * fields: hidden inputs, or fields on the page such as a new slug.
+	 * hidden inputs.
 	 */
 	let {
 		action,
@@ -21,7 +21,6 @@
 		password = false,
 		success,
 		at,
-		check,
 		children
 	}: {
 		action: string;
@@ -40,8 +39,6 @@
 		success: string | ((result: ActionResult) => string | undefined);
 		/** The `Message` that says it, by default the one below the page's title. */
 		at?: string;
-		/** Checks the fields on the page before the dialog covers them, marking what is wrong. */
-		check?: () => boolean;
 		children?: Snippet;
 	} = $props();
 
@@ -95,11 +92,7 @@
 		class={danger ? 'danger' : undefined}
 		aria-label={buttonLabel}
 		aria-haspopup="dialog"
-		onclick={(event) => {
-			if (check && !check()) {
-				void focusRefusal(event.currentTarget.form!);
-				return;
-			}
+		onclick={() => {
 			refusal = undefined;
 			open = true;
 		}}>{label}</button

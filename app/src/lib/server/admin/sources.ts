@@ -35,20 +35,6 @@ function nameProblem(name: string): string | undefined {
 	return undefined;
 }
 
-/** Why the slug cannot become `form.slug`; undefined when it can. */
-function slugChangeProblem(
-	current: string,
-	form: SlugChangeForm,
-	taken: (slug: string) => boolean
-): string | undefined {
-	if (form.confirmation.trim() !== current) return m.error_slug_confirmation({ slug: current });
-	const slug = form.slug.trim();
-	if (!isSlug(slug)) return m.error_slug_rule({ max: MAX_SLUG_LENGTH });
-	if (slug === current) return m.error_slug_unchanged();
-	if (taken(slug)) return m.error_slug_taken({ slug });
-	return undefined;
-}
-
 interface SourceRow {
 	id: number;
 	slug: string;
@@ -390,18 +376,33 @@ export function saveSource(
 	return { id: sourceId };
 }
 
+/** Why the slug of `source` cannot become `slug`; undefined when it can. */
+export function newSlugProblem(
+	db: DatabaseSync,
+	source: { id: number; slug: string },
+	slug: string
+): Refusal | undefined {
+	const wanted = slug.trim();
+	const refuse = (error: string) => ({ error, field: 'slug' });
+	if (!isSlug(wanted)) return refuse(m.error_slug_rule({ max: MAX_SLUG_LENGTH }));
+	if (wanted === source.slug) return refuse(m.error_slug_unchanged());
+	if (sourceSlugTaken(db, wanted, source.id)) return refuse(m.error_slug_taken({ slug: wanted }));
+	return undefined;
+}
+
 /** Changes the slug of a source, and with it every ID of its pages. */
 export function changeSourceSlug(
 	db: DatabaseSync,
 	sourceId: number,
 	form: SlugChangeForm
-): SaveResult | 'not-found' {
+): { id: number } | Refusal | 'not-found' {
 	const source = findSource(db, sourceId);
 	if (!source) return 'not-found';
-	const problem = slugChangeProblem(source.slug, form, (slug) =>
-		sourceSlugTaken(db, slug, sourceId)
-	);
-	if (problem) return { error: problem };
+	if (form.confirmation.trim() !== source.slug) {
+		return { error: m.error_slug_confirmation({ slug: source.slug }), field: 'confirmation' };
+	}
+	const problem = newSlugProblem(db, source, form.slug);
+	if (problem) return problem;
 	db.prepare('UPDATE sources SET slug = ? WHERE id = ?').run(form.slug.trim(), sourceId);
 	return { id: sourceId };
 }

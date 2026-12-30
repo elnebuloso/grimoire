@@ -6,9 +6,7 @@
 	import ConfirmDialog from './ConfirmDialog.svelte';
 	import DateTime from './DateTime.svelte';
 	import DescriptionList from './DescriptionList.svelte';
-	import FormError from './FormError.svelte';
 	import FormSection from './FormSection.svelte';
-	import Message from './Message.svelte';
 	import NameField from './NameField.svelte';
 	import ScheduleField from './ScheduleField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
@@ -16,14 +14,17 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { fieldError, submitWithMessage, type Refusal, type SubmitResult } from '#lib/forms.js';
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
+	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
+	import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
 	import type { SourceFields } from '#lib/source-fields.js';
 
 	/**
 	 * The settings of a source, new or saved, posting to `?/save`, with a connection test posting
-	 * to `?/test`. Saving a source as public asks first. An entered token comes back only
+	 * to `?/test`. Its buttons are in `SourceSettingsFooter`. Saving a source as public asks first. An entered token comes back only
 	 * encrypted, in `encryptedToken`, and the field is emptied after every answer.
 	 */
 	let {
+		id,
 		values,
 		refusal,
 		access,
@@ -31,19 +32,24 @@
 		globalSchedule,
 		timeZone,
 		nextCheck,
+		syncError,
 		instanceTitle
 	}: {
+		/** Names the form for the buttons outside of it. */
+		id: string;
 		values: SourceFields & { removeToken: boolean; encryptedToken: string };
 		/** Why the last save or test was refused; `overlap` asks for the confirmation box. */
 		refusal?: Refusal & { overlap?: boolean };
 		/** The answer of the last connection test. */
 		access?: { message: string } | Refusal;
 		/** The saved source; undefined for a new one. */
-		source?: { name: string; visibility: string; hasToken: boolean };
+		source?: { name: string; visibility: string; hasToken: boolean; schedule: string | null };
 		globalSchedule: string;
 		timeZone: string;
 		/** When polling checks the source next; undefined while it is paused. */
 		nextCheck?: string;
+		/** What the last sync failed for: the section to correct it in opens. */
+		syncError?: SyncErrorKind | null;
 		instanceTitle: string;
 	} = $props();
 
@@ -87,7 +93,60 @@
 		savedFields = String(sent());
 	}
 
-	const overlapAsked = $derived(refusal?.overlap === true);
+	type Section = 'repository' | 'access' | 'schedule' | 'general';
+	const SECTION_OF_FIELD: Record<string, Section> = {
+		name: 'general',
+		docsUrl: 'general',
+		gitUrl: 'repository',
+		branch: 'repository',
+		path: 'repository',
+		exclusions: 'repository',
+		token: 'access',
+		schedule: 'schedule'
+	};
+	const SECTION_OF_ERROR: Partial<Record<SyncErrorKind, Section>> = {
+		path: 'repository',
+		branch: 'repository',
+		unreachable: 'repository',
+		redirect: 'repository',
+		forbidden: 'repository',
+		noAddress: 'repository',
+		noPage: 'repository',
+		access: 'access'
+	};
+
+	// Everything of a new source is still to be filled in.
+	// svelte-ignore state_referenced_locally
+	const opened = $state<Record<Section, boolean>>({
+		repository: !source || (syncError ? SECTION_OF_ERROR[syncError] === 'repository' : false),
+		access: !source || (syncError ? SECTION_OF_ERROR[syncError] === 'access' : false),
+		schedule: !source,
+		general: !source
+	});
+	// A sync may fail, and a field be refused, while its section is closed.
+	$effect(() => {
+		const section = syncError && SECTION_OF_ERROR[syncError];
+		if (section) opened[section] = true;
+	});
+	$effect(() => {
+		const section = refusal?.field && SECTION_OF_FIELD[refusal.field];
+		if (section) opened[section] = true;
+	});
+
+	// What a closed section names: as entered, not only as stored.
+	let entered = $state.raw<Record<string, string>>();
+	$effect(() => {
+		void values;
+		entered = undefined;
+	});
+	const shown = $derived({
+		path: entered?.path ?? values.path,
+		name: entered?.name ?? values.name,
+		schedule: (entered?.schedule ?? values.schedule).trim(),
+		visibility: (entered?.visibility ?? values.visibility) as typeof values.visibility,
+		paused: entered ? 'paused' in entered : values.paused,
+		token: entered?.token || values.encryptedToken || (source?.hasToken && !values.removeToken)
+	});
 
 	const errorAt = (field: string) => fieldError(refusal, field);
 </script>
@@ -99,12 +158,18 @@
 <!-- In place: the connection test answers without reloading what was typed and where it was
 scrolled to; saving a new source leads to it. -->
 <form
+	{id}
 	class="source-form"
 	method="post"
 	action="?/save"
 	novalidate
 	bind:this={formElement}
 	onsubmit={confirmPublic}
+	oninput={(event) => {
+		entered = Object.fromEntries(
+			[...new FormData(event.currentTarget)].map(([name, value]) => [name, String(value)])
+		);
+	}}
 	use:enhance={(input) => {
 		const testing = input.action.search === '?/test';
 		const isNew = !source;
@@ -137,31 +202,19 @@ scrolled to; saving a new source leads to it. -->
 	<button class="default-submit" tabindex="-1" aria-hidden="true"></button>
 	<!-- Hidden like the stars it explains; screen readers announce `required` instead. -->
 	<p class="hint" aria-hidden="true">{m.source_required_legend()}</p>
-	<FormSection title={m.source_section_general()}>
-		<div class="fields">
-			{#if source}
-				<TextField
-					label={m.field_name()}
-					name="name"
-					required
-					maxlength={MAX_NAME_LENGTH}
-					value={values.name}
-					error={errorAt('name')}
-				/>
-			{:else}
-				<NameField label={m.field_name()} name="name" value={values.name} error={errorAt('name')} />
-			{/if}
-			<TextField label={m.field_description()} name="description" value={values.description} />
-		</div>
+	<FormSection
+		title={m.source_section_repository()}
+		value={shown.path || m.source_whole_repository()}
+		lead={m.source_section_repository_lead()}
+		bind:open={opened.repository}
+	>
 		<TextField
-			label={m.field_docs_url()}
-			name="docsUrl"
-			type="url"
-			value={values.docsUrl}
-			error={errorAt('docsUrl')}
+			label={m.field_path()}
+			name="path"
+			value={values.path}
+			mono
+			error={errorAt('path')}
 		/>
-	</FormSection>
-	<FormSection title={m.source_section_repository()} lead={m.source_section_repository_lead()}>
 		<div class="stacked">
 			<TextField
 				label={m.field_git_url()}
@@ -176,23 +229,14 @@ scrolled to; saving a new source leads to it. -->
 				<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
 			{/if}
 		</div>
-		<div class="fields">
-			<TextField
-				label={m.field_branch()}
-				name="branch"
-				required
-				value={values.branch}
-				mono
-				error={errorAt('branch')}
-			/>
-			<TextField
-				label={m.field_path()}
-				name="path"
-				value={values.path}
-				mono
-				error={errorAt('path')}
-			/>
-		</div>
+		<TextField
+			label={m.field_branch()}
+			name="branch"
+			required
+			value={values.branch}
+			mono
+			error={errorAt('branch')}
+		/>
 		<TextAreaField
 			label={m.field_exclusions()}
 			name="exclusions"
@@ -200,7 +244,12 @@ scrolled to; saving a new source leads to it. -->
 			error={errorAt('exclusions')}
 		/>
 	</FormSection>
-	<FormSection title={m.source_section_access()} lead={m.source_section_access_lead()}>
+	<FormSection
+		title={m.source_section_access()}
+		value={shown.token ? m.source_with_token() : m.source_without_token()}
+		lead={m.source_section_access_lead()}
+		bind:open={opened.access}
+	>
 		<DescriptionList
 			items={[
 				['GitLab', gitlab],
@@ -248,7 +297,13 @@ scrolled to; saving a new source leads to it. -->
 			>{m.access_test()}</button
 		>
 	</FormSection>
-	<FormSection title={m.source_section_schedule()}>
+	<FormSection
+		title={m.source_section_schedule()}
+		value={[VISIBILITY_LABEL[shown.visibility](), shown.paused ? m.state_paused() : shown.schedule]
+			.filter(Boolean)
+			.join(', ')}
+		bind:open={opened.schedule}
+	>
 		<ScheduleField
 			label={m.field_schedule({ schedule: globalSchedule })}
 			name="schedule"
@@ -257,7 +312,8 @@ scrolled to; saving a new source leads to it. -->
 			{globalSchedule}
 			{timeZone}
 		/>
-		{#if nextCheck}
+		<!-- Only what is stored has a next check. -->
+		{#if nextCheck && !shown.paused && shown.schedule === (source?.schedule ?? '')}
 			<p class="hint">
 				{m.source_next_check()}
 				<DateTime value={nextCheck} {timeZone} />
@@ -282,18 +338,40 @@ scrolled to; saving a new source leads to it. -->
 			/>
 		</fieldset>
 	</FormSection>
-	{#if overlapAsked}
-		<p class="notice warn" role="alert" id="overlap-warning">{refusal?.error}</p>
-		<ChoiceField
-			name="confirmOverlap"
-			label={m.field_confirm_overlap()}
-			aria-describedby="overlap-warning"
-		/>
-	{/if}
-	<FormError message={refusal?.field ? undefined : refusal?.error} />
-	<Message at="save">
-		<button class="primary">{source ? m.save() : m.source_create()}</button>
-	</Message>
+	<FormSection title={m.source_section_general()} value={shown.name} bind:open={opened.general}>
+		{#if source}
+			<TextField
+				label={m.field_name()}
+				name="name"
+				required
+				maxlength={MAX_NAME_LENGTH}
+				value={values.name}
+				error={errorAt('name')}
+			/>
+		{:else}
+			<NameField label={m.field_name()} name="name" value={values.name} error={errorAt('name')} />
+		{/if}
+		<div class="stacked">
+			<TextField
+				label={m.field_description()}
+				name="description"
+				value={values.description}
+				aria-describedby="description-hint"
+			/>
+			<p class="hint" id="description-hint">{m.field_description_hint()}</p>
+		</div>
+		<div class="stacked">
+			<TextField
+				label={m.field_docs_url()}
+				name="docsUrl"
+				type="url"
+				value={values.docsUrl}
+				aria-describedby="docs-url-hint"
+				error={errorAt('docsUrl')}
+			/>
+			<p class="hint" id="docs-url-hint">{m.field_docs_url_hint()}</p>
+		</div>
+	</FormSection>
 </form>
 <ConfirmDialog
 	bind:open={askPublic}
@@ -311,7 +389,7 @@ scrolled to; saving a new source leads to it. -->
 	.source-form {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--s5);
+		gap: 0;
 	}
 	/* Out of sight and out of reach; it only takes the Enter of the form. */
 	.default-submit {

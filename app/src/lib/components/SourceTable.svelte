@@ -6,13 +6,10 @@
 		id: number;
 		visibility: Visibility;
 		pages: number;
-		snippets: number;
-		tokens: number;
 		lastSync: string | null;
 		lastCheck: string | null;
 		error: boolean;
 		paused: boolean;
-		deadLinks: number;
 	}
 </script>
 
@@ -28,50 +25,43 @@
 	import { SOURCE_FILTERS, sourceState } from '#lib/source-state.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 
-	/** The sources as a table with their state, searched, filtered and sorted by the server. */
+	/** The sources as a table, one line each, filtered and sorted by the server. */
 	let {
 		list,
 		timeZone,
-		name,
-		deadLinksHref,
 		beside,
+		name,
+		actions,
 		empty
 	}: {
 		list: ListPage<Row>;
 		timeZone: string;
-		/** The first cell of a row: the source's name. */
-		name: Snippet<[Row]>;
-		/** Where the count of dead links leads; a plain count without it. */
-		deadLinksHref?: (source: Row) => string;
 		/**
 		 * The ID of the source open in the panel beside the table, which then shows the least; empty
 		 * while none is.
 		 */
-		beside?: string;
+		beside: string;
+		/** The first cell of a row: the source's name. */
+		name: Snippet<[Row]>;
+		/** The menu at the end of a row. */
+		actions: Snippet<[Row]>;
 		/** Shown in place of the table when nothing is listed. */
 		empty: Snippet;
 	} = $props();
 
-	const count = (value: number) => value.toLocaleString(getLocale());
-
-	const columns = $derived([
-		{ label: m.source(), sort: 'name' },
-		...(beside
-			? []
+	const status = { label: m.source_status(), sort: 'status' };
+	const columns = $derived(
+		beside
+			? [{ label: m.source(), sort: 'name' }, status]
 			: [
+					{ label: m.source(), sort: 'name' },
 					{ label: m.visibility() },
 					{ label: m.pages(), numeric: true },
-					{ label: m.snippets(), numeric: true },
-					{ label: m.tokens(), numeric: true }
-				]),
-		{ label: m.source_status(), sort: 'status' },
-		...(beside
-			? []
-			: [
 					{ label: m.last_check_in_zone({ zone: timeZone }), sort: 'checked' },
-					{ label: m.dead_links(), numeric: true }
-				])
-	]);
+					status,
+					{ label: m.users_actions() }
+				]
+	);
 
 	const WARNING_LABELS: Record<(typeof SOURCE_FILTERS.warnings)[number], () => string> = {
 		yes: m.source_filter_warnings_yes,
@@ -112,12 +102,7 @@
 		<th scope="row">{@render name(source)}</th>
 		{#if !beside}
 			<td>{VISIBILITY_LABEL[source.visibility]()}</td>
-			<td class="num">{count(source.pages)}</td>
-			<td class="num">{count(source.snippets)}</td>
-			<td class="num">{count(source.tokens)}</td>
-		{/if}
-		<td><StatusBadge state={sourceState(source)} /></td>
-		{#if !beside}
+			<td class="num">{source.pages.toLocaleString(getLocale())}</td>
 			<td class="when">
 				{#if source.lastCheck}
 					<DateTime value={source.lastCheck} {timeZone} short />
@@ -125,21 +110,20 @@
 					{m.never()}
 				{/if}
 			</td>
-			<td class="num">
-				{#if deadLinksHref && source.deadLinks > 0}
-					{@const label =
-						source.deadLinks === 1
-							? m.admin_dead_link()
-							: m.admin_dead_links({ count: source.deadLinks })}
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
-					<a href={deadLinksHref(source)} aria-label={label}>{count(source.deadLinks)}</a>
-				{:else}{count(source.deadLinks)}{/if}
-			</td>
 		{/if}
+		<td><StatusBadge state={sourceState(source)} /></td>
+		{#if !beside}<td class="actions">{@render actions(source)}</td>{/if}
 	{/snippet}
 </DataTable>
 
 <style>
+	.actions {
+		width: 1%;
+	}
+	/* The menu button is taller than a line of text; the row is not to grow by it. */
+	.actions :global(> button) {
+		margin-block: -6px;
+	}
 	.when {
 		color: var(--muted);
 		white-space: nowrap;

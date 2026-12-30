@@ -6,6 +6,7 @@ import { indexPages } from './index-pages';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { MAX_PAGE_BYTES, MAX_URL_INCLUDES, prepareCheckout, type FetchUrl } from './index-source';
+import { unmatchedExclusions } from './unmatched-exclusions';
 import { fetchInclude } from './url-include';
 
 const URL = 'https://docs.example.com/shared/note.md';
@@ -218,6 +219,28 @@ describe('indexCheckout with "#" in a file name', () => {
 		).rejects.toThrow(
 			'no page could be indexed, the exclusions exclude every Markdown file below the source path "docs"'
 		);
+	});
+
+	it('names an exclusion that matches no page, also one another exclusion hides', async () => {
+		write({ 'docs/index.md': '# Home\n', 'docs/api/auth.md': '# Auth\n', 'docs/logo.svg': '' });
+		const exclusions = ['docs/api/**', 'docs/api/auth.md', 'docs/drafts/**', 'docs/*.svg'];
+
+		const prepared = await prepareCheckout(
+			checkout,
+			{ path: 'docs/', exclusions },
+			async () => {},
+			async () => ({ content: '' })
+		);
+
+		const { warnings } = indexPages(prepared);
+		expect(warnings).toEqual([
+			'exclusion "docs/drafts/**" matches no page',
+			'exclusion "docs/*.svg" matches no page'
+		]);
+		expect(unmatchedExclusions(['docs/a.md: skipped', ...warnings])).toEqual([
+			'docs/drafts/**',
+			'docs/*.svg'
+		]);
 	});
 
 	it('throws when the source path holds no Markdown file, so the working index stays', async () => {

@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import Message from '#lib/components/Message.svelte';
 	import Panel from '#lib/components/Panel.svelte';
+	import SourceActions from '#lib/components/SourceActions.svelte';
+	import SourceSettingsFooter from '#lib/components/SourceSettingsFooter.svelte';
 	import SourceSettingsForm from '#lib/components/SourceSettingsForm.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
@@ -14,10 +16,11 @@
 	import { NEW_SOURCE_FIELDS, toSourceFields } from '#lib/source-fields.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
+	import { SYNC_FIX } from '#lib/sync-fix.js';
+	import SyncError from '#lib/components/SyncError.svelte';
 	import { sourceState } from '#lib/source-state.js';
 	import HistoryTab from './HistoryTab.svelte';
 	import PagesTab from './PagesTab.svelte';
-	import SettingsTab from './SettingsTab.svelte';
 	import StatusTab from './StatusTab.svelte';
 	import { pollSyncEnd } from './sync-poll';
 	import type { PageProps } from './$types';
@@ -36,7 +39,10 @@
 			// In place of the message that announced the sync, wherever it stands.
 			const at = message.current?.at ?? 'panel';
 			if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
-			else say(m.source_sync_done({ name }), { at });
+			else if (data.unmatchedExclusions.length > 0) {
+				const exclusions = data.unmatchedExclusions.join(', ');
+				say(m.source_sync_done_unmatched({ name, exclusions }), { at });
+			} else say(m.source_sync_done({ name }), { at });
 		});
 	});
 
@@ -51,7 +57,7 @@
 	const tabHref = (tab?: 'pages' | 'history' | 'settings') =>
 		sourceAddress(page.url, data.source?.id ?? 'new', { tab });
 	const tabs = $derived(
-		(['status', 'pages', 'history', 'settings'] as const).map((tab) => ({
+		(['settings', 'status', 'pages', 'history'] as const).map((tab) => ({
 			href: tabHref(tab === 'status' ? undefined : tab),
 			label: SOURCE_TABS[tab](),
 			current: data.tab === tab
@@ -84,6 +90,7 @@
 
 	// What the settings form shows: what was sent, after a refusal or a test, else what is stored.
 	const settingsForm = $derived({
+		id: 'source-settings',
 		values: answer?.values ?? {
 			...(data.source ? toSourceFields(data.source) : NEW_SOURCE_FIELDS),
 			removeToken: false,
@@ -102,10 +109,12 @@
 		globalSchedule: data.globalSchedule,
 		timeZone: data.timeZone,
 		nextCheck: data.nextCheck,
+		syncError: data.status?.errorKind,
 		instanceTitle: data.instanceTitle
 	});
 
-	let settings = $state<SettingsTab | SourceSettingsForm>();
+	let settings = $state<SourceSettingsForm>();
+	const editing = $derived(!data.source || data.tab === 'settings');
 	const id = $derived(data.source?.id ?? 'new');
 </script>
 
@@ -137,6 +146,22 @@
 	<Message at="panel" />
 {/snippet}
 
+{#snippet menu()}
+	{#if data.source}
+		<!-- Gone with the source, its changes are nothing to ask about on the way to the list. -->
+		<SourceActions source={data.source} ondeleted={() => settings?.forget()} />
+	{/if}
+{/snippet}
+
+{#snippet footer()}
+	<SourceSettingsFooter
+		form={settingsForm.id}
+		isNew={!data.source}
+		refusal={settingsForm.refusal}
+		cancelHref={sourceListAddress(page.url)}
+	/>
+{/snippet}
+
 <Panel
 	title={data.source?.name ?? m.source_new()}
 	closeHref={sourceListAddress(page.url)}
@@ -144,6 +169,8 @@
 	tabs={data.source ? tabs : undefined}
 	tabsLabel={m.source_tabs()}
 	{facts}
+	menu={data.source ? menu : undefined}
+	footer={editing ? footer : undefined}
 	unsaved={() => settings?.unsaved() ?? false}
 	stays={(url) => {
 		const own = new URL(sourceAddress(page.url, id), location.href).pathname;
@@ -163,7 +190,14 @@
 			{/if}
 			<!-- Hidden, not removed: what was entered outlives a look at another tab. -->
 			<div class="settings" hidden={data.tab !== 'settings'}>
-				<SettingsTab data={{ ...data, source }} form={settingsForm} bind:this={settings} />
+				{#if status.error}
+					<div class="notice alert" role="alert">
+						<p><strong>{m.source_sync_fails()}</strong></p>
+						<p><SyncError error={status.error} kind={status.errorKind} /></p>
+						{#if status.errorKind}<p>{SYNC_FIX[status.errorKind]()}</p>{/if}
+					</div>
+				{/if}
+				<SourceSettingsForm {...settingsForm} bind:this={settings} />
 			</div>
 		{:else}
 			<SourceSettingsForm {...settingsForm} bind:this={settings} />
@@ -181,6 +215,10 @@
 	}
 	.facts form {
 		margin-inline-start: auto;
+	}
+	.notice {
+		display: grid;
+		gap: var(--s2);
 	}
 	.settings:not([hidden]) {
 		display: grid;

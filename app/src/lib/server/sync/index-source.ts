@@ -18,6 +18,7 @@ import {
 } from '../parsing/site-config.ts';
 import type { PreparedSource } from './index-pages.ts';
 import { SyncFailure } from './failure.ts';
+import { unmatchedExclusionWarning } from './unmatched-exclusions.ts';
 
 export interface IndexedSource {
 	/** Path of the source in the repository, e.g. `docs/`. */
@@ -65,7 +66,8 @@ export async function prepareCheckout(
 	const warnings: string[] = [];
 	const raw = new Map<string, string>();
 	await fetchLinkTargets(root, sourcePath, fetchDirectories);
-	const { pages: listed, found } = listPages(checkout, sourcePath, source.exclusions);
+	const { pages: listed, found, unmatched } = listPages(checkout, sourcePath, source.exclusions);
+	warnings.push(...unmatched.map(unmatchedExclusionWarning));
 	for (const file of listed) {
 		if (!hasGrimoireId(file)) {
 			warnings.push(`${posix.join(sourcePath, file)}: "#" in the file name, skipped`);
@@ -241,13 +243,15 @@ function missingLinkTargets(root: string, path: string): string[] {
 		.flatMap((name) => missingLinkTargets(root, posix.join(path, name)));
 }
 
-/** Markdown files below the source path, relative to it, without excluded ones. */
-/** The pages below the source path that the exclusions leave, and how many were found before. */
+/**
+ * The pages below the source path that the exclusions leave, how many were found before, and the
+ * exclusions that match none of them.
+ */
 function listPages(
 	checkout: string,
 	sourcePath: string,
 	exclusions: string[]
-): { pages: string[]; found: number } {
+): { pages: string[]; found: number; unmatched: string[] } {
 	const root = realpathSync(checkout);
 	const start = realInside(root, join(root, sourcePath));
 	if (start === undefined || !statSync(start).isDirectory()) {
@@ -293,12 +297,20 @@ function listPages(
 	}
 	// Excluded by where it is listed or where it really lies: a link must not bring an excluded
 	// directory back.
-	const excluded = (file: string) => exclusions.some((pattern) => matchesGlob(file, pattern));
+	const unmatched = new Set(exclusions);
+	const excluded = (file: { path: string; real: string }) => {
+		const matching = exclusions.filter(
+			(pattern) =>
+				matchesGlob(posix.join(sourcePath, file.path), pattern) || matchesGlob(file.real, pattern)
+		);
+		for (const pattern of matching) unmatched.delete(pattern);
+		return matching.length > 0;
+	};
 	const pages = files
-		.filter((file) => !excluded(posix.join(sourcePath, file.path)) && !excluded(file.real))
+		.filter((file) => !excluded(file))
 		.map((file) => file.path)
 		.sort();
-	return { pages, found: files.length };
+	return { pages, found: files.length, unmatched: [...unmatched] };
 }
 
 /** The real path of `path` when it lies inside `root`, symlinks resolved; else undefined. */

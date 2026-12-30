@@ -174,7 +174,9 @@ describe('syncSource', () => {
 			'content/[lang]/index.md': '# Start\n\n--8<-- "shared/[v2]/note.md"\n',
 			'shared/[v2]/note.md': 'Rollback takes ten minutes.\n'
 		});
-		db.prepare("UPDATE sources SET path = 'content/[lang]' WHERE id = ?").run(source);
+		db.prepare("UPDATE sources SET path = 'content/[lang]', exclusions = '[]' WHERE id = ?").run(
+			source
+		);
 
 		const result = await syncSource(db, source, { key, policy: LOCAL, workDirectory: work });
 

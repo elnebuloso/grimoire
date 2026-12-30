@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
-	import SourceLabel from '#lib/components/SourceLabel.svelte';
+	import SourceActions from '#lib/components/SourceActions.svelte';
 	import SourceTable from '#lib/components/SourceTable.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
@@ -53,22 +52,17 @@
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/if}
 	</div>
-	<SourceTable
-		list={data.sources}
-		timeZone={data.timeZone}
-		beside={open ?? ''}
-		deadLinksHref={(source) => `${resolve('/manage/dead-links')}#source-${source.id}`}
-	>
+	<SourceTable list={data.sources} timeZone={data.timeZone} beside={open ?? ''}>
 		{#snippet name(source)}
 			<!-- The list keeps its place, and one step back closes the panel, whatever was open last. -->
 			<span data-sveltekit-reset="false" data-sveltekit-replacestate={open ? 'true' : 'false'}>
-				<SourceLabel
-					name={source.name}
-					slug={source.slug}
-					href={sourceAddress(page.url, source.id)}
-				/>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+				<a class="name" href={sourceAddress(page.url, source.id, { tab: 'settings' })}
+					>{source.name}</a
+				>
 			</span>
 		{/snippet}
+		{#snippet actions(source)}<SourceActions {source} />{/snippet}
 		{#snippet empty()}
 			{#if data.filtered}
 				<p class="muted">{m.list_no_match()}</p>
@@ -80,3 +74,14 @@
 </section>
 
 {@render children()}
+
+<style>
+	.name {
+		color: var(--ink);
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.name:hover {
+		text-decoration: underline;
+	}
+</style>

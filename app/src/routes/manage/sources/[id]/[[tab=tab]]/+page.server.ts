@@ -15,6 +15,7 @@ import { m } from '#lib/paraglide/messages.js';
 import {
 	changeSourceSlug,
 	findSource,
+	newSlugProblem,
 	parseIdParam,
 	saveSource,
 	savingChanges,
@@ -26,6 +27,7 @@ import {
 	type SourceSettings,
 	type StoredSource
 } from '#lib/server/admin/sources.js';
+import { unmatchedExclusions } from '#lib/server/sync/unmatched-exclusions.js';
 import { overlapsOf, previewPage, sourceStatus } from '#lib/server/admin/status.js';
 import { readSettings, syncsAutomatically } from '#lib/server/settings.js';
 /** The source of the page; undefined for `/manage/sources/new`. */
@@ -48,17 +50,19 @@ export const load: PageServerLoad = ({ params, url }) => {
 		redirect(303, `${url.pathname}/pages${url.search}`);
 	const { syncsPaused } = readSettings(database());
 	const tab = params.tab ?? 'status';
+	// Only what the tab shows; the head needs the state, which every tab gets.
+	const status =
+		source &&
+		sourceStatus(database(), source.id, {
+			pages: tab === 'pages',
+			history: tab === 'history',
+			deadLinks: tab === 'status'
+		});
 	return {
 		source,
 		tab,
-		// Only what the tab shows; the head needs the state, which every tab gets.
-		status:
-			source &&
-			sourceStatus(database(), source.id, {
-				pages: tab === 'pages',
-				history: tab === 'history',
-				deadLinks: tab === 'status'
-			}),
+		status,
+		unmatchedExclusions: unmatchedExclusions(status?.warnings ?? []),
 		overlaps: source && tab === 'status' ? overlapsOf(database(), source.id) : [],
 		syncPending: source !== undefined && syncPending(source.id),
 		preview:
@@ -204,6 +208,14 @@ export const actions = {
 		// Back to the page by GET, so reloading it for the outcome does not queue another sync.
 		redirect(303, url.pathname);
 	},
+	/** Whether the slug may be changed to this, asked before the change is confirmed. */
+	checkSlug: async ({ request, params }) => {
+		const source = sourceFor(params);
+		if (!source) error(404);
+		const slug = String((await request.formData()).get('slug') ?? '');
+		const refusal = newSlugProblem(database(), source, slug);
+		return refusal ? fail(400, refusal) : { slugFree: true };
+	},
 	slug: async ({ request, params }) => {
 		const source = sourceFor(params);
 		if (!source) error(404);
@@ -215,7 +227,7 @@ export const actions = {
 		const changed = changeSourceSlug(database(), source.id, form);
 		if (changed === 'not-found') error(404);
 		if ('error' in changed) {
-			return fail(400, { error: changed.error });
+			return fail(400, changed);
 		}
 		return { slugChanged: true };
 	},

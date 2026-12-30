@@ -196,9 +196,13 @@ describe('saveSource', () => {
 			changeSourceSlug(db, id, { slug, confirmation });
 
 		expect(change('login', 'auth')).toEqual({
-			error: expect.stringContaining('Type the current slug auth-service')
+			error: expect.stringContaining('Type the current slug auth-service'),
+			field: 'confirmation'
 		});
-		expect(change('billing', 'auth-service')).toEqual({ error: 'The slug "billing" is taken.' });
+		expect(change('billing', 'auth-service')).toEqual({
+			error: 'The slug "billing" is taken.',
+			field: 'slug'
+		});
 		expect(change('login', 'auth-service')).toEqual({ id });
 		expect(findSource(db, id)?.slug).toBe('login');
 	});
@@ -231,7 +235,8 @@ describe('saveSource', () => {
 		const id = created(trySave(undefined, sourceForm()));
 
 		expect(changeSourceSlug(db, id, { slug, confirmation: 'auth-service' })).toEqual({
-			error: expect.stringContaining(message)
+			error: expect.stringContaining(message),
+			field: 'slug'
 		});
 		expect(findSource(db, id)?.slug).toBe('auth-service');
 	});

@@ -77,8 +77,9 @@ keys (see [Your account and API keys](users.md)).
 `Management > Sources` lists every source and starts **New source**. This list, the
 users, all API keys and the queries without results show 25 rows a page, the start page 10; filters,
 sort and page stand in the address, so a filtered list can be bookmarked or sent to someone. A source opens in a
-panel beside the list, on its **Status**; **Pages**, **History** and **Settings** are its other tabs, and **Delete source**
-sits under **Danger zone** on **Settings**. The red number beside
+panel beside the list, on **Edit**; **Status**, **Pages** and **History** are its other tabs. The
+sections of **Edit** open and close, and closed they name what is set. The **…** menu, in the list
+and in the panel, holds **Change the slug** and **Delete**. The red number beside
 **Sources** counts the sources with a sync error.
 
 To serve two paths of one repository, add it twice, as two sources, and name each for what it
@@ -102,7 +103,7 @@ The form of a source groups its fields into **General**, **Repository**, **Acces
 | **Git URL (HTTPS)** | `https://` only: the clone URL of the repository, usually ending in `.git`. Username and token go in their own fields, never in the URL. |
 | **Documentation site** | Optional: the address where the root of **Path in the repository** is published. The start page leads there from the source and from every search hit, to whoever may read the source. The address of a section is built as MkDocs and Zensical do by default (`guides/setup.md` is `guides/setup/`); with `use_directory_urls: false` the hits lead nowhere, so leave the field empty: they then lead to the file in the repository. Agents do not see it. |
 | **Path in the repository** | Relative to the repository root, such as `docs`; a trailing slash is dropped; empty for the whole repository; no `..`. |
-| **Exclusions** | Glob patterns relative to the repository root, one per line, such as `docs/drafts/**`, at most 1,000 characters and 4 groups in braces `{ }` each. They keep pages out of the index, not the files those pages include: a page that includes an excluded file (`--8<-- "docs/drafts/note.md"`) shows its text, as the site does. |
+| **Exclusions** | Glob patterns relative to the repository root, one per line, such as `docs/drafts/**`, at most 1,000 characters and 4 groups in braces `{ }` each. One that matches no page is named after saving, once the sync has ended, and stays under **Warnings** on **Status**. They keep pages out of the index, not the files those pages include: a page that includes an excluded file (`--8<-- "docs/drafts/note.md"`) shows its text, as the site does. |
 | **Schedule** | Cron with five fields in the instance's time zone, such as `0 6 * * 1-5` for weekdays at 6:00; empty uses the global schedule the label shows. The next three runs show below the field as you type; `Not a valid schedule yet.` there means saving will be refused. A schedule that never runs, such as `0 0 30 2 *`, is rejected. |
 | **Visibility** | **Internal** for a new source: read with the API key of every user and, logged in, in the search on the start page; listed on the start page to everyone, without its content. **Public**: anyone who can reach grimoire, without an API key, over MCP and HTTP and in the search on the start page. Switch either way at any time; content read while a source was public cannot be taken back by making it internal. |
 | **Paused** | Polling skips the source; only **Sync now** syncs it. |
@@ -182,7 +183,8 @@ as they are is saved without the check, even if it already has a duplicate.
 
 ### Changing a slug
 
-`Change the slug`, under **Danger zone** on the **Settings** tab of a source.
+**Change the slug**, in the **…** menu of a source. The new slug is checked first; then the old one is
+typed to confirm.
 
 !!! warning "Breaks references"
     Every ID below the slug changes at once. IDs agents have kept and URLs such as
@@ -205,7 +207,7 @@ detail.
 | `The Git server refused access.` | `the Git server asks for a username and token: the repository is private, or there is none at this URL` | Enter a username and token, or correct the Git URL. |
 | `The Git server refused access.` | `the stored access token cannot be decrypted with the current key: …` | Enter the token again, or remove it. The instance's encryption key is not the one the token was stored with, or the stored value is damaged. If every source with a token shows this, ask the operator whether the key was replaced. |
 | `The branch was not found in the repository.` | `branch "main" not found in https://…` | Correct **Branch**. |
-| `The Git server redirects this URL elsewhere.` | `the Git server redirects this URL elsewhere (HTTP 301): …` | Run **Test connection** on the **Settings** tab of the source: it names the URL to enter where it can. Otherwise copy the clone URL from the **Clone** button of the repository. |
+| `The Git server redirects this URL elsewhere.` | `the Git server redirects this URL elsewhere (HTTP 301): …` | Run **Test connection** on the **Edit** tab of the source: it names the URL to enter where it can. Otherwise copy the clone URL from the **Clone** button of the repository. |
 | `grimoire may not connect to this Git server.` | `The server may not connect to <host>. …` | The address is an IP address, uses another port than 443, or leads into an internal network, or the instance runs behind a proxy. Ask the operator to allow the host (see [Git servers](docker.md#git-servers)). |
 | `The host name of the Git server does not resolve.` | `git.acme.example has no address`, `getaddrinfo ENOTFOUND git.acme.example` | Check the host name in the Git URL. If it is right, ask the operator whether the instance can resolve internal names. |
 | `The Git server could not be reached.` | `git ls-remote failed: no answer within 30 s` | Check the Git URL. If it is right, **Sync now** tries again. |
