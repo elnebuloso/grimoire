@@ -15,8 +15,7 @@ next to it.
 
 - **A desktop web application.** Pages are built and checked for a desktop browser from 1024 px
   wide, which covers a tablet in landscape too. Nothing is laid out for phones and there are no
-  touch sizes; below 1024 px a page stays usable, scrolling sideways if need be. Phone styles
-  still in a page go when that page is rebuilt.
+  touch sizes; below 1024 px a page stays usable, scrolling sideways if need be.
 - **JavaScript is required.** The web UI is a reactive Svelte application; nothing is built to work
   without JavaScript, and no fallback for it is kept or tested. There is no SEO requirement on
   server rendering; loads and form actions on the server stay the place for data and state.
@@ -43,9 +42,9 @@ next to it.
 
 ## When something becomes a component
 
-- **One thing, one place.** Every function has exactly one home. Where a second page needs it,
-  that page links there or shows a filtered view of the same component, never a second
-  implementation.
+- **One thing, one place.** Every function has exactly one home; a second page links there or shows a
+  filtered view of the same component. Markup one route needs stays in that route and moves to
+  `app/src/lib/components/` once a second route needs it.
 - **No third-party component library.** Native elements (`<dialog>`, `<details>`, `popover`) and
   the project's own small components carry the UI; a library would bring a second design system
   next to the tokens.
@@ -53,24 +52,16 @@ next to it.
   look through `app/src/lib/components/` (or `make storybook`, `http://localhost:6006`) and extend
   what is there instead of writing a second one. No list of components is kept anywhere else; it
   would go stale with the next one.
-- **The second use earns a component.** Markup one route needs stays in that route; once a second
-  route needs the same building block, it moves to `app/src/lib/components/`.
 - **Only building blocks become components:** a group of elements with a structure or behaviour of
-  its own. A single element, such as a back link or an empty-state sentence, stays where it is; a
-  component around it adds nothing.
-- **Share the parts when the wholes differ.** Two forms with the same fields under different rules
-  (the setup form and the login form) share the field components, not one component for the whole
-  set.
+  its own, not a single back link or empty-state sentence. Where two wholes differ, such as the
+  setup and the login form, they share the field components.
 
 ## Styling
 
-The custom properties in `app/src/app.css` are the binding source of the visual design; a value
-they don't define isn't used.
-
 - **Design values only through tokens.** Colours, shadows, radii, spacing, fonts and the transition
   are custom properties in `app/src/app.css`; components and pages use `var(--…)` and contain no
-  raw colour value. A new token comes into `app/src/app.css` with a light and a dark value; text
-  colours keep a contrast of at least 4.5:1 against the backgrounds they are used on.
+  raw value of their own. A new token comes into `app/src/app.css` with a light and a dark value;
+  text colours keep a contrast of at least 4.5:1 against the backgrounds they are used on.
 - **`app/src/app.css` holds what every page shares:** the tokens, the fonts, the base of native
   elements (type, links, focus ring, inputs, buttons, tables, code) and the page primitives
   `.sheet` (with `.sheet-head` and the variant `.sheet.flush`),
@@ -82,23 +73,16 @@ they don't define isn't used.
 
 ## Stories
 
-- **Every component comes with stories**, one per state it can be in: the usual one, empty, and
-  error or validation states where it has them. Each has a `play` function that checks what the
-  state shows; input, toggles and form state are checked by clicking and typing as a user would.
+- **Every component comes with stories**, which run as tests in `make test` and CI: one per state
+  it can be in, the usual one, empty, and error or validation states where it has them. Each has a
+  `play` function that checks what the state shows; input, toggles and form state are checked by clicking and typing as a user would.
 - **Stories pass the accessibility check.** Every story runs axe (`@storybook/addon-a11y`); a
   violation fails it. Fix the component; switch a rule off only for a single story, in its
   `parameters.a11y`, with the reason next to it – never globally.
-- **Stories are tests.** They run in a headless Chromium in `make test` and in CI; a broken story
-  fails the build.
-- **Storybook stays out of the product.** It is a development dependency; nothing but
-  `*.stories.svelte` imports it, and neither the build nor the image contains it.
+- **Storybook stays out of the product:** nothing but `*.stories.svelte` imports it.
 
 ## Texts and languages
 
 - **No text in markup.** Every text of a component or page is a message in each
   `app/messages/<locale>.json`, used as `m.<key>()` from `#lib/paraglide/messages.js`. A new text
   gets its key in every message file; English is the base language and the fallback.
-- **A new language is data, not code:** `app/messages/<locale>.json` with every key, and the locale
-  in `locales` of `app/project.inlang/settings.json`. The switch in the header lists it on its own.
-- **Code that plain Node loads returns codes, not texts.** The messages are not available there
-  (e.g. `app/src/lib/server/auth/auth.ts`, used by `scripts/`); the route translates the code.

@@ -38,3 +38,8 @@ paths:
   `param_matcher_missing`.
 - `goto` options: `replace` (not `replaceState`) and `reset: false` (instead of `keepFocus` and
   `noScroll`).
+
+## Code that plain Node loads
+
+- **It returns codes, not texts.** The messages are not available there
+  (e.g. `app/src/lib/server/auth/auth.ts`, used by `scripts/`); the route translates the code.
