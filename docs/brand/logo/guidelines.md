@@ -13,10 +13,13 @@ A closed book out of which a bookmark cuts the letter G.
 
 | Colour | On dark | On light |
 |---|---|---|
-| Book | `#288462` | `#1B6E51` |
-| Bookmark | `#EAF5EF` | `#BDEBD6` |
-| Name | `#E7E9EA` | `#111312` |
+| Book | `#E3E8F2` | `#1F2C4D` |
+| Bookmark | `#F5785A` | `#F5785A` |
+| Name | `#E3E8F2` | `#1A2338` |
 
+- **Browser tab:** `web/favicon.svg` follows the scheme of the browser. The PNG and ICO files cannot, so their book is a
+  middle blue, `#6F7FA8`, that shows on both.
+- **App icons** stand on `#0D1320`.
 - **Clear space:** at least the width of the bookmark (one sixth of the symbol's height) on every side.
 - **Smallest size:** symbol 16 px, with the name 24 px high.
 - **Do not** recolour, tilt, outline, add shadows or gradients, or put it on a busy picture.
