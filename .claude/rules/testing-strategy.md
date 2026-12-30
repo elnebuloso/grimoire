@@ -9,13 +9,16 @@ benchmark, are in `.claude/memory/testing.md`.
 
 - **`make test TEST=--changed` is the default** after editing code. Vitest follows the imports
   from the uncommitted files to the specs and stories that reach them. A test file changed on its
-  own runs just that file: name it in `TEST`.
+  own runs just that file: name it in `TEST`. It misses `sync.spec.ts` for changes in
+  `index-worker.ts`, `index-source.ts` and `index-pages.ts`, which the sync loads in a process
+  outside Vite: name that spec too.
 - **A component or its stories:** `make test TEST=<Component>.stories.svelte`. Look at it in the
   agent environment in light and dark; axe runs in the stories.
 - **A server module with specs:** its spec file, or `--changed`. In `src/lib/server/sync/`, run
   `sync-logic.spec.ts` for what a sync decides and `sync.spec.ts`, the slowest file, only when the
-  change reaches Git, the indexing process or the database it writes. One failing test:
-  `make test TEST="<spec file> -t '<test name>'"`.
+  change reaches Git, the indexing process or the database it writes. One failing test, by one
+  word of its name (a space breaks the filter):
+  `make test TEST="<spec file> -t <word>"`.
 - **A page, a load or a form action:** its route spec if there is one, then try it in the agent
   environment with curl or the browser (`.claude/rules/agent-environment.md`). Run the e2e file
   covering the page when the change alters a flow the e2e tests walk through.

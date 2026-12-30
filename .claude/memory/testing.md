@@ -12,7 +12,7 @@ Measured in the agent's shell (4 cores):
 | `make test TEST=--project=browser` (`*.svelte.spec.ts`) | 17 s |
 | `make test TEST=--project=storybook` | 80 s: every story twice, in a light and a dark browser |
 | `make test TEST=<one spec file>` | 10–17 s; `sync.spec.ts`, the slowest, 31 s |
-| `make test TEST="<one spec file> -t '<test name>'"` | 10 s |
+| `make test TEST="<one spec file> -t <word>"` | 10 s |
 | `make test TEST=<one *.stories.svelte>` | 50 s, both schemes and the browser start included |
 | `make test TEST=--changed` | what the changed files reach: nothing changed 15 s |
 | `make build` | 24 s |

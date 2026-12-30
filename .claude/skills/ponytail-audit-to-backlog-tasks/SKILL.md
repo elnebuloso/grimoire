@@ -33,7 +33,8 @@ empty groups, `multiSelect: true`. Each option is one finding: label `<number> <
 description with your proposal and its reason. Put the recommended ones first and mark them
 "(Recommended)".
 
-A question holds at most four options. A group with more findings is split into several
+A question holds two to four options. A group with a single finding gets "Skip it" as its second
+option. A group with more than four findings is split into several
 questions ("Nice to have 1/2", "2/2"); at most four questions go in one call, so make a second
 call for the rest. Take only what the user selected.
 
