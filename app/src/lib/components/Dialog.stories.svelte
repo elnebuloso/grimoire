@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { tick } from 'svelte';
 	import { expect, userEvent, waitFor } from 'storybook/test';
 	import Dialog from './Dialog.svelte';
 
@@ -43,6 +44,26 @@
 		<Dialog bind:open title="Invite a user">
 			<button>Send invitation</button>
 		</Dialog>
+	{/snippet}
+</Story>
+
+<Story
+	name="Opened again right after it closed"
+	play={async ({ canvas }) => {
+		open = true;
+		await waitFor(() => expect(canvas.getByRole('dialog')).toBeVisible());
+		open = false;
+		await tick();
+		open = true;
+		await tick();
+		// The browser reports the first closing only now.
+		await new Promise((done) => setTimeout(done, 50));
+		await expect(open).toBe(true);
+		await expect(canvas.getByRole('dialog')).toBeVisible();
+	}}
+>
+	{#snippet template()}
+		<Dialog bind:open title="Invite a user"><button>Send invitation</button></Dialog>
 	{/snippet}
 </Story>
 

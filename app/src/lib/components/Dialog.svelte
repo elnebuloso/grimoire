@@ -34,7 +34,10 @@
 <dialog
 	bind:this={dialog}
 	aria-labelledby={titleId}
-	onclose={() => (open = false)}
+	onclose={() => {
+		// Reported late: opened again meanwhile, it stays open.
+		if (!dialog?.open) open = false;
+	}}
 	onpointerdown={(event) => (pressedOnBackdrop = event.target === dialog)}
 	onclick={(event) => {
 		// Only the backdrop is the dialog element itself; its content is inside the box.
