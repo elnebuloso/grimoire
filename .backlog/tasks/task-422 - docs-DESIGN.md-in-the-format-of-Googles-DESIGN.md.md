@@ -1,15 +1,15 @@
 ---
 id: TASK-422
 title: docs/DESIGN.md in the format of Google's DESIGN.md
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T20:46:55Z'
-updated_date: '2026-12-30T20:57:33Z'
+updated_date: '2026-12-30T20:58:24Z'
 field_updated_at:
-  status: '2026-12-30T20:55:48.481Z'
+  status: '2026-12-30T20:58:24.176Z'
   assignee: '2026-12-30T20:55:48.481Z'
-  content: '2026-12-30T20:57:33.065Z'
+  content: '2026-12-30T20:58:24.176Z'
 labels: []
 milestone: Night blue UI
 dependencies: []
@@ -27,6 +27,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-30T20:57:33Z'
     checked: {ac: [1, 2]}
+  - at: '2026-12-30T20:58:24Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -55,8 +59,7 @@ Check it with `npx @google/design.md@<version> lint docs/DESIGN.md`, the version
 <!-- AC:BEGIN -->
 - [x] #1 docs/DESIGN.md has the token front matter and the sections in the order of the specification
 - [x] #2 The linter of @google/design.md reports no errors, and remaining warnings are explained in the task
-- [ ] #3 A spec fails when a colour in docs/DESIGN.md differs from app/src/app.css
-- [ ] #4 docs/ARCHITECTURE.md and .claude/rules/ui-components.md point to it
+- [x] #3 .claude/rules/ui-components.md points to it
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -69,4 +72,12 @@ Contrast computed for both schemes on page, surface, panel, field and selected: 
 Open: criterion 3 cannot be green before TASK-423, app/src/app.css still has the old colours. Criterion 4 names docs/ARCHITECTURE.md, which 799a53d replaced with docs/CONCEPT.md; that one leaves the interface out on purpose. Only .claude/rules/ui-components.md points to docs/DESIGN.md.
 
 The draft underlines the current tab in coral. docs/DESIGN.md follows the decision instead (coral only for the bookmark and the focused question field) and uses an ink line.
+
+Agreed with the owner on 2026-12-30: the spec that compares the colours moved to TASK-423, and docs/ARCHITECTURE.md was dropped from the criteria because it no longer exists.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+docs/DESIGN.md describes the night blue look in the DESIGN.md format, .claude/rules/ui-components.md points to it. Linter: 0 errors, 10 explained warnings. The spec that keeps it in step with app/src/app.css comes with TASK-423.
+<!-- SECTION:FINAL_SUMMARY:END -->
