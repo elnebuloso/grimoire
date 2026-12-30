@@ -23,12 +23,12 @@
 		overlap: 'duplicate',
 		other: { sourceId: 4, source: 'platform-next', name: 'Platform next' }
 	};
-	const overlap: Problem = {
+	const overlap = {
 		...billing,
 		kind: 'duplicate',
 		overlap: 'overlap',
 		other: { sourceId: 5, source: 'billing-api', name: 'Billing API' }
-	};
+	} satisfies Problem;
 
 	const neverSynced = Array.from({ length: 5 }, (_, index) => ({
 		sourceId: 10 + index,
