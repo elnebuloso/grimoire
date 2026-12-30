@@ -45,6 +45,8 @@ export type AuthProblem =
 	| 'email-invalid'
 	| 'password-too-short'
 	| 'blocked'
+	| 'password-missing'
+	| 'current-password-missing'
 	| 'wrong-credentials'
 	| 'wrong-current-password'
 	| 'new-password-too-short'
@@ -258,6 +260,9 @@ export async function login(
 	form: { email: string; password: string },
 	now = new Date()
 ): Promise<{ session: string } | { error: AuthProblem }> {
+	// Left empty by mistake: no guess that counts as a failed login.
+	if (!form.email.trim()) return { error: 'email-invalid' };
+	if (!form.password) return { error: 'password-missing' };
 	if (!takeAttempt(client, form.email, now)) return { error: 'blocked' };
 	const user = findUser(db, form.email);
 	// A password is checked even for an unknown address, so the answer time does not tell which.
@@ -279,6 +284,7 @@ export async function checkCurrentPassword(
 	password: string,
 	now = new Date()
 ): Promise<{ userId: number } | { error: AuthProblem }> {
+	if (!password) return { error: 'current-password-missing' };
 	const user = sessionUser(db, session, now);
 	const email = user?.email ?? '';
 	if (!takeAttempt(client, email, now)) return { error: 'blocked' };

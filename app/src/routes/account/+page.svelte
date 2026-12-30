@@ -7,24 +7,24 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { markRefusal, submitWithMessage } from '#lib/forms.js';
+	import { fieldError, focusRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { say } from '#lib/message.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	// Each refusal but the lockout concerns one field; it points to the message.
-	const marked = (field: string) => markRefusal(form, field, 'password-error');
-
 	// Back from linking at the provider: the outcome comes in the address, shown once. A refusal
 	// stays on the page until the next action, not in the address.
-	let problem = $state<string>();
+	let problem = $state<Refusal>();
+	let linkForm = $state<HTMLFormElement>();
 	$effect(() => {
 		if (!data.linked && !data.problem) return;
 		if (data.linked) say(m.account_provider_linked({ provider: data.linked }));
 		problem = data.problem;
-		goto(resolve('/account'), { replace: true, reset: false });
+		goto(resolve('/account'), { replace: true, reset: false }).then(() => {
+			if (problem && linkForm) void focusRefusal(linkForm, problem.field);
+		});
 	});
 	$effect(() => {
 		if (form) problem = undefined;
@@ -45,7 +45,7 @@
 			})}
 		>
 			<p>{m.password_none_reset()}</p>
-			<FormError message={form?.error} id="link-error" />
+			<FormError message={form?.error} />
 			<Message at="password-link"><button>{m.password_none_send_link()}</button></Message>
 		</form>
 	{:else}
@@ -58,13 +58,13 @@
 		<form
 			method="post"
 			action="?/password"
+			novalidate
 			use:enhance={submitWithMessage({
 				reset: true,
 				at: 'password',
 				success: () => m.password_changed()
 			})}
 		>
-			<FormError message={form?.error} id="password-error" />
 			<!-- Tells a password manager which saved login the new password belongs to. -->
 			<TextField
 				label={m.field_email()}
@@ -80,7 +80,7 @@
 				type="password"
 				required
 				autocomplete="current-password"
-				{...marked('current')}
+				error={fieldError(form, 'current')}
 			/>
 			<TextField
 				label={m.password_new()}
@@ -89,8 +89,9 @@
 				required
 				minlength={data.minPasswordLength}
 				autocomplete="new-password"
-				{...marked('password')}
+				error={fieldError(form, 'password')}
 			/>
+			<FormError message={form?.field ? undefined : form?.error} />
 			<Message at="password"><button class="primary">{m.password_submit()}</button></Message>
 		</form>
 	</section>
@@ -100,7 +101,6 @@
 	<section class="sheet" aria-labelledby="providers-title">
 		<h2 id="providers-title">{m.account_providers_title()}</h2>
 		<p class="muted">{m.account_providers_lead()}</p>
-		<FormError message={problem} id="providers-error" />
 		{#if data.links.length > 0}
 			<ul class="links">
 				{#each data.links as link (link.issuer)}
@@ -127,13 +127,14 @@
 		{#if data.linkable.length > 0}
 			{#if data.hasPassword}
 				<!-- A plain form: linking continues at the provider, outside this application. -->
-				<form method="post" action={resolve('/account/link')}>
+				<form method="post" action={resolve('/account/link')} novalidate bind:this={linkForm}>
 					<TextField
 						label={m.account_provider_password()}
 						name="current"
 						type="password"
 						required
 						autocomplete="current-password"
+						error={fieldError(problem, 'current')}
 					/>
 					<div class="buttons">
 						{#each data.linkable as provider (provider.key)}
@@ -147,6 +148,7 @@
 				<p class="muted">{m.account_provider_link_needs_password()}</p>
 			{/if}
 		{/if}
+		<FormError message={problem?.field ? undefined : problem?.error} />
 	</section>
 {/if}
 

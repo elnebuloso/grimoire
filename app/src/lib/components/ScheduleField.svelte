@@ -7,15 +7,13 @@
 
 	/**
 	 * A cron schedule with its next runs below it while it is typed, or those of the global default
-	 * while it is empty. Further attributes, such as `aria-invalid`, go on the input; a description
-	 * the page gives it, such as its error message, is read before the field's own.
+	 * while it is empty. Further attributes, such as `name`, go on the input.
 	 */
 	let {
 		label,
 		value = '',
 		globalSchedule,
 		timeZone,
-		'aria-describedby': describedBy,
 		...input
 	}: {
 		label: string;
@@ -23,6 +21,8 @@
 		globalSchedule: string;
 		/** The instance's time zone, which the scheduler reads schedules in. */
 		timeZone: string;
+		/** Why the schedule was refused, shown below it. */
+		error?: string;
 	} & HTMLInputAttributes = $props();
 
 	// svelte-ignore state_referenced_locally
@@ -50,7 +50,7 @@
 		{label}
 		{value}
 		mono
-		aria-describedby={describedBy ? `${describedBy} ${hintId}` : hintId}
+		aria-describedby={hintId}
 		oninput={(event: Event) => (typed = (event.currentTarget as HTMLInputElement).value)}
 		{...input}
 	/>

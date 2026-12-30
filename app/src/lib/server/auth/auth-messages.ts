@@ -8,6 +8,8 @@ const MESSAGES: Record<AuthProblem, () => string> = {
 	'email-invalid': () => m.auth_email_invalid(),
 	'password-too-short': () => m.auth_password_too_short({ min: MIN_PASSWORD_LENGTH }),
 	blocked: () => m.auth_blocked(),
+	'password-missing': () => m.auth_password_missing(),
+	'current-password-missing': () => m.auth_current_password_missing(),
 	'wrong-credentials': () => m.auth_wrong_credentials(),
 	'wrong-current-password': () => m.auth_wrong_current_password(),
 	'new-password-too-short': () => m.auth_new_password_too_short({ min: MIN_PASSWORD_LENGTH }),
@@ -46,6 +48,8 @@ const FIELDS: Partial<Record<AuthProblem, string>> = {
 	'invitation-exists': 'email',
 	'password-too-short': 'password',
 	'new-password-too-short': 'password',
+	'password-missing': 'password',
+	'current-password-missing': 'current',
 	'wrong-current-password': 'current'
 };
 

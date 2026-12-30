@@ -161,6 +161,16 @@ describe('source page', () => {
 		});
 	});
 
+	it.each(['git@gitlab.example.com:platform/auth.git', 'ssh://git@gitlab.example.com/auth.git'])(
+		'says at the Git URL that %s needs https://',
+		async (gitUrl) => {
+			expect(await saveSource('new', { ...SOURCE, gitUrl })).toMatchObject({
+				status: 400,
+				data: { error: expect.stringMatching(/SSH.*https:\/\//), field: 'gitUrl' }
+			});
+		}
+	);
+
 	it('answers an unknown or malformed id with 404', async () => {
 		await thrown(() => saveSource('new', SOURCE));
 

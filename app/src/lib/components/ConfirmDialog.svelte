@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
+	import { fieldError, type Refusal } from '#lib/forms.js';
 	import Dialog from './Dialog.svelte';
 	import FormError from './FormError.svelte';
 	import TextField from './TextField.svelte';
@@ -22,7 +23,7 @@
 		formId,
 		onconfirm,
 		busy = false,
-		error
+		refusal
 	}: {
 		open?: boolean;
 		title: string;
@@ -38,12 +39,14 @@
 		/** The action is running. */
 		busy?: boolean;
 		/** Why the action was refused. */
-		error?: string;
+		refusal?: Refusal;
 	} = $props();
 
 	let typedValue = $state('');
 	let cancel = $state<HTMLButtonElement>();
 	let box = $state<HTMLDivElement>();
+	const typedError = $derived(typed && fieldError(refusal, 'confirmation'));
+	const passwordError = $derived(password ? fieldError(refusal, 'current') : undefined);
 	const locked = $derived(typed !== undefined && typedValue !== typed.value);
 
 	// Every opening starts empty, with new fields, and on the safe choice: cancel, or the first field
@@ -58,7 +61,6 @@
 <Dialog bind:open {title}>
 	<div class="body" bind:this={box}>
 		<p>{consequence}</p>
-		<FormError message={error} />
 		{#if typed}
 			{#key open}
 				<TextField
@@ -68,12 +70,12 @@
 					autocomplete="off"
 					mono
 					value=""
+					error={typedError}
 					oninput={(event) => (typedValue = event.currentTarget.value)}
 				/>
 			{/key}
 		{/if}
-		<!-- Only while open: a required field of the form, it would fail the check the button that
-		opens the dialog runs on the form's fields. -->
+		<!-- Only while open: each opening starts with an empty field. -->
 		{#if password && open}
 			<TextField
 				label={m.password_current()}
@@ -83,8 +85,10 @@
 				required
 				autocomplete="current-password"
 				value=""
+				error={passwordError}
 			/>
 		{/if}
+		<FormError message={typedError || passwordError ? undefined : refusal?.error} />
 	</div>
 	{#snippet actions()}
 		<button type="button" bind:this={cancel} onclick={() => (open = false)}

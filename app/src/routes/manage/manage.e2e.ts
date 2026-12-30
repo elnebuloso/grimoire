@@ -251,10 +251,19 @@ test('creates a source and never shows its token', async ({ page }) => {
 	await asAdmin(page);
 	await openSources(page);
 	await page.getByRole('link', { name: 'New source' }).click();
+	// Refused from the end of the long form: the field has the focus, its message is in view.
+	await page.getByRole('button', { name: 'Create source' }).click();
+	await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
+	await expect(page.getByRole('alert')).toHaveText('Enter a name.');
+	await expect(page.getByRole('alert')).toBeInViewport();
 	// Typed key by key: the slug next to the field follows every keystroke.
 	await page.getByLabel('Name', { exact: true }).pressSequentially('Auth Service');
 	await expect(notice(page)).toHaveText('Slug: auth-service');
 	await page.getByLabel('Short description').fill('Login and billing');
+	await page.getByLabel('Git URL').fill('git@localhost:auth.git');
+	await page.getByRole('button', { name: 'Create source' }).click();
+	await expect(page.getByLabel('Git URL')).toBeFocused();
+	await expect(page.getByLabel('Git URL')).toHaveAccessibleDescription(/starts with https:/);
 	await page.getByLabel('Git URL').fill(GIT_URL);
 	await page.getByLabel('Username').fill('deploy');
 	await page.getByLabel('Access token').fill(TOKEN);
@@ -271,9 +280,7 @@ test('creates a source and never shows its token', async ({ page }) => {
 	// The repository has no `docs/` yet: nothing is saved, and the path field says why.
 	await page.getByLabel('Path in the repository').fill('docs');
 	await page.getByRole('button', { name: 'Create source' }).click();
-	await expect(page.locator('#path-error')).toHaveText(
-		'The path docs does not exist on branch main.'
-	);
+	await expect(page.getByRole('alert')).toHaveText('The path docs does not exist on branch main.');
 	await expect(page.getByLabel('Path in the repository')).toHaveAttribute('aria-invalid', 'true');
 	pushCommit('docs', () => {
 		mkdirSync(join(WORK, 'docs'));

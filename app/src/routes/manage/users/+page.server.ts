@@ -2,7 +2,7 @@ import { error, fail, type Cookies } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { INSTANCE_TITLE } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
-import { authMessage } from '#lib/server/auth/auth-messages.js';
+import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import { checkCurrentPassword, SESSION_COOKIE } from '#lib/server/auth/auth.js';
 import {
 	inviteUser,
@@ -74,7 +74,7 @@ async function passwordRefusal(data: FormData, cookies: Cookies, client: string)
 		cookies.get(SESSION_COOKIE) ?? '',
 		String(data.get('current') ?? '')
 	);
-	return 'error' in checked ? fail(400, { error: authMessage(checked.error) }) : undefined;
+	return 'error' in checked ? fail(400, authRefusal(checked.error)) : undefined;
 }
 
 async function idOf(request: Request): Promise<number> {
@@ -113,7 +113,7 @@ export const actions = {
 		const email = String((await request.formData()).get('email') ?? '');
 		const invited = inviteUser(database(), email, locals.user!.id);
 		if ('error' in invited) {
-			return fail(400, { error: authMessage(invited.error), field: 'email', email });
+			return fail(400, { ...authRefusal(invited.error), email });
 		}
 		return { invited: await deliverInvitation(invited, url) };
 	},

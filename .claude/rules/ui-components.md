@@ -23,8 +23,10 @@ next to it.
   affected data refresh in place, the button shows that its action is running.
 - **Success is said on the page, an error stays at the field.** `Message` says what an action did
   and names the affected item: beside the button of a form, below the title for an action on a row
-  of a list. It stays until the next action or page. Validation errors stay in the form next to the
-  field.
+  of a list. It stays until the next action or page.
+- **No browser validation bubbles.** Every form is `novalidate`, so the server names an empty or
+  malformed field too. A refusal shows at its field (`error={fieldError(refusal, '<name>')}`), which
+  gets the focus; what concerns no field stands above the button in a `FormError`.
 - **Dialogs are Svelte dialogs**, not `confirm()` and not a separate confirmation page.
 - **Confirmation in three levels.** An action that can be undone and affects nobody else asks
   nothing (save, sync, pause). One that affects others or is hard to take back asks in a dialog

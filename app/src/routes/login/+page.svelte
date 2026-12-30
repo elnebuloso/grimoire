@@ -4,14 +4,16 @@
 	import ProviderButtons from '#lib/components/ProviderButtons.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import { fieldError } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	// The refusal concerns both fields: it never says which of the two was wrong.
-	const invalid = $derived(
-		form?.error ? { 'aria-invalid': true, 'aria-describedby': 'login-error' } : {}
+	// Without a field, the refusal concerns both: it never says which of the two was wrong.
+	const wrong = $derived(form?.error && !form.field ? form.error : undefined);
+	const both = $derived(
+		wrong ? ({ 'aria-invalid': true, 'aria-describedby': 'login-error' } as const) : {}
 	);
 </script>
 
@@ -31,8 +33,7 @@
 	{/if}
 {/if}
 
-<form method="post">
-	<FormError message={form?.error ?? data.problem} id="login-error" />
+<form method="post" novalidate>
 	<TextField
 		label={m.field_email()}
 		name="email"
@@ -40,7 +41,8 @@
 		required
 		autocomplete="username"
 		value={form?.email ?? ''}
-		{...invalid}
+		error={fieldError(form, 'email')}
+		{...both}
 	/>
 	<TextField
 		label={m.field_password()}
@@ -48,8 +50,11 @@
 		type="password"
 		required
 		autocomplete="current-password"
-		{...invalid}
+		error={fieldError(form, 'password')}
+		autofocus={wrong ? true : undefined}
+		{...both}
 	/>
+	<FormError message={wrong ?? (form ? undefined : data.problem)} id="login-error" />
 	<button class="primary">{m.header_log_in()}</button>
 </form>
 

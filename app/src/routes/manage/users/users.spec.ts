@@ -130,12 +130,14 @@ describe('users page', () => {
 	});
 
 	it('makes nobody an admin without the current password of the admin', async () => {
-		for (const current of [undefined, 'wrong password']) {
-			expect(await action('promote', 2, current ? { current } : {})).toMatchObject({
-				status: 400,
-				data: { error: 'Wrong current password.' }
-			});
-		}
+		expect(await action('promote', 2)).toMatchObject({
+			status: 400,
+			data: { error: 'Enter your current password.', field: 'current' }
+		});
+		expect(await action('promote', 2, { current: 'wrong password' })).toMatchObject({
+			status: 400,
+			data: { error: 'Wrong current password.', field: 'current' }
+		});
 		expect(listUsers(db)[1].roles).toEqual([]);
 	});
 
@@ -143,7 +145,7 @@ describe('users page', () => {
 		db.exec("INSERT INTO user_roles VALUES (2, 'admin')");
 		expect(await action('passwordLink', 2)).toMatchObject({
 			status: 400,
-			data: { error: 'Wrong current password.' }
+			data: { error: 'Enter your current password.' }
 		});
 		expect(db.prepare('SELECT count(*) AS n FROM password_resets').get()).toEqual({ n: 0 });
 		expect(await action('passwordLink', 2, { current: PASSWORD })).toHaveProperty('passwordLink');

@@ -93,7 +93,7 @@ describe('export download', () => {
 			'/manage/settings?export=wrong-current-password#export'
 		);
 		expect(await refusal({ passphrase: PASSPHRASE, repeat: PASSPHRASE }, '')).toBe(
-			'/manage/settings?export=wrong-current-password#export'
+			'/manage/settings?export=current-password-missing#export'
 		);
 	});
 

@@ -24,6 +24,11 @@
 	};
 </script>
 
+<script lang="ts">
+	let slug = $state('billing-docs');
+	let slugError = $state<string>();
+</script>
+
 <Story
 	name="Asks before it posts"
 	args={revoke}
@@ -71,9 +76,11 @@
 		const submitted = recordSubmits();
 		const field = canvas.getByLabelText('New slug');
 		await userEvent.clear(field);
-		// An empty field on the page is reported before the dialog covers it.
+		// A wrong field on the page is said there, before the dialog covers it.
 		await userEvent.click(canvas.getByRole('button', { name: 'Change the slug' }));
 		await expect(canvas.queryByRole('dialog')).toBeNull();
+		await waitFor(() => expect(field).toHaveFocus());
+		await expect(field).toHaveAccessibleDescription('Enter a slug.');
 		await userEvent.type(field, 'billing');
 		await userEvent.click(canvas.getByRole('button', { name: 'Change the slug' }));
 		const dialog = canvas.getByRole('dialog', { name: 'Change the slug of Billing docs?' });
@@ -86,8 +93,22 @@
 	}}
 >
 	{#snippet template(args)}
-		<ConfirmAction {...args}>
-			<TextField label="New slug" name="slug" required value="billing-docs" mono />
+		<ConfirmAction
+			{...args}
+			check={() => {
+				slugError = slug ? undefined : 'Enter a slug.';
+				return !slugError;
+			}}
+		>
+			<TextField
+				label="New slug"
+				name="slug"
+				required
+				value="billing-docs"
+				mono
+				error={slugError}
+				oninput={(event) => (slug = event.currentTarget.value)}
+			/>
 		</ConfirmAction>
 	{/snippet}
 </Story>
@@ -109,8 +130,6 @@
 		const dialog = canvas.getByRole('dialog', { name: 'Make ada@example.com an admin?' });
 		const confirm = canvas.getAllByRole('button', { name: 'Make admin' }).at(-1)!;
 		await expect(dialog).toContainElement(confirm);
-		await userEvent.click(confirm);
-		await expect(submitted).not.toHaveBeenCalled();
 		await userEvent.type(canvas.getByLabelText('Current password'), 'correct horse battery');
 		await userEvent.click(confirm);
 		await waitFor(() => expect(submitted).toHaveBeenCalledOnce());

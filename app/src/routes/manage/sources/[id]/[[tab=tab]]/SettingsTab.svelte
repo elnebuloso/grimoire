@@ -4,7 +4,7 @@
 	import SourceSettingsForm from '#lib/components/SourceSettingsForm.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { MAX_SLUG_LENGTH } from '#lib/slug.js';
+	import { isSlug, MAX_SLUG_LENGTH } from '#lib/slug.js';
 	import type { ComponentProps } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -18,6 +18,14 @@
 	} = $props();
 
 	let newSlug = $state('');
+	let slugError = $state<string>();
+
+	function checkSlug() {
+		const slug = newSlug.trim();
+		if (!slug || slug === data.source.slug) slugError = m.error_slug_unchanged();
+		else slugError = isSlug(slug) ? undefined : m.error_slug_rule({ max: MAX_SLUG_LENGTH });
+		return !slugError;
+	}
 </script>
 
 <div class="settings"><SourceSettingsForm {...form} /></div>
@@ -37,6 +45,7 @@
 			}}
 			success={m.slug_changed()}
 			at="slug"
+			check={checkSlug}
 		>
 			<TextField
 				label={m.slug_change_new()}
@@ -45,6 +54,7 @@
 				maxlength={MAX_SLUG_LENGTH}
 				value={data.source.slug}
 				mono
+				error={slugError}
 				oninput={(event) => (newSlug = event.currentTarget.value)}
 			/>
 		</ConfirmAction>

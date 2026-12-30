@@ -123,10 +123,27 @@
 		consequence: 'They keep their account and their API keys.',
 		confirmLabel: 'Remove admin role',
 		danger: true,
-		error: 'The last admin keeps the role: make another user an admin first.'
+		refusal: { error: 'The last admin keeps the role: make another user an admin first.' }
 	}}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('alert')).toHaveTextContent('The last admin keeps the role');
+	}}
+/>
+
+<Story
+	name="Refused for the password"
+	args={{
+		title: 'Make anna@example.com an admin?',
+		consequence: 'Admins manage the sources and users of this instance.',
+		confirmLabel: 'Make admin',
+		password: true,
+		refusal: { error: 'Wrong current password.', field: 'current' }
+	}}
+	play={async ({ canvas }) => {
+		const field = canvas.getByLabelText('Current password');
+		await expect(field).toHaveAttribute('aria-invalid', 'true');
+		await expect(field).toHaveAccessibleDescription('Wrong current password.');
+		await expect(canvas.getAllByRole('alert')).toHaveLength(1);
 	}}
 />
 

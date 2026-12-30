@@ -18,7 +18,7 @@ function form() {
 async function submit(options: Parameters<typeof submitWithMessage>[0], result: ActionResult) {
 	const { element, button } = form();
 	const update = vi.fn(async () => {});
-	const after = submitWithMessage(options)({ submitter: button } as never);
+	const after = submitWithMessage(options)({ submitter: button, formElement: element } as never);
 	expect(button.disabled).toBe(true);
 	expect(button.getAttribute('aria-busy')).toBe('true');
 	await (after as (input: unknown) => Promise<void>)({ result, formElement: element, update });
@@ -91,6 +91,20 @@ describe('submitWithMessage', () => {
 		expect(onfailure).toHaveBeenCalledWith({ error: 'Choose a source.', field: 'name' });
 		expect(update).not.toHaveBeenCalled();
 		expect(document.activeElement).toBe(element.querySelector('[name="name"]'));
+	});
+
+	it('refuses a date typed only in part instead of sending none', () => {
+		const { element, button } = form();
+		const date = element.querySelector('[name="email"]')!;
+		Object.defineProperty(date, 'validity', { value: { badInput: true } });
+		const onfailure = vi.fn();
+		const cancel = vi.fn();
+
+		submitWithMessage({ onfailure })({ submitter: button, formElement: element, cancel } as never);
+
+		expect(cancel).toHaveBeenCalledOnce();
+		expect(onfailure).toHaveBeenCalledWith(expect.objectContaining({ field: 'email' }));
+		expect(button.disabled).toBe(false);
 	});
 
 	it('lets the page show an error answer, without a message', async () => {

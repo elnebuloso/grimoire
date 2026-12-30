@@ -32,7 +32,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		linkable: providers
 			.filter((provider) => !issuers.includes(provider.issuer))
 			.map(({ key, label }) => ({ key, label })),
-		problem: isAuthProblem(problem) ? authMessage(problem) : undefined,
+		problem: isAuthProblem(problem) ? authRefusal(problem) : undefined,
 		linked: linked?.label
 	};
 };

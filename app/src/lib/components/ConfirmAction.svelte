@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { enhance, type ActionResult } from '$app/forms';
-	import { submitWithMessage } from '#lib/forms.js';
+	import { focusRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	/**
@@ -21,6 +21,7 @@
 		password = false,
 		success,
 		at,
+		check,
 		children
 	}: {
 		action: string;
@@ -39,13 +40,15 @@
 		success: string | ((result: ActionResult) => string | undefined);
 		/** The `Message` that says it, by default the one below the page's title. */
 		at?: string;
+		/** Checks the fields on the page before the dialog covers them, marking what is wrong. */
+		check?: () => boolean;
 		children?: Snippet;
 	} = $props();
 
 	const formId = $props.id();
 	let open = $state(false);
 	let busy = $state(false);
-	let error = $state<string>();
+	let refusal = $state<Refusal>();
 
 	// The refresh after the action replaced this form, as a role change swaps the action, or
 	// removed its row: the dialog went without closing, so the focus is seen to here.
@@ -59,7 +62,7 @@
 			at,
 			success: (result) => (typeof success === 'string' ? success : success(result)),
 			onsuccess: () => (open = false),
-			onfailure: (data) => (error = data?.error)
+			onfailure: (data) => (refusal = data)
 		})
 	);
 </script>
@@ -68,9 +71,10 @@
 	id={formId}
 	method="post"
 	{action}
+	novalidate
 	use:enhance={(input) => {
 		busy = true;
-		error = undefined;
+		refusal = undefined;
 		// The button of the menu the action sits in, as it is before the page refreshes.
 		const menu = input.formElement.closest<HTMLElement>('[popover]');
 		const trigger = menu && document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`);
@@ -92,9 +96,11 @@
 		aria-label={buttonLabel}
 		aria-haspopup="dialog"
 		onclick={(event) => {
-			// Fields on the page are checked before the dialog covers them.
-			if (!event.currentTarget.form?.reportValidity()) return;
-			error = undefined;
+			if (check && !check()) {
+				void focusRefusal(event.currentTarget.form!);
+				return;
+			}
+			refusal = undefined;
 			open = true;
 		}}>{label}</button
 	>
@@ -110,5 +116,5 @@
 	{password}
 	{formId}
 	{busy}
-	{error}
+	{refusal}
 />

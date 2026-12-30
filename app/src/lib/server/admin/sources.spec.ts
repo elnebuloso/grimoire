@@ -292,7 +292,7 @@ describe('saveSource', () => {
 	it.each([
 		['not a URL', 'Enter the Git URL'],
 		['http://gitlab.example.com/a.git', 'must start with https://'],
-		['git@gitlab.example.com:a.git', 'Enter the Git URL'],
+		['git@gitlab.example.com:a.git', 'SSH addresses do not work here'],
 		['https://user:secret@gitlab.example.com/a.git', 'in their own fields'],
 		['https://user@gitlab.example.com/a.git', 'in their own fields']
 	])('rejects the Git URL %s', (gitUrl, message) => {

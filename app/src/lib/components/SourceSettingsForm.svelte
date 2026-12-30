@@ -13,7 +13,7 @@
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { markRefusal, submitWithMessage, type Refusal, type SubmitResult } from '#lib/forms.js';
+	import { fieldError, submitWithMessage, type Refusal, type SubmitResult } from '#lib/forms.js';
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import type { SourceFields } from '#lib/source-fields.js';
 
@@ -71,11 +71,7 @@
 
 	const overlapAsked = $derived(refusal?.overlap === true);
 
-	// A refusal marks the field it is about, which points to the message: the path, which only the
-	// Git server can refuse, has its message next to it; the others at the top.
-	const ownMessage = (field: string | undefined) => (field === 'path' ? 'path-error' : undefined);
-	const invalid = (field: string, hintId?: string) =>
-		markRefusal(refusal, field, ownMessage(field) ?? 'source-error', hintId);
+	const errorAt = (field: string) => fieldError(refusal, field);
 </script>
 
 <!-- What each Git host calls the token the access section asks for. -->
@@ -88,6 +84,7 @@ scrolled to; saving a new source leads to it. -->
 	class="source-form"
 	method="post"
 	action="?/save"
+	novalidate
 	bind:this={formElement}
 	onsubmit={confirmPublic}
 	use:enhance={(input) => {
@@ -117,10 +114,6 @@ scrolled to; saving a new source leads to it. -->
 	<!-- Enter in a field submits with the first submit button: saving, not the connection test
 	further down. -->
 	<button class="default-submit" tabindex="-1" aria-hidden="true"></button>
-	<FormError
-		message={overlapAsked || ownMessage(refusal?.field) ? undefined : refusal?.error}
-		id="source-error"
-	/>
 	<!-- Hidden like the stars it explains; screen readers announce `required` instead. -->
 	<p class="hint" aria-hidden="true">{m.source_required_legend()}</p>
 	<FormSection title={m.source_section_general()}>
@@ -132,10 +125,10 @@ scrolled to; saving a new source leads to it. -->
 					required
 					maxlength={MAX_NAME_LENGTH}
 					value={values.name}
-					{...invalid('name')}
+					error={errorAt('name')}
 				/>
 			{:else}
-				<NameField label={m.field_name()} name="name" value={values.name} {...invalid('name')} />
+				<NameField label={m.field_name()} name="name" value={values.name} error={errorAt('name')} />
 			{/if}
 			<TextField label={m.field_description()} name="description" value={values.description} />
 		</div>
@@ -144,7 +137,7 @@ scrolled to; saving a new source leads to it. -->
 			name="docsUrl"
 			type="url"
 			value={values.docsUrl}
-			{...invalid('docsUrl')}
+			error={errorAt('docsUrl')}
 		/>
 	</FormSection>
 	<FormSection title={m.source_section_repository()} lead={m.source_section_repository_lead()}>
@@ -155,9 +148,12 @@ scrolled to; saving a new source leads to it. -->
 				type="url"
 				required
 				value={values.gitUrl}
-				{...invalid('gitUrl', 'git-url-hint')}
+				aria-describedby={errorAt('gitUrl') ? undefined : 'git-url-hint'}
+				error={errorAt('gitUrl')}
 			/>
-			<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
+			{#if !errorAt('gitUrl')}
+				<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
+			{/if}
 		</div>
 		<div class="fields">
 			<TextField
@@ -166,27 +162,21 @@ scrolled to; saving a new source leads to it. -->
 				required
 				value={values.branch}
 				mono
-				{...invalid('branch')}
+				error={errorAt('branch')}
 			/>
-			<div class="stacked">
-				<TextField
-					label={m.field_path()}
-					name="path"
-					value={values.path}
-					mono
-					{...invalid('path')}
-				/>
-				<FormError
-					message={refusal?.field === 'path' ? refusal.error : undefined}
-					id="path-error"
-				/>
-			</div>
+			<TextField
+				label={m.field_path()}
+				name="path"
+				value={values.path}
+				mono
+				error={errorAt('path')}
+			/>
 		</div>
 		<TextAreaField
 			label={m.field_exclusions()}
 			name="exclusions"
 			value={values.exclusions}
-			{...invalid('exclusions')}
+			error={errorAt('exclusions')}
 		/>
 	</FormSection>
 	<FormSection title={m.source_section_access()} lead={m.source_section_access_lead()}>
@@ -209,7 +199,7 @@ scrolled to; saving a new source leads to it. -->
 					name="token"
 					type="password"
 					autocomplete="off"
-					{...invalid('token')}
+					error={errorAt('token')}
 				/>
 				{#if values.encryptedToken}
 					<ChoiceField name="discardToken" label={m.field_remove_entered_token()} />
@@ -233,13 +223,8 @@ scrolled to; saving a new source leads to it. -->
 				</p>
 			{/if}
 		{/if}
-		<!-- `formnovalidate`: the connection can be tested before the source has a name. -->
-		<button
-			class="test"
-			formaction="?/test"
-			formnovalidate
-			disabled={testPending}
-			aria-busy={testPending}>{m.access_test()}</button
+		<button class="test" formaction="?/test" disabled={testPending} aria-busy={testPending}
+			>{m.access_test()}</button
 		>
 	</FormSection>
 	<FormSection title={m.source_section_schedule()}>
@@ -247,7 +232,7 @@ scrolled to; saving a new source leads to it. -->
 			label={m.field_schedule({ schedule: globalSchedule })}
 			name="schedule"
 			value={values.schedule}
-			{...invalid('schedule')}
+			error={errorAt('schedule')}
 			{globalSchedule}
 			{timeZone}
 		/>
@@ -284,6 +269,7 @@ scrolled to; saving a new source leads to it. -->
 			aria-describedby="overlap-warning"
 		/>
 	{/if}
+	<FormError message={refusal?.field ? undefined : refusal?.error} />
 	<Message at="save">
 		<button class="primary">{source ? m.save() : m.source_create()}</button>
 	</Message>

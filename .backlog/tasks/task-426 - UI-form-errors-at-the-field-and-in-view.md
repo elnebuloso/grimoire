@@ -1,9 +1,15 @@
 ---
 id: TASK-426
 title: 'UI: form errors at the field and in view'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:47:04Z'
+updated_date: '2026-12-30T22:07:03Z'
+field_updated_at:
+  status: '2026-12-30T22:07:03.384Z'
+  assignee: '2026-12-30T21:47:46.062Z'
+  content: '2026-12-30T22:07:03.384Z'
 labels:
   - admin
 milestone: Night blue UI
@@ -15,6 +21,13 @@ ordinal: 488000
 workflow_history:
   - at: '2026-12-30T20:47:06Z'
     status: To Do
+  - at: '2026-12-30T21:47:46Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T22:07:03Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -35,7 +48,19 @@ The pages with `csr = false` (login, reset, invitation, setup) stay plain forms 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every refusal of a form is visible at its field without scrolling, with the focus there
-- [ ] #2 No form shows a browser validation bubble
-- [ ] #3 An SSH address is refused with a message that names https://
+- [x] #1 Every refusal of a form is visible at its field without scrolling, with the focus there
+- [x] #2 No form shows a browser validation bubble
+- [x] #3 An SSH address is refused with a message that names https://
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Without the browser's check the server names empty fields too: an empty password is 'Enter your password.' and no longer counts as a failed login. A date typed only in part would be sent as none, a key that never expires, so submitWithMessage refuses it in the browser. A duplicate is refused at the path. What the Git server refuses as a whole (no access, not reachable) stands above the button.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every field shows its own refusal below it (FieldError, error on the field components), gets the focus and is in view; what concerns no field stands above the button. All forms are novalidate. The pages without JavaScript focus the field by autofocus. SSH addresses are refused with a message naming https://. Verified: make lint, all stories in light and dark, form, auth, source and route specs, 28 e2e tests, and by hand: login, forgot password, new source, export, making an admin, slug, key expiry, own password and linking a provider. Setup, reset and invitation pages only through specs and e2e.
+<!-- SECTION:FINAL_SUMMARY:END -->

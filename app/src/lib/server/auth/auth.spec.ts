@@ -556,6 +556,29 @@ describe('several users', () => {
 	});
 });
 
+describe('a field left empty', () => {
+	beforeEach(() => setUp());
+
+	it('is named and never counts as a failed login', async () => {
+		const email = 'admin@example.com';
+		// Far beyond the failures a client may have.
+		for (let attempt = 0; attempt < 30; attempt++) {
+			expect(await auth.login(db, 'client', { email: ' ', password: 'x' }, NOW)).toEqual({
+				error: 'email-invalid'
+			});
+			expect(await auth.login(db, 'client', { email, password: '' }, NOW)).toEqual({
+				error: 'password-missing'
+			});
+			expect(await auth.checkCurrentPassword(db, 'client', 'session', '', NOW)).toEqual({
+				error: 'current-password-missing'
+			});
+		}
+		expect(await auth.login(db, 'client', { email, password: PASSWORD }, NOW)).toHaveProperty(
+			'session'
+		);
+	});
+});
+
 describe('changePassword', () => {
 	const NEW_PASSWORD = 'staple battery horse';
 	let current: string;
@@ -826,12 +849,17 @@ describe('an account without a password', () => {
 		);
 		db.exec("UPDATE users SET password_hash = NULL WHERE email = 'reader@example.com'");
 
-		expect(
-			await auth.changePassword(db, 'client', session, {
-				current: '',
-				password: 'a new long password'
-			})
-		).toEqual({ error: 'wrong-current-password' });
+		for (const [current, error] of [
+			['', 'current-password-missing'],
+			[PASSWORD, 'wrong-current-password']
+		]) {
+			expect(
+				await auth.changePassword(db, 'client', session, {
+					current,
+					password: 'a new long password'
+				})
+			).toEqual({ error });
+		}
 		expect(auth.hasPassword(db, auth.sessionUser(db, session)!.id)).toBe(false);
 	});
 });

@@ -25,9 +25,13 @@ function exportMessage(problem: string | null, sources: string[]): Refusal | und
 		return { error, field: 'passphrase' };
 	}
 	if (problem === 'passphrase-mismatch') {
-		return { error: m.export_passphrase_mismatch(), field: 'passphrase' };
+		return { error: m.export_passphrase_mismatch(), field: 'repeat' };
 	}
-	if (problem === 'wrong-current-password' || problem === 'blocked') {
+	if (
+		problem === 'wrong-current-password' ||
+		problem === 'current-password-missing' ||
+		problem === 'blocked'
+	) {
 		return { error: authMessage(problem), field: 'current' };
 	}
 	if (problem === 'unreadable-tokens' && sources.length > 0) {

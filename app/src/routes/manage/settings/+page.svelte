@@ -7,7 +7,7 @@
 	import FormError from '#lib/components/FormError.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { markRefusal, submitWithMessage } from '#lib/forms.js';
+	import { fieldError, focusRefusal, submitWithMessage } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { clearMessage, say } from '#lib/message.svelte.js';
 	import type { PageProps } from './$types';
@@ -46,6 +46,7 @@
 				await goto(`${resolve('/manage/settings')}${new URL(response.url).search}`, {
 					reset: false
 				});
+				await focusRefusal(form, data.exportProblem?.field);
 			} else {
 				exportFailed = true;
 			}
@@ -84,18 +85,19 @@
 	<h2 id="export">{m.export_title()}</h2>
 	<p class="muted">{m.export_lead()}</p>
 	<p class="notice warn">{m.export_warning()}</p>
-	<form method="post" action={resolve('/manage/settings/export')} onsubmit={exportInstance}>
-		<FormError
-			message={exportFailed ? m.export_failed() : data.exportProblem?.error}
-			id="export-error"
-		/>
+	<form
+		method="post"
+		action={resolve('/manage/settings/export')}
+		novalidate
+		onsubmit={exportInstance}
+	>
 		<TextField
 			label={m.password_current()}
 			name="current"
 			type="password"
 			required
 			autocomplete="current-password"
-			{...markRefusal(refusal, 'current', 'export-error')}
+			error={fieldError(refusal, 'current')}
 		/>
 		<TextField
 			label={m.export_passphrase({ min: data.minPassphraseLength })}
@@ -104,7 +106,7 @@
 			required
 			minlength={data.minPassphraseLength}
 			autocomplete="new-password"
-			{...markRefusal(refusal, 'passphrase', 'export-error')}
+			error={fieldError(refusal, 'passphrase')}
 		/>
 		<TextField
 			label={m.export_passphrase_repeat()}
@@ -112,6 +114,10 @@
 			type="password"
 			required
 			autocomplete="new-password"
+			error={fieldError(refusal, 'repeat')}
+		/>
+		<FormError
+			message={exportFailed ? m.export_failed() : refusal?.field ? undefined : refusal?.error}
 		/>
 		<Message at="export">
 			<button class="primary" disabled={exporting} aria-busy={exporting || undefined}

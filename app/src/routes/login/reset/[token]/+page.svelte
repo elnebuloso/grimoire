@@ -3,7 +3,7 @@
 	import FormError from '#lib/components/FormError.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { markRefusal } from '#lib/forms.js';
+	import { fieldError } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -24,8 +24,7 @@
 		<a href={resolve('/login')}>{m.header_log_in()}</a>
 	</p>
 {:else}
-	<form method="post">
-		<FormError message={form?.error} id="reset-error" />
+	<form method="post" novalidate>
 		<TextField
 			label={m.field_new_password()}
 			name="password"
@@ -33,8 +32,9 @@
 			required
 			minlength={data.minPasswordLength}
 			autocomplete="new-password"
-			{...markRefusal(form, 'password', 'reset-error')}
+			error={fieldError(form, 'password')}
 		/>
+		<FormError message={form?.field ? undefined : form?.error} />
 		<button class="primary">{m.reset_submit()}</button>
 	</form>
 {/if}

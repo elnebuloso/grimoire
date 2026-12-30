@@ -117,7 +117,7 @@ function conflictAnswer(
 	overlapConfirmed: boolean
 ): (Refusal & { overlap?: true }) | undefined {
 	if (conflict?.kind === 'duplicate')
-		return { error: m.error_source_duplicate({ name: conflict.name }) };
+		return { error: m.error_source_duplicate({ name: conflict.name }), field: 'path' };
 	if (conflict?.kind === 'overlap' && !overlapConfirmed) {
 		return {
 			error: m.warning_source_overlap({ name: conflict.name }),
@@ -225,7 +225,10 @@ export const actions = {
 		// The dialog asks for the slug too; this holds for any client.
 		const confirmation = String((await request.formData()).get('confirmation') ?? '');
 		if (confirmation !== source.slug)
-			return fail(400, { error: m.error_slug_confirmation({ slug: source.slug }) });
+			return fail(400, {
+				error: m.error_slug_confirmation({ slug: source.slug }),
+				field: 'confirmation'
+			});
 		await deleteSource(database(), source.id);
 		redirect(303, '/manage/sources');
 	}

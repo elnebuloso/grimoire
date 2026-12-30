@@ -4,7 +4,7 @@
 	import ProviderButtons from '#lib/components/ProviderButtons.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { markRefusal } from '#lib/forms.js';
+	import { fieldError } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -19,8 +19,7 @@
 	<PageHead title={m.invite_title({ name: data.instanceTitle })} namesInstance
 		><p>{m.invite_intro()}</p></PageHead
 	>
-	<form method="post">
-		<FormError message={form?.error} id="invite-error" />
+	<form method="post" novalidate>
 		<!-- Fixed: the invitation is for this address. It also tells a password manager the login. -->
 		<TextField
 			label={m.field_email()}
@@ -37,8 +36,9 @@
 			required
 			minlength={data.minPasswordLength}
 			autocomplete="new-password"
-			{...markRefusal(form, 'password', 'invite-error')}
+			error={fieldError(form, 'password')}
 		/>
+		<FormError message={form?.field ? undefined : form?.error} />
 		<button class="primary">{m.invite_submit()}</button>
 	</form>
 	<ProviderButtons providers={data.providers} fields={{ invite: data.token }} />

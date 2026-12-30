@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { errorAttributes } from '#lib/forms.js';
+	import FieldError from './FieldError.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { MAX_NAME_LENGTH, slugify } from '#lib/slug.js';
 
@@ -8,8 +10,17 @@
 		label,
 		name,
 		value = '',
+		error,
 		...input
-	}: { label: string; name: string; value?: string } & HTMLInputAttributes = $props();
+	}: {
+		label: string;
+		name: string;
+		value?: string;
+		/** Why the name was refused, shown below it. */
+		error?: string;
+	} & HTMLInputAttributes = $props();
+
+	const errorId = $props.id();
 
 	let typed = $derived(value);
 	const slug = $derived(slugify(typed));
@@ -18,8 +29,16 @@
 <div>
 	<label
 		><span>{label}</span>
-		<input {...input} {name} required maxlength={MAX_NAME_LENGTH} bind:value={typed} /></label
+		<input
+			{...input}
+			{...errorAttributes(error, errorId)}
+			{name}
+			required
+			maxlength={MAX_NAME_LENGTH}
+			bind:value={typed}
+		/></label
 	>
+	<FieldError message={error} id={errorId} />
 	<output>{m.slug_preview({ slug: slug || m.slug_preview_empty() })}</output>
 </div>
 

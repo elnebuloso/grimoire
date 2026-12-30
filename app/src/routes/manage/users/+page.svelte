@@ -5,13 +5,12 @@
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
-	import FormError from '#lib/components/FormError.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import ShownOnce from '#lib/components/ShownOnce.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
 	import TabNav from '#lib/components/TabNav.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { markRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { wholeList } from '#lib/list.js';
 	import type { PageProps } from './$types';
@@ -310,8 +309,7 @@
 		<ShownOnce value={invited.link} copyLabel={m.invite_copy()} />
 	{:else}
 		{#key opened}
-			<form id="invite-user" method="post" action="?/invite" use:enhance={invite}>
-				<FormError message={inviteRefusal?.error} id="invite-error" />
+			<form id="invite-user" method="post" action="?/invite" novalidate use:enhance={invite}>
 				<TextField
 					label={m.field_email()}
 					name="email"
@@ -319,7 +317,7 @@
 					required
 					autocomplete="off"
 					value={inviteEmail}
-					{...markRefusal(inviteRefusal, 'email', 'invite-error')}
+					error={fieldError(inviteRefusal, 'email')}
 				/>
 			</form>
 		{/key}

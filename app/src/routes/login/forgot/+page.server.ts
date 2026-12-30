@@ -3,7 +3,8 @@ import type { Actions, PageServerLoad } from './$types';
 import { INSTANCE_TITLE } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { requestPasswordReset, withdrawPasswordReset } from '#lib/server/auth/password-reset.js';
-import { authMessage } from '#lib/server/auth/auth-messages.js';
+import { looksLikeEmail, normalizeEmail } from '#lib/server/auth/auth.js';
+import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { m } from '#lib/paraglide/messages.js';
 
@@ -20,9 +21,12 @@ export const actions = {
 		const mail = mailer();
 		if (!mail) error(404);
 		const email = String((await request.formData()).get('email') ?? '');
+		if (!looksLikeEmail(normalizeEmail(email))) {
+			return fail(400, { ...authRefusal('email-invalid'), email });
+		}
 		const result = requestPasswordReset(database(), getClientAddress(), email);
 		if (result && 'error' in result) {
-			return fail(429, { error: authMessage(result.error), email });
+			return fail(429, { ...authRefusal(result.error), email });
 		}
 		if (result) {
 			const url = mail.link(`/login/reset/${result.token}`);

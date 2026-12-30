@@ -1,13 +1,33 @@
 <script lang="ts">
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
+	import { errorAttributes } from '#lib/forms.js';
+	import FieldError from './FieldError.svelte';
 
-	let { label, value, ...textarea }: { label: string; value: string } & HTMLTextareaAttributes =
-		$props();
+	let {
+		label,
+		value,
+		error,
+		...textarea
+	}: {
+		label: string;
+		value: string;
+		/** Why the field was refused, shown below it. */
+		error?: string;
+	} & HTMLTextareaAttributes = $props();
+
+	const errorId = $props.id();
 </script>
 
-<label><span>{label}</span> <textarea {...textarea}>{value}</textarea></label>
+<div>
+	<label
+		><span>{label}</span>
+		<textarea {...textarea} {...errorAttributes(error, errorId)}>{value}</textarea></label
+	>
+	<FieldError message={error} id={errorId} />
+</div>
 
 <style>
+	div,
 	label {
 		display: grid;
 		gap: 6px;

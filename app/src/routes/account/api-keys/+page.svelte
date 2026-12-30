@@ -14,12 +14,11 @@
 	import ShownOnce from '#lib/components/ShownOnce.svelte';
 	import SourcePicker from '#lib/components/SourcePicker.svelte';
 	import RequestsPerDay from '#lib/components/RequestsPerDay.svelte';
-	import FormError from '#lib/components/FormError.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { formatDate } from '#lib/time-zone.js';
-	import { markRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { connectCommand } from '#lib/connect-command.js';
 	import type { PageProps } from './$types';
 
@@ -33,8 +32,6 @@
 	type Key = PageProps['data']['keys'][number];
 
 	const NEW_KEY = { name: '', allSources: true, sources: [] as string[], validUntil: '' };
-
-	// Every refusal names one field: it is marked and points to the message.
 
 	// Each opening starts a fresh form: what was typed or picked before is gone.
 	let opened = $state(0);
@@ -96,7 +93,7 @@
 	});
 </script>
 
-{#snippet accessFields(access: Access, refusal: Refusal | undefined, errorId: string)}
+{#snippet accessFields(access: Access, refusal: Refusal | undefined)}
 	<fieldset>
 		<legend>{m.apikeys_scope()}</legend>
 		<ChoiceField
@@ -114,7 +111,7 @@
 			checked={!access.allSources}
 			onchange={() => (access.allSources = false)}
 			label={m.apikeys_scope_selected()}
-			{...markRefusal(refusal, 'scope', errorId)}
+			error={fieldError(refusal, 'scope')}
 		/>
 		<!-- Hidden, not removed: a choice made before survives switching back and forth. -->
 		<div class="sources" hidden={access.allSources}>
@@ -131,7 +128,7 @@
 		type="date"
 		min={data.today}
 		value={access.validUntil}
-		{...markRefusal(refusal, 'validUntil', errorId)}
+		error={fieldError(refusal, 'validUntil')}
 	/>
 {/snippet}
 
@@ -235,17 +232,16 @@
 		<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
 	{:else}
 		{#key opened}
-			<form id="create-key" method="post" action="?/create" use:enhance={createSubmit}>
-				<FormError message={createRefusal?.error} id="create-error" />
+			<form id="create-key" method="post" action="?/create" novalidate use:enhance={createSubmit}>
 				<TextField
 					label={m.field_name()}
 					name="name"
 					required
 					value={createValues.name}
 					mono
-					{...markRefusal(createRefusal, 'name', 'create-error')}
+					error={fieldError(createRefusal, 'name')}
 				/>
-				{@render accessFields(createValues, createRefusal, 'create-error')}
+				{@render accessFields(createValues, createRefusal)}
 			</form>
 		{/key}
 	{/if}
@@ -267,10 +263,9 @@
 >
 	{#if editing}
 		{#key opened}
-			<form id="edit-key" method="post" action="?/update" use:enhance={editSubmit}>
-				<FormError message={editRefusal?.error} id="edit-error" />
+			<form id="edit-key" method="post" action="?/update" novalidate use:enhance={editSubmit}>
 				<input type="hidden" name="id" value={editing.id} />
-				{@render accessFields(editValues, editRefusal, 'edit-error')}
+				{@render accessFields(editValues, editRefusal)}
 			</form>
 		{/key}
 	{/if}

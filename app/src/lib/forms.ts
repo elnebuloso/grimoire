@@ -3,6 +3,7 @@ import type { ActionResult, SubmitFunction } from '$app/forms';
 // form imports this module. Both rerun all loads; `invalidateAll` also clears `page.state`, unused here.
 import { invalidateAll } from '$app/navigation';
 import { tick } from 'svelte';
+import { m } from '#lib/paraglide/messages.js';
 import { clearMessage, say } from '#lib/message.svelte.js';
 
 /** What a submit function hands back to run once the action answered. */
@@ -10,25 +11,36 @@ export type SubmitResult = Exclude<Awaited<ReturnType<SubmitFunction>>, void>;
 
 /**
  * How every form action refuses: the message, and the name of the field it is about. The page
- * marks that field; the submit handler moves the focus there.
+ * shows it at that field, or beside the button without one; the submit handler moves the focus.
  */
 export interface Refusal {
 	error: string;
 	field?: string;
 }
 
+/** The message for `field`, when the refusal is about it. */
+export function fieldError(
+	refusal: Partial<Refusal> | null | undefined,
+	field: string
+): string | undefined {
+	return refusal?.field === field ? refusal.error : undefined;
+}
+
 /**
- * The attributes of a field: marked when the refusal is about it and pointing to the refusal's
- * message, read before the field's own hint.
+ * The attributes of a field with the message `error` below it, read before the field's own hint.
+ * `autofocus` is for the pages without JavaScript, which come back as a new page.
  */
-export function markRefusal(
-	refusal: { field?: string } | null | undefined,
-	field: string,
+export function errorAttributes(
+	error: string | undefined,
 	errorId: string,
-	hintId?: string
+	hintId?: string | null
 ) {
-	if (refusal?.field !== field) return hintId ? { 'aria-describedby': hintId } : {};
-	return { 'aria-invalid': true, 'aria-describedby': hintId ? `${errorId} ${hintId}` : errorId };
+	if (!error) return hintId ? { 'aria-describedby': hintId } : {};
+	return {
+		'aria-invalid': true,
+		'aria-describedby': hintId ? `${errorId} ${hintId}` : errorId,
+		autofocus: true
+	} as const;
 }
 
 /** A refusal with the rest of what the action sent back, such as the values to fill in again. */
@@ -63,8 +75,19 @@ export function submitWithMessage({
 	onsuccess,
 	onfailure
 }: SubmitOptions = {}): SubmitFunction {
-	return ({ submitter }) => {
+	return ({ submitter, formElement: form, cancel }) => {
 		clearMessage();
+		// A date typed only in part is sent as none at all, which for an expiry means never.
+		const partial = [...form.elements].find(
+			(element): element is HTMLInputElement =>
+				element instanceof HTMLInputElement && element.validity.badInput
+		);
+		if (partial && onfailure) {
+			cancel();
+			onfailure({ error: m.error_date_incomplete(), field: partial.name });
+			void focusRefusal(form, partial.name);
+			return;
+		}
 		const button = submitter instanceof HTMLButtonElement ? submitter : null;
 		button?.setAttribute('aria-busy', 'true');
 		if (button) button.disabled = true;
@@ -104,12 +127,19 @@ export function submitWithMessage({
 	};
 }
 
-async function focusRefusal(form: HTMLFormElement, field: string | undefined) {
-	if (!field) return;
+/** Moves the focus to the field a refusal marked, and its message into view. */
+export async function focusRefusal(form: HTMLFormElement, field?: string) {
 	await tick();
+	// All controls of the form, also those in a dialog that belong to it by their `form` attribute.
+	const controls = [...form.elements] as HTMLElement[];
 	// The marked one first: of a group of radio buttons, the page marks the one the refusal is about.
 	const target =
-		form.querySelector<HTMLElement>('[aria-invalid="true"]') ??
-		form.querySelector<HTMLElement>(`[name="${CSS.escape(field)}"]`);
+		controls.find((control) => control.getAttribute('aria-invalid') === 'true') ??
+		(field ? controls.find((control) => control.getAttribute('name') === field) : undefined);
 	target?.focus();
+	const messageId = target?.getAttribute('aria-describedby')?.split(' ')[0];
+	const message = messageId
+		? document.getElementById(messageId)
+		: form.querySelector('[role="alert"]');
+	message?.scrollIntoView({ block: 'nearest' });
 }

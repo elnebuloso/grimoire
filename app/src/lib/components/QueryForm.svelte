@@ -1,15 +1,11 @@
 <script lang="ts">
-	import { markRefusal } from '#lib/forms.js';
+	import { fieldError } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { QueryFormState } from '#lib/server/query-form.js';
-	import FormError from './FormError.svelte';
 	import TextField from './TextField.svelte';
 
 	/** A GET form that asks like the agent operation `query`, and the answer below it. */
 	let { values, refusal, answer }: QueryFormState = $props();
-
-	// The two refusals each concern one field; the field points to the message that explains it.
-	const marked = (field: string) => markRefusal(refusal, field, 'query-error');
 
 	let answerHeading = $state<HTMLHeadingElement>();
 	let form = $state<HTMLFormElement>();
@@ -23,15 +19,14 @@
 </script>
 
 <div class="query">
-	<form method="get" bind:this={form}>
-		<FormError message={refusal?.error} id="query-error" />
+	<form method="get" novalidate bind:this={form}>
 		<TextField
 			label={m.query_question()}
 			name="q"
 			type="search"
 			placeholder={m.query_placeholder()}
 			value={values.question}
-			{...marked('q')}
+			error={fieldError(refusal, 'q')}
 		/>
 		<TextField
 			label={m.query_tokens()}
@@ -39,7 +34,7 @@
 			type="number"
 			min="1"
 			value={values.tokens}
-			{...marked('tokens')}
+			error={fieldError(refusal, 'tokens')}
 		/>
 		<button class="primary">{m.query_submit()}</button>
 	</form>

@@ -47,7 +47,7 @@ describe('export refusals on the settings page', () => {
 		});
 		expect(problemOf('export=passphrase-mismatch')).toEqual({
 			error: 'The two passphrases differ.',
-			field: 'passphrase'
+			field: 'repeat'
 		});
 	});
 
@@ -57,6 +57,10 @@ describe('export refusals on the settings page', () => {
 			field: 'current'
 		});
 		expect(problemOf('export=blocked')).toMatchObject({ field: 'current' });
+		expect(problemOf('export=current-password-missing')).toEqual({
+			error: 'Enter your current password.',
+			field: 'current'
+		});
 	});
 
 	it('names the sources whose token is unreadable, and nothing that is no slug', () => {

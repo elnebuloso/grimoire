@@ -407,6 +407,8 @@ export function changeSourceSlug(
 }
 
 function checkGitUrl(gitUrl: string): string | undefined {
+	// Both forms of an SSH address; `git@host:path` is no URL.
+	if (/^(ssh:\/\/|[^/@\s]+@[^/:\s]+:)/i.test(gitUrl)) return m.error_git_url_ssh();
 	let url: URL;
 	try {
 		url = new URL(gitUrl);
