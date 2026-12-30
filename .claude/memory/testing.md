@@ -33,6 +33,13 @@ Every spec, story and e2e file also passes on its own.
 - svelte-check run alone may see stale messages: the Paraglide output under
   `app/src/lib/paraglide` is generated, and `make lint` compiles it first.
 
+## Writing tests
+
+- A spec that needs a browser (DOM, `location`, form elements) is named `*.svelte.spec.ts`; it
+  runs in Chromium in the project `browser`, not in `server`.
+- A new e2e file must not depend on the state another file leaves behind: files run in parallel
+  workers, in no fixed order.
+
 ## Specs
 
 - A spec that mocks `$app/env/private` needs what the modules behind the route read:

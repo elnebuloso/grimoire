@@ -2,6 +2,8 @@
 
 ## Agent environment
 
+- A dev server with its own settings, database and generated files in `app/.agent/` (not
+  committed).
 - Its log is `app/.agent/server.log`. `make agent-reset` rebuilds the database from the migrations
   and fills in the fixture data below, whether the server runs or not.
 - Sources sync from `https://github.com/elnebuloso/grimoire-fixture-docs` and need network. Its

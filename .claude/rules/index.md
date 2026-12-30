@@ -10,10 +10,8 @@
 
 ## Testing strategy
 
-While working, run the cheapest check that can catch what the change can break. The full suites run
-once, before the push that ships a batch of tasks; local commits in between don't need them. CI
-always runs all of them. What each run costs, and the details of specs, e2e files and the
-benchmark, are in `.claude/memory/testing.md`.
+While working, run the cheapest check that can catch what the change can break; CI always runs
+all of them. What each run costs is in `.claude/memory/testing.md`.
 
 ### Pick the run by the change
 
@@ -43,19 +41,11 @@ benchmark, are in `.claude/memory/testing.md`.
 - **Parsing, sync or search:** `make benchmark` after the change and before a release. An intended
   difference is written with `make benchmark-update` and committed with the change.
 
-### Writing tests
-
-- A spec that needs a browser (DOM, `location`, form elements) is named `*.svelte.spec.ts`; it
-  runs in Chromium in the project `browser`, not in `server`.
-- A new e2e file must not depend on the state another file leaves behind: files run in parallel
-  workers, in no fixed order.
-
 ### Before each task's commit
 
 `make format` and the targeted run the change calls for (above), plus the e2e file of a flow the
 task changed. No `make lint` or full `make e2e` here, and a full `make test` only for the changes
-that reach every page (above): a commit that stays local
-ships nothing.
+that reach every page (above): a commit that stays local ships nothing.
 
 ### Before the push
 
@@ -66,47 +56,34 @@ all three run again.
 
 ## Agent environment
 
-Try changes by hand in the agent environment, never in `make dev`: that one is the developer's,
-with their `app/.env` and their database. The agent environment is a dev server at
-`http://localhost:5174` with its own settings, database and generated files in `app/.agent/` (not
-committed); `make agent-start` starts it, `make agent-stop` stops it, and `make agent-reset`
-rebuilds its data – reset after anything that changed the data or the schema, before the next
-check starts from an assumed state. Logins, fixture sources, mail and identity providers are in
-`.claude/memory/trying-by-hand.md`.
+Try changes by hand in the agent environment (`http://localhost:5174`), never in `make dev`: that
+one is the developer's, with their `app/.env` and their database. `make agent-start` starts it,
+`make agent-stop` stops it. Run `make agent-reset` after anything that changed its data or the
+schema. Read `.claude/memory/trying-by-hand.md` first.
 
 ## Dependencies
 
 - **Pinned to an exact version, at least two weeks old:** npm packages, images in examples and
   GitHub Actions. Security fixes are the exception to the two weeks.
-- **A GitHub Action is pinned by the commit SHA of its version tag**, with the tag as a comment
-  (`actions/checkout@<sha> # v7.0.1`): a tag can be moved. `gh api repos/<owner>/<action>/git/ref/tags/<tag>`
-  gives the SHA; an annotated tag needs one more `git/tags/<sha>` lookup.
-- **Node follows its major version, not a release:** the base image of the `Dockerfile`
-  (`node:24-trixie-slim`) and the Node of CI (`'24'`) take the newest release of that line at
-  every build, so security fixes arrive without a change. A new major version is a change of its
-  own.
 
 ## Project memory
 
-Facts learned while building grimoire – how a tool, a library or the environment behaves – are in `.claude/memory/`,
-loaded on demand: read the file before working in its area.
+Facts learned while building grimoire are in `.claude/memory/`, loaded on demand: read the file
+before working in its area.
 
 | File | Read before |
 |---|---|
 | `.claude/memory/sveltekit-server.md` | hooks, login, OIDC, CSRF, adapter-node or a `csr = false` page |
 | `.claude/memory/runtime.md` | the image, child processes or code in `scripts/` |
-| `.claude/memory/testing.md` | choosing or running tests, specs that mock modules, e2e files, the benchmark |
+| `.claude/memory/testing.md` | choosing, running or writing tests, specs that mock modules, e2e files, the benchmark |
 | `.claude/memory/trying-by-hand.md` | the agent environment, its fixture data, curl, the Playwright MCP browser, `docker exec` |
 | `.claude/memory/ui.md` | messages, components or stories |
 | `.claude/memory/database.md` | a schema change, `/setup`, export or import |
 | `.claude/memory/releases-and-handbook.md` | a release or a page in `docs/handbook/` |
 | `.claude/memory/release-notes.md` | writing the summary of a published release |
 
-### Git and Backlog
+## Git
 
-- Update with `git fetch origin && git rebase origin/main`, in place of the `git pull --rebase` of
-  the charter's `commits.md`. VS Code fetches in the background; a fetch at the same moment writes
-  `main` twice into `.git/FETCH_HEAD`, and `git pull --rebase` stops with "Cannot rebase onto
-  multiple branches", also with `origin main` named.
-- `backlog task list --plain | head` crashes (Bun, "Error is not a constructor"); use `--limit`
-  instead of `head`.
+Update with `git fetch origin && git rebase origin/main`, in place of the `git pull --rebase` of the
+charter's `commits.md`: VS Code fetches in the background, and a pull at the same moment stops with
+"Cannot rebase onto multiple branches".
