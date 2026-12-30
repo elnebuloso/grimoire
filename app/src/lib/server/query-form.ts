@@ -1,62 +1,87 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { posix } from 'node:path';
+import type { RootContent } from 'mdast';
+import { visit } from 'unist-util-visit';
 import type { SourceScope } from './api-keys';
 import { querySources } from './agent/operations';
-import { DEFAULT_TOKENS, parseTokenBudget } from './search/query';
-import { grimoireId } from './grimoire-id';
+import type { SnippetHit } from './search/query';
+import { parseMarkdown } from './parsing/markdown';
+import { documentationUrl, repositoryFileUrl } from './reading-links';
 import { m } from '#lib/paraglide/messages.js';
 import type { Refusal } from '#lib/forms.js';
 
-export interface QueryFormValues {
-	question: string;
-	tokens: string;
-}
-
-/** A hit as the page shows it: no Git URL or branch, which the raw answer redacts. */
+/** A hit as the page shows it: to read, and where to read on. */
 export interface QueryFormHit {
-	/** The grimoire ID an agent reads it by. */
-	id: string;
+	/** The titles down to the section, without the source. */
 	titlePath: string[];
-	content: string;
+	/** The name of its source. */
+	source: string;
+	content: RootContent[];
+	/** The section on the documentation site, or the file in the repository. */
+	href: string;
+	onSite: boolean;
 }
 
 export interface QueryFormAnswer {
 	hits: QueryFormHit[];
-	/** Hits that did not fit the token budget. */
+	/** Hits that did not fit into the answer. */
 	skipped: number;
+	/** Words of the question that no searched source contains. */
+	unknown: string[];
 	/** The answer exactly as an agent gets it. */
 	raw: string;
 }
 
 export interface QueryFormState {
-	values: QueryFormValues;
-	/** Why the question was not asked; `field` is the name of the input it is about. */
+	question: string;
+	/** Why the question was not asked. */
 	refusal?: Refusal;
 	answer?: QueryFormAnswer;
 }
 
-/**
- * The query form of `?q=&tokens=` as sent by GET, answered like the agent operation `query`
- * across all of `scope`, without recording a query that found nothing. No `q` means the form was
- * not sent yet.
- */
-export function answerQueryForm(db: DatabaseSync, url: URL, scope: SourceScope): QueryFormState {
-	const question = url.searchParams.get('q');
-	const values = {
-		question: question ?? '',
-		tokens: url.searchParams.get('tokens') || String(DEFAULT_TOKENS)
-	};
-	if (question === null) return { values };
-	if (!question.trim()) return { values, refusal: { error: m.query_error_question(), field: 'q' } };
-	const tokens = parseTokenBudget(values.tokens);
-	if (tokens === undefined) {
-		return { values, refusal: { error: m.query_error_tokens(), field: 'tokens' } };
-	}
+/** What the answer names of a source besides the hit itself. */
+export type AnswerSource = { slug: string; name: string; docsUrl: string | null };
 
-	const result = querySources(db, { query: question, tokens }, scope);
-	const hits = result.hits.map((hit) => ({
-		id: grimoireId(hit, hit.anchor),
-		titlePath: hit.titlePath,
-		content: hit.content.trimEnd()
-	}));
-	return { values, answer: { hits, skipped: result.skipped.length, raw: result.markdown } };
+/**
+ * The question of `?q=`, answered like the agent operation `query` across all of `scope`, without
+ * recording one that found nothing. No `q` means nothing was asked yet.
+ */
+export function answerQueryForm(
+	db: DatabaseSync,
+	url: URL,
+	scope: SourceScope,
+	sources: AnswerSource[]
+): QueryFormState {
+	const question = url.searchParams.get('q');
+	if (question === null) return { question: '' };
+	if (!question.trim())
+		return { question, refusal: { error: m.query_error_question(), field: 'q' } };
+
+	const result = querySources(db, { query: question }, scope);
+	const bySlug = new Map(sources.map((source) => [source.slug, source]));
+	return {
+		question,
+		answer: {
+			hits: result.hits.map((hit) => readableHit(hit, bySlug.get(hit.source))),
+			skipped: result.skipped.length,
+			unknown: result.unknown,
+			raw: result.markdown
+		}
+	};
+}
+
+function readableHit(hit: SnippetHit, source: AnswerSource | undefined): QueryFormHit {
+	const tree = parseMarkdown(hit.content);
+	// Where a node stood in the text is of no use to the page, and longer than the text.
+	visit(tree, (node) => void delete node.position);
+	const docsUrl = source?.docsUrl;
+	return {
+		titlePath: hit.titlePath.slice(1),
+		source: source?.name ?? hit.source,
+		content: tree.children,
+		href: docsUrl
+			? documentationUrl(docsUrl, hit.file, hit.anchor)
+			: repositoryFileUrl(hit.gitUrl, hit.branch, posix.join(hit.path, hit.file)),
+		onSite: Boolean(docsUrl)
+	};
 }

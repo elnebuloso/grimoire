@@ -1,0 +1,112 @@
+<script lang="ts">
+	import { m } from '#lib/paraglide/messages.js';
+	import type { QueryFormAnswer } from '#lib/server/query-form.js';
+	import Markdown from './Markdown.svelte';
+
+	/** What a question found, to read: each hit with the way to where it stands. */
+	let {
+		question,
+		answer,
+		showAllHref,
+		publicOnly
+	}: {
+		question: string;
+		answer: QueryFormAnswer;
+		/** Back to the sources. */
+		showAllHref: string;
+		/** Set for a visitor while internal sources were left out. */
+		publicOnly?: { sources: number; loginHref: string };
+	} = $props();
+
+	let heading = $state<HTMLHeadingElement>();
+	// The answer takes the place of the sources: the focus leads there, and a screen reader says so.
+	$effect(() => {
+		if (answer) heading?.focus({ preventScroll: true });
+	});
+</script>
+
+<div class="head">
+	<h2 tabindex="-1" bind:this={heading}>{m.query_answer()}</h2>
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+	<a href={showAllHref}>{m.query_show_sources()}</a>
+</div>
+
+{#if publicOnly}
+	<p class="notice">
+		{publicOnly.sources === 1
+			? m.query_public_only_one()
+			: m.query_public_only({ count: publicOnly.sources })}
+		<!-- A full request, as for the login in the top menu. -->
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+		<a href={publicOnly.loginHref} data-sveltekit-reload>{m.query_log_in()}</a>
+	</p>
+{/if}
+
+{#if answer.unknown.length > 0}
+	<p class="notice warn">
+		{publicOnly ? m.query_unknown_public() : m.query_unknown()}
+		<strong>{answer.unknown.join(', ')}</strong>
+	</p>
+{/if}
+
+{#if answer.hits.length === 0}
+	<p class="muted">
+		{answer.skipped > 0
+			? m.query_none_fit({ count: answer.skipped })
+			: m.query_nothing_found({ question: question.trim() })}
+	</p>
+{:else}
+	<!-- By index: the parts of a split section share one address. -->
+	{#each answer.hits as hit, index (index)}
+		<article>
+			<h3>{hit.titlePath.join(' › ')}</h3>
+			<p class="from">{hit.source}</p>
+			<Markdown nodes={hit.content} />
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside this site -->
+			<a href={hit.href} rel="external"
+				>{hit.onSite ? m.query_read_on_site() : m.query_open_file()}</a
+			>
+		</article>
+	{/each}
+	{#if answer.skipped > 0}
+		<p class="muted">{m.query_skipped({ count: answer.skipped })}</p>
+	{/if}
+{/if}
+{#if answer.hits.length > 0 || answer.skipped > 0}
+	<details>
+		<summary>{m.query_raw()}</summary>
+		<pre>{answer.raw}</pre>
+	</details>
+{/if}
+
+<style>
+	.head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--s4);
+	}
+	h2:focus {
+		outline: none;
+	}
+	article {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: start;
+		gap: var(--s2);
+		padding-bottom: var(--s5);
+		border-bottom: 1px solid var(--line);
+	}
+	h3 {
+		font-size: var(--fs-7);
+		overflow-wrap: anywhere;
+	}
+	.from {
+		color: var(--muted);
+		font-size: var(--fs-5);
+		overflow-wrap: anywhere;
+	}
+	details pre {
+		margin-top: var(--s2);
+	}
+</style>

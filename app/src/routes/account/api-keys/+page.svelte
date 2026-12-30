@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
@@ -135,7 +134,7 @@
 <PageHead title={m.api_keys()}>
 	<p>
 		{m.apikeys_lead_before()} <code>Authorization: Bearer &lt;key&gt;</code>{m.apikeys_lead_after()}
-		<a href="{resolve('/')}#connect">{m.start_connect_heading()}</a>.
+		<a href="https://elnebuloso.github.io/grimoire/agents/">{m.start_connect_handbook_link()}</a>.
 	</p>
 </PageHead>
 

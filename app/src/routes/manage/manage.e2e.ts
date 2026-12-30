@@ -107,7 +107,7 @@ async function invite(page: Page, email: string) {
 test('leads from the empty start page through the login action to the setup', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByText('No sources yet.')).toBeVisible();
-	await page.getByRole('link', { name: 'Log in' }).click();
+	await page.getByRole('link', { name: 'Log in', exact: true }).click();
 	await expect(page).toHaveURL('/setup');
 });
 
@@ -480,15 +480,16 @@ test('lists an internal source on the start page to a visitor, without its setti
 	page
 }) => {
 	await page.goto('/');
-	const row = page.getByRole('row', { name: /auth-service/ });
+	const row = page.getByRole('row', { name: /Auth Service/ });
 	await expect(row).toContainText('Login and billing');
 	await expect(row.getByRole('link')).toHaveCount(0);
-	// Synced once without success: its state shows, its error message stays hidden like the settings.
+	// Synced once without success: neither that nor its settings are for a visitor.
+	await expect(row).not.toContainText('Error');
 	const html = await page.content();
 	for (const detail of [GIT_HOST, 'does not exist', TOKEN]) {
 		expect(html).not.toContain(detail);
 	}
-	// The Git username; as a whole word, since the search placeholder says "deployment".
+	// The Git username; as a whole word, since the placeholder says "deployment".
 	expect(html).not.toMatch(/\bdeploy\b/);
 });
 
@@ -509,30 +510,80 @@ test('links the documentation of a source only once its URL is set', async ({ pa
 	);
 
 	await page.goto('/');
+	await expect(page.getByRole('link', { name: 'Auth Service' })).toHaveAttribute('href', docsUrl);
+	await page.context().clearCookies();
+	await page.goto('/');
 	expect(await page.content()).not.toContain('docs.e2e.example');
 });
 
+test('answers a visitor from the public sources and leads through the login back to the question', async ({
+	page
+}) => {
+	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
+	db.exec(`INSERT INTO sources (slug, name, git_url, branch, path, visibility, paused)
+		VALUES ('open-docs', 'Open Docs', 'https://github.com/acme/open.git', 'main', '', 'public', 1)`);
+	try {
+		await page.setViewportSize({ width: 1024, height: 700 });
+		await page.goto('/', { waitUntil: 'networkidle' });
+		const ask = page.getByRole('searchbox', { name: 'Question to the documentation' });
+		// Side by side: the sources start at the height of the question.
+		const [question, sources] = await Promise.all([
+			page.getByRole('heading', { name: 'What do you want to know?' }).boundingBox(),
+			page.getByRole('heading', { name: 'Sources' }).boundingBox()
+		]);
+		expect(sources!.x).toBeGreaterThan(question!.x + 300);
+		expect(Math.abs(sources!.y - question!.y)).toBeLessThan(60);
+
+		await ask.fill('kubernetes');
+		await ask.press('Enter');
+		await expect(page).toHaveURL('/?q=kubernetes');
+		await expect(page.getByRole('heading', { name: 'Answer' })).toBeInViewport();
+		await expect(page.getByText('Only the one public source was searched.')).toBeInViewport();
+		await expect(ask).toHaveValue('kubernetes');
+
+		await page.getByRole('link', { name: 'Log in and search all' }).click();
+		await page.getByLabel('Email address').fill(EMAIL);
+		await page.getByLabel('Password').fill(PASSWORD);
+		await page.getByRole('button', { name: 'Log in', exact: true }).click();
+		await expect(page).toHaveURL('/?q=kubernetes');
+		await expect(page.getByText('public source was searched')).toHaveCount(0);
+		await page.getByRole('link', { name: 'Show all sources' }).click();
+		await expect(page.getByRole('link', { name: 'Open Docs' })).toHaveAttribute(
+			'href',
+			'https://github.com/acme/open'
+		);
+	} finally {
+		db.exec("DELETE FROM sources WHERE slug = 'open-docs'");
+		db.close();
+	}
+});
+
 test('shows how to connect Claude Code to this instance', async ({ page }) => {
-	await page.goto('/');
-	// The server derives the origin from `x-forwarded-proto`, as it would behind a proxy. A visitor
-	// has no key: the command connects without one.
-	await expect(page.locator('pre')).toHaveText(
-		'claude mcp add \\\n' +
-			'  --transport http \\\n' +
-			'  --scope user \\\n' +
-			'  grimoire \\\n' +
-			'  http://localhost:4173/mcp'
-	);
+	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
+	const publish = (visibility: string) =>
+		db.prepare("UPDATE sources SET visibility = ? WHERE slug = 'auth-service'").run(visibility);
+	try {
+		publish('public');
+		await page.goto('/');
+		// The server derives the origin from `x-forwarded-proto`, as it would behind a proxy. A visitor
+		// has no key: the command connects without one.
+		await expect(page.locator('pre')).toHaveText(
+			'claude mcp add \\\n' +
+				'  --transport http \\\n' +
+				'  --scope user \\\n' +
+				'  grimoire \\\n' +
+				'  http://localhost:4173/mcp'
+		);
+	} finally {
+		publish('internal');
+		db.close();
+	}
+	// Logged in, the command comes with a key filled in, from the dialog this opens.
 	await asAdmin(page);
 	await page.goto('/');
-	await expect(page.locator('pre')).toHaveText(
-		'claude mcp add \\\n' +
-			'  --transport http \\\n' +
-			'  --scope user \\\n' +
-			'  grimoire \\\n' +
-			'  http://localhost:4173/mcp \\\n' +
-			'  --header "Authorization: Bearer <key>"'
-	);
+	await page.getByRole('link', { name: 'Create a key' }).click();
+	await expect(page.getByRole('dialog', { name: 'New key' })).toBeVisible();
+	await page.goto('/');
 	await expect(page.getByRole('link', { name: 'Connecting agents' })).toHaveAttribute(
 		'href',
 		'https://elnebuloso.github.io/grimoire/agents/'
@@ -735,7 +786,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 
 	// The admin's source is internal: listed on the start page, but not open to manage.
 	await page.goto('/');
-	await expect(page.getByRole('row', { name: /auth-service/ })).toBeVisible();
+	await expect(page.getByRole('row', { name: /Auth Service/ })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Management' })).toHaveCount(0);
 	expect((await page.goto('/manage'))?.status()).toBe(403);
 	expect((await page.goto('/manage/sources/new'))?.status()).toBe(403);

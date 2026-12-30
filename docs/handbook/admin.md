@@ -66,11 +66,10 @@ sessions are logged out; the browser you changed it in stays logged in.
 
 !!! note "Shown on the start page"
     The start page `/` lists every source to everyone, internal ones included and without
-    logging in, with the same columns and filters as this list: visibility, counts of pages,
-    snippets and tokens, status (**ok**, an error without its message, paused, not synced), last
-    check and the number of dead links, plus the short description. Nothing on it leads into the
-    management area. For public sources it links the **Documentation** site. **Try a query**
-    searches only what the viewer may read: without logging in, the public sources.
+    logging in, with its name, short description, visibility and number of pages. Whoever may read a
+    source is led from its name to the **Documentation site**, or to the Git repository without
+    one. How a source is doing shows only here. The search there covers what the viewer may read:
+    without logging in, the public sources.
 
 Only admins add, change, sync, rename and delete sources; users read them and create their own API
 keys (see [Your account and API keys](users.md)).
@@ -101,11 +100,11 @@ The form of a source groups its fields into **General**, **Repository**, **Acces
 | **Name** | At most 80 characters. Creating derives the slug from it: lowercase letters, digits and single hyphens, umlauts spelled out (`Prüfung & Abnahme` → `pruefung-abnahme`), at most 40 characters. Renaming keeps the slug. A slug is unique on the instance. |
 | **Short description** | Optional. Agents see it in `sources` and use it to choose where to search: name what the documentation covers, such as `Login, sessions and tokens of the auth service`. |
 | **Git URL (HTTPS)** | `https://` only: the clone URL of the repository, usually ending in `.git`. Username and token go in their own fields, never in the URL. |
-| **Documentation site** | Optional. Linked on the source page, and for a public source on the start page; agents do not see it. |
+| **Documentation site** | Optional: the address where the root of **Path in the repository** is published. The start page leads there from the source and from every search hit, to whoever may read the source. The address of a section is built as MkDocs and Zensical do by default (`guides/setup.md` is `guides/setup/`); with `use_directory_urls: false` the hits lead nowhere, so leave the field empty: they then lead to the file in the repository. Agents do not see it. |
 | **Path in the repository** | Relative to the repository root, such as `docs`; a trailing slash is dropped; empty for the whole repository; no `..`. |
 | **Exclusions** | Glob patterns relative to the repository root, one per line, such as `docs/drafts/**`, at most 1,000 characters and 4 groups in braces `{ }` each. They keep pages out of the index, not the files those pages include: a page that includes an excluded file (`--8<-- "docs/drafts/note.md"`) shows its text, as the site does. |
 | **Schedule** | Cron with five fields in the instance's time zone, such as `0 6 * * 1-5` for weekdays at 6:00; empty uses the global schedule the label shows. The next three runs show below the field as you type; `Not a valid schedule yet.` there means saving will be refused. A schedule that never runs, such as `0 0 30 2 *`, is rejected. |
-| **Visibility** | **Internal** for a new source: read with the API key of every user and, logged in, in **Try a query**; listed on the start page to everyone, without its content. **Public**: anyone who can reach grimoire, without an API key, over MCP and HTTP and in **Try a query** on the start page. Switch either way at any time; content read while a source was public cannot be taken back by making it internal. |
+| **Visibility** | **Internal** for a new source: read with the API key of every user and, logged in, in the search on the start page; listed on the start page to everyone, without its content. **Public**: anyone who can reach grimoire, without an API key, over MCP and HTTP and in the search on the start page. Switch either way at any time; content read while a source was public cannot be taken back by making it internal. |
 | **Paused** | Polling skips the source; only **Sync now** syncs it. |
 | **Username**, **Access token** | A read-only token of the Git host, see the table below. |
 
@@ -255,9 +254,9 @@ It keeps the newest 100 lines.
 - On the **Pages** tab of a source, every page links to a preview: the page exactly as `read` returns it, split into
   snippets with ID and estimated tokens. Use it to find sections that came out too large, too small
   or under a misleading title.
-- **Try a query** on the start page shows each hit with its title path, ID and text, and how many
-  hits did not fit the budget; **Raw answer, as an agent gets it** holds the answer exactly as the
-  agent operation `query` returns it. Logged in, it searches every public and internal
+- The search on the start page shows each hit as text to read, words that occur in no source, and how
+  many hits did not fit; **Raw answer, as an agent gets it** holds the answer exactly as the agent
+  operation `query` returns it with its default token budget. Logged in, it searches every public and internal
   source; it needs no API key and is not recorded.
   Its address can be shared as a link.
 
@@ -272,7 +271,7 @@ means the documentation lacks the topic or names it differently.
 found nothing at all. A product or tool name there (`terraform`) is usually a missing topic; a
 misspelling, a typo agents make; words in another language than the documentation, a question
 asked in the reader's language — the agent was told to ask again in the documentation's. Open a question in
-**Try a query** on the start page to check it again after the docs changed; it searches all
+the search on the start page to check it again after the docs changed; it searches all
 sources, not only the ones the agent asked for.
 
 `Found in infra-docs` under the words means the agent asked only other sources, and these sources

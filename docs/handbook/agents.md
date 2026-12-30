@@ -48,9 +48,9 @@ claude mcp add --transport http --scope user grimoire https://grimoire.example.c
 `--scope user` makes grimoire available in all your projects on this machine; leave it out to add
 it to the current project only.
 
-The start page `/` of the instance shows this command with its address and server name filled in;
-creating a key under **API keys** shows it with the key filled in as well. On the start page,
-**Try a query** answers what an agent gets: without logging in from the public sources,
+Creating a key under **API keys** shows this command with address, server name and key filled in.
+Where public sources exist, the start page `/` shows it without a key to anyone not logged in. The
+search on the start page answers what an agent gets: without logging in from the public sources,
 logged in from what an API key of yours reads.
 
 The server sends its instructions on connect: when to search, how to read on, how to change

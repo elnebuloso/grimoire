@@ -10,6 +10,7 @@ import type { QueryFormState } from '#lib/server/query-form.js';
 import { listVisibleSources } from '#lib/server/agent/operations.js';
 import { createApiKey, scopeForKey } from '#lib/server/api-keys.js';
 import { inScope } from '#lib/server/search/query.js';
+import type { StartSource } from '#lib/server/start-page.js';
 import { sourceStats } from '#lib/server/stats.js';
 import * as page from './+page.server';
 
@@ -28,9 +29,9 @@ function addSourceWithPage(slug: string, markdown: string, isPublic: boolean) {
 		db
 			.prepare(
 				`INSERT INTO sources (slug, name, git_url, branch, path, visibility)
-				VALUES (?, 'Docs', 'https://git.internal.example/x.git', 'main', 'docs/', ?)`
+				VALUES (?, ?, 'https://bot:secret@gitlab.internal.example/x.git', 'main', 'docs/', ?)`
 			)
-			.run(slug, isPublic ? 'public' : 'internal').lastInsertRowid
+			.run(slug, slug, isPublic ? 'public' : 'internal').lastInsertRowid
 	);
 	const metadata = preprocessPage(markdown);
 	const chunked = chunkPage(metadata, 'index.md');
@@ -49,7 +50,9 @@ function load(search: string, userId?: number) {
 	return page.load({ url, locals } as never) as {
 		query?: QueryFormState;
 		mcpName: string;
-		sources: { rows: { slug: string; docsUrl: string | null }[] };
+		sources: { rows: StartSource[] };
+		searched: number;
+		total: number;
 	};
 }
 
@@ -66,7 +69,7 @@ describe('what the start page lists and the agent API reads', () => {
 			.map((line) => line.replace(/^- /, '').split(':')[0]);
 	const listed = (userId?: number) =>
 		load('', userId)
-			.sources.rows.map((row) => row.slug)
+			.sources.rows.map((row) => row.name)
 			.sort();
 
 	beforeEach(() => {
@@ -89,17 +92,24 @@ describe('what the start page lists and the agent API reads', () => {
 		expect(agentSlugs(scope)).toEqual(['billing-docs', 'search-docs']);
 	});
 
-	it('names the documentation site of public sources only, also to a user', () => {
-		const setDocs = db.prepare('UPDATE sources SET docs_url = ? WHERE slug = ?');
-		setDocs.run('https://docs.example.com/billing/', 'billing-docs');
-		setDocs.run('https://docs.internal.example/search/', 'search-docs');
+	it('leads who may read a source to its documentation site, else its repository, and nobody else', () => {
+		db.prepare('UPDATE sources SET docs_url = ? WHERE slug = ?').run(
+			'https://docs.internal.example/search/',
+			'search-docs'
+		);
+		const hrefs = (userId?: number) =>
+			Object.fromEntries(load('', userId).sources.rows.map(({ name, href }) => [name, href]));
 
-		const docs = load('', 1).sources.rows.map(({ slug, docsUrl }) => ({ slug, docsUrl }));
-		expect(docs).toContainEqual({
-			slug: 'billing-docs',
-			docsUrl: 'https://docs.example.com/billing/'
+		expect(hrefs(1)).toEqual({
+			'billing-docs': 'https://gitlab.internal.example/x',
+			'platform-docs': 'https://gitlab.internal.example/x',
+			'search-docs': 'https://docs.internal.example/search/'
 		});
-		expect(docs).toContainEqual({ slug: 'search-docs', docsUrl: null });
+		expect(hrefs()).toEqual({
+			'billing-docs': 'https://gitlab.internal.example/x',
+			'platform-docs': null,
+			'search-docs': null
+		});
 	});
 });
 
@@ -110,50 +120,35 @@ describe('start page', () => {
 
 	it('lists every source to a visitor and to a user, internal ones included', () => {
 		addSourceWithPage('billing-docs', '# Invoices', true);
-		const slugs = (userId?: number) => load('', userId).sources.rows.map((source) => source.slug);
+		const slugs = (userId?: number) => load('', userId).sources.rows.map((source) => source.name);
 
 		expect(slugs()).toEqual(['billing-docs', 'platform-docs']);
 		expect(slugs(1)).toEqual(['billing-docs', 'platform-docs']);
 	});
 
-	it('tells a visitor the state and counts of a source but not its error, and searches its description', () => {
+	it('tells nothing of how a source is doing, and searches its description', () => {
 		db.exec(`UPDATE sources SET error = 'git ls-remote failed', paused = 1,
 			description = 'Login and tokens' WHERE slug = 'platform-docs'`);
-		const [row] = load('?search=tokens').sources.rows as Record<string, unknown>[];
-		expect(row).toMatchObject({
-			slug: 'platform-docs',
-			description: 'Login and tokens',
-			error: true,
-			paused: true
-		});
-		expect(Object.keys(row).sort()).toEqual(
-			[
-				'deadLinks',
-				'description',
-				'docsUrl',
-				'error',
-				'id',
-				'lastCheck',
-				'lastSync',
-				'name',
-				'pages',
-				'paused',
-				'slug',
-				'snippets',
-				'tokens',
-				'visibility',
-				'warnings'
-			].sort()
-		);
+		addSourceWithPage('billing-docs', '# Invoices', true);
+		expect(load('?search=tokens').sources.rows).toEqual([
+			{
+				id: 1,
+				name: 'platform-docs',
+				description: 'Login and tokens',
+				visibility: 'internal',
+				pages: 1,
+				href: null
+			}
+		]);
+		// A filter of the list in Management says nothing here either.
+		expect(load('?status=error').sources.rows).toHaveLength(2);
 	});
 
-	it('filters the sources by state for a visitor', () => {
+	it('counts the sources a question searches, and all there are', () => {
+		db.exec("INSERT INTO users (id, email) VALUES (1, 'writer@example.com')");
 		addSourceWithPage('billing-docs', '# Invoices', true);
-		db.exec("UPDATE sources SET error = 'git ls-remote failed' WHERE slug = 'platform-docs'");
-		const slugs = (search: string) => load(search).sources.rows.map((source) => source.slug);
-
-		expect(slugs('?status=error')).toEqual(['platform-docs']);
-		expect(slugs('?status=synced')).toEqual(['billing-docs']);
+		expect(load('')).toMatchObject({ searched: 1, total: 2 });
+		expect(load('', 1)).toMatchObject({ searched: 2, total: 2 });
 	});
 
 	it('offers no query to a visitor while no source is public', () => {
@@ -165,14 +160,22 @@ describe('start page', () => {
 			addSourceWithPage('billing-docs', '# Invoices\n\nA rollback of an invoice.', true);
 		});
 
-		it('offers the form without a source selection', () => {
-			expect(load('').query).toEqual({ values: { question: '', tokens: '3000' } });
+		it('offers the question', () => {
+			expect(load('').query).toEqual({ question: '' });
 		});
 
 		it('answers a visitor from the public sources only, ignoring a source in the URL', () => {
 			expect(load('?q=rollback').query?.answer?.raw).toContain('Source: billing-docs/index');
-			expect(load('?q=rollback').query?.answer?.hits.map((hit) => hit.id)).toEqual([
-				'billing-docs/index'
+			expect(load('?q=rollback').query?.answer?.hits).toEqual([
+				{
+					titlePath: ['Invoices', 'Overview'],
+					source: 'billing-docs',
+					content: expect.arrayContaining([
+						{ type: 'paragraph', children: [{ type: 'text', value: 'A rollback of an invoice.' }] }
+					]),
+					href: 'https://gitlab.internal.example/x/-/blob/main/docs/index.md',
+					onSite: false
+				}
 			]);
 			expect(load('?q=rollback&source=platform-docs').query?.answer?.raw).not.toContain(
 				'platform-docs'
@@ -183,6 +186,26 @@ describe('start page', () => {
 			const answer = load('?q=rollback', 1).query?.answer?.raw;
 			expect(answer).toContain('Source: platform-docs/index');
 			expect(answer).toContain('Source: billing-docs/index');
+		});
+
+		it('leads a hit to its section on the documentation site', () => {
+			db.exec(
+				"UPDATE sources SET docs_url = 'https://docs.example.com/billing' WHERE slug = 'billing-docs'"
+			);
+			const [hit] = load('?q=rollback').query!.answer!.hits;
+			expect(hit).toMatchObject({ onSite: true });
+			expect(hit.href).toMatch(/^https:\/\/docs\.example\.com\/billing\//);
+		});
+
+		it('names the words no searched source contains', () => {
+			expect(load('?q=rollback+kubernetes').query?.answer?.unknown).toEqual(['kubernetes']);
+		});
+
+		it('refuses an empty question at its field', () => {
+			expect(load('?q=+').query).toEqual({
+				question: ' ',
+				refusal: { error: 'Enter search terms.', field: 'q' }
+			});
 		});
 
 		it('searches only the first 500 characters of an over-long question', () => {

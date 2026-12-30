@@ -74,7 +74,7 @@
 </Story>
 
 <Story
-	name="Without links, as on the start page"
+	name="Without links"
 	play={async ({ canvas }) => {
 		await expect(canvas.queryByRole('link')).toBeNull();
 		const billing = canvas.getByRole('row', { name: /Billing docs/ });

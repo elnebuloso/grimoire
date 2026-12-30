@@ -1,84 +1,153 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import CopyButton from '#lib/components/CopyButton.svelte';
+	import DataTable from '#lib/components/DataTable.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
-	import QueryForm from '#lib/components/QueryForm.svelte';
-	import SourceLabel from '#lib/components/SourceLabel.svelte';
-	import SourceTable from '#lib/components/SourceTable.svelte';
+	import QueryAnswer from '#lib/components/QueryAnswer.svelte';
+	import QuestionForm from '#lib/components/QuestionForm.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { connectCommand } from '#lib/connect-command.js';
-	import { isWebUrl } from '#lib/source-fields.js';
+	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	// A visitor has no key and reads the public sources without one.
-	const command = $derived(connectCommand(data.origin, data.mcpName, data.user ? '<key>' : null));
+	const visitor = $derived(!data.user);
+	// Back to the question after the login.
+	const loginHref = $derived(
+		`${resolve('/login')}?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
+	);
+	const command = $derived(connectCommand(data.origin, data.mcpName, null));
 </script>
 
-<PageHead title={data.instanceTitle} namesInstance />
-
-<section class="sheet" aria-labelledby="sources">
-	<div class="sheet-head"><h2 id="sources">{m.sources()}</h2></div>
-	<SourceTable list={data.sources} timeZone={data.timeZone}>
-		{#snippet name(source)}
-			<div class="source">
-				<SourceLabel name={source.name} slug={source.slug} />
-				{#if source.description}<span class="muted">{source.description}</span>{/if}
-				{#if isWebUrl(source.docsUrl)}<a href={source.docsUrl} rel="external"
-						>{m.source_docs_link()}</a
-					>{/if}
-			</div>
-		{/snippet}
-		{#snippet empty()}
-			<p class="muted">{data.filtered ? m.list_no_match() : m.no_sources_yet()}</p>
-		{/snippet}
-	</SourceTable>
-</section>
-
-<div class="pair">
-	{#if data.query}
-		<section class="sheet" aria-labelledby="query">
-			<h2 id="query">{m.query_title()}</h2>
-			<p class="muted">{m.start_query_intro()}</p>
-			<QueryForm {...data.query} />
-		</section>
-	{/if}
-
-	<section class="sheet" aria-labelledby="connect">
-		<h2 id="connect">{m.start_connect_heading()}</h2>
-		<p>{m.start_connect_intro()}</p>
-		<pre><code>{command}</code></pre>
-		<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
-		{#if data.user}
-			<p>
-				{m.start_connect_key()}
-				<a href="{resolve('/account/api-keys')}?new">{m.apikeys_welcome_action()}</a>
+<div class="start">
+	<div class="ask">
+		<PageHead title={m.start_question()} documentTitle={data.instanceTitle} namesInstance />
+		{#if data.query}
+			<QuestionForm
+				question={data.query.question}
+				refusal={data.query.refusal}
+				sources={data.searched}
+				publicOnly={visitor}
+			/>
+		{:else if visitor && data.total > 0}
+			<p class="muted">
+				{m.start_nothing_public()}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
+				<a href={loginHref} data-sveltekit-reload>{m.query_log_in()}</a>
 			</p>
 		{/if}
-		<p>
-			{m.start_connect_other()}
-			<a href="https://elnebuloso.github.io/grimoire/agents/">{m.start_connect_handbook_link()}</a>
-			{m.start_connect_handbook_suffix()}
-		</p>
-	</section>
+
+		<section class="connect" aria-labelledby="connect">
+			<h2 id="connect">{m.start_connect_heading()}</h2>
+			{#if data.user}
+				<p>{m.start_connect_user()}</p>
+				<p>
+					<a class="button" href="{resolve('/account/api-keys')}?new"
+						>{m.apikeys_welcome_action()}</a
+					>
+				</p>
+			{:else if data.query}
+				<!-- The public sources need no key, so the command works as it stands. -->
+				<p>{m.start_connect_visitor()}</p>
+				<pre><code>{command}</code></pre>
+				<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
+			{/if}
+			<p>
+				{m.start_connect_other()}
+				<a href="https://elnebuloso.github.io/grimoire/agents/">{m.start_connect_handbook_link()}</a
+				>
+			</p>
+		</section>
+	</div>
+
+	<div class="found">
+		{#if data.query?.answer}
+			<QueryAnswer
+				question={data.query.question}
+				answer={data.query.answer}
+				showAllHref={resolve('/')}
+				publicOnly={visitor && data.total > data.searched
+					? { sources: data.searched, loginHref }
+					: undefined}
+			/>
+		{:else}
+			<h2>{m.sources()}</h2>
+			<DataTable
+				label={m.sources_table()}
+				list={data.sources}
+				key={(source) => source.id}
+				search={data.total > 0 ? m.start_filter() : undefined}
+				columns={[
+					{ label: m.source(), sort: 'name' },
+					{ label: m.visibility() },
+					{ label: m.pages(), sort: 'pages', numeric: true }
+				]}
+			>
+				{#snippet row(source)}
+					<th scope="row">
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside this site -->
+						{#if source.href}<a href={source.href} rel="external">{source.name}</a
+							>{:else}{source.name}{/if}
+						{#if source.description}<p class="muted">{source.description}</p>{/if}
+					</th>
+					<td>{VISIBILITY_LABEL[source.visibility]()}</td>
+					<td class="num">{source.pages.toLocaleString(getLocale())}</td>
+				{/snippet}
+				{#snippet empty()}
+					<p class="muted">{data.filtered ? m.list_no_match() : m.no_sources_yet()}</p>
+				{/snippet}
+			</DataTable>
+		{/if}
+	</div>
 </div>
 
 <style>
-	.source {
+	.start,
+	.ask,
+	.found,
+	.connect {
 		display: grid;
-		gap: 2px;
-		min-width: 12rem;
-	}
-	.pair {
-		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
 		gap: var(--s5);
-		align-items: start;
+	}
+	.start {
+		gap: var(--s7);
+	}
+	.ask :global(h1) {
+		font-size: var(--fs-question);
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+	}
+	.connect {
+		gap: var(--s3);
+		margin-top: var(--s6);
+		color: var(--muted);
+	}
+	.connect h2,
+	.connect pre {
+		color: var(--ink);
+	}
+	th {
+		font-weight: 500;
+	}
+	th p {
+		font-weight: 400;
 	}
 	@media (min-width: 64rem) {
-		.pair {
-			grid-auto-flow: column;
-			grid-auto-columns: minmax(0, 1fr);
+		.start {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			align-items: start;
+			padding-top: var(--s5);
+		}
+		/* The question stays in view while one reads. */
+		.ask {
+			position: sticky;
+			top: calc(var(--head) + var(--s6));
 		}
 	}
 </style>

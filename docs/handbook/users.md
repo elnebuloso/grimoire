@@ -75,8 +75,8 @@ logged in. The last way to log in stays: without a password, the only link canno
 
 ## What you read
 
-The start page lists every source with its state, to anyone. Logged in, **Try a query** searches
-the public and the internal ones. Admins add sources and decide whether each is internal or public; to have a repository
+The start page lists every source to anyone. Logged in, its search covers the public and the
+internal ones, and the name of a source leads to its documentation. Admins add sources and decide whether each is internal or public; to have a repository
 added, ask an admin.
 
 ## API keys

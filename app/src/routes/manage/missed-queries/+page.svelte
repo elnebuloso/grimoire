@@ -30,7 +30,7 @@
 	>
 		{#snippet row(query)}
 			<td>
-				<a href="{resolve('/')}?{tryQuery(query.question)}#query">{query.question}</a>
+				<a href="{resolve('/')}?{tryQuery(query.question)}">{query.question}</a>
 			</td>
 			<td>
 				{#if query.sources}<code>{query.sources.join(', ')}</code
