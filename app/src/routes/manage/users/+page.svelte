@@ -83,7 +83,7 @@
 </div>
 
 {#if data.tab === 'users'}
-	<section class="sheet flush" aria-labelledby="users">
+	<section class="sheet" aria-labelledby="users">
 		<div class="sheet-head"><h2 id="users">{m.users_title()}</h2></div>
 		{#if form?.passwordLink && !('sent' in form.passwordLink)}
 			<div class="shown-link" bind:this={shownLink}>
@@ -224,7 +224,7 @@
 		</DataTable>
 	</section>
 {:else}
-	<section class="sheet flush" aria-labelledby="pending">
+	<section class="sheet" aria-labelledby="pending">
 		<div class="sheet-head"><h2 id="pending">{m.invitations_pending()}</h2></div>
 		{#if form?.resent && !('sent' in form.invited)}
 			<div class="shown-link" bind:this={shownLink}>
@@ -371,7 +371,7 @@
 	}
 	.expired {
 		margin-inline-start: var(--s2);
-		color: var(--err);
+		color: var(--error);
 		font-weight: 500;
 	}
 	.action {

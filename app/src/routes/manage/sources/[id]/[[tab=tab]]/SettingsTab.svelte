@@ -80,6 +80,6 @@
 	}
 	.danger > h2 {
 		grid-column: 1 / -1;
-		color: var(--err);
+		color: var(--error);
 	}
 </style>

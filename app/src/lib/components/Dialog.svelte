@@ -54,13 +54,11 @@
 		max-height: calc(100dvh - 2 * var(--s4));
 		padding: 0;
 		color: var(--ink);
-		background: var(--sheet);
-		border: 1px solid var(--line);
-		border-radius: var(--r-sheet);
-		box-shadow: var(--lift-sheet);
+		background: var(--page);
+		border: 1px solid var(--edge);
 	}
 	dialog::backdrop {
-		background: var(--shade-deep);
+		background: var(--backdrop);
 	}
 	.box {
 		display: grid;

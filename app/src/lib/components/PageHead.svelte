@@ -4,7 +4,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	/**
-	 * The head of a page on the canvas: its title, a way back above it and a lead below. Every page
+	 * The head of a page: its title, a way back above it and a lead below. Every page
 	 * renders one, so it also gives the browser tab its title.
 	 */
 	let {
@@ -45,7 +45,6 @@
 	div {
 		display: grid;
 		gap: var(--s2);
-		padding: 0 var(--s1);
 	}
 	.back {
 		justify-self: start;
@@ -56,7 +55,6 @@
 	.lead {
 		max-width: 60ch;
 		text-wrap: pretty;
-		padding: 0;
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 </style>

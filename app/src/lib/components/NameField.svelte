@@ -31,7 +31,7 @@
 		min-width: 0;
 	}
 	output {
-		color: var(--ink-2);
+		color: var(--muted);
 		font-family: var(--mono);
 		font-size: var(--fs-3);
 	}

@@ -129,7 +129,7 @@
 		border-top: 1px solid var(--line);
 	}
 	.fix {
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 	.flagged {
 		display: grid;
@@ -138,7 +138,7 @@
 	}
 	.flagged li {
 		padding-inline-start: var(--s4);
-		border-inline-start: 3px solid var(--warn);
+		border-inline-start: 3px solid var(--attention);
 		overflow-wrap: anywhere;
 	}
 	.flagged code {

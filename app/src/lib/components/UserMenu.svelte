@@ -64,10 +64,10 @@
 		max-width: 28rem;
 		padding: var(--s4);
 		color: var(--ink);
-		background: var(--sheet);
-		border: 1px solid var(--line);
-		border-radius: var(--r-sheet);
-		box-shadow: var(--lift-sheet);
+		background: var(--panel);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-menu);
+		box-shadow: var(--lift);
 	}
 	.menu:popover-open {
 		display: grid;

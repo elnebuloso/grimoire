@@ -189,7 +189,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--s4);
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-5);
 	}
 </style>

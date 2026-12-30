@@ -68,7 +68,7 @@
 		font-size: var(--fs-5);
 	}
 	.hint {
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-3);
 	}
 	.snippets {
@@ -84,7 +84,7 @@
 	}
 	.snippets h3::before {
 		content: counter(snippet) '  ';
-		color: var(--ink-2);
+		color: var(--muted);
 		font-family: var(--mono);
 		font-weight: 400;
 	}

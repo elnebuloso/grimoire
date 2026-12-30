@@ -56,7 +56,7 @@
 		display: block;
 	}
 	.runs {
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 	td:has(code[title]) {
 		white-space: nowrap;

@@ -14,7 +14,7 @@
 
 <PageHead title={m.missed_title()}><p>{m.missed_intro()}</p></PageHead>
 
-<section class="sheet flush" aria-label={m.missed_title()}>
+<section class="sheet" aria-label={m.missed_title()}>
 	<DataTable
 		label={m.missed_title()}
 		list={data.queries}
@@ -56,11 +56,11 @@
 <style>
 	.elsewhere {
 		display: block;
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 
 	.when {
-		color: var(--ink-2);
+		color: var(--muted);
 		white-space: nowrap;
 	}
 </style>

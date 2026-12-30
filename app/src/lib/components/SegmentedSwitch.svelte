@@ -55,31 +55,29 @@
 </form>
 
 <style>
-	/* A recessed groove, the picked option raised out of it. */
+	/* The picked option is shaded. */
 	form {
 		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 2px;
 		padding: 3px;
-		background: var(--well);
+		background: var(--surface);
 		border-radius: var(--r-control);
-		box-shadow: var(--sink);
 	}
 	span {
 		padding-inline: var(--s1) var(--s2);
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-1);
 		font-weight: 500;
 	}
 	button {
 		min-height: 32px;
 		padding: 0 var(--s3);
-		color: var(--ink-2);
+		color: var(--muted);
 		background: transparent;
 		border: 0;
-		border-radius: var(--r-small);
-		box-shadow: none;
+		border-radius: var(--r-mark);
 		font-size: var(--fs-3);
 		font-weight: 400;
 	}
@@ -88,8 +86,7 @@
 	}
 	button[aria-pressed='true'] {
 		color: var(--ink);
-		background: var(--raised);
-		box-shadow: var(--lift-raised);
+		background: var(--selected);
 		font-weight: 500;
 	}
 </style>

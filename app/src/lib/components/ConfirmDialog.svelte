@@ -93,7 +93,7 @@
 		<button
 			type={formId ? 'submit' : 'button'}
 			form={formId}
-			class={danger ? 'danger' : 'primary'}
+			class={danger ? 'destructive' : 'primary'}
 			disabled={locked || busy}
 			aria-busy={busy || undefined}
 			onclick={formId ? undefined : onconfirm}>{confirmLabel}</button

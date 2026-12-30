@@ -81,13 +81,13 @@
 		font-size: var(--fs-3);
 	}
 	.repository {
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-3);
 	}
 	li li code {
 		font-weight: 500;
 	}
 	[aria-hidden] {
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 </style>

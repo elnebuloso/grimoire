@@ -117,7 +117,7 @@
 		justify-content: space-between;
 		gap: var(--s2);
 		padding: var(--s2) var(--s3);
-		background: var(--well);
+		background: var(--selected);
 		border-radius: var(--r-control);
 		overflow-wrap: anywhere;
 	}

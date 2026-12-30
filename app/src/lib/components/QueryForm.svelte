@@ -100,7 +100,7 @@
 	}
 	.id {
 		justify-self: start;
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-2);
 	}
 	/* The snippet exactly as stored: its line breaks carry lists and code. */

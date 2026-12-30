@@ -17,18 +17,14 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--s3);
-		padding: var(--s4);
-		background: var(--well);
-		border-radius: var(--r-control);
-		box-shadow: var(--sink);
 	}
 	output {
 		flex: 1 1 18rem;
 		padding: var(--s3);
 		font-family: var(--mono);
 		font-size: var(--fs-5);
-		background: var(--sheet);
-		border: 1px dashed var(--edge);
+		background: var(--field);
+		border: 1px solid var(--edge);
 		border-radius: var(--r-control);
 		overflow-wrap: anywhere;
 		user-select: all;

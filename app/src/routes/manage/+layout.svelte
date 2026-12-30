@@ -136,7 +136,7 @@
 	h2 {
 		margin: var(--s4) 0 0;
 		padding-inline: var(--s3);
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-1);
 		font-weight: 600;
 		letter-spacing: 0.04em;
@@ -153,29 +153,27 @@
 		gap: var(--s2);
 		min-height: 34px;
 		padding: 0 var(--s3);
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-5);
 		text-decoration: none;
 		border-radius: var(--r-control);
 		transition:
 			color var(--t),
-			background-color var(--t),
-			box-shadow var(--t);
+			background-color var(--t);
 	}
 	a:hover {
 		color: var(--ink);
 	}
 	a[aria-current] {
 		color: var(--ink);
-		background: var(--raised);
-		box-shadow: var(--lift-raised);
+		background: var(--selected);
 		font-weight: 500;
 	}
 	.count {
 		margin-inline-start: auto;
 		padding: 0 var(--s2);
 		color: var(--ink);
-		background: var(--well);
+		background: var(--surface);
 		border-radius: 999px;
 		font-size: var(--fs-1);
 		font-weight: 600;

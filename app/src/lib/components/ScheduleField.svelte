@@ -71,7 +71,7 @@
 		gap: var(--s2);
 	}
 	.hint {
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-3);
 	}
 </style>

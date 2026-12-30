@@ -25,17 +25,16 @@
 		display: flex;
 		gap: 2px;
 		padding: 3px;
-		background: var(--well);
+		background: var(--surface);
 		border-radius: var(--r-control);
-		box-shadow: var(--sink);
 	}
 	a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 32px;
 		padding: 0 var(--s3);
-		color: var(--ink-2);
-		border-radius: var(--r-small);
+		color: var(--muted);
+		border-radius: var(--r-mark);
 		font-size: var(--fs-5);
 		text-decoration: none;
 	}
@@ -44,8 +43,7 @@
 	}
 	a[aria-current] {
 		color: var(--ink);
-		background: var(--raised);
-		box-shadow: var(--lift-raised);
+		background: var(--selected);
 		font-weight: 500;
 	}
 </style>

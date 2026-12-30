@@ -39,7 +39,7 @@
 	}
 	dt {
 		padding-inline-end: var(--s5);
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-5);
 	}
 	dd {

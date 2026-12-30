@@ -329,7 +329,7 @@ scrolled to; saving a new source leads to it. -->
 		content: ' *' / '';
 	}
 	.hint {
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-3);
 	}
 	.reachable {
@@ -339,6 +339,6 @@ scrolled to; saving a new source leads to it. -->
 	}
 	.reachable :global(svg) {
 		flex: none;
-		color: var(--ok);
+		color: var(--muted);
 	}
 </style>

@@ -116,11 +116,11 @@
 	}
 	.attention > li {
 		padding: var(--s2) 0 var(--s2) var(--s4);
-		border-inline-start: 3px solid var(--warn);
+		border-inline-start: 3px solid var(--attention);
 		overflow-wrap: anywhere;
 	}
 	.attention > li.error {
-		border-color: var(--err);
+		border-color: var(--error);
 	}
 	/* Warnings of a source: one step quieter than the source they belong to. */
 	.attention ul {
@@ -132,14 +132,14 @@
 	.attention ul li {
 		padding-inline-start: var(--s3);
 		border-inline-start: 1px solid var(--line);
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 	.error {
 		margin-top: var(--s1);
 	}
 	.fix {
 		margin-top: var(--s1);
-		color: var(--ink-2);
+		color: var(--muted);
 	}
 	.attention code {
 		font-size: var(--fs-3);

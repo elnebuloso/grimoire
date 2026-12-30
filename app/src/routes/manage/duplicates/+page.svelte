@@ -12,7 +12,7 @@
 
 <PageHead title={m.duplicates_title()}><p>{m.duplicates_lead()}</p></PageHead>
 
-<section class="sheet flush" aria-label={m.duplicates_title()}>
+<section class="sheet" aria-label={m.duplicates_title()}>
 	<DataTable
 		label={m.duplicates_title()}
 		list={wholeList(data.pairs)}

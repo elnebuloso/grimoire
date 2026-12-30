@@ -330,11 +330,11 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 var(--s4);
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-3);
 	}
 	.expired {
-		color: var(--err);
+		color: var(--error);
 		font-weight: 500;
 	}
 	.key-actions {

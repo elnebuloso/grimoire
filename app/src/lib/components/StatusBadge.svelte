@@ -23,23 +23,28 @@
 <style>
 	.badge {
 		display: inline-block;
-		padding: 0 var(--s2);
-		color: var(--ink-2);
-		background: var(--well);
-		border-radius: 999px;
+		color: var(--muted);
+		border-radius: var(--r-mark);
 		font-size: var(--fs-3);
 		font-weight: 500;
 		white-space: nowrap;
 	}
-	.synced {
-		color: var(--ok);
+	.error,
+	.failed,
+	.paused {
+		padding: 0 var(--s2);
+		font-weight: 600;
 	}
 	.error,
 	.failed {
-		color: var(--err);
-		font-weight: 600;
+		color: var(--error);
+		background: var(--error-well);
+	}
+	.paused {
+		color: var(--attention);
+		background: var(--attention-well);
 	}
 	.syncing {
-		color: var(--accent);
+		color: var(--link);
 	}
 </style>

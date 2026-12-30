@@ -18,7 +18,7 @@
 		font-weight: 500;
 	}
 	code {
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-2);
 	}
 </style>

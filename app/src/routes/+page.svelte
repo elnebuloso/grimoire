@@ -18,7 +18,7 @@
 
 <PageHead title={data.instanceTitle} namesInstance />
 
-<section class="sheet flush" aria-labelledby="sources">
+<section class="sheet" aria-labelledby="sources">
 	<div class="sheet-head"><h2 id="sources">{m.sources()}</h2></div>
 	<SourceTable list={data.sources} timeZone={data.timeZone}>
 		{#snippet name(source)}

@@ -23,7 +23,7 @@
 	</p>
 {/if}
 
-<section class="sheet flush" aria-label={m.api_keys_all()}>
+<section class="sheet" aria-label={m.api_keys_all()}>
 	<DataTable
 		label={m.api_keys_all()}
 		list={data.keys}
@@ -91,7 +91,7 @@
 		text-align: end;
 	}
 	.expired {
-		color: var(--err);
+		color: var(--error);
 		font-weight: 500;
 	}
 </style>

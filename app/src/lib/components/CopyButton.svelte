@@ -39,9 +39,9 @@
 		font-weight: 500;
 	}
 	.copied {
-		color: var(--ok);
+		color: var(--muted);
 	}
 	.failed {
-		color: var(--err);
+		color: var(--error);
 	}
 </style>

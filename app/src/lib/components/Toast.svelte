@@ -77,11 +77,11 @@
 		gap: var(--s3);
 		padding: var(--s3) var(--s3) var(--s3) var(--s4);
 		color: var(--ink);
-		background: var(--raised);
+		background: var(--panel);
 		border: 1px solid var(--line);
-		border-inline-start: 4px solid var(--ok);
+		border-inline-start: 4px solid var(--link);
 		border-radius: var(--r-control);
-		box-shadow: var(--lift-sheet);
+		box-shadow: var(--lift);
 		pointer-events: auto;
 	}
 	span {
@@ -93,10 +93,9 @@
 		min-height: 32px;
 		margin: 0;
 		padding: 0 var(--s2);
-		color: var(--ink-2);
+		color: var(--muted);
 		background: transparent;
 		border: 0;
-		box-shadow: none;
 	}
 	.close:hover {
 		color: var(--ink);

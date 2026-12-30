@@ -177,12 +177,12 @@
 		place-items: center;
 		min-width: 32px;
 		min-height: 32px;
-		color: var(--ink-2);
+		color: var(--muted);
 		transition: color var(--t);
 	}
 	.product {
 		margin-inline-end: auto;
-		color: var(--ink-2);
+		color: var(--muted);
 		font-size: var(--fs-3);
 		font-weight: 500;
 		letter-spacing: -0.01em;
@@ -193,6 +193,6 @@
 	}
 	.product a:hover,
 	footer .icon:hover {
-		color: var(--accent);
+		color: var(--ink);
 	}
 </style>

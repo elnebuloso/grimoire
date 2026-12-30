@@ -49,10 +49,10 @@ stays open behind it and closes with it. `close` does not bubble, hence the capt
 		width: max-content;
 		padding: var(--s3);
 		color: var(--ink);
-		background: var(--sheet);
-		border: 1px solid var(--line);
-		border-radius: var(--r-sheet);
-		box-shadow: var(--lift-sheet);
+		background: var(--panel);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-menu);
+		box-shadow: var(--lift);
 	}
 	.menu:popover-open {
 		display: grid;

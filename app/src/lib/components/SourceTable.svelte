@@ -120,7 +120,7 @@
 
 <style>
 	.when {
-		color: var(--ink-2);
+		color: var(--muted);
 		white-space: nowrap;
 	}
 </style>
