@@ -40,14 +40,18 @@ export function createMcpServer(db: DatabaseSync, scope: SourceScope, name: stri
 	);
 	server.registerTool(
 		'sources',
-		{ description: 'Lists the documentation sources with their short description.' },
+		{
+			description:
+				'Lists the documentation sources you may read, each with its slug and short description. The slug names the source in the other tools.'
+		},
 		() => toolResult('sources', () => listVisibleSources(db, scope))
 	);
 	server.registerTool(
 		'index',
 		{
-			description: 'Lists the pages and sections of a source with their IDs.',
-			inputSchema: z.object({ source: z.string() })
+			description:
+				'Lists every page and section of one source, as titles with the IDs `read` takes, without their text. The list of a large source is long; to find a topic, a query returns less.',
+			inputSchema: z.object({ source: z.string().describe('Slug of the source') })
 		},
 		({ source }) => toolResult('index', () => indexSource(db, source, scope))
 	);
@@ -55,11 +59,25 @@ export function createMcpServer(db: DatabaseSync, scope: SourceScope, name: stri
 		'query',
 		{
 			description:
-				'Searches all sources, or the given ones, and returns matching sections within a token budget.',
+				'Searches all sources, or the given ones, by keyword and returns the best matching sections with their IDs, within a token budget. Hits beyond the budget are listed by ID only.',
 			inputSchema: z.object({
-				query: z.string().trim().min(1),
-				sources: z.array(z.string()).optional(),
-				tokens: z.number().int().positive().optional().describe('Default 3000')
+				query: z
+					.string()
+					.trim()
+					.min(1)
+					.describe('Question or keywords; cut to 500 characters, the 16 longest words count'),
+				sources: z
+					.array(z.string())
+					.optional()
+					.describe(
+						'Slugs of the sources to search; all when left out. An unknown slug is an error'
+					),
+				tokens: z
+					.number()
+					.int()
+					.positive()
+					.optional()
+					.describe('Token budget of the answer, default 3000')
 			})
 		},
 		(options) => toolResult('query', () => agentQuery(db, options, scope))
@@ -67,8 +85,11 @@ export function createMcpServer(db: DatabaseSync, scope: SourceScope, name: stri
 	server.registerTool(
 		'read',
 		{
-			description: 'Returns a page (`source/page`) or one section (`…#anchor`).',
-			inputSchema: z.object({ id: z.string() })
+			description:
+				'Returns the Markdown of a whole page (`source/page`) or of one section (`source/page#anchor`). There is no token budget, so a long page comes back whole.',
+			inputSchema: z.object({
+				id: z.string().describe('ID as another tool returned it, without `.md`')
+			})
 		},
 		({ id }) =>
 			toolResult('read', () => {
