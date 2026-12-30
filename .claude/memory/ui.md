@@ -5,9 +5,9 @@
 - In a message of `app/messages/<locale>.json`, `{…}` is a placeholder: a literal `{ }` in the
   text becomes an input named " ". Name braces in words instead ("curly braces").
 
-- A `ConfirmAction` inside a popover (`ActionMenu`) keeps its dialog inside the popover: hiding
-  the popover hides the open dialog with it. `ActionMenu` therefore stays open behind the dialog
-  and closes on the dialog's `close`.
+- A `ConfirmAction` inside a popover (`ActionMenu`) keeps its dialog inside the popover. The menu
+  closes before the dialog opens, and `display: contents` on the closed menu keeps the dialog
+  shown. That order lets the dialog give the focus back to the menu's button on its own.
 - axe fails a button whose `aria-label` does not contain its visible text
   (`label-content-name-mismatch`): `buttonLabel` messages start with the visible label, e.g.
   „Password link for {email}“.

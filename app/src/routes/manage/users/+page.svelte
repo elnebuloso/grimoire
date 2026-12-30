@@ -167,7 +167,6 @@
 								action="?/demote"
 								title={m.users_demote_title({ email: user.email })}
 								consequence={m.users_demote_consequence()}
-								danger
 								label={m.users_demote()}
 								buttonLabel={m.users_demote_named({ email: user.email })}
 								success={m.users_demoted({ email: user.email })}

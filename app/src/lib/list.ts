@@ -1,5 +1,5 @@
 /** Rows on one page of a list. */
-export const PAGE_SIZE = 100;
+export const PAGE_SIZE = 25;
 
 /** What a list shows, as it stands in the URL: `search`, one parameter per filter, `sort`, `page`. */
 export interface ListParams {
@@ -38,6 +38,19 @@ export function wholeList<Row>(rows: Row[]): ListPage<Row> {
 	return { rows, total: rows.length, page: 1, pageCount: 1 };
 }
 
+/**
+ * The page numbers a list offers: the first, the last and those around the current one. `null`
+ * stands for the ones left out between two of them.
+ */
+export function pageNumbers(page: number, pageCount: number): (number | null)[] {
+	const shown = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
+		(number) => number === 1 || number === pageCount || Math.abs(number - page) <= 2
+	);
+	return shown.flatMap((number, index) =>
+		index > 0 && number - shown[index - 1] > 1 ? [null, number] : [number]
+	);
+}
+
 /** Reads the state of a list from `url`, ignoring values the list does not know. */
 export function readListParams<Row>(url: URL, spec: ListSpec<Row>): ListParams {
 	const sortParam = url.searchParams.get('sort') || spec.defaultSort || '';
@@ -68,7 +81,12 @@ function compare(a: string | number | null, b: string | number | null): number {
 }
 
 /** The rows of the page `params` ask for, searched, filtered and sorted. */
-export function listPage<Row>(rows: Row[], params: ListParams, spec: ListSpec<Row>): ListPage<Row> {
+export function listPage<Row>(
+	rows: Row[],
+	params: ListParams,
+	spec: ListSpec<Row>,
+	pageSize = PAGE_SIZE
+): ListPage<Row> {
 	const needle = params.search.toLocaleLowerCase();
 	const matching = rows.filter(
 		(row) =>
@@ -82,10 +100,10 @@ export function listPage<Row>(rows: Row[], params: ListParams, spec: ListSpec<Ro
 		if (x === null || y === null) return compare(x, y);
 		return params.descending ? compare(y, x) : compare(x, y);
 	});
-	const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+	const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
 	const page = Math.min(params.page, pageCount);
 	return {
-		rows: sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+		rows: sorted.slice((page - 1) * pageSize, page * pageSize),
 		total: sorted.length,
 		page,
 		pageCount,

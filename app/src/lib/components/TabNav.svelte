@@ -1,5 +1,5 @@
 <script lang="ts">
-	/** Sub pages of one thing as tabs: links, the current one raised. */
+	/** Sub pages of one thing as tabs below its title: links, the current one underlined. */
 	let {
 		label,
 		tabs
@@ -20,31 +20,23 @@
 <style>
 	nav {
 		display: flex;
-		justify-self: start;
-		gap: 2px;
-		padding: var(--s1);
-		background: var(--surface);
-		border-radius: var(--r-menu);
+		gap: var(--s5);
+		border-bottom: 1px solid var(--line);
 	}
 	a {
-		display: flex;
-		align-items: center;
-		min-height: 38px;
-		padding: 0 var(--s4);
+		margin-bottom: -1px;
+		padding: 6px 0 9px;
 		color: var(--muted);
-		font-size: var(--fs-5);
+		border-bottom: 3px solid transparent;
+		font-weight: 500;
 		text-decoration: none;
-		border-radius: var(--r-control);
-		transition:
-			color var(--t),
-			background-color var(--t);
+		transition: color var(--t);
 	}
 	a:hover {
 		color: var(--ink);
 	}
 	a[aria-current] {
 		color: var(--ink);
-		background: var(--selected);
-		font-weight: 500;
+		border-color: currentColor;
 	}
 </style>

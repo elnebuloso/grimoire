@@ -59,7 +59,7 @@
 		await expect(canvas.getByRole('status')).toHaveTextContent('8 of 500 shown');
 
 		// Three given sources, found by search without scrolling.
-		const search = canvas.getByRole('searchbox', { name: 'Search sources by name or slug' });
+		const search = canvas.getByRole('searchbox', { name: 'Filter sources by name or slug' });
 		for (const number of ['042', '137', '404']) {
 			await userEvent.clear(search);
 			await userEvent.type(search, `team-${number}{Enter}`);
@@ -74,7 +74,7 @@
 	args={{ sources: few, label: 'Only these sources' }}
 	play={async ({ canvas }) => {
 		await userEvent.type(canvas.getByRole('searchbox'), 'payroll');
-		await expect(canvas.getByText('No source matches the search.')).toBeVisible();
+		await expect(canvas.getByText('No source matches the filter.')).toBeVisible();
 		await expect(canvas.queryByRole('checkbox')).toBeNull();
 	}}
 />

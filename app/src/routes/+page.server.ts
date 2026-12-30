@@ -18,7 +18,7 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	const params = readListParams(url, SOURCE_LIST);
 	const scope = viewerScope(locals.user ? 'user' : 'visitor');
 	return {
-		sources: listPage(sources, params, SOURCE_LIST),
+		sources: listPage(sources, params, SOURCE_LIST, 10),
 		filtered: params.search !== '' || Object.keys(params.filters).length > 0,
 		// The same sources an API key of the user reads; for a visitor the public ones.
 		query: scopeHasSources(db, scope) ? answerQueryForm(db, url, scope) : undefined,

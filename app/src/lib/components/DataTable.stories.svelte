@@ -42,7 +42,7 @@
 			name: 'status',
 			label: 'Status',
 			options: [
-				{ value: 'error', label: 'sync error' },
+				{ value: 'error', label: 'Error' },
 				{ value: 'synced', label: 'synced' }
 			]
 		}
@@ -88,7 +88,7 @@
 		const urls = recordNavigation();
 		const read = () => readListParams(urls.at(-1)!, SPEC);
 
-		await userEvent.type(canvas.getByRole('searchbox', { name: 'Search by name' }), 'Source 4');
+		await userEvent.type(canvas.getByRole('searchbox', { name: 'Filter by name' }), 'Source 4');
 		await waitFor(() => expect(urls).toHaveLength(1));
 		await expect(read()).toMatchObject({ search: 'Source 4', page: 1 });
 
@@ -102,6 +102,8 @@
 
 		await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
 		await expect(read().page).toBe(2);
+		await userEvent.click(canvas.getByRole('button', { name: 'Page 6' }));
+		await expect(read().page).toBe(6);
 	}}
 >
 	{#snippet template()}
@@ -110,7 +112,7 @@
 			list={{ rows, total: 512, page: 1, pageCount: 6, sort: { key: 'name', descending: false } }}
 			{columns}
 			key={(source) => source.id}
-			search="Search by name"
+			search="Filter by name"
 			{filters}
 		>
 			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
@@ -123,7 +125,7 @@
 <Story
 	name="A page of many"
 	play={async ({ canvas }) => {
-		await expect(canvas.getByRole('searchbox', { name: 'Search by name' })).toBeVisible();
+		await expect(canvas.getByRole('searchbox', { name: 'Filter by name' })).toBeVisible();
 		await expect(canvas.getByRole('combobox', { name: 'Status' })).toHaveValue('');
 		await expect(canvas.getByRole('columnheader', { name: /Source/ })).toHaveAttribute(
 			'aria-sort',
@@ -138,9 +140,16 @@
 		);
 		await expect(canvas.getAllByRole('row')).toHaveLength(101);
 		const pages = canvas.getByRole('navigation', { name: 'Pages of Sources' });
-		await expect(pages).toHaveTextContent('1–100 of 512');
+		await expect(pages).toHaveTextContent('1 to 100 of 512');
 		await expect(canvas.getByRole('button', { name: 'Previous' })).toBeDisabled();
 		await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+		await expect(canvas.getByRole('button', { name: 'Page 1' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		await expect(canvas.getByRole('button', { name: 'Page 2' })).not.toHaveAttribute(
+			'aria-current'
+		);
 	}}
 >
 	{#snippet template()}
@@ -149,7 +158,7 @@
 			list={{ rows, total: 512, page: 1, pageCount: 6, sort: { key: 'name', descending: false } }}
 			{columns}
 			key={(source) => source.id}
-			search="Search by name"
+			search="Filter by name"
 			{filters}
 		>
 			{#snippet row(source)}
@@ -158,6 +167,27 @@
 				<td></td>
 			{/snippet}
 			{#snippet empty()}<p class="muted">No sources yet.</p>{/snippet}
+		</DataTable>
+	{/snippet}
+</Story>
+
+<Story
+	name="The last page, shorter than the others"
+	play={async ({ canvas }) => {
+		await expect(canvas.getByRole('navigation')).toHaveTextContent('511 to 512 of 512');
+		await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Sources"
+			list={{ rows: rows.slice(0, 2), total: 512, page: 52, pageCount: 52 }}
+			{columns}
+			key={(source) => source.id}
+		>
+			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
+				></td>{/snippet}
+			{#snippet empty()}<p>No sources.</p>{/snippet}
 		</DataTable>
 	{/snippet}
 </Story>
@@ -192,7 +222,7 @@
 	play={async ({ canvas }) => {
 		await expect(canvas.queryByRole('table')).toBeNull();
 		await expect(canvas.getByText('Nothing matches.')).toBeVisible();
-		await expect(canvas.getByRole('searchbox', { name: 'Search by name' })).toBeVisible();
+		await expect(canvas.getByRole('searchbox', { name: 'Filter by name' })).toBeVisible();
 	}}
 >
 	{#snippet template()}
@@ -201,7 +231,7 @@
 			list={{ rows: [], total: 0, page: 1, pageCount: 1 }}
 			{columns}
 			key={(source: Source) => source.id}
-			search="Search by name"
+			search="Filter by name"
 		>
 			{#snippet row(source)}
 				<th scope="row">{source.name}</th>

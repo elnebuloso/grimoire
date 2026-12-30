@@ -83,11 +83,30 @@
 		overflow-wrap: anywhere;
 		font-size: var(--fs-6);
 	}
-	a,
 	form {
-		justify-self: start;
+		gap: 0;
+	}
+	/* The way to the account and out as a list of texts, their text in line with the rest. */
+	a,
+	form button {
+		display: flex;
+		align-items: center;
+		justify-content: start;
+		width: calc(100% + 2 * var(--s2));
+		min-height: 36px;
+		margin-inline: calc(-1 * var(--s2));
+		padding: 0 var(--s2);
+		color: var(--ink);
+		border: 0;
+		border-radius: var(--r-mark);
+		font-weight: 400;
+		text-decoration: none;
 	}
 	a {
-		font-size: var(--fs-5);
+		margin-bottom: calc(-1 * var(--s3));
+	}
+	a:hover,
+	form button:hover {
+		background: var(--hover);
 	}
 </style>

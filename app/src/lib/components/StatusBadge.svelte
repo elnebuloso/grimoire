@@ -2,12 +2,16 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { RunOutcome, SourceState } from '#lib/source-state.js';
 
-	/** The word for the state of a source or the outcome of a sync, the only place that names them. */
-	export const WORDS: Record<SourceState | RunOutcome, () => string> = {
+	/** The word for the state of a source, the only place that names them. */
+	export const WORDS: Record<SourceState, () => string> = {
 		syncing: m.source_syncing,
 		error: m.source_state_error,
 		paused: m.state_paused,
 		never: m.not_synced,
+		synced: m.source_state_ok
+	};
+
+	const OUTCOME_WORDS: Record<RunOutcome, () => string> = {
 		synced: m.source_history_synced,
 		unchanged: m.source_history_unchanged,
 		failed: m.source_history_failed
@@ -15,10 +19,15 @@
 </script>
 
 <script lang="ts">
-	let { state }: { state: SourceState | RunOutcome } = $props();
+	/** The state of a source, or the outcome of one of its syncs. */
+	let props: { state: SourceState } | { outcome: RunOutcome } = $props();
 </script>
 
-<span class="badge {state}">{WORDS[state]()}</span>
+{#if 'state' in props}
+	<span class="badge {props.state}">{WORDS[props.state]()}</span>
+{:else}
+	<span class="badge {props.outcome}">{OUTCOME_WORDS[props.outcome]()}</span>
+{/if}
 
 <style>
 	.badge {
@@ -39,6 +48,11 @@
 	.failed {
 		color: var(--error);
 		background: var(--error-well);
+	}
+	/* So that an error is not told by its colour alone; its word is what a screen reader says. */
+	.error::before,
+	.failed::before {
+		content: '! ' / '';
 	}
 	.paused {
 		color: var(--attention);

@@ -45,9 +45,8 @@
 	let error = $state<string>();
 
 	// The refresh after the action replaced this form, as a role change swaps the action, or
-	// removed its row: the dialog went without closing, so the menu and the focus are seen to here.
-	function leftPage(menu: HTMLElement | null, trigger: HTMLElement | null) {
-		if (menu?.isConnected) menu.hidePopover();
+	// removed its row: the dialog went without closing, so the focus is seen to here.
+	function leftPage(trigger: HTMLElement | null) {
 		const target = trigger?.isConnected ? trigger : document.getElementById('main');
 		target?.focus();
 	}
@@ -66,7 +65,7 @@
 	use:enhance={(input) => {
 		busy = true;
 		error = undefined;
-		// The menu the action sits in, and its button, as they are before the page refreshes.
+		// The button of the menu the action sits in, as it is before the page refreshes.
 		const menu = input.formElement.closest<HTMLElement>('[popover]');
 		const trigger = menu && document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`);
 		const done = submit(input);
@@ -76,7 +75,7 @@
 			} finally {
 				busy = false;
 			}
-			if (!input.formElement.isConnected) leftPage(menu, trigger);
+			if (!input.formElement.isConnected) leftPage(trigger);
 		};
 	}}
 >

@@ -7,10 +7,10 @@
 
 	const SOURCE = {
 		syncing: 'syncing…',
-		error: 'sync error',
-		paused: 'paused',
+		error: 'Error',
+		paused: 'Paused',
 		never: 'not synced',
-		synced: 'synced'
+		synced: 'ok'
 	} as const;
 	const RUN = { synced: 'synced', unchanged: 'unchanged', failed: 'failed' } as const;
 </script>
@@ -42,8 +42,8 @@
 >
 	{#snippet template()}
 		<p style="display: flex; gap: var(--s3)">
-			{#each Object.keys(RUN) as state (state)}<StatusBadge
-					state={state as keyof typeof RUN}
+			{#each Object.keys(RUN) as outcome (outcome)}<StatusBadge
+					outcome={outcome as keyof typeof RUN}
 				/>{/each}
 		</p>
 	{/snippet}

@@ -6,7 +6,7 @@
 	/**
 	 * The rare and destructive actions of one row, behind a button. A native popover: Escape and a
 	 * click beside it close it and focus returns to the button. `children` are the actions, such as
-	 * `ConfirmAction`s, one below the other.
+	 * `ConfirmAction`s, one below the other, a destructive one last.
 	 */
 	let { label, children }: { label: string; children: Snippet } = $props();
 
@@ -19,15 +19,16 @@
 	<Ellipsis size={18} aria-hidden="true" />
 </button>
 
-<!-- The confirmation an action opens lives inside the menu, which hides it once closed: the menu
-stays open behind it and closes with it. `close` does not bubble, hence the capture. -->
+<!-- Picking an action closes the menu before its dialog opens, so the dialog gives the focus back to
+the button above. The clicks, by key too, are those of the actions inside. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	bind:this={menu}
 	id={menuId}
 	class="menu"
 	popover="auto"
 	onbeforetoggle={(event) => placeBelow(event, button, menu, 4)}
-	onclosecapture={() => menu?.hidePopover()}
+	onclick={() => menu?.hidePopover()}
 >
 	{@render children()}
 </div>
@@ -45,9 +46,9 @@ stays open behind it and closes with it. `close` does not bubble, hence the capt
 		inset: auto;
 		margin: 0;
 		display: none;
-		gap: var(--s2);
 		width: max-content;
-		padding: var(--s3);
+		min-width: 12rem;
+		padding: var(--s1);
 		color: var(--ink);
 		background: var(--panel);
 		border: 1px solid var(--edge);
@@ -57,9 +58,23 @@ stays open behind it and closes with it. `close` does not bubble, hence the capt
 	.menu:popover-open {
 		display: grid;
 	}
-	/* Every action as wide as the menu, so they read as one list; not the buttons of its dialogs. */
+	/* The dialog of an action lives inside the menu: closed, the menu goes without hiding it. */
+	.menu:not(:popover-open):has(:global(dialog[open])) {
+		display: contents;
+	}
+	.menu:not(:popover-open) > :global(form) {
+		display: none;
+	}
+	/* The actions as a list of texts; not the buttons of their dialogs. */
 	.menu > :global(form) > :global(button) {
+		justify-content: start;
 		width: 100%;
-		text-align: start;
+		min-height: 36px;
+		border: 0;
+		border-radius: var(--r-mark);
+		font-weight: 400;
+	}
+	.menu > :global(form) > :global(button:hover) {
+		background: var(--hover);
 	}
 </style>

@@ -55,19 +55,18 @@
 </Story>
 
 <Story
-	name="An action asks first and closes the menu"
+	name="An action closes the menu, asks first and gives the focus back"
 	{args}
 	play={async ({ canvas }) => {
 		await userEvent.click(canvas.getByRole('button', { name: 'Actions for ada@example.com' }));
 		await userEvent.click(canvas.getByRole('button', { name: 'Delete ada@example.com' }));
 		await expect(canvas.getByRole('dialog', { name: 'Delete ada@example.com?' })).toBeVisible();
+		await expect(canvas.queryByRole('button', { name: 'Delete ada@example.com' })).toBeNull();
 
 		await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
 		await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
-		// The menu closes on the dialog's close event, which may come a frame later.
-		await waitFor(() =>
-			expect(canvas.queryByRole('button', { name: 'Delete ada@example.com' })).toBeNull()
-		);
+		await expect(canvas.queryByRole('button', { name: 'Delete ada@example.com' })).toBeNull();
+		await expect(canvas.getByRole('button', { name: 'Actions for ada@example.com' })).toHaveFocus();
 	}}
 >
 	{#snippet template(args)}<ActionMenu label={args.label}>{@render actions()}</ActionMenu>{/snippet}

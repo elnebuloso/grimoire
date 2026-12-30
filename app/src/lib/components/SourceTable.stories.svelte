@@ -55,7 +55,7 @@
 			'/manage/dead-links#source-1'
 		);
 		const archive = canvas.getByRole('row', { name: /Platform archive/ });
-		await expect(within(archive).getByText('sync error')).toBeVisible();
+		await expect(within(archive).getByText('Error')).toBeVisible();
 		await expect(within(archive).getByText('internal')).toBeVisible();
 	}}
 >
@@ -79,7 +79,7 @@
 		await expect(canvas.queryByRole('link')).toBeNull();
 		const billing = canvas.getByRole('row', { name: /Billing docs/ });
 		await expect(within(billing).getByText('3')).toBeVisible();
-		await expect(within(billing).getByText('synced')).toBeVisible();
+		await expect(within(billing).getByText('ok')).toBeVisible();
 		await expect(canvas.getByRole('searchbox')).toBeVisible();
 	}}
 >

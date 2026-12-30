@@ -67,7 +67,7 @@ sessions are logged out; the browser you changed it in stays logged in.
 !!! note "Shown on the start page"
     The start page `/` lists every source to everyone, internal ones included and without
     logging in, with the same columns and filters as this list: visibility, counts of pages,
-    snippets and tokens, status (a sync error without its message, paused, not synced), last
+    snippets and tokens, status (**ok**, an error without its message, paused, not synced), last
     check and the number of dead links, plus the short description. Nothing on it leads into the
     management area. For public sources it links the **Documentation** site. **Try a query**
     searches only what the viewer may read: without logging in, the public sources.
@@ -76,8 +76,8 @@ Only admins add, change, sync, rename and delete sources; users read them and cr
 keys (see [Your account and API keys](users.md)).
 
 `Management > Content > Sources` lists every source and starts **New source**. This list, the
-users, all API keys and the queries without results show 100 rows a page; search, filters, sort and
-page stand in the address, so a filtered list can be bookmarked or sent to someone. A source opens on
+users, all API keys and the queries without results show 25 rows a page, the start page 10; filters,
+sort and page stand in the address, so a filtered list can be bookmarked or sent to someone. A source opens on
 its **Status**; **Pages**, **History** and **Settings** are tabs beside it, and **Delete source**
 sits under **Danger zone** on **Settings**. The numbers beside
 the sidebar entries count what needs you: sources with a sync error, dead links, duplicate pairs

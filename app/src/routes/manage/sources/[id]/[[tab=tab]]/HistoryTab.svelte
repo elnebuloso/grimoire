@@ -34,7 +34,7 @@
 					<DateTime value={run.finishedAt} timeZone={data.timeZone} />
 				{/if}
 			</td>
-			<td><StatusBadge state={run.outcome} /></td>
+			<td><StatusBadge outcome={run.outcome} /></td>
 			<td
 				>{#if run.commit}<code title={run.commit}>{run.commit.slice(0, 12)}</code>{/if}</td
 			>

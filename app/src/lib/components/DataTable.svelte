@@ -5,7 +5,7 @@
 	import TableScroll from './TableScroll.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { PAGE_SIZE, type ListPage } from '#lib/list.js';
+	import { pageNumbers, type ListPage } from '#lib/list.js';
 
 	/**
 	 * A list as a table, its search, filters, sort and page held in the URL: the server applies
@@ -70,9 +70,14 @@
 		show({ sort: `${ascending ? '' : '-'}${column.sort}` });
 	}
 
-	const ARROWS = { ascending: '↑', descending: '↓', none: '' };
+	const ARROWS = { ascending: '↑', descending: '↓', none: '↕' };
 
-	const from = $derived((list.page - 1) * PAGE_SIZE + 1);
+	// Counted from the end on the last page, the only one that may be shorter than the others.
+	const from = $derived(
+		list.page === list.pageCount
+			? list.total - list.rows.length + 1
+			: (list.page - 1) * list.rows.length + 1
+	);
 	const to = $derived(from + list.rows.length - 1);
 	const count = (value: number) => value.toLocaleString(getLocale());
 </script>
@@ -141,10 +146,23 @@
 	</TableScroll>
 	{#if list.pageCount > 1}
 		<nav class="pages" aria-label={m.list_pages({ label })}>
+			<span class="range"
+				>{m.list_range({ from: count(from), to: count(to), total: count(list.total) })}</span
+			>
 			<button disabled={list.page === 1} onclick={() => show({ page: String(list.page - 1) })}
 				>{m.list_previous()}</button
 			>
-			<span>{m.list_range({ from: count(from), to: count(to), total: count(list.total) })}</span>
+			{#each pageNumbers(list.page, list.pageCount) as number, index (number ?? `gap-${index}`)}
+				{#if number === null}
+					<span aria-hidden="true">…</span>
+				{:else}
+					<button
+						aria-label={m.list_page({ page: count(number) })}
+						aria-current={number === list.page ? 'page' : undefined}
+						onclick={() => show({ page: String(number) })}>{count(number)}</button
+					>
+				{/if}
+			{/each}
 			<button
 				disabled={list.page === list.pageCount}
 				onclick={() => show({ page: String(list.page + 1) })}>{m.list_next()}</button
@@ -178,18 +196,52 @@
 		color: inherit;
 		background: none;
 		border: 0;
-		box-shadow: none;
 		font: inherit;
 		min-height: 0;
+	}
+	.sort:hover,
+	[aria-sort='ascending'] .sort,
+	[aria-sort='descending'] .sort {
+		color: var(--ink);
 	}
 	.arrow {
 		min-width: 1ch;
 	}
+	/* The rows come from the page that uses the table, out of reach of scoped styles. The space
+	beside the first and last cell keeps the shade of a row off its text. */
+	table :global(:is(th, td):first-child) {
+		min-width: 12rem;
+		padding-inline-start: var(--s3);
+	}
+	table :global(:is(th, td):last-child) {
+		padding-inline-end: var(--s3);
+	}
+	tbody tr:hover {
+		background: var(--hover);
+	}
 	.pages {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--s4);
+		gap: var(--s1);
+	}
+	.pages button {
+		min-width: 34px;
+		min-height: 34px;
+		padding: 0 var(--s2);
+		border-color: transparent;
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+	}
+	.pages button:hover:enabled {
+		border-color: var(--edge);
+	}
+	.pages [aria-current] {
+		background: var(--selected);
+		font-weight: 600;
+	}
+	.range {
+		margin-inline-end: auto;
 		color: var(--muted);
-		font-size: var(--fs-5);
 	}
 </style>

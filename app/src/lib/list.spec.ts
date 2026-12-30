@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listPage, readListParams, type ListSpec } from './list.js';
+import { listPage, pageNumbers, readListParams, type ListSpec } from './list.js';
 
 interface Source {
 	name: string;
@@ -71,16 +71,24 @@ describe('readListParams', () => {
 });
 
 describe('listPage', () => {
-	it('cuts 500 rows into pages of 100, in natural name order', () => {
+	it('cuts 500 rows into pages of 25, in natural name order', () => {
 		const first = listPage(SOURCES, params(''), SPEC);
-		expect(first).toMatchObject({ total: 500, page: 1, pageCount: 5 });
-		expect(first.rows).toHaveLength(100);
+		expect(first).toMatchObject({ total: 500, page: 1, pageCount: 20 });
+		expect(first.rows).toHaveLength(25);
 		expect(first.rows.slice(0, 3).map((row) => row.name)).toEqual([
 			'Source 1',
 			'Source 2',
 			'Source 3'
 		]);
-		expect(listPage(SOURCES, params('page=5'), SPEC).rows.at(-1)?.name).toBe('Source 500');
+		expect(listPage(SOURCES, params('page=20'), SPEC).rows.at(-1)?.name).toBe('Source 500');
+	});
+
+	it('takes another page size', () => {
+		const second = listPage(SOURCES, params('page=2'), SPEC, 10);
+		expect(second).toMatchObject({ page: 2, pageCount: 50 });
+		expect(second.rows.map((row) => row.name)).toEqual(
+			Array.from({ length: 10 }, (_, index) => `Source ${index + 11}`)
+		);
 	});
 
 	it('searches without regard to case and filters by the exact value', () => {
@@ -102,7 +110,7 @@ describe('listPage', () => {
 
 	it('keeps rows without a value last, in either direction', () => {
 		for (const sort of ['checked', '-checked']) {
-			const rows = listPage(SOURCES, params(`sort=${sort}&page=5`), SPEC).rows;
+			const rows = listPage(SOURCES, params(`sort=${sort}&page=20`), SPEC).rows;
 			expect(rows.at(-1)?.checked).toBeNull();
 		}
 		const descending = listPage(SOURCES, params('sort=-checked'), SPEC).rows;
@@ -110,7 +118,7 @@ describe('listPage', () => {
 	});
 
 	it('shows the last page for a page past the end, and one empty page for no match', () => {
-		expect(listPage(SOURCES, params('page=9'), SPEC).page).toBe(5);
+		expect(listPage(SOURCES, params('page=99'), SPEC).page).toBe(20);
 		expect(listPage(SOURCES, params('search=nothing'), SPEC)).toEqual({
 			rows: [],
 			total: 0,
@@ -129,5 +137,18 @@ describe('listPage', () => {
 			key: 'name',
 			descending: false
 		});
+	});
+});
+
+describe('pageNumbers', () => {
+	it.each([
+		[1, 1, [1]],
+		[1, 3, [1, 2, 3]],
+		[4, 7, [1, 2, 3, 4, 5, 6, 7]],
+		[1, 20, [1, 2, 3, null, 20]],
+		[10, 20, [1, null, 8, 9, 10, 11, 12, null, 20]],
+		[20, 20, [1, null, 18, 19, 20]]
+	])('page %i of %i', (page, pageCount, numbers) => {
+		expect(pageNumbers(page, pageCount)).toEqual(numbers);
 	});
 });
