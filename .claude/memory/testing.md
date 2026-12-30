@@ -28,6 +28,8 @@ Every spec, story and e2e file also passes on its own.
 - `make test` prints a "JavaScript heap out of memory" crash even when everything passes:
   `sync.spec.ts` runs an indexing child out of memory on purpose. Only the summary at the end
   counts.
+- Do not run the three test projects at the same time: the server project was killed once, probably
+  for memory. Two at a time went well.
 - Run vitest through `make test`: it keeps that crash from writing a core dump, about 8 s each.
 - svelte-check run alone may see stale messages: the Paraglide output under
   `app/src/lib/paraglide` is generated, and `make lint` compiles it first.

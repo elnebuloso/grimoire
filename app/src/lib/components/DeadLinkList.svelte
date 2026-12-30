@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { sourceAddress } from '#lib/source-address.js';
 	import type { DeadLink } from '#lib/server/admin/status.js';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -29,7 +30,7 @@
 	);
 
 	const preview = (file: string) =>
-		`${resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(source.id), tab: 'pages' })}?preview=${encodeURIComponent(file)}`;
+		sourceAddress(page.url, source.id, { tab: 'pages', preview: file });
 	const inRepository = (file: string) =>
 		[...source.path.split('/'), file].filter((part) => part !== '' && part !== '.').join('/');
 </script>

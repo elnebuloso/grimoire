@@ -4,9 +4,9 @@ title: 'UI: top menu, side menu and new logo'
 status: To Do
 assignee: []
 created_date: '2026-12-30T20:47:08Z'
-updated_date: '2026-12-30T21:47:12Z'
+updated_date: '2026-12-30T22:26:56Z'
 field_updated_at:
-  content: '2026-12-30T21:47:12.124Z'
+  content: '2026-12-30T22:26:56.991Z'
 labels:
   - admin
 milestone: Night blue UI
@@ -56,4 +56,6 @@ The clickable draft `docs/ux/entwurf/index.html` shows it (ignored by git, on th
 
 <!-- SECTION:NOTES:BEGIN -->
 Message.svelte sticks to the top of the window below the title: once the top menu stays in view, its top has to clear the menu.
+
+Done with TASK-427 already: the top menu is 64 px high and stays in view, Message and the side menu stick below it.
 <!-- SECTION:NOTES:END -->

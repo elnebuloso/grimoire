@@ -92,6 +92,23 @@
 </Story>
 
 <Story
+	name="Beside an open source, only name and state"
+	play={async ({ canvas }) => {
+		await expect(canvas.getAllByRole('columnheader')).toHaveLength(2);
+		const billing = canvas.getByRole('row', { name: /Billing docs/ });
+		await expect(billing).toHaveClass('current');
+		await expect(canvas.getByRole('row', { name: /Platform archive/ })).not.toHaveClass('current');
+	}}
+>
+	{#snippet template()}
+		<SourceTable {list} timeZone="UTC" beside="1">
+			{#snippet name(source)}<SourceLabel name={source.name} slug={source.slug} />{/snippet}
+			{#snippet empty()}<p>No sources yet.</p>{/snippet}
+		</SourceTable>
+	{/snippet}
+</Story>
+
+<Story
 	name="Empty"
 	play={async ({ canvas }) => {
 		await expect(canvas.getByText('No sources yet.')).toBeVisible();

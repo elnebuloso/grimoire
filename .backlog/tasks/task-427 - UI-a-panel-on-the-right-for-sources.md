@@ -1,9 +1,15 @@
 ---
 id: TASK-427
 title: 'UI: a panel on the right for sources'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:47:06Z'
+updated_date: '2026-12-30T22:26:56Z'
+field_updated_at:
+  status: '2026-12-30T22:26:56.325Z'
+  assignee: '2026-12-30T22:07:53.600Z'
+  content: '2026-12-30T22:26:56.325Z'
 labels:
   - admin
 milestone: Night blue UI
@@ -15,6 +21,13 @@ ordinal: 489000
 workflow_history:
   - at: '2026-12-30T20:47:08Z'
     status: To Do
+  - at: '2026-12-30T22:07:53Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T22:26:56Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -39,7 +52,19 @@ The clickable draft `docs/ux/entwurf/index.html` shows it (ignored by git, on th
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The panel opens, switches and closes with mouse, keyboard and the back button, and the focus returns to the row
-- [ ] #2 Unsaved changes survive a change of tab and are asked about on every way out
-- [ ] #3 Stories cover plain, scrolling, unsaved and reduced motion
+- [x] #1 The panel opens, switches and closes with mouse, keyboard and the back button, and the focus returns to the row
+- [x] #2 Unsaved changes survive a change of tab and are asked about on every way out
+- [x] #3 Stories cover plain, scrolling, unsaved and reduced motion
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+No shallow routing: the list went into the layout of /manage/sources and the open source is the page inside it, so every address works on its own. Filter, sort and page of the list stay in the address. A change of source or tab replaces the history entry, so one step back closes. The sources already open in the panel with their old tabs and form; TASK-430 to TASK-432 rebuild those. The menu and footer of the panel are used from TASK-430 on.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Panel.svelte opens an entry at the right edge beside its list: focus on the title, back to the row when it closes, a question before unsaved changes are lost on Escape, close, back, another source or another page. The top menu stays in view; below 1240 px the side menu gives way. Verified: make lint, all specs and stories in light and dark, 29 e2e tests with a new one for the panel, and by hand with 500 extra sources, at 1100 px and with reduced motion.
+<!-- SECTION:FINAL_SUMMARY:END -->

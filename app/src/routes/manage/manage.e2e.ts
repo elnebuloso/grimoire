@@ -288,7 +288,7 @@ test('creates a source and never shows its token', async ({ page }) => {
 	});
 	await page.getByRole('button', { name: 'Create source' }).click();
 
-	await expect(page.getByRole('heading', { name: 'Source Auth Service' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
 	await sourceTab(page, 'Settings');
 	await expect(page.getByLabel('Short description')).toHaveValue('Login and billing');
 	await expect(page.getByLabel('Git URL')).toHaveValue(GIT_URL);
@@ -307,7 +307,7 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await openSources(page);
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
 	// The sync saving started may still run: "Sync now" would join it, and it read the old commit.
-	await expect(page.getByRole('heading', { name: 'Source Auth Service' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
 	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
 
 	await page.getByRole('button', { name: 'Sync now' }).click();
@@ -327,7 +327,50 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await expect(attention).toContainText('The path does not exist in the repository.');
 	await expect(attention).toContainText('source path "docs" does not exist');
 	await attention.getByRole('link').click();
-	await expect(page.getByRole('heading', { name: 'Source Auth Service' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
+});
+
+test('opens a source beside the list, which keeps its place, and asks before changes are lost', async ({
+	page
+}) => {
+	await asAdmin(page);
+	await page.goto('/manage/sources?search=auth', { waitUntil: 'networkidle' });
+	const panel = page.getByRole('region', { name: 'Auth Service' });
+	const row = page.getByRole('table').getByRole('link', { name: 'Auth Service', exact: true });
+	const question = page.getByRole('dialog', { name: 'Discard the changes?' });
+
+	await row.click();
+	await expect(panel).toBeVisible();
+	await expect(page).toHaveURL(/\/manage\/sources\/\d+\?search=auth$/);
+	// Another tab takes the place of the first: one step back closes.
+	await sourceTab(page, 'History');
+	await page.goBack();
+	await expect(page).toHaveURL('/manage/sources?search=auth');
+	await expect(panel).toBeHidden();
+	await expect(row).toBeFocused();
+
+	await row.press('Enter');
+	await sourceTab(page, 'Settings');
+	const description = page.getByLabel('Short description');
+	await description.fill('Not saved yet');
+	await sourceTab(page, 'Status');
+	await sourceTab(page, 'Settings');
+	await expect(description).toHaveValue('Not saved yet');
+
+	for (const leave of [
+		() => page.keyboard.press('Escape'),
+		() => page.goBack(),
+		() => sidebar(page).getByRole('link', { name: 'Users' }).click()
+	]) {
+		await leave();
+		await expect(question).toBeVisible();
+		await question.getByRole('button', { name: 'Cancel' }).click();
+		await expect(description).toHaveValue('Not saved yet');
+	}
+	await page.keyboard.press('Escape');
+	await question.getByRole('button', { name: 'Discard changes' }).click();
+	await expect(page).toHaveURL('/manage/sources?search=auth');
+	await expect(row).toBeFocused();
 });
 
 test('keeps a tested token that is not saved yet when syncing now', async ({ page }) => {

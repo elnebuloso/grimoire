@@ -34,6 +34,7 @@
 		timeZone,
 		name,
 		deadLinksHref,
+		beside,
 		empty
 	}: {
 		list: ListPage<Row>;
@@ -42,11 +43,35 @@
 		name: Snippet<[Row]>;
 		/** Where the count of dead links leads; a plain count without it. */
 		deadLinksHref?: (source: Row) => string;
+		/**
+		 * The ID of the source open in the panel beside the table, which then shows the least; empty
+		 * while none is.
+		 */
+		beside?: string;
 		/** Shown in place of the table when nothing is listed. */
 		empty: Snippet;
 	} = $props();
 
 	const count = (value: number) => value.toLocaleString(getLocale());
+
+	const columns = $derived([
+		{ label: m.source(), sort: 'name' },
+		...(beside
+			? []
+			: [
+					{ label: m.visibility() },
+					{ label: m.pages(), numeric: true },
+					{ label: m.snippets(), numeric: true },
+					{ label: m.tokens(), numeric: true }
+				]),
+		{ label: m.source_status(), sort: 'status' },
+		...(beside
+			? []
+			: [
+					{ label: m.last_check_in_zone({ zone: timeZone }), sort: 'checked' },
+					{ label: m.dead_links(), numeric: true }
+				])
+	]);
 
 	const WARNING_LABELS: Record<(typeof SOURCE_FILTERS.warnings)[number], () => string> = {
 		yes: m.source_filter_warnings_yes,
@@ -79,42 +104,38 @@
 			}))
 		}
 	]}
-	columns={[
-		{ label: m.source(), sort: 'name' },
-		{ label: m.visibility() },
-		{ label: m.pages(), numeric: true },
-		{ label: m.snippets(), numeric: true },
-		{ label: m.tokens(), numeric: true },
-		{ label: m.source_status(), sort: 'status' },
-		{ label: m.last_check_in_zone({ zone: timeZone }), sort: 'checked' },
-		{ label: m.dead_links(), numeric: true }
-	]}
+	current={beside}
+	{columns}
 	{empty}
 >
 	{#snippet row(source)}
 		<th scope="row">{@render name(source)}</th>
-		<td>{VISIBILITY_LABEL[source.visibility]()}</td>
-		<td class="num">{count(source.pages)}</td>
-		<td class="num">{count(source.snippets)}</td>
-		<td class="num">{count(source.tokens)}</td>
+		{#if !beside}
+			<td>{VISIBILITY_LABEL[source.visibility]()}</td>
+			<td class="num">{count(source.pages)}</td>
+			<td class="num">{count(source.snippets)}</td>
+			<td class="num">{count(source.tokens)}</td>
+		{/if}
 		<td><StatusBadge state={sourceState(source)} /></td>
-		<td class="when">
-			{#if source.lastCheck}
-				<DateTime value={source.lastCheck} {timeZone} short />
-			{:else}
-				{m.never()}
-			{/if}
-		</td>
-		<td class="num">
-			{#if deadLinksHref && source.deadLinks > 0}
-				{@const label =
-					source.deadLinks === 1
-						? m.admin_dead_link()
-						: m.admin_dead_links({ count: source.deadLinks })}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
-				<a href={deadLinksHref(source)} aria-label={label}>{count(source.deadLinks)}</a>
-			{:else}{count(source.deadLinks)}{/if}
-		</td>
+		{#if !beside}
+			<td class="when">
+				{#if source.lastCheck}
+					<DateTime value={source.lastCheck} {timeZone} short />
+				{:else}
+					{m.never()}
+				{/if}
+			</td>
+			<td class="num">
+				{#if deadLinksHref && source.deadLinks > 0}
+					{@const label =
+						source.deadLinks === 1
+							? m.admin_dead_link()
+							: m.admin_dead_links({ count: source.deadLinks })}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+					<a href={deadLinksHref(source)} aria-label={label}>{count(source.deadLinks)}</a>
+				{:else}{count(source.deadLinks)}{/if}
+			</td>
+		{/if}
 	{/snippet}
 </DataTable>
 

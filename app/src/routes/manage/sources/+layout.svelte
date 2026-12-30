@@ -1,0 +1,78 @@
+<script lang="ts">
+	import { afterNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import EmptyState from '#lib/components/EmptyState.svelte';
+	import PageHead from '#lib/components/PageHead.svelte';
+	import SourceLabel from '#lib/components/SourceLabel.svelte';
+	import SourceTable from '#lib/components/SourceTable.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { sourceAddress } from '#lib/source-address.js';
+	import type { LayoutProps } from './$types';
+
+	/** The list of sources, with the open one beside it in a `Panel`. */
+	let { data, children }: LayoutProps = $props();
+
+	const newSource = $derived(sourceAddress(page.url, 'new'));
+	const open = $derived(page.params.id);
+	// Set here for the open source too: the title goes back with it when the panel closes.
+	const documentTitle = $derived.by(() => {
+		if (page.data.preview) return m.source_preview_title({ file: page.data.preview.file });
+		if (page.data.source) return m.source_title({ name: page.data.source.name });
+		return open ? m.source_new() : m.sources();
+	});
+
+	// Closed, the panel gives the focus back to what opened it.
+	afterNavigate(({ from, to }) => {
+		const closed = from?.params?.id;
+		if (!closed || to?.route.id !== '/manage/sources') return;
+		const opener = closed === 'new' ? '#new-source' : `tr[data-key="${CSS.escape(closed)}"] a`;
+		document.querySelector<HTMLElement>(opener)?.focus();
+	});
+</script>
+
+<PageHead title={m.sources()} {documentTitle} />
+
+<section class="sheet" aria-labelledby="sources">
+	<div class="sheet-head">
+		<h2 id="sources">{m.all_sources_link()}</h2>
+		<!-- An empty instance offers it in the empty list instead. -->
+		{#if data.sources.total > 0 || data.filtered}
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+			<a
+				class="button primary"
+				id="new-source"
+				href={newSource}
+				data-sveltekit-reset="false"
+				data-sveltekit-replacestate={open ? 'true' : 'false'}>{m.source_new()}</a
+			>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		{/if}
+	</div>
+	<SourceTable
+		list={data.sources}
+		timeZone={data.timeZone}
+		beside={open ?? ''}
+		deadLinksHref={(source) => `${resolve('/manage/dead-links')}#source-${source.id}`}
+	>
+		{#snippet name(source)}
+			<!-- The list keeps its place, and one step back closes the panel, whatever was open last. -->
+			<span data-sveltekit-reset="false" data-sveltekit-replacestate={open ? 'true' : 'false'}>
+				<SourceLabel
+					name={source.name}
+					slug={source.slug}
+					href={sourceAddress(page.url, source.id)}
+				/>
+			</span>
+		{/snippet}
+		{#snippet empty()}
+			{#if data.filtered}
+				<p class="muted">{m.list_no_match()}</p>
+			{:else}
+				<EmptyState text={m.no_sources_yet()} action={{ href: newSource, label: m.source_new() }} />
+			{/if}
+		{/snippet}
+	</SourceTable>
+</section>
+
+{@render children()}

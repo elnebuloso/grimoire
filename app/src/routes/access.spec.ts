@@ -171,7 +171,7 @@ describe('header', () => {
 					cookies: fakeCookies({}),
 					locals: { user: admin.auth.sessionUser(db, session) },
 					depends: () => {}
-				} as never) as {
+				} as never) as unknown as {
 					user: unknown;
 				}
 			).user;

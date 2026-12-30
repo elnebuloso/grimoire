@@ -17,6 +17,13 @@
 		form: ComponentProps<typeof SourceSettingsForm>;
 	} = $props();
 
+	let settings = $state<SourceSettingsForm>();
+
+	/** Whether a setting was changed and not saved yet. */
+	export function unsaved(): boolean {
+		return settings?.unsaved() ?? false;
+	}
+
 	let newSlug = $state('');
 	let slugError = $state<string>();
 
@@ -28,7 +35,7 @@
 	}
 </script>
 
-<div class="settings"><SourceSettingsForm {...form} /></div>
+<div class="settings"><SourceSettingsForm {...form} bind:this={settings} /></div>
 <section class="danger" aria-labelledby="danger">
 	<h2 id="danger">{m.source_danger_zone()}</h2>
 	<section class="sheet" aria-labelledby="slug">
@@ -72,7 +79,11 @@
 				value: data.source.slug,
 				label: m.confirm_type_slug({ slug: data.source.slug })
 			}}
-			success={m.source_deleted({ name: data.source.name })}
+			success={() => {
+				// Gone with the source: nothing to ask about on the way to the list.
+				settings?.forget();
+				return m.source_deleted({ name: data.source.name });
+			}}
 		/>
 	</section>
 </section>
@@ -84,7 +95,7 @@
 	/* Rare and breaking: set apart below the settings, each action in a sheet of its own. */
 	.danger {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 		align-items: start;
 		gap: var(--s5);
 		max-width: 52rem;

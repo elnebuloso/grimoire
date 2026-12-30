@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import ChoiceField from './ChoiceField.svelte';
@@ -69,6 +70,23 @@
 		askPublic = true;
 	}
 
+	// Compared as they would be sent, so an undone change is none. The snapshot is what was loaded or
+	// saved last.
+	const sent = () =>
+		formElement ? new URLSearchParams([...new FormData(formElement)] as [string, string][]) : '';
+	let savedFields = '';
+	onMount(() => forget());
+
+	/** Whether something was entered that is not saved yet. */
+	export function unsaved(): boolean {
+		return String(sent()) !== savedFields;
+	}
+
+	/** Takes what is entered as settled, before the page moves on by itself. */
+	export function forget() {
+		savedFields = String(sent());
+	}
+
 	const overlapAsked = $derived(refusal?.overlap === true);
 
 	const errorAt = (field: string) => fieldError(refusal, field);
@@ -102,12 +120,15 @@ scrolled to; saving a new source leads to it. -->
 			}
 		})(input) as SubmitResult;
 		return async (output) => {
+			// A new source leads to itself, saved.
+			if (output.result.type === 'redirect') forget();
 			await submit(output);
 			testPending = false;
 			// The answer carries an entered token back only encrypted; as after a reload, the page
 			// keeps no plain copy of it.
 			const token = input.formElement.elements.namedItem('token');
 			if (token instanceof HTMLInputElement) token.value = '';
+			if (!testing && output.result.type === 'success') forget();
 		};
 	}}
 >
@@ -289,6 +310,7 @@ scrolled to; saving a new source leads to it. -->
 <style>
 	.source-form {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s5);
 	}
 	/* Out of sight and out of reach; it only takes the Enter of the form. */
@@ -297,7 +319,7 @@ scrolled to; saving a new source leads to it. -->
 	}
 	.fields {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 		gap: var(--s4);
 	}
 	.stacked {

@@ -77,8 +77,8 @@ keys (see [Your account and API keys](users.md)).
 
 `Management > Content > Sources` lists every source and starts **New source**. This list, the
 users, all API keys and the queries without results show 25 rows a page, the start page 10; filters,
-sort and page stand in the address, so a filtered list can be bookmarked or sent to someone. A source opens on
-its **Status**; **Pages**, **History** and **Settings** are tabs beside it, and **Delete source**
+sort and page stand in the address, so a filtered list can be bookmarked or sent to someone. A source opens in a
+panel beside the list, on its **Status**; **Pages**, **History** and **Settings** are its other tabs, and **Delete source**
 sits under **Danger zone** on **Settings**. The numbers beside
 the sidebar entries count what needs you: sources with a sync error, dead links, duplicate pairs
 and invitations not yet accepted.

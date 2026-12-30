@@ -19,6 +19,7 @@
 		row,
 		search,
 		filters = [],
+		current,
 		empty
 	}: {
 		/** Names the table and its scroll region. */
@@ -32,6 +33,8 @@
 		/** The label of the search field; no field without it. */
 		search?: string;
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
+		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
+		current?: string;
 		/** Shown in place of the table when nothing is listed. */
 		empty: Snippet;
 	} = $props();
@@ -117,7 +120,7 @@
 	{@render empty()}
 {:else}
 	<TableScroll {label}>
-		<table>
+		<table class:opens={current !== undefined}>
 			<thead>
 				<tr>
 					{#each columns as column (column.label)}
@@ -139,7 +142,9 @@
 			</thead>
 			<tbody>
 				{#each list.rows as item (key(item))}
-					<tr>{@render row(item)}</tr>
+					<tr data-key={key(item)} class:current={String(key(item)) === current}
+						>{@render row(item)}</tr
+					>
 				{/each}
 			</tbody>
 		</table>
@@ -216,8 +221,29 @@
 	table :global(:is(th, td):last-child) {
 		padding-inline-end: var(--s3);
 	}
+	/* The open row, marked where the others have their space. */
+	tr.current > :global(:first-child) {
+		position: relative;
+	}
+	/* Kept free while no row is open too, so nothing moves when one is. */
+	table.opens :global(:is(th, td):first-child) {
+		padding-inline-start: 34px;
+	}
+	tr.current > :global(:first-child)::before {
+		content: '';
+		position: absolute;
+		inset-block-start: calc(var(--s3) + 5px);
+		inset-inline-start: 0;
+		width: 24px;
+		height: 14px;
+		background: var(--bookmark);
+		clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%);
+	}
 	tbody tr:hover {
 		background: var(--hover);
+	}
+	tbody tr.current {
+		background: var(--selected);
 	}
 	.pages {
 		display: flex;

@@ -114,7 +114,16 @@
 		inset-inline-start: var(--s4);
 		z-index: 1;
 	}
-	header,
+	/* In view on every page, as wide as the window, its content as wide as the page. */
+	header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		height: var(--head);
+		padding-inline: max(var(--s5), calc((100% - 78rem) / 2 + var(--s5)));
+		background: var(--page);
+		border-bottom: 1px solid var(--line);
+	}
 	main,
 	footer {
 		max-width: 78rem;
@@ -125,7 +134,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--s5);
-		padding-block: var(--s4);
 	}
 	.brand {
 		display: flex;
@@ -163,6 +171,11 @@
 
 	footer {
 		padding-block: 0 var(--s5);
+	}
+	/* Beside a panel the page keeps its left edge and ends where the panel begins. */
+	main:has(:global([data-panel])),
+	main:has(:global([data-panel])) + footer {
+		padding-inline-end: calc(var(--panel-width) + var(--s5) - max(0px, (100% - 78rem) / 2));
 	}
 	/* The rule runs as wide as the sheets, not into the padding of the footer. */
 	.links {

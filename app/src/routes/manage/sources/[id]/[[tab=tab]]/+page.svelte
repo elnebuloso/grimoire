@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import PageHead from '#lib/components/PageHead.svelte';
+	import { page } from '$app/state';
+	import Message from '#lib/components/Message.svelte';
+	import Panel from '#lib/components/Panel.svelte';
 	import SourceSettingsForm from '#lib/components/SourceSettingsForm.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 	import { isWebUrl } from '#lib/source-fields.js';
-	import TabNav from '#lib/components/TabNav.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { submitWithMessage } from '#lib/forms.js';
 	import { message, say } from '#lib/message.svelte.js';
 	import { NEW_SOURCE_FIELDS, toSourceFields } from '#lib/source-fields.js';
+	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
 	import { sourceState } from '#lib/source-state.js';
 	import HistoryTab from './HistoryTab.svelte';
 	import PagesTab from './PagesTab.svelte';
@@ -32,7 +33,7 @@
 			if (data.source?.id !== id) return;
 			const name = data.source.name;
 			// In place of the message that announced the sync, wherever it stands.
-			const at = message.current?.at;
+			const at = message.current?.at ?? 'panel';
 			if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
 			else say(m.source_sync_done({ name }), { at });
 		});
@@ -41,12 +42,13 @@
 	// Links from before the sub pages pointed at sections of one page.
 	$effect(() => {
 		if (data.source && data.tab === 'status' && location.hash === '#settings') {
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress()
 			goto(tabHref('settings'), { replace: true });
 		}
 	});
 
 	const tabHref = (tab?: 'pages' | 'history' | 'settings') =>
-		resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(data.source!.id), tab });
+		sourceAddress(page.url, data.source!.id, { tab });
 	const tabs = $derived(
 		data.source
 			? [
@@ -79,104 +81,120 @@
 			: 'never'
 	);
 
+	// The answer to the settings form goes on when the tab changes, as what was entered does: a tested
+	// token is only in there.
+	let kept = $state.raw<{ id?: number; form: NonNullable<typeof form> }>();
+	const settingsAnswer = $derived(form && ('values' in form || 'saved' in form) ? form : undefined);
+	$effect(() => {
+		if (settingsAnswer) kept = { id: data.source?.id, form: settingsAnswer };
+	});
+	const answer = $derived(
+		settingsAnswer ?? (kept?.id === data.source?.id ? kept?.form : undefined)
+	);
+
 	// What the settings form shows: what was sent, after a refusal or a test, else what is stored.
 	const settingsForm = $derived({
-		values: form?.values ?? {
+		values: answer?.values ?? {
 			...(data.source ? toSourceFields(data.source) : NEW_SOURCE_FIELDS),
 			removeToken: false,
 			encryptedToken: ''
 		},
 		refusal:
-			form && typeof form.error === 'string'
+			answer && typeof answer.error === 'string'
 				? {
-						error: form.error,
-						field: form.field,
-						overlap: 'overlap' in form && form.overlap === true
+						error: answer.error,
+						field: answer.field,
+						overlap: 'overlap' in answer && answer.overlap === true
 					}
 				: undefined,
-		access: form?.access,
+		access: answer?.access,
 		source: data.source,
 		globalSchedule: data.globalSchedule,
 		timeZone: data.timeZone,
 		nextCheck: data.nextCheck,
 		instanceTitle: data.instanceTitle
 	});
+
+	let settings = $state<SettingsTab | SourceSettingsForm>();
+	const id = $derived(data.source?.id ?? 'new');
 </script>
 
-{#if data.source}
-	<div class="head">
-		<PageHead
-			title={m.source_title({ name: data.source.name })}
-			documentTitle={data.preview ? m.source_preview_title({ file: data.preview.file }) : undefined}
-			back={{ href: resolve('/manage/sources'), label: m.all_sources_link() }}
-		>
-			<p class="facts">
-				<code>{data.source.slug}</code>
-				<span>{VISIBILITY_LABEL[data.source.visibility]()}</span>
-				<span aria-live="polite"><StatusBadge state={headState} /></span>
-				{#if isWebUrl(data.source.docsUrl)}
-					<a href={data.source.docsUrl} rel="external">{m.source_docs_link()}</a>
-				{/if}
-			</p>
-		</PageHead>
-		<!-- Only the page data reloads: the settings form keeps what was entered, a tested token
-		included, which following the redirect would drop. -->
-		<form
-			method="post"
-			action="?/sync"
-			use:enhance={submitWithMessage({
-				success: () => m.source_sync_started({ name: data.source!.name })
-			})}
-		>
-			<button class="primary" disabled={data.syncPending} aria-busy={data.syncPending}
-				>{m.source_sync_now()}</button
+{#snippet facts()}
+	{#if data.source}
+		<div class="facts">
+			<code>{data.source.slug}</code>
+			<span>{VISIBILITY_LABEL[data.source.visibility]()}</span>
+			<span aria-live="polite"><StatusBadge state={headState} /></span>
+			{#if isWebUrl(data.source.docsUrl)}
+				<a href={data.source.docsUrl} rel="external">{m.source_docs_link()}</a>
+			{/if}
+			<!-- Only the page data reloads: the settings form keeps what was entered, a tested token
+			included, which following the redirect would drop. -->
+			<form
+				method="post"
+				action="?/sync"
+				use:enhance={submitWithMessage({
+					at: 'panel',
+					success: () => m.source_sync_started({ name: data.source!.name })
+				})}
 			>
-		</form>
-	</div>
-	<TabNav label={m.source_tabs()} {tabs} />
-{:else}
-	<PageHead
-		title={m.source_new()}
-		back={{ href: resolve('/manage/sources'), label: m.all_sources_link() }}
-	/>
-{/if}
-
-{#if data.source && data.status}
-	{@const source = data.source}
-	{@const status = data.status}
-	{#if data.tab === 'status'}
-		<StatusTab data={{ ...data, source, status }} />
-	{:else if data.tab === 'pages'}
-		<PagesTab data={{ ...data, source, status }} />
-	{:else if data.tab === 'history'}
-		<HistoryTab data={{ ...data, status }} />
-	{:else}
-		<SettingsTab data={{ ...data, source }} form={settingsForm} />
+				<button disabled={data.syncPending} aria-busy={data.syncPending}
+					>{m.source_sync_now()}</button
+				>
+			</form>
+		</div>
 	{/if}
-{:else}
-	<div class="new"><SourceSettingsForm {...settingsForm} /></div>
-{/if}
+	<Message at="panel" />
+{/snippet}
+
+<Panel
+	title={data.source?.name ?? m.source_new()}
+	closeHref={sourceListAddress(page.url)}
+	view="{page.url.pathname} {data.preview?.file}"
+	tabs={data.source ? tabs : undefined}
+	tabsLabel={m.source_tabs()}
+	{facts}
+	unsaved={() => settings?.unsaved() ?? false}
+	stays={(url) => {
+		const own = new URL(sourceAddress(page.url, id), location.href).pathname;
+		return url.pathname === own || url.pathname.startsWith(`${own}/`);
+	}}
+>
+	{#key id}
+		{#if data.source && data.status}
+			{@const source = data.source}
+			{@const status = data.status}
+			{#if data.tab === 'status'}
+				<StatusTab data={{ ...data, source, status }} />
+			{:else if data.tab === 'pages'}
+				<PagesTab data={{ ...data, source, status }} />
+			{:else if data.tab === 'history'}
+				<HistoryTab data={{ ...data, status }} />
+			{/if}
+			<!-- Hidden, not removed: what was entered outlives a look at another tab. -->
+			<div class="settings" hidden={data.tab !== 'settings'}>
+				<SettingsTab data={{ ...data, source }} form={settingsForm} bind:this={settings} />
+			</div>
+		{:else}
+			<SourceSettingsForm {...settingsForm} bind:this={settings} />
+		{/if}
+	{/key}
+</Panel>
 
 <style>
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		justify-content: space-between;
-		gap: var(--s5);
-	}
-	/* The message of the page head, in a line of its own below the title and the button. */
-	.head > :global([data-message]:not(.sr-only)) {
-		order: 1;
-		flex-basis: 100%;
-	}
 	.facts {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--s2) var(--s4);
+		color: var(--muted);
 	}
-	.new {
-		max-width: 52rem;
+	.facts form {
+		margin-inline-start: auto;
+	}
+	.settings:not([hidden]) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--s5);
 	}
 </style>

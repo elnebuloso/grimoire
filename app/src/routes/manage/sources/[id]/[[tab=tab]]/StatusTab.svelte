@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import DeadLinkList from '#lib/components/DeadLinkList.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import SourceLabel from '#lib/components/SourceLabel.svelte';
 	import SyncError from '#lib/components/SyncError.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { sourceAddress } from '#lib/source-address.js';
 	import { SYNC_FIX } from '#lib/sync-fix.js';
 	import type { PageData } from './$types';
 
@@ -68,11 +69,9 @@
 			{#if data.status.errorKind}
 				<p class="fix">
 					{SYNC_FIX[data.status.errorKind]()}
-					<a
-						href={resolve('/manage/sources/[id]/[[tab=tab]]', {
-							id: String(data.source.id),
-							tab: 'settings'
-						})}>{m.source_fix_in_settings()}</a
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+					<a href={sourceAddress(page.url, data.source.id, { tab: 'settings' })}
+						>{m.source_fix_in_settings()}</a
 					>
 				</p>
 			{/if}
@@ -88,7 +87,7 @@
 						<SourceLabel
 							name={other.name}
 							slug={other.source}
-							href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(other.sourceId) })}
+							href={sourceAddress(page.url, other.sourceId)}
 						/>
 					</li>
 				{/each}

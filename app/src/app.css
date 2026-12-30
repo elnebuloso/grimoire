@@ -89,10 +89,20 @@
 	--s5: 24px;
 	--s6: 32px;
 	--s7: 48px;
+	--fs-panel: 21px;
 	--r-mark: 5px;
 	--r-control: 6px;
 	--r-menu: 8px;
 	--t: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+	/* The top menu, which stays in view, and the panel below it at the right edge. */
+	--head: 64px;
+	--panel-width: 480px;
+	scroll-padding-top: calc(var(--head) + var(--s4));
+}
+@media (max-width: 77.5rem) {
+	:root {
+		--panel-width: 440px;
+	}
 }
 @media (prefers-reduced-motion: reduce) {
 	:root {

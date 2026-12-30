@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import PageList from '#lib/components/PageList.svelte';
+	import { sourceAddress } from '#lib/source-address.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -17,12 +18,9 @@
 
 <section class="sheet" aria-labelledby="pages">
 	{#if data.preview}
-		<a
-			class="back"
-			href={resolve('/manage/sources/[id]/[[tab=tab]]', {
-				id: String(data.source.id),
-				tab: 'pages'
-			})}>{m.source_all_pages()}</a
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+		<a class="back" href={sourceAddress(page.url, data.source.id, { tab: 'pages' })}
+			>{m.source_all_pages()}</a
 		>
 		<h2 id="pages">{m.source_preview_title({ file: data.preview.file })}</h2>
 		{#if data.preview.snippets?.length === 0}

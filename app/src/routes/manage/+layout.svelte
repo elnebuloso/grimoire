@@ -127,9 +127,18 @@
 		align-items: start;
 		gap: var(--s6);
 	}
+	/* With a panel open there is no room for both. */
+	@media (max-width: 77.5rem) {
+		.area:has(:global([data-panel])) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.area:has(:global([data-panel])) > nav {
+			display: none;
+		}
+	}
 	nav {
 		position: sticky;
-		top: var(--s4);
+		top: calc(var(--head) + var(--s4));
 		display: grid;
 		gap: var(--s1);
 	}
