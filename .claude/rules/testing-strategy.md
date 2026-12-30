@@ -43,7 +43,8 @@ benchmark, are in `.claude/memory/testing.md`.
 ## Before each task's commit
 
 `make format` and the targeted run the change calls for (above), plus the e2e file of a flow the
-task changed. No `make lint`, full `make test` or full `make e2e` here: a commit that stays local
+task changed. No `make lint` or full `make e2e` here, and a full `make test` only for the changes
+that reach every page (above): a commit that stays local
 ships nothing.
 
 ## Before the push
