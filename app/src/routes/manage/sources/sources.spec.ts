@@ -257,7 +257,7 @@ describe('source page', () => {
 			force: false,
 			fresh: true
 		});
-		// The answer tells the page which toast to show.
+		// The answer tells the page what to say.
 		expect(await saveSource('1', { ...fields, path: 'handbook/' })).toEqual({
 			saved: true,
 			reindexing: true

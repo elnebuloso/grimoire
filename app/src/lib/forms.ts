@@ -3,7 +3,7 @@ import type { ActionResult, SubmitFunction } from '$app/forms';
 // form imports this module. Both rerun all loads; `invalidateAll` also clears `page.state`, unused here.
 import { invalidateAll } from '$app/navigation';
 import { tick } from 'svelte';
-import { showToast } from '#lib/toasts.svelte.js';
+import { clearMessage, say } from '#lib/message.svelte.js';
 
 /** What a submit function hands back to run once the action answered. */
 export type SubmitResult = Exclude<Awaited<ReturnType<SubmitFunction>>, void>;
@@ -35,8 +35,10 @@ export function markRefusal(
 export type RefusalData = Refusal & Record<string, unknown>;
 
 interface SubmitOptions {
-	/** The toast for a successful result; nothing is shown when it returns undefined. */
+	/** What to say after a successful result; nothing when it returns undefined. */
 	success?: (result: ActionResult) => string | undefined;
+	/** The `Message` that says it, by default the one below the page's title. */
+	at?: string;
 	/** Empty the form after success, for forms that create something. */
 	reset?: boolean;
 	/** Runs after a successful result was applied, with that result. */
@@ -50,34 +52,35 @@ interface SubmitOptions {
 
 /**
  * The submit handler of every form on a page with JavaScript: the button shows that its action is
- * running, the page stays where it is and only refreshes its data, and success shows as a toast.
- * On the same page the toast is taken after the refresh, so it can read the page's new data. A
+ * running, the page stays where it is and only refreshes its data, and a `Message` says what was
+ * done. On the same page the text is taken after the refresh, so it can read the page's new data. A
  * refusal moves the focus to the field it names, once the page marked it.
  */
-export function submitWithToast({
+export function submitWithMessage({
 	success,
+	at,
 	reset = false,
 	onsuccess,
 	onfailure
 }: SubmitOptions = {}): SubmitFunction {
 	return ({ submitter }) => {
+		clearMessage();
 		const button = submitter instanceof HTMLButtonElement ? submitter : null;
 		button?.setAttribute('aria-busy', 'true');
 		if (button) button.disabled = true;
 		return async ({ result, formElement, update }) => {
-			const toast = () => {
-				const message = success?.(result);
-				if (message) showToast(message);
-			};
+			let text: string | undefined;
+			let place = at;
 			try {
 				if (result.type === 'redirect' && result.location === location.pathname) {
 					// Back to the page it was sent from: refreshed in place.
 					await invalidateAll();
 					if (reset) formElement.reset();
-					toast();
+					text = success?.(result);
 				} else if (result.type === 'redirect') {
-					// To another page: the toast is taken before this form and its texts are gone.
-					toast();
+					// To another page: the text is taken before this form is gone, and said over there.
+					text = success?.(result);
+					place = undefined;
 					await update({ reset });
 				} else if (result.type === 'failure') {
 					const data = result.data as RefusalData | undefined;
@@ -87,9 +90,12 @@ export function submitWithToast({
 					return;
 				} else {
 					await update({ reset, navigate: false });
-					if (result.type === 'success') toast();
+					if (result.type === 'success') text = success?.(result);
 				}
 				if (result.type === 'success' || result.type === 'redirect') onsuccess?.(result);
+				// Once a dialog that `onsuccess` closes is gone: nothing behind it is announced before.
+				await tick();
+				if (text) say(text, { at: place });
 			} finally {
 				button?.removeAttribute('aria-busy');
 				if (button) button.disabled = false;

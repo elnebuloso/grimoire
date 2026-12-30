@@ -1,14 +1,19 @@
 <script lang="ts">
 	import '../app.css';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppShell from '#lib/components/AppShell.svelte';
-	import Toast from '#lib/components/Toast.svelte';
-	import { dismissToast, toasts } from '#lib/toasts.svelte.js';
+	import { clearMessage } from '#lib/message.svelte.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import { areaOf } from '#lib/areas.js';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+
+	// Another page, not the same one with another filter or sort in its address.
+	beforeNavigate(({ from, to }) => {
+		if (from?.url.pathname !== to?.url.pathname) clearMessage();
+	});
 
 	// The pages of getting in: one task each, before anyone is logged in. The setup offers two ways.
 	const AUTH_ROUTES = [
@@ -43,5 +48,3 @@
 >
 	{@render children()}
 </AppShell>
-
-<Toast items={toasts} ondismiss={dismissToast} />

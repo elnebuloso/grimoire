@@ -19,7 +19,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { formatDate } from '#lib/time-zone.js';
-	import { markRefusal, submitWithToast, type Refusal } from '#lib/forms.js';
+	import { markRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { connectCommand } from '#lib/connect-command.js';
 	import type { PageProps } from './$types';
 
@@ -74,23 +74,19 @@
 		editOpen = true;
 	}
 
-	const createSubmit = submitWithToast({
-		success: (result) => {
-			const name = result.type === 'success' && (result.data?.created as { name: string }).name;
-			return name ? m.apikeys_created_toast({ name }) : undefined;
-		},
+	const createSubmit = submitWithMessage({
 		onfailure: (answer) => {
 			createRefusal = answer;
 			createValues = (answer?.values as typeof NEW_KEY | undefined) ?? createValues;
 		},
-		// The form gives way to the key: nothing is left to send a second time.
+		// The form gives way to the key, and the dialog says so: nothing is left to send a second time.
 		onsuccess: (result) => {
 			if (result.type === 'success')
 				created = result.data?.created as { name: string; key: string };
 		}
 	});
 
-	const editSubmit = submitWithToast({
+	const editSubmit = submitWithMessage({
 		success: () => (editing ? m.apikeys_updated({ name: editing.name }) : undefined),
 		onfailure: (answer) => {
 			editRefusal = answer;

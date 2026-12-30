@@ -1,7 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, fn, spyOn, userEvent, waitFor } from 'storybook/test';
-	import { toasts } from '#lib/toasts.svelte.js';
 	import SegmentedSwitch from './SegmentedSwitch.svelte';
 
 	const { Story } = defineMeta({
@@ -80,7 +79,9 @@
 		try {
 			await userEvent.click(canvas.getByRole('button', { name: 'Dark' }));
 			await waitFor(() =>
-				expect(toasts[0]?.message).toBe('Your choice could not be saved. Try again.')
+				expect(canvas.getByRole('alert')).toHaveTextContent(
+					'Your choice could not be saved. Try again.'
+				)
 			);
 			await expect(args.onpick).not.toHaveBeenCalled();
 		} finally {

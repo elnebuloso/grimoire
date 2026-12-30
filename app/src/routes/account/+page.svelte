@@ -1,13 +1,14 @@
 <script lang="ts">
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import FormError from '#lib/components/FormError.svelte';
+	import Message from '#lib/components/Message.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { markRefusal, submitWithToast } from '#lib/forms.js';
-	import { showToast } from '#lib/toasts.svelte.js';
+	import { markRefusal, submitWithMessage } from '#lib/forms.js';
+	import { say } from '#lib/message.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -21,7 +22,7 @@
 	let problem = $state<string>();
 	$effect(() => {
 		if (!data.linked && !data.problem) return;
-		if (data.linked) showToast(m.account_provider_linked({ provider: data.linked }));
+		if (data.linked) say(m.account_provider_linked({ provider: data.linked }));
 		problem = data.problem;
 		goto(resolve('/account'), { replace: true, reset: false });
 	});
@@ -38,13 +39,14 @@
 			class="notice no-password"
 			method="post"
 			action="?/passwordLink"
-			use:enhance={submitWithToast({
+			use:enhance={submitWithMessage({
+				at: 'password-link',
 				success: () => m.password_link_sent({ email: data.email })
 			})}
 		>
 			<p>{m.password_none_reset()}</p>
 			<FormError message={form?.error} id="link-error" />
-			<button>{m.password_none_send_link()}</button>
+			<Message at="password-link"><button>{m.password_none_send_link()}</button></Message>
 		</form>
 	{:else}
 		<p class="notice">{m.password_none_ask_admin()}</p>
@@ -56,7 +58,11 @@
 		<form
 			method="post"
 			action="?/password"
-			use:enhance={submitWithToast({ reset: true, success: () => m.password_changed() })}
+			use:enhance={submitWithMessage({
+				reset: true,
+				at: 'password',
+				success: () => m.password_changed()
+			})}
 		>
 			<FormError message={form?.error} id="password-error" />
 			<!-- Tells a password manager which saved login the new password belongs to. -->
@@ -85,7 +91,7 @@
 				autocomplete="new-password"
 				{...marked('password')}
 			/>
-			<button class="primary">{m.password_submit()}</button>
+			<Message at="password"><button class="primary">{m.password_submit()}</button></Message>
 		</form>
 	</section>
 {/if}

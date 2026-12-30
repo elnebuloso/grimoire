@@ -11,7 +11,7 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import TabNav from '#lib/components/TabNav.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { markRefusal, submitWithToast, type Refusal } from '#lib/forms.js';
+	import { markRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { wholeList } from '#lib/list.js';
 	import type { PageProps } from './$types';
@@ -43,9 +43,9 @@
 		inviting = true;
 	}
 
-	// Mailed, the invitation reports in a toast and the dialog closes; a link to pass on stays in
+	// Mailed, the invitation reports on the page and the dialog closes; a link to pass on stays in
 	// the dialog, shown only now.
-	const invite = submitWithToast({
+	const invite = submitWithMessage({
 		success: (result) =>
 			result.type === 'success' && result.data?.invited && 'sent' in result.data.invited
 				? m.invite_sent({ email: String(result.data.invited.email) })

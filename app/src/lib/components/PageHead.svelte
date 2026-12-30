@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import Message from './Message.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	/**
-	 * The head of a page: its title, a way back above it and a lead below. Every page
-	 * renders one, so it also gives the browser tab its title.
+	 * The head of a page: its title, a way back above it and a lead below, then what the
+	 * last action did. Every page renders one, so it also gives the browser tab its title.
 	 */
 	let {
 		title,
@@ -40,6 +41,7 @@
 	<h1>{title}</h1>
 	{#if children}<div class="lead">{@render children()}</div>{/if}
 </div>
+<Message />
 
 <style>
 	div {

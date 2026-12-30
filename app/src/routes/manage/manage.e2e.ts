@@ -44,9 +44,9 @@ function pushCommit(message: string, change: () => void) {
 	git('push', '--quiet', REPOSITORY, 'main');
 }
 
-// A status in the page itself, and the toasts that report what an action did.
-const notice = (page: Page) => page.getByRole('main').getByRole('status');
-const toasts = (page: Page) => page.getByRole('status', { name: 'Notifications' });
+// A status of the page, not the empty ones waiting for a message; and what the last action did.
+const notice = (page: Page) => page.getByRole('main').getByRole('status').filter({ hasText: /\S/ });
+const message = (page: Page) => page.locator('[data-message]').filter({ hasText: /\S/ });
 
 async function logIn(page: Page, password = PASSWORD, email = EMAIL) {
 	await page.goto('/login');
@@ -309,7 +309,7 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	// on another sub page.
 	await expect(syncing(page)).toBeVisible();
 	await sourceTab(page, 'History');
-	await expect(toasts(page)).toContainText('Sync of Auth Service failed.', { timeout: 15_000 });
+	await expect(message(page)).toContainText('Sync of Auth Service failed.', { timeout: 15_000 });
 	await expect(syncing(page)).toHaveCount(0);
 	await sourceTab(page, 'Status');
 	await expect(page.getByRole('alert')).toContainText('source path "docs" does not exist');
@@ -642,7 +642,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	await page.getByRole('button', { name: 'Edit ci' }).click();
 	await dialog.getByLabel('All sources, including future ones').check();
 	await dialog.getByRole('button', { name: 'Save changes' }).click();
-	await expect(toasts(page)).toContainText('ci changed.');
+	await expect(message(page)).toContainText('ci changed.');
 	await expect(dialog).toBeHidden();
 	await expect(keyEntry).toContainText('all sources');
 
@@ -659,7 +659,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
 	await asAdmin(page);
 	await invite(page, writer);
-	await expect(toasts(page)).toContainText(`Invitation sent to ${writer}.`);
+	await expect(message(page)).toContainText(`Invitation sent to ${writer}.`);
 	// The count beside Users is of invitations, and leads to them.
 	await expect(
 		page.getByRole('navigation', { name: 'Management' }).getByRole('link', { name: /^Users/ })
@@ -726,7 +726,7 @@ test('accepts an invitation through an identity provider for the invited address
 	await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
 	await asAdmin(page);
 	await invite(page, partner);
-	await expect(toasts(page)).toContainText(`Invitation sent to ${partner}.`);
+	await expect(message(page)).toContainText(`Invitation sent to ${partner}.`);
 
 	const link = await linkFromMail(partner, '/invite/');
 	await page.context().clearCookies();
@@ -760,7 +760,7 @@ test('accepts an invitation through an identity provider for the invited address
 	await page.getByRole('button', { name: `Actions for ${partner}` }).click();
 	await page.getByRole('button', { name: `Password link for ${partner}` }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
-	await expect(toasts(page)).toContainText(`Link to set the password sent to ${partner}.`);
+	await expect(message(page)).toContainText(`Link to set the password sent to ${partner}.`);
 	const passwordLink = await linkFromMail(partner, '/login/reset/');
 	// Opened in the admin's browser: the link works whoever is logged in.
 	await page.goto(passwordLink);
@@ -806,7 +806,7 @@ test('links a provider to an existing account with its password, and removes it 
 	await page.locator('input[name="username"]').fill('admin-at-gitlab');
 	await page.locator('textarea[name="claims"]').fill('{}');
 	await page.getByRole('button', { name: 'Sign-in' }).click();
-	await expect(toasts(page)).toContainText('GitLab is linked to your account.');
+	await expect(message(page)).toContainText('GitLab is linked to your account.');
 	await expect(page.getByRole('button', { name: 'Remove GitLab' })).toBeVisible();
 
 	// Elsewhere, the provider now logs in to this account; no address had to match.
@@ -817,7 +817,7 @@ test('links a provider to an existing account with its password, and removes it 
 
 	await page.getByRole('button', { name: 'Remove GitLab' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove GitLab' }).click();
-	await expect(toasts(page)).toContainText(
+	await expect(message(page)).toContainText(
 		'The link was removed. Your sessions in other browsers have ended; this one stays logged in.'
 	);
 	await elsewhere.reload();
@@ -845,7 +845,7 @@ test('changes the password and logs in with the new one', async ({ page }) => {
 	await page.getByLabel('Current password').fill(PASSWORD);
 	await page.getByLabel('New password').fill(newPassword);
 	await page.getByRole('button', { name: 'Change password' }).click();
-	await expect(toasts(page)).toContainText('Password changed.');
+	await expect(message(page)).toContainText('Password changed.');
 
 	await page.goto('/manage');
 	await logOut(page);

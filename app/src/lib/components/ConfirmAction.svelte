@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { enhance, type ActionResult } from '$app/forms';
-	import { submitWithToast } from '#lib/forms.js';
+	import { submitWithMessage } from '#lib/forms.js';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	/**
 	 * A form action that asks first. Its button opens a `ConfirmDialog`; confirmed, the form posts,
-	 * the dialog shows a refusal or closes and a toast reports success. `children` are the form's
+	 * the dialog shows a refusal or closes and a `Message` reports success. `children` are the form's
 	 * fields: hidden inputs, or fields on the page such as a new slug.
 	 */
 	let {
@@ -20,6 +20,7 @@
 		typed,
 		password = false,
 		success,
+		at,
 		children
 	}: {
 		action: string;
@@ -34,8 +35,10 @@
 		typed?: { value: string; label: string };
 		/** Asks for the current password in the dialog, posted as `current`. */
 		password?: boolean;
-		/** The toast after the action succeeded, or how to tell it from the answer. */
+		/** What to say after the action succeeded, or how to tell it from the answer. */
 		success: string | ((result: ActionResult) => string | undefined);
+		/** The `Message` that says it, by default the one below the page's title. */
+		at?: string;
 		children?: Snippet;
 	} = $props();
 
@@ -51,11 +54,14 @@
 		target?.focus();
 	}
 
-	const submit = submitWithToast({
-		success: (result) => (typeof success === 'string' ? success : success(result)),
-		onsuccess: () => (open = false),
-		onfailure: (data) => (error = data?.error)
-	});
+	const submit = $derived(
+		submitWithMessage({
+			at,
+			success: (result) => (typeof success === 'string' ? success : success(result)),
+			onsuccess: () => (open = false),
+			onfailure: (data) => (error = data?.error)
+		})
+	);
 </script>
 
 <form

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
+	import Message from '#lib/components/Message.svelte';
 	import SourceSettingsForm from '#lib/components/SourceSettingsForm.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -35,6 +36,7 @@
 				label: m.confirm_type_slug({ slug: data.source.slug })
 			}}
 			success={m.slug_changed()}
+			at="slug"
 		>
 			<TextField
 				label={m.slug_change_new()}
@@ -46,6 +48,7 @@
 				oninput={(event) => (newSlug = event.currentTarget.value)}
 			/>
 		</ConfirmAction>
+		<Message at="slug" />
 	</section>
 	<section class="sheet" aria-labelledby="delete">
 		<h2 id="delete">{m.delete()}</h2>

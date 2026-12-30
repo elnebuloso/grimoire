@@ -1,0 +1,58 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { message } from '#lib/message.svelte.js';
+
+	/**
+	 * Where the outcome of an action is said: beside the button given as `children`, or without one
+	 * below the title of the page, staying in view for an action far down a list.
+	 */
+	let { at = 'page', children }: { at?: string; children?: Snippet } = $props();
+
+	const shown = $derived(message.current?.at === at ? message.current : undefined);
+</script>
+
+<!-- Present while empty: a live region announces only what is added to one already in the page. -->
+{#snippet text()}
+	<p
+		role="status"
+		class:sr-only={!shown}
+		class:failed={shown?.failed}
+		class:below-title={!children}
+		data-message={at}
+	>
+		{shown?.text}
+	</p>
+{/snippet}
+
+{#if children}
+	<div>{@render children()}{@render text()}</div>
+{:else}
+	{@render text()}
+{/if}
+
+<style>
+	div {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s2) var(--s4);
+	}
+	.below-title:not(:global(.sr-only)) {
+		position: sticky;
+		top: var(--s3);
+		z-index: 1;
+		padding: var(--s2) var(--s3);
+		background: var(--selected);
+	}
+	.failed {
+		color: var(--error);
+		font-weight: 500;
+	}
+	.failed.below-title {
+		background: var(--error-well);
+	}
+	/* So that a failure is not told by its colour alone. */
+	.failed::before {
+		content: '! ' / '';
+	}
+</style>

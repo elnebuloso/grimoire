@@ -5,10 +5,11 @@
 	import { resolve } from '$app/paths';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
 	import FormError from '#lib/components/FormError.svelte';
+	import Message from '#lib/components/Message.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { markRefusal, submitWithToast } from '#lib/forms.js';
+	import { markRefusal, submitWithMessage } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { showToast } from '#lib/toasts.svelte.js';
+	import { clearMessage, say } from '#lib/message.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -24,6 +25,7 @@
 		const form = event.currentTarget as HTMLFormElement;
 		exporting = true;
 		exportFailed = false;
+		clearMessage();
 		try {
 			const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
 			const disposition = response.headers.get('content-disposition') ?? '';
@@ -36,7 +38,7 @@
 				link.click();
 				URL.revokeObjectURL(link.href);
 				form.reset();
-				showToast(m.export_downloaded());
+				say(m.export_downloaded(), { at: 'export' });
 				if (data.exportProblem) await goto(resolve('/manage/settings'), { reset: false });
 			} else if (refusal) {
 				// The refusal comes back as the reason in the address of this page.
@@ -63,7 +65,10 @@
 
 <section class="sheet" aria-labelledby="syncs">
 	<h2 id="syncs">{m.settings_syncs()}</h2>
-	<form method="post" use:enhance={submitWithToast({ success: () => m.settings_saved() })}>
+	<form
+		method="post"
+		use:enhance={submitWithMessage({ at: 'syncs', success: () => m.settings_saved() })}
+	>
 		<ChoiceField
 			name="syncsPaused"
 			checked={data.settings.syncsPaused}
@@ -71,7 +76,7 @@
 			aria-describedby="syncs-paused-hint"
 		/>
 		<p class="hint" id="syncs-paused-hint">{m.settings_syncs_paused_hint()}</p>
-		<button class="primary">{m.settings_submit()}</button>
+		<Message at="syncs"><button class="primary">{m.settings_submit()}</button></Message>
 	</form>
 </section>
 
@@ -108,9 +113,11 @@
 			required
 			autocomplete="new-password"
 		/>
-		<button class="primary" disabled={exporting} aria-busy={exporting || undefined}
-			>{m.export_submit()}</button
-		>
+		<Message at="export">
+			<button class="primary" disabled={exporting} aria-busy={exporting || undefined}
+				>{m.export_submit()}</button
+			>
+		</Message>
 	</form>
 </section>
 

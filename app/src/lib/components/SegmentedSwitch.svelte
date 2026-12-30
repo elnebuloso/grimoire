@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
-	import { showToast } from '#lib/toasts.svelte.js';
 
 	/**
 	 * A choice between a few options as a segmented track, the picked one raised. Each option is a
@@ -25,8 +24,11 @@
 		onpick: (value: string) => void | Promise<void>;
 	} = $props();
 
+	let failed = $state(false);
+
 	async function pick(event: SubmitEvent) {
 		event.preventDefault();
+		failed = false;
 		const form = event.currentTarget as HTMLFormElement;
 		const body = new FormData(form, event.submitter);
 		// The endpoint stores the choice and redirects back for a plain form; that page is not needed
@@ -37,7 +39,7 @@
 		if (response && (response.type === 'opaqueredirect' || response.ok)) {
 			await onpick(String(body.get(name)));
 		} else {
-			showToast(m.switch_failed());
+			failed = true;
 		}
 	}
 
@@ -53,6 +55,7 @@
 		>
 	{/each}
 </form>
+{#if failed}<p role="alert">{m.switch_failed()}</p>{/if}
 
 <style>
 	/* The picked option is shaded. */
@@ -88,5 +91,13 @@
 		color: var(--ink);
 		background: var(--selected);
 		font-weight: 500;
+	}
+	p {
+		color: var(--error);
+		font-size: var(--fs-3);
+	}
+	/* So that the failure is not told by its colour alone. */
+	p::before {
+		content: '! ' / '';
 	}
 </style>

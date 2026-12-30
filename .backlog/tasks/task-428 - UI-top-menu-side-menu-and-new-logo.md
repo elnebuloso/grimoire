@@ -4,9 +4,9 @@ title: 'UI: top menu, side menu and new logo'
 status: To Do
 assignee: []
 created_date: '2026-12-30T20:47:08Z'
-updated_date: '2026-12-30T20:49:43Z'
+updated_date: '2026-12-30T21:47:12Z'
 field_updated_at:
-  content: '2026-12-30T20:49:43.769Z'
+  content: '2026-12-30T21:47:12.124Z'
 labels:
   - admin
 milestone: Night blue UI
@@ -51,3 +51,9 @@ The clickable draft `docs/ux/entwurf/index.html` shows it (ignored by git, on th
 - [ ] #4 /manage/duplicates leads to the overview
 - [ ] #5 The favicon of the app is the new one, as SVG and ICO, on every page including login and setup
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Message.svelte sticks to the top of the window below the title: once the top menu stays in view, its top has to clear the menu.
+<!-- SECTION:NOTES:END -->

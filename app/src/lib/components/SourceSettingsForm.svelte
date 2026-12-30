@@ -7,12 +7,13 @@
 	import DescriptionList from './DescriptionList.svelte';
 	import FormError from './FormError.svelte';
 	import FormSection from './FormSection.svelte';
+	import Message from './Message.svelte';
 	import NameField from './NameField.svelte';
 	import ScheduleField from './ScheduleField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { markRefusal, submitWithToast, type Refusal, type SubmitResult } from '#lib/forms.js';
+	import { markRefusal, submitWithMessage, type Refusal, type SubmitResult } from '#lib/forms.js';
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import type { SourceFields } from '#lib/source-fields.js';
 
@@ -94,7 +95,8 @@ scrolled to; saving a new source leads to it. -->
 		const isNew = !source;
 		const name = String(input.formData.get('name'));
 		if (testing) testPending = true;
-		const submit = submitWithToast({
+		const submit = submitWithMessage({
+			at: 'save',
 			success: (result) => {
 				if (testing) return undefined;
 				if (isNew) return m.source_created({ name });
@@ -282,9 +284,9 @@ scrolled to; saving a new source leads to it. -->
 			aria-describedby="overlap-warning"
 		/>
 	{/if}
-	<div class="actions">
+	<Message at="save">
 		<button class="primary">{source ? m.save() : m.source_create()}</button>
-	</div>
+	</Message>
 </form>
 <ConfirmDialog
 	bind:open={askPublic}
@@ -318,11 +320,6 @@ scrolled to; saving a new source leads to it. -->
 	}
 	.test {
 		justify-self: start;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--s3);
 	}
 	/* The empty alternative keeps the star out of the accessible name; `required` is announced. */
 	.source-form :global(label:has(:required) > span::after) {

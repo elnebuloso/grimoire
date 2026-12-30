@@ -9,8 +9,8 @@
 	import { isWebUrl } from '#lib/source-fields.js';
 	import TabNav from '#lib/components/TabNav.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { submitWithToast } from '#lib/forms.js';
-	import { showToast } from '#lib/toasts.svelte.js';
+	import { submitWithMessage } from '#lib/forms.js';
+	import { message, say } from '#lib/message.svelte.js';
 	import { NEW_SOURCE_FIELDS, toSourceFields } from '#lib/source-fields.js';
 	import { sourceState } from '#lib/source-state.js';
 	import HistoryTab from './HistoryTab.svelte';
@@ -31,8 +31,10 @@
 			await refreshAll();
 			if (data.source?.id !== id) return;
 			const name = data.source.name;
-			if (data.status?.error) showToast(m.source_sync_failed({ name }));
-			else showToast(m.source_sync_done({ name }));
+			// In place of the message that announced the sync, wherever it stands.
+			const at = message.current?.at;
+			if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
+			else say(m.source_sync_done({ name }), { at });
 		});
 	});
 
@@ -122,7 +124,7 @@
 		<form
 			method="post"
 			action="?/sync"
-			use:enhance={submitWithToast({
+			use:enhance={submitWithMessage({
 				success: () => m.source_sync_started({ name: data.source!.name })
 			})}
 		>
@@ -158,9 +160,15 @@
 <style>
 	.head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: end;
 		justify-content: space-between;
 		gap: var(--s5);
+	}
+	/* The message of the page head, in a line of its own below the title and the button. */
+	.head > :global([data-message]:not(.sr-only)) {
+		order: 1;
+		flex-basis: 100%;
 	}
 	.facts {
 		display: flex;
