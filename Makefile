@@ -23,7 +23,7 @@ build: ## Build the production server into app/build
 	npm --prefix app run build
 
 # TEST and E2E narrow a run, e.g. TEST=--changed, TEST=src/routes/access.spec.ts,
-# E2E=src/routes/theme.e2e.ts; see .claude/rules/testing-strategy.md.
+# E2E=src/routes/theme.e2e.ts; see .claude/rules/index.md.
 # A process that runs out of memory aborts, and a crash handler set as core pattern takes seconds
 # to collect its dump, even with `ulimit -c 0`; a limit of 1 byte makes the kernel skip it.
 NO_CORE_DUMP := $(if $(shell command -v prlimit),prlimit --core=1,)

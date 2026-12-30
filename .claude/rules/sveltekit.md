@@ -1,3 +1,10 @@
+---
+paths:
+  - "app/src/**"
+  - "app/*.ts"
+  - "app/package.json"
+---
+
 # SvelteKit
 
 ## Creating projects and add-ons
@@ -14,7 +21,7 @@
     all of the add-on's options set; `npx sv@<version> add --help` lists them and their defaults.
 - **Afterwards, work with what it generated.** Configure in the files the CLI wrote rather than
   rewriting them, and pin the versions it added to `app/package.json` to exact ones, as
-  `dependencies.md` asks.
+  Dependencies in `index.md` asks.
 
 ## SvelteKit 3
 

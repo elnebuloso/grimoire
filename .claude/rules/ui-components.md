@@ -1,3 +1,11 @@
+---
+paths:
+  - "app/src/**/*.svelte"
+  - "app/src/app.css"
+  - "app/src/routes/**"
+  - "app/messages/**"
+---
+
 # UI components
 
 Shared UI components live in `app/src/lib/components/`, each with `<Component>.stories.svelte`

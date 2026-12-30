@@ -5,7 +5,10 @@ title: >-
   checking out their directories
 status: To Do
 assignee: []
-created_date: '2026-11-09 11:28'
+created_date: '2026-11-09T11:28:00Z'
+updated_date: '2026-12-30T19:00:33Z'
+field_updated_at:
+  content: '2026-12-30T19:00:33.843Z'
 labels:
   - sync
   - parsing
@@ -49,7 +52,7 @@ Sources whose docs include files from large directories sync slowly or hit the i
 ### Notes for the implementer
 - **Security trap:** `readInside` exists so that a docs branch cannot include a symlink to `/proc/self/environ` or the database. A blob read never touches the disk, so that risk disappears, but a symlink in the Git tree comes back as its link text, not the target's content. Resolve symlinks inside the Git tree (`git cat-file -t` / mode `120000`, then follow the link relative to its directory, refusing `..` past the repository root and absolute targets), or refuse symlinked include targets with a warning; never fall back to reading the disk.
 - `IndexJob` changes only if the reader needs data the child does not have yet; if a field is added, add it to `scripts/image-smoke.sh` and run `make image && make image-smoke` before the push.
-- Commit type: `fix` (released behaviour: syncs get faster and stop failing), so pushing it cuts a release; write the release-notes summary per `.claude/rules/release-notes.md` afterwards.
+- Commit type: `fix` (released behaviour: syncs get faster and stop failing), so pushing it cuts a release; write the release-notes summary per `.claude/memory/release-notes.md` afterwards.
 - The measurement and its script are in TASK-419 (archived by then; `backlog task view TASK-419 --plain` still reads it).
 <!-- SECTION:DESCRIPTION:END -->
 

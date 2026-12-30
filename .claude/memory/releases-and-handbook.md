@@ -3,7 +3,7 @@
 ## Releases
 
 - semantic-release (`.releaserc.json`) writes the release notes from the commits on `main`; the
-  summary on top follows `.claude/rules/release-notes.md`. A `test`, `chore` or `docs` commit on
+  summary on top follows `.claude/memory/release-notes.md`. A `test`, `chore` or `docs` commit on
   top of unreleased `fix` commits still releases them: the analyzer reads every commit since the
   last tag.
 

@@ -1,3 +1,8 @@
+---
+paths:
+  - "app/messages/**"
+---
+
 # German glossary
 
 `app/messages/de.json` uses these terms and no others for the same thing. A new German text

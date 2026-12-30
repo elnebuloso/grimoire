@@ -64,5 +64,5 @@
   `make test`, `make e2e`; findings get their own commit.
 - A fix to a feature not released yet is committed as that feature's `feat`, not `fix`.
 - Push only on the owner's word. A `feat`/`fix`/`perf` push is a release: afterwards write the
-  summary per `.claude/rules/release-notes.md` with `gh release edit`.
+  summary per `.claude/memory/release-notes.md` with `gh release edit`.
 - `.claude/rules/agent-plugin-charter/` comes from a plugin, never edit it.
