@@ -53,6 +53,26 @@
 />
 
 <Story
+	name="Parts of a split section"
+	args={{
+		values: { question: 'rollback', tokens: '3000' },
+		answer: {
+			hits: ['First part.', 'Second part.'].map((content, index) => ({
+				id: 'platform-docs/runbooks/rollback#steps',
+				titlePath: ['platform-docs', 'Rollback', `Steps (${index + 1}/2)`],
+				content
+			})),
+			skipped: 0,
+			raw: '### platform-docs › Rollback › Steps (1/2)'
+		}
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText('First part.')).toBeVisible();
+		await expect(canvas.getByText('Second part.')).toBeVisible();
+	}}
+/>
+
+<Story
 	name="Nothing found"
 	args={{
 		values: { question: 'kubernetes ', tokens: '3000' },

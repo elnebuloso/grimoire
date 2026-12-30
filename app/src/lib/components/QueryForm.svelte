@@ -54,7 +54,8 @@
 						: m.query_nothing_found({ question: values.question.trim() })}
 				</p>
 			{:else}
-				{#each answer.hits as hit (hit.id)}
+				<!-- By index: the parts of a split section share one ID. -->
+				{#each answer.hits as hit, index (index)}
 					<section class="hit" aria-label={hit.titlePath.join(' › ')}>
 						<h3>{hit.titlePath.join(' › ')}</h3>
 						<code class="id">{hit.id}</code>
