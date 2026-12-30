@@ -4,19 +4,18 @@
 
 - **1.16.0 is released** with its release notes summary: the audit of 2026-11-09 (TASK-411 …
   TASK-419, all Done) and required-field markers in the source settings (TASK-410).
-- **Not pushed yet:** the commits after `origin/main` hold three fixes, a `feat(mcp)`, the reworked rules and
-  the new logo. Pushing cuts a release (1.17.0 expected). Two of the fixes are crashes that very likely hit production:
-  the search on Start since 1.10.0, the Management overview with overlapping sources since 0.14.0. So push before
-  the redesign ships. Run
-  `make lint`, `make test`, `make e2e` first.
+- **Not pushed, on purpose:** the owner releases everything together with the new UI (1.17.0 expected). The commits after
+  `origin/main` hold three fixes, a `feat(mcp)`, the reworked rules and the new logo. Until then two crashes stay in
+  production: the search on Start since 1.10.0, the Management overview with overlapping sources since 0.14.0.
 
-## Next: redesign of the UI
+## Next: the new UI, milestone "Night blue UI" (TASK-421 … TASK-441)
 
-- **Read `docs/ux/DESIGN.md` first**, from the top; section 8 has the order of work and the traps. The clickable draft
-  is `docs/ux/entwurf/index.html`. Both are ignored by git and exist only on this machine.
-- The design is agreed with the owner, no code of the app is changed for it yet, and there are no tasks.
-- The new logo is in `docs/brand/logo/`; the app, the README and the handbook still show the old one.
-- First step: cut the work into Backlog tasks along section 8 and show them to the owner.
+- **The tasks hold everything agreed with the owner** and name their dependencies. Start with TASK-421 (ADR) and TASK-422
+  (`docs/DESIGN.md` in the format of Google's DESIGN.md, which Impeccable reads from `docs/`), then TASK-423.
+- **What words cannot show:** the clickable draft, `python3 -m http.server 5190 --bind 127.0.0.1 --directory
+  docs/ux/entwurf`. `docs/ux/DESIGN.md` has the decisions with their reasons and the checklist of the UX review.
+- **`docs/ux/` is ignored by git and exists only on this machine.** TASK-441 deletes it at the end, after asking the owner.
+- No code of the app is changed for the new design yet.
 
 ## Open decisions (owner)
 
