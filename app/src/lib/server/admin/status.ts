@@ -1,5 +1,7 @@
+import { posix } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { grimoireId } from '../grimoire-id';
+import { knownFileUrl } from '../reading-links';
 import { readSnippets, renderSnippet } from '../search/query';
 import { sourceStats } from '../stats';
 import { errorKind, type SyncErrorKind } from '../sync/error-kind';
@@ -13,13 +15,6 @@ export interface PageSummary {
 	title: string;
 	snippets: number;
 	tokens: number;
-}
-
-export interface DeadLink {
-	file: string;
-	/** Section of the page holding the link; null for the part before the first heading. */
-	anchor: string | null;
-	target: string;
 }
 
 export interface SyncHistoryEntry {
@@ -36,27 +31,54 @@ export interface SyncHistoryEntry {
 	runs: number;
 }
 
-export interface DeadLinkInSource extends DeadLink {
+export interface DeadLink {
+	id: number;
 	sourceId: number;
 	source: string;
 	name: string;
-	/** The source's path in the repository. */
-	path: string;
+	/** The page holding the link, by its path in the repository. */
+	file: string;
+	/** Section of that page; null for the part before the first heading. */
+	anchor: string | null;
+	/** The file on its Git host; undefined where the host's addresses are not known. */
+	href?: string;
+	target: string;
+	/** `outside`: the link leaves the path of the source, whether or not there is a file. */
+	missing: 'page' | 'section' | 'outside';
 }
 
 /** The dead links of all sources, or of one, by source and page. */
-export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLinkInSource[] {
-	return db
+export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLink[] {
+	const rows = db
 		.prepare(
-			`SELECT sources.id AS sourceId, sources.slug AS source, sources.name, sources.path, pages.file,
-				links.anchor, links.target
+			`SELECT links.id, sources.id AS sourceId, sources.slug AS source, sources.name, sources.path,
+				sources.git_url AS gitUrl, sources.branch, pages.file, links.anchor, links.target,
+				EXISTS (SELECT 1 FROM live_pages AS targets WHERE targets.source_id = sources.id
+					AND targets.file = substr(links.target, 1, instr(links.target || '#', '#') - 1) || '.md'
+				) AS pageExists
 			FROM links
 			JOIN live_pages AS pages ON pages.id = links.page_id
 			JOIN sources ON sources.id = pages.source_id
 			WHERE links.dead = 1 AND (:source IS NULL OR sources.id = :source)
 			ORDER BY sources.slug, pages.file, links.anchor, links.target`
 		)
-		.all({ source: sourceId ?? null }) as unknown as DeadLinkInSource[];
+		.all({ source: sourceId ?? null }) as unknown as (Omit<DeadLink, 'href' | 'missing'> & {
+		path: string;
+		gitUrl: string;
+		branch: string;
+		pageExists: number;
+	})[];
+	return rows.map(({ path, gitUrl, branch, pageExists, ...link }) => {
+		const file = posix.join(path, link.file);
+		// Stored as written only when it leaves the source, else as the ID of the page it means.
+		const outside = link.target.split('#')[0].split('/').includes('..');
+		return {
+			...link,
+			file,
+			href: knownFileUrl(gitUrl, branch, file),
+			missing: outside ? 'outside' : pageExists ? 'section' : 'page'
+		};
+	});
 }
 
 export interface SourceStatus {

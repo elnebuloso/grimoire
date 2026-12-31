@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import { isWebUrl } from '#lib/source-fields.js';
 import { redactUrl } from './redact-url.js';
 
 // Where people read what an agent finds: the documentation site of a source, or its repository.
@@ -26,9 +27,16 @@ const encodePath = (path: string) => path.split('/').map(encodeURIComponent).joi
 
 /** A file on its Git host, or the repository where the host's addresses are not known. */
 export function repositoryFileUrl(gitUrl: string, branch: string, file: string): string {
+	return knownFileUrl(gitUrl, branch, file) ?? repositoryUrl(gitUrl);
+}
+
+/** A file on its Git host; undefined where the host's addresses are not known. */
+export function knownFileUrl(gitUrl: string, branch: string, file: string): string | undefined {
 	const repository = repositoryUrl(gitUrl);
+	// An imported source may hold any text here, and a `javascript:` link would run on a click.
+	if (!isWebUrl(repository)) return undefined;
 	const prefix = filePrefix(new URL(repository).hostname);
-	if (!prefix) return repository;
+	if (!prefix) return undefined;
 	return `${repository}/${prefix}${encodePath(branch)}/${encodePath(posix.normalize(file).replace(/^\/+/, ''))}`;
 }
 

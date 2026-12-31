@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, userEvent, waitFor } from 'storybook/test';
-	import { readListParams, type ListSpec } from '#lib/list.js';
+	import { readListParams, wholeList, type ListSpec } from '#lib/list.js';
 	import DataTable from './DataTable.svelte';
 
 	const { Story } = defineMeta({ title: 'DataTable', component: DataTable });
@@ -240,3 +240,28 @@
 		</DataTable>
 	{/snippet}
 </Story>
+
+<Story
+	name="Grouped rows"
+	play={async ({ canvas }) => {
+		await expect(
+			canvas.getAllByRole('row').map((row) => row.textContent?.replace(/\s+/g, ' ').trim())
+		).toEqual(['Name', 'Team A', 'a1', 'a2', 'Team B', 'b1']);
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Members"
+			list={wholeList(['a1', 'a2', 'b1'])}
+			columns={[{ label: 'Name' }]}
+			key={(name) => name}
+			group={{ key: (name) => name[0], head: teamHead }}
+			row={member}
+			empty={nobody}
+		/>
+	{/snippet}
+</Story>
+
+{#snippet teamHead(name: string)}Team {name[0].toUpperCase()}{/snippet}
+{#snippet member(name: string)}<td>{name}</td>{/snippet}
+{#snippet nobody()}<p>Nobody</p>{/snippet}

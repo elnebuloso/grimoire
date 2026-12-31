@@ -33,54 +33,59 @@ beforeEach(() => {
 	`);
 });
 
+interface Loaded {
+	links: { rows: { source: string; target: string }[]; total: number; pageCount: number };
+	sources: Record<string, { total: number; text: string }>;
+	ofOneSource: boolean;
+}
+
 describe('dead links page', () => {
 	it('has nothing to list without dead links', () => {
-		expect(load()).toEqual({ groups: [], filtered: false });
+		expect(load()).toMatchObject({ links: { rows: [], total: 0 }, sources: {} });
 	});
 
-	it('groups the dead links by source', () => {
-		addDeadLink(1, 'a.md', 'platform-auth/x');
-		addDeadLink(1, 'b.md', 'platform-auth/y');
-		addDeadLink(2, 'index.md', 'billing-docs/z');
+	it('lists the links source by source', () => {
+		addDeadLink(1, 'a.md', 'x');
+		addDeadLink(2, 'index.md', 'z');
+		addDeadLink(1, 'b.md', 'y');
 
-		const { groups } = load() as {
-			groups: { source: string; sourceId: number; links: { target: string }[] }[];
-		};
-		expect(groups.map((group) => [group.source, group.links.map((link) => link.target)])).toEqual([
-			['billing-docs', ['billing-docs/z']],
-			['platform-auth', ['platform-auth/x', 'platform-auth/y']]
-		]);
-		expect(Object.keys(groups[0]).sort()).toEqual([
-			'links',
-			'name',
-			'path',
-			'source',
-			'sourceId',
-			'total'
+		const { links } = load() as Loaded;
+		expect(links.rows.map((link) => [link.source, link.target])).toEqual([
+			['billing-docs', 'z'],
+			['platform-auth', 'x'],
+			['platform-auth', 'y']
 		]);
 	});
 
-	it('lists at most 20 dead links of a source and counts the rest', () => {
-		for (let link = 0; link < 25; link++)
-			addDeadLink(1, `page-${link}.md`, `platform-auth/gone-${link}`);
+	it('filters by source, file and target, and by the source the query names', () => {
+		addDeadLink(1, 'deploy.md', 'gone');
+		addDeadLink(2, 'index.md', 'old-invoices');
+		const targets = (query: string) => (load(query) as Loaded).links.rows.map((l) => l.target);
 
-		const { groups } = load() as {
-			groups: { links: unknown[]; total: number }[];
-		};
-		expect(groups[0].links).toHaveLength(20);
-		expect(groups[0].total).toBe(25);
+		expect(targets('?search=platform')).toEqual(['gone']);
+		expect(targets('?search=index.md')).toEqual(['old-invoices']);
+		expect(targets('?search=invoices')).toEqual(['old-invoices']);
+		expect(targets('?source=1')).toEqual(['gone']);
+		expect(load('?source=1')).toMatchObject({ ofOneSource: true });
 	});
-	it('lists all dead links of the source the query names, and only those', () => {
-		for (let link = 0; link < 25; link++)
-			addDeadLink(1, `page-${link}.md`, `platform-auth/gone-${link}`);
-		addDeadLink(2, 'index.md', 'billing-docs/z');
 
-		const { groups } = load('?source=1') as {
-			groups: { source: string; links: unknown[] }[];
-		};
-		expect(groups.map(({ source, links }) => [source, links.length])).toEqual([
-			['platform-auth', 25]
-		]);
-		expect(load('?source=nonsense')).toMatchObject({ filtered: false });
+	it('cuts a long list into pages, but copies all links of a source', () => {
+		for (let link = 0; link < 30; link++) addDeadLink(1, `page-${link}.md`, `gone-${link}`);
+
+		const { links, sources } = load('?search=page-1') as Loaded;
+		expect(links.total).toBe(11);
+		expect((load() as Loaded).links).toMatchObject({ pageCount: 2 });
+		expect(sources[1].total).toBe(30);
+		const lines = sources[1].text.split('\n');
+		expect(lines[0]).toBe('Dead links in Platform auth (30)');
+		expect(lines).toContain('- page-7.md → gone-7 (file missing)');
+	});
+
+	it('copies the address of a file on a known Git host, without credentials', () => {
+		db.exec("UPDATE sources SET git_url = 'https://bot:secret@gitlab.com/a/b.git' WHERE id = 1");
+		addDeadLink(1, 'a.md', 'gone');
+		const { sources } = load() as Loaded;
+		expect(sources[1].text).toContain('\n  https://gitlab.com/a/b/-/blob/main/a.md');
+		expect(JSON.stringify(load())).not.toContain('secret');
 	});
 });

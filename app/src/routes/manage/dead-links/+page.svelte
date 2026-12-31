@@ -1,58 +1,98 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import DeadLinkList from '#lib/components/DeadLinkList.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import DataTable from '#lib/components/DataTable.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import SourceLabel from '#lib/components/SourceLabel.svelte';
+	import { MISSING } from '#lib/dead-links.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	type Link = PageProps['data']['links']['rows'][number];
 </script>
 
 <PageHead title={m.dead_links()}>{m.dead_links_lead()}</PageHead>
 
-{#if data.filtered}
+{#if data.ofOneSource}
 	<p><a href={resolve('/manage/dead-links')}>{m.dead_links_all_sources()}</a></p>
 {/if}
-{#if data.groups.length === 0}
-	<p class="muted">{data.filtered ? m.dead_links_none_here() : m.dead_links_none()}</p>
-{:else}
-	<div class:pair={!data.filtered}>
-		{#each data.groups as group (group.sourceId)}
-			<section class="sheet" aria-labelledby="source-{group.sourceId}">
-				<h2 id="source-{group.sourceId}">
-					<SourceLabel
-						name={group.name}
-						slug={group.source}
-						href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(group.sourceId) })}
-					/>
-				</h2>
-				<DeadLinkList links={group.links} source={{ id: group.sourceId, path: group.path }} />
-				{#if group.total > group.links.length}
-					<p>
-						<a href="{resolve('/manage/dead-links')}?source={group.sourceId}"
-							>{m.dead_links_more({ count: group.total - group.links.length })}</a
-						>
-					</p>
-				{/if}
-			</section>
-		{/each}
+
+{#snippet source(link: Link)}
+	{@const { total, text } = data.sources[link.sourceId]}
+	<div class="source">
+		<SourceLabel
+			name={link.name}
+			slug={link.source}
+			href={resolve('/manage/sources/[id]/[[tab=tab]]', {
+				id: String(link.sourceId),
+				tab: 'settings'
+			})}
+		/>
+		<div class="copy">
+			<CopyButton value={text} label={m.dead_links_copy({ count: total })} />
+		</div>
 	</div>
-{/if}
+{/snippet}
+
+<section class="sheet" aria-label={m.dead_links()}>
+	<DataTable
+		label={m.dead_links()}
+		list={data.links}
+		key={(link) => link.id}
+		search={m.dead_links_search()}
+		columns={[
+			{ label: m.dead_link_file() },
+			{ label: m.dead_link_target() },
+			{ label: m.dead_link_missing() }
+		]}
+		group={{ key: (link) => link.sourceId, head: source }}
+	>
+		{#snippet row(link)}
+			<th scope="row">
+				{#if link.href}<a href={link.href} rel="external"><code>{link.file}</code></a>{:else}<code
+						>{link.file}</code
+					>{/if}
+				{#if link.anchor}<code class="section">#{link.anchor}</code>{/if}
+			</th>
+			<td><code>{link.target}</code></td>
+			<td>{MISSING[link.missing]()}</td>
+		{/snippet}
+		{#snippet empty()}
+			<p class="muted">
+				{data.searched
+					? m.list_no_match()
+					: data.ofOneSource
+						? m.dead_links_none_here()
+						: m.dead_links_none()}
+			</p>
+		{/snippet}
+	</DataTable>
+</section>
 
 <style>
-	/* The overview links here by source; the heading should not land flush at the top. */
-	h2 {
-		scroll-margin-top: var(--s5);
+	.source {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s3);
 	}
-	.pair {
-		display: grid;
-		gap: var(--s5);
-		align-items: start;
+	.copy {
+		display: flex;
+		flex-direction: row-reverse;
+		align-items: center;
+		gap: var(--s3);
 	}
-	@media (min-width: 64rem) {
-		.pair {
-			grid-template-columns: 1fr 1fr;
-		}
+	th[scope='row'] {
+		font-weight: 400;
+	}
+	code {
+		font-size: var(--fs-3);
+		overflow-wrap: anywhere;
+	}
+	.section {
+		display: block;
+		color: var(--muted);
 	}
 </style>

@@ -71,7 +71,7 @@
 							</ul>
 						{:else if item.kind === 'deadLinks'}
 							–
-							<a href="{resolve('/manage/dead-links')}#source-{item.sourceId}"
+							<a href="{resolve('/manage/dead-links')}?source={item.sourceId}"
 								>{item.count === 1
 									? m.admin_dead_link()
 									: m.admin_dead_links({ count: item.count })}</a

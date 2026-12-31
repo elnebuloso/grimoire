@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentationUrl, repositoryFileUrl, repositoryUrl } from './reading-links';
+import { documentationUrl, knownFileUrl, repositoryFileUrl, repositoryUrl } from './reading-links';
 
 describe('repositoryUrl', () => {
 	it('drops the credentials and the .git of a clone URL', () => {
@@ -29,6 +29,21 @@ describe('repositoryFileUrl', () => {
 			'https://github.com/a/b/blob/release/2/docs/50%20%25%20off%3F.md'
 		);
 	});
+});
+
+describe('knownFileUrl', () => {
+	it('names a file without the credentials of the clone URL', () => {
+		expect(knownFileUrl('https://bot:secret@github.com/a/b.git', 'main', 'docs/a.md')).toBe(
+			'https://github.com/a/b/blob/main/docs/a.md'
+		);
+	});
+
+	it.each(['https://git.acme.example/a/b.git', 'javascript://github/%0aalert(1)', 'no address'])(
+		'knows no address of a file at %s',
+		(gitUrl) => {
+			expect(knownFileUrl(gitUrl, 'main', 'docs/a.md')).toBeUndefined();
+		}
+	);
 });
 
 describe('documentationUrl', () => {

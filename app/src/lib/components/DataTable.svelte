@@ -17,6 +17,7 @@
 		columns,
 		key,
 		row,
+		group,
 		search,
 		filters = [],
 		current,
@@ -30,6 +31,8 @@
 		key: (row: Row) => string | number;
 		/** The cells of one row. */
 		row: Snippet<[Row]>;
+		/** Rows that follow each other with the same key stand under one head, given their first row. */
+		group?: { key: (row: Row) => string | number; head: Snippet<[Row]> };
 		/** The label of the search field; no field without it. */
 		search?: string;
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
@@ -141,7 +144,12 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each list.rows as item (key(item))}
+				{#each list.rows as item, index (key(item))}
+					{#if group && (index === 0 || group.key(list.rows[index - 1]) !== group.key(item))}
+						<tr class="group"
+							><th scope="colgroup" colspan={columns.length}>{@render group.head(item)}</th></tr
+						>
+					{/if}
 					<tr data-key={key(item)} class:current={String(key(item)) === current}
 						>{@render row(item)}</tr
 					>
@@ -239,7 +247,10 @@
 		background: var(--bookmark);
 		clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%);
 	}
-	tbody tr:hover {
+	.group th {
+		padding-top: var(--s5);
+	}
+	tbody tr:not(.group):hover {
 		background: var(--hover);
 	}
 	tbody tr.current {

@@ -76,7 +76,7 @@
 		).toHaveAttribute('href', '/manage/sources/1/settings');
 		await expect(canvas.getByRole('link', { name: '3 dead links' })).toHaveAttribute(
 			'href',
-			'/manage/dead-links#source-3'
+			'/manage/dead-links?source=3'
 		);
 		// Nothing more to show in any group.
 		await expect(canvas.queryByRole('link', { name: /^Show all/ })).toBeNull();

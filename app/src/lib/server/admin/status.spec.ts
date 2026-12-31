@@ -134,26 +134,51 @@ describe('deadLinks', () => {
 
 		expect(deadLinks(db)).toEqual([
 			{
+				id: 1,
 				sourceId: 1,
 				source: 'auth',
 				name: 'Auth',
-				path: 'docs/',
-				file: 'deploy.md',
+				file: 'docs/deploy.md',
 				anchor: 'rollback',
-				target: 'auth/gone'
+				href: undefined,
+				target: 'auth/gone',
+				missing: 'page'
 			},
 			{
+				id: 3,
 				sourceId: 2,
 				source: 'billing',
 				name: 'Billing',
-				path: 'docs/',
-				file: 'index.md',
+				file: 'docs/index.md',
 				anchor: null,
-				target: 'billing/old'
+				href: undefined,
+				target: 'billing/old',
+				missing: 'page'
 			}
 		]);
 		expect(deadLinks(db, 2).map((link) => link.target)).toEqual(['billing/old']);
 		expect(sourceStatus(db, 1)!.deadLinks).toBe(1);
+	});
+
+	it('says what is missing and leads to the file, without credentials', () => {
+		db.exec(
+			"UPDATE sources SET git_url = 'https://bot:secret@github.com/acme/auth.git' WHERE id = 1"
+		);
+		const page = insertPage(1, 'guides/deploy.md', [{ anchor: null, tokens: 1 }]);
+		// The same page in another source does not count.
+		insertPage(2, 'guides/rollback.md', [{ anchor: null, tokens: 1 }]);
+		insertLink(page, null, '../../shared/caution.md', true);
+		insertLink(page, null, 'guides/deploy#gone', true);
+		insertLink(page, null, 'guides/rollback#steps', true);
+
+		const found = deadLinks(db);
+		expect(found.map(({ target, missing }) => [target, missing])).toEqual([
+			['../../shared/caution.md', 'outside'],
+			['guides/deploy#gone', 'section'],
+			['guides/rollback#steps', 'page']
+		]);
+		expect(found[0].href).toBe('https://github.com/acme/auth/blob/main/docs/guides/deploy.md');
+		expect(JSON.stringify(found)).not.toContain('secret');
 	});
 });
 

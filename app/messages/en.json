@@ -312,11 +312,8 @@
 	"source_history_synced": "synced",
 	"source_history_unchanged": "unchanged",
 	"source_history_failed": "failed",
-	"dead_links_lead": "Links in a page that lead to no page or heading of their source. Fix the link in the repository: once that commit is synced, it leaves this list.",
-	"dead_link_to": "links to",
-	"dead_link_in_repository": "in the repository",
+	"dead_links_lead": "Links in a page that lead to no page or heading of their source. A click opens the file on its Git host; once a repaired link is synced, it leaves this list.",
 	"dead_links_none": "No source has a dead link.",
-	"dead_links_more": "Show {count} more",
 	"copy_done": "Copied.",
 	"copy_failed": "Could not copy. Select the text and copy it by hand.",
 	"apikeys_copy": "Copy key",
@@ -579,5 +576,14 @@
 	"fix_action_pages": "Check path and exclusions",
 	"fix_action_settings": "Check the settings",
 	"source_filter_overlaps_yes": "Yes",
-	"source_filter_overlaps_no": "No"
+	"source_filter_overlaps_no": "No",
+	"dead_links_search": "Filter by source, file or target",
+	"dead_link_file": "In the file",
+	"dead_link_target": "Links to",
+	"dead_link_missing": "Problem",
+	"dead_link_page_missing": "file missing",
+	"dead_link_section_missing": "section missing",
+	"dead_link_outside": "outside the source",
+	"dead_links_copy": "Copy list ({count})",
+	"dead_links_of": "Dead links in {name} ({count})"
 }

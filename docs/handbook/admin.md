@@ -270,8 +270,11 @@ It keeps the newest 100 lines.
 
 ## Checking what agents get
 
-- `Management > Dead links` lists links that lead nowhere, by source, the first 20 of each; authors fix them in
-  Git. The number on the **Status** tab of a source leads to all of its dead links.
+- `Management > Dead links` lists links that lead nowhere, by source, and says whether the file or the section
+  is missing or the link leaves the source. A click opens the file on GitHub, GitLab, Gitea, Forgejo,
+  Codeberg or Bitbucket Cloud; self-hosted ones are known by the product in their host name, and for any
+  other host the path stands there as text. **Copy list** copies every dead link of a source, to hand to
+  the people who own the documentation. The number on the **Status** tab of a source leads to its dead links.
 - On the **Pages** tab of a source, every page links to a preview: the page exactly as `read` returns it, split into
   snippets with ID and estimated tokens. Use it to find sections that came out too large, too small
   or under a misleading title.
