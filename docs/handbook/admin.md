@@ -329,7 +329,7 @@ with the account it belongs to, so create keys for machines in an account that s
 
 `Management > Settings` pauses all syncs and exports the instance. **Set by the operator** shows, to read
 only, what the environment variables of grimoire decide: the global schedule with its next runs
-(`SYNC_SCHEDULE`), and whether mail (`SMTP_HOST`) and single sign-on (`OIDC_PROVIDERS`) are set up. The
+(`SYNC_SCHEDULE`), and whether mail (`SMTP_HOST`) and identity providers (`OIDC_PROVIDERS`) are set up. The
 variables are described under [Environment variables](docker.md#environment-variables).
 
 ## Users

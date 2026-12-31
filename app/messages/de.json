@@ -22,8 +22,26 @@
 	"start_connect_other": "Andere Clients und wie es funktioniert:",
 	"start_connect_handbook_link": "Agents verbinden",
 	"query_nothing_found": "Nichts gefunden zu „{question}“. Versuche andere Wörter.",
-	"query_none_fit": "{count} Treffer gefunden, aber jeder ist länger, als eine Antwort sein darf.",
-	"query_skipped": "{count} weitere Treffer passten nicht in die Antwort.",
+	"query_none_fit": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Treffer gefunden, aber er ist länger, als eine Antwort sein darf.",
+				"countPlural=other": "{count: number} Treffer gefunden, aber jeder ist länger, als eine Antwort sein darf."
+			}
+		}
+	],
+	"query_skipped": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} weiterer Treffer passte nicht in die Antwort.",
+				"countPlural=other": "{count: number} weitere Treffer passten nicht in die Antwort."
+			}
+		}
+	],
 	"query_raw": "Rohe Antwort, wie ein Agent sie bekommt",
 	"sources": "Quellen",
 	"sources_table": "Tabelle der Quellen",
@@ -66,8 +84,8 @@
 	"setup_token": "Setup-Token",
 	"setup_submit": "Admin-Account anlegen",
 	"password_title": "Passwort ändern",
-	"password_lead": "Die Änderung meldet jede andere Sitzung ab; diese bleibt angemeldet.",
-	"password_changed": "Passwort geändert. Alle anderen Sitzungen wurden abgemeldet.",
+	"password_lead": "Danach bist du überall sonst abgemeldet, hier bleibst du angemeldet.",
+	"password_changed": "Passwort geändert. Überall sonst bist du jetzt abgemeldet.",
 	"password_current": "Aktuelles Passwort",
 	"password_new": "Neues Passwort (mindestens 12 Zeichen)",
 	"password_submit": "Passwort ändern",
@@ -78,7 +96,7 @@
 	"apikeys_revoke_named": "{name} widerrufen",
 	"apikeys_list": "Keys",
 	"apikeys_lead_before": "Ein Agent schickt seinen Key im Header",
-	"apikeys_lead_after": ". Beim Anlegen steht der Befehl da, der Claude Code verbindet; andere Clients:",
+	"apikeys_lead_after": ". Wenn du einen Key anlegst, bekommst du den fertigen Befehl für Claude Code; andere Clients:",
 	"apikeys_new": "Neuer Key",
 	"apikeys_scope": "Quellen, die der Key lesen darf",
 	"apikeys_scope_all": "Alle Quellen, auch künftige",
@@ -162,7 +180,24 @@
 	"source_commit": "Commit",
 	"source_error": "Fehler",
 	"source_warnings": "Warnungen",
-	"source_page_line": "{title}: {snippets} Snippets, {tokens} Tokens",
+	"source_page_line": [
+		{
+			"declarations": [
+				"input title",
+				"input snippets",
+				"input tokens",
+				"local snippetsPlural = snippets: plural",
+				"local tokensPlural = tokens: plural"
+			],
+			"selectors": ["snippetsPlural", "tokensPlural"],
+			"match": {
+				"snippetsPlural=one, tokensPlural=one": "{title}: {snippets: number} Snippet, {tokens: number} Token",
+				"snippetsPlural=one, tokensPlural=other": "{title}: {snippets: number} Snippet, {tokens: number} Tokens",
+				"snippetsPlural=other, tokensPlural=one": "{title}: {snippets: number} Snippets, {tokens: number} Token",
+				"snippetsPlural=other, tokensPlural=other": "{title}: {snippets: number} Snippets, {tokens: number} Tokens"
+			}
+		}
+	],
 	"source_preview_title": "Vorschau von {file}",
 	"source_preview_intro_before": "So, wie die Agent-Operation",
 	"source_preview_intro_after": "sie zurückgibt:",
@@ -250,7 +285,7 @@
 	"manage_nav": "Management",
 	"manage_count_failed": "{count} mit Sync-Fehler",
 	"query_question": "Frage an die Dokumentation",
-	"query_placeholder": "z. B. Rollback Deployment",
+	"query_placeholder": "z. B. Deployment zurückrollen",
 	"start_question": "Was willst du wissen?",
 	"start_filter": "Quellen filtern",
 	"start_nothing_public": "Keine Quelle ist öffentlich, ohne Anmeldung gibt es also nichts zu durchsuchen.",
@@ -272,7 +307,16 @@
 	"query_answer": "Antwort",
 	"query_error_question": "Gib Suchbegriffe ein.",
 	"source_preview_no_snippets": "Diese Seite hat keine Snippets: Sie enthält keinen Text, den {name} indexiert.",
-	"source_preview_snippet_tokens": "{tokens} Tokens",
+	"source_preview_snippet_tokens": [
+		{
+			"declarations": ["input tokens", "local tokensPlural = tokens: plural"],
+			"selectors": ["tokensPlural"],
+			"match": {
+				"tokensPlural=one": "{tokens: number} Token",
+				"tokensPlural=other": "{tokens: number} Tokens"
+			}
+		}
+	],
 	"apikeys_never_used": "nie genutzt",
 	"apikeys_valid_until": "Gültig bis (optional, der Key gilt bis einschließlich diesem Tag)",
 	"apikeys_change_submit": "Änderungen speichern",
@@ -366,7 +410,16 @@
 	"apikeys_no_owner": "niemand",
 	"apikeys_last_used_heading": "Zuletzt benutzt",
 	"requests_none": "Keine Anfragen in den letzten 90 Tagen",
-	"requests_summary": "{count} Anfragen in den letzten 90 Tagen",
+	"requests_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Anfrage in den letzten 90 Tagen",
+				"countPlural=other": "{count: number} Anfragen in den letzten 90 Tagen"
+			}
+		}
+	],
 	"requests_per_day": "Anfragen pro Tag",
 	"requests_day": "Tag",
 	"requests_count": "Anfragen",
@@ -404,7 +457,16 @@
 	"invitations_withdraw_named": "Einladung an {email} zurückziehen",
 	"invite_open": "Nutzer einladen",
 	"users_actions_named": "Aktionen für {email}",
-	"users_keys_count": "{count} API-Keys von {email}",
+	"users_keys_count": [
+		{
+			"declarations": ["input count", "input email", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} API-Key von {email}",
+				"countPlural=other": "{count: number} API-Keys von {email}"
+			}
+		}
+	],
 	"users_unlink_consequence_last": "Das ist ihr einziger Anmeldeweg: Danach kommen sie nur noch über einen Passwort-Link herein, den du für sie erzeugst. Alle ihre Sitzungen enden.",
 	"invitations_new_link": "Neuen Link erzeugen",
 	"invitations_new_link_named": "Neuen Link für {email} erzeugen",
@@ -430,9 +492,9 @@
 	"field_git_url_hint": "Die Clone-URL des Repositorys, meist mit .git am Ende.",
 	"account_title": "Account",
 	"account_providers_title": "Anmeldedienste",
-	"account_providers_lead": "Melde dich über einen Anmeldedienst an statt mit deinem Passwort. Das Verknüpfen fragt nach deinem Passwort; Verknüpfen und Entfernen beenden deine Sitzungen in anderen Browsern, diese bleibt angemeldet.",
+	"account_providers_lead": "Melde dich über einen Anmeldedienst an statt mit deinem Passwort. Das Verknüpfen fragt nach deinem Passwort; nach dem Verknüpfen oder Entfernen bist du überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"account_provider_linked": "{provider} ist mit deinem Account verknüpft.",
-	"account_provider_unlinked": "Die Verknüpfung wurde entfernt. Deine Sitzungen in anderen Browsern sind beendet; diese bleibt angemeldet.",
+	"account_provider_unlinked": "Die Verknüpfung wurde entfernt. Überall sonst bist du jetzt abgemeldet, hier bleibst du angemeldet.",
 	"account_provider_unconfigured": "(hier nicht mehr angeboten)",
 	"account_provider_unlink": "{provider} entfernen",
 	"account_provider_password": "Dein Passwort, zur Bestätigung",
@@ -455,7 +517,7 @@
 	"users_sign_in_password": "Passwort",
 	"users_unlink": "Entfernen",
 	"users_unlink_named": "{provider} von {email} entfernen",
-	"apikeys_revoked": "Key {name} widerrufen.",
+	"apikeys_revoked": "Key {name} wurde widerrufen.",
 	"source_created": "Quelle {name} angelegt. Der erste Sync läuft.",
 	"source_saved": "Quelle {name} gespeichert.",
 	"source_saved_sync": "Quelle {name} gespeichert. Ein Sync wurde gestartet.",
@@ -500,7 +562,7 @@
 	"users_delete_title": "{email} löschen?",
 	"users_delete_consequence": "Die API-Keys funktionieren sofort nicht mehr. Das lässt sich nicht rückgängig machen.",
 	"account_unlink_title": "Verknüpfung mit {provider} entfernen?",
-	"account_unlink_consequence": "Bis zur erneuten Verknüpfung kannst du dich nicht mehr über {provider} anmelden. Deine Sitzungen in anderen Browsern enden; diese bleibt angemeldet.",
+	"account_unlink_consequence": "Bis zur erneuten Verknüpfung kannst du dich nicht mehr über {provider} anmelden. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"source_delete_title": "Quelle {name} löschen?",
 	"source_delete_consequence": "Ihr Index wird mit gelöscht: Agents finden ihre Seiten und Snippets nicht mehr. Das lässt sich nicht rückgängig machen.",
 	"slug_change_title": "Slug von {name} in {slug} ändern?",
@@ -531,7 +593,16 @@
 	"source_step_name": "Schritt 2 von 2: Name und Zeitplan",
 	"source_next": "Weiter",
 	"source_back": "Zurück",
-	"source_found": "Verbindung steht. {count} Seiten gefunden.",
+	"source_found": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Verbindung steht. {count: number} Seite gefunden.",
+				"countPlural=other": "Verbindung steht. {count: number} Seiten gefunden."
+			}
+		}
+	],
 	"source_found_none": "Unter diesem Pfad liegt keine Markdown-Datei, oder die Ausschlüsse lassen keine übrig: Der Sync wird fehlschlagen.",
 	"source_found_whole": "Der Pfad ist leer: Das ganze Repository wird indexiert.",
 	"source_found_many": "Das sind sehr viele Seiten. Wenn nicht alle zur Dokumentation gehören, geh zurück und trag den Ordner ein, in dem sie liegt.",
@@ -553,7 +624,16 @@
 	"apikeys_uncopied_title": "Ohne Kopieren schließen?",
 	"apikeys_uncopied_consequence": "Du hast den Key noch nicht kopiert, und er wird nie wieder angezeigt. Schließt du jetzt, musst du einen neuen anlegen.",
 	"apikeys_uncopied_confirm": "Trotzdem schließen",
-	"apikeys_revoke_used": "Zuletzt benutzt am {date}, {count} Anfragen in den letzten 90 Tagen. Agents, die ihn nutzen, verlieren sofort den Zugriff.",
+	"apikeys_revoke_used": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Zuletzt benutzt am {date}, {count: number} Anfrage in den letzten 90 Tagen. Agents, die ihn nutzen, verlieren sofort den Zugriff.",
+				"countPlural=other": "Zuletzt benutzt am {date}, {count: number} Anfragen in den letzten 90 Tagen. Agents, die ihn nutzen, verlieren sofort den Zugriff."
+			}
+		}
+	],
 	"apikeys_revoke_unused": "Noch kein Agent hat ihn benutzt.",
 	"users_list": "Nutzer und Einladungen",
 	"invitations_open": "{when} eingeladen, noch nicht angenommen",
@@ -562,7 +642,7 @@
 	"invite_role_admin": "Admin: verwaltet auch Quellen, Nutzer, alle API-Keys und die Einstellungen",
 	"users_give_up": "Admin-Rolle abgeben",
 	"users_give_up_title": "Deine Admin-Rolle abgeben?",
-	"users_give_up_consequence": "Du behältst dein Konto und deine API-Keys, aber die Verwaltung ist sofort für dich geschlossen. Nur ein anderer Admin kann dir die Rolle zurückgeben.",
+	"users_give_up_consequence": "Du behältst deinen Account und deine API-Keys, aber das Management ist sofort für dich geschlossen. Nur ein anderer Admin kann dir die Rolle zurückgeben.",
 	"users_gave_up": "Du bist kein Admin mehr.",
 	"admin_housekeeping": "Zum Aufräumen",
 	"admin_nothing_broken": "Keine Quelle hat einen Sync-Fehler.",
@@ -602,13 +682,13 @@
 	"settings_operator_lead": "Diese Werte kommen aus der Umgebung, mit der grimoire gestartet wurde. Um einen zu ändern, setze seine Variable und starte grimoire neu.",
 	"settings_schedule": "Globaler Zeitplan",
 	"settings_mail": "Mail",
-	"settings_sign_on": "Single Sign-on",
+	"settings_sign_on": "Anmeldedienste",
 	"settings_set_with": "Eingestellt mit",
 	"settings_mail_on": "eingerichtet",
 	"settings_mail_off": "nicht eingerichtet: Einladungen und Passwort-Links werden zum Weitergeben angezeigt",
-	"settings_sign_on_off": "nicht eingerichtet: Konten melden sich mit Passwort an",
+	"settings_sign_on_off": "nicht eingerichtet: Accounts melden sich mit Passwort an",
 	"apikeys_admin_own": "Eigene Keys anlegen und ändern",
-	"apikeys_admin_machines": "Ein Key endet mit dem Nutzer, dem er gehört: Leg Keys für Maschinen in einem Konto an, das bleibt.",
+	"apikeys_admin_machines": "Ein Key endet mit dem Nutzer, dem er gehört: Leg Keys für Maschinen in einem Account an, der bleibt.",
 	"apikeys_revoke_owner": "Er gehört {owner}.",
 	"apikeys_revoke_no_owner": "Er gehört niemandem.",
 	"account_as_admin": "{email}, Admin: Du verwaltest Quellen, Nutzer, alle API-Keys und die Einstellungen.",

@@ -15,7 +15,7 @@
 	<p class="muted">{m.requests_none()}</p>
 {:else}
 	<details>
-		<summary>{m.requests_summary({ count: count(total) })}</summary>
+		<summary>{m.requests_summary({ count: total })}</summary>
 		<table>
 			<caption class="muted">{m.requests_per_day()}</caption>
 			<thead>

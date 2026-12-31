@@ -13,6 +13,6 @@ export function revokeConsequence(
 	const total = key.requests.reduce((sum, day) => sum + day.requests, 0);
 	return m.apikeys_revoke_used({
 		date: formatDateTime(key.lastUsedAt, locale, timeZone),
-		count: total.toLocaleString(locale)
+		count: total
 	});
 }

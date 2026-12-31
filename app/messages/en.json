@@ -22,8 +22,26 @@
 	"start_connect_other": "Other clients, and how it works:",
 	"start_connect_handbook_link": "Connecting agents",
 	"query_nothing_found": "Nothing found for “{question}”. Try other words.",
-	"query_none_fit": "{count} hits found, but each is longer than an answer may be.",
-	"query_skipped": "{count} more hits did not fit into the answer.",
+	"query_none_fit": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} hit found, but it is longer than an answer may be.",
+				"countPlural=other": "{count: number} hits found, but each is longer than an answer may be."
+			}
+		}
+	],
+	"query_skipped": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} more hit did not fit into the answer.",
+				"countPlural=other": "{count: number} more hits did not fit into the answer."
+			}
+		}
+	],
 	"query_raw": "Raw answer, as an agent gets it",
 	"sources": "Sources",
 	"sources_table": "Table of sources",
@@ -66,7 +84,7 @@
 	"setup_token": "Setup token",
 	"setup_submit": "Create admin account",
 	"password_title": "Change the password",
-	"password_lead": "Changing it logs out every other session; this one stays logged in.",
+	"password_lead": "Afterwards you are logged out everywhere else; here you stay logged in.",
 	"password_changed": "Password changed. Every other session was logged out.",
 	"password_current": "Current password",
 	"password_new": "New password (at least 12 characters)",
@@ -78,7 +96,7 @@
 	"apikeys_revoke_named": "Revoke {name}",
 	"apikeys_list": "Keys",
 	"apikeys_lead_before": "An agent sends its key in the header",
-	"apikeys_lead_after": ". Creating one shows the command that connects Claude Code; other clients:",
+	"apikeys_lead_after": ". When you create a key, you get the ready command for Claude Code; other clients:",
 	"apikeys_new": "New key",
 	"apikeys_scope": "Sources the key may read",
 	"apikeys_scope_all": "All sources, including future ones",
@@ -162,7 +180,24 @@
 	"source_commit": "Commit",
 	"source_error": "Error",
 	"source_warnings": "Warnings",
-	"source_page_line": "{title}: {snippets} snippets, {tokens} tokens",
+	"source_page_line": [
+		{
+			"declarations": [
+				"input title",
+				"input snippets",
+				"input tokens",
+				"local snippetsPlural = snippets: plural",
+				"local tokensPlural = tokens: plural"
+			],
+			"selectors": ["snippetsPlural", "tokensPlural"],
+			"match": {
+				"snippetsPlural=one, tokensPlural=one": "{title}: {snippets: number} snippet, {tokens: number} token",
+				"snippetsPlural=one, tokensPlural=other": "{title}: {snippets: number} snippet, {tokens: number} tokens",
+				"snippetsPlural=other, tokensPlural=one": "{title}: {snippets: number} snippets, {tokens: number} token",
+				"snippetsPlural=other, tokensPlural=other": "{title}: {snippets: number} snippets, {tokens: number} tokens"
+			}
+		}
+	],
 	"source_preview_title": "Preview of {file}",
 	"source_preview_intro_before": "As the agent operation",
 	"source_preview_intro_after": "returns it:",
@@ -250,7 +285,7 @@
 	"manage_nav": "Management",
 	"manage_count_failed": "{count} with a sync error",
 	"query_question": "Question to the documentation",
-	"query_placeholder": "e.g. rollback deployment",
+	"query_placeholder": "e.g. roll back a deployment",
 	"start_question": "What do you want to know?",
 	"start_filter": "Filter sources",
 	"start_nothing_public": "No source is public, so there is nothing to search without logging in.",
@@ -272,7 +307,16 @@
 	"query_answer": "Answer",
 	"query_error_question": "Enter search terms.",
 	"source_preview_no_snippets": "This page has no snippets: it holds no text {name} indexes.",
-	"source_preview_snippet_tokens": "{tokens} tokens",
+	"source_preview_snippet_tokens": [
+		{
+			"declarations": ["input tokens", "local tokensPlural = tokens: plural"],
+			"selectors": ["tokensPlural"],
+			"match": {
+				"tokensPlural=one": "{tokens: number} token",
+				"tokensPlural=other": "{tokens: number} tokens"
+			}
+		}
+	],
 	"apikeys_never_used": "never used",
 	"apikeys_valid_until": "Valid until (optional, the key works through this day)",
 	"apikeys_change_submit": "Save changes",
@@ -325,7 +369,7 @@
 	"error_account": "To your account",
 	"auth_reset_link_invalid_ask_admin": "This link is invalid, used or expired. Ask an admin for a new one.",
 	"login_no_signup": "There is no sign-up: an admin invites you.",
-	"login_no_signup_providers": "Some sign-on providers below also create your account on your first login.",
+	"login_no_signup_providers": "Some identity providers below also create your account on your first login.",
 	"document_title": "{page} – {name}",
 	"error_title_not_found": "Page not found",
 	"error_title_forbidden": "Access denied",
@@ -366,7 +410,16 @@
 	"apikeys_no_owner": "nobody",
 	"apikeys_last_used_heading": "Last used",
 	"requests_none": "No requests in the last 90 days",
-	"requests_summary": "{count} requests in the last 90 days",
+	"requests_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} request in the last 90 days",
+				"countPlural=other": "{count: number} requests in the last 90 days"
+			}
+		}
+	],
 	"requests_per_day": "Requests per day",
 	"requests_day": "Day",
 	"requests_count": "Requests",
@@ -404,7 +457,16 @@
 	"invitations_withdraw_named": "Withdraw the invitation to {email}",
 	"invite_open": "Invite user",
 	"users_actions_named": "Actions for {email}",
-	"users_keys_count": "{count} API keys of {email}",
+	"users_keys_count": [
+		{
+			"declarations": ["input count", "input email", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} API key of {email}",
+				"countPlural=other": "{count: number} API keys of {email}"
+			}
+		}
+	],
 	"users_unlink_consequence_last": "It is their only way to log in: afterwards they get in only through a password link you create for them. Every session of theirs ends.",
 	"invitations_new_link": "Create new link",
 	"invitations_new_link_named": "Create new link for {email}",
@@ -430,7 +492,7 @@
 	"field_git_url_hint": "The clone URL of the repository, usually ending in .git.",
 	"account_title": "Account",
 	"account_providers_title": "Identity providers",
-	"account_providers_lead": "Log in through a provider instead of your password. Linking one asks for your password; linking or removing one ends your sessions in other browsers, this one stays logged in.",
+	"account_providers_lead": "Log in through an identity provider instead of your password. Linking one asks for your password; after linking or removing one you are logged out everywhere else and stay logged in here.",
 	"account_provider_linked": "{provider} is linked to your account.",
 	"account_provider_unlinked": "The link was removed. Your sessions in other browsers have ended; this one stays logged in.",
 	"account_provider_unconfigured": "(no longer offered here)",
@@ -531,7 +593,16 @@
 	"source_step_name": "Step 2 of 2: name and schedule",
 	"source_next": "Next",
 	"source_back": "Back",
-	"source_found": "Connection works. {count} pages found.",
+	"source_found": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Connection works. {count: number} page found.",
+				"countPlural=other": "Connection works. {count: number} pages found."
+			}
+		}
+	],
 	"source_found_none": "There is no Markdown file under this path, or the exclusions leave none: the sync will fail.",
 	"source_found_whole": "The path is empty: the whole repository will be indexed.",
 	"source_found_many": "That is a great many pages. If not all of them are documentation, go back and enter the folder that holds it.",
@@ -553,7 +624,16 @@
 	"apikeys_uncopied_title": "Close without copying?",
 	"apikeys_uncopied_consequence": "You have not copied the key, and it is never shown again. If you close now, you have to create a new one.",
 	"apikeys_uncopied_confirm": "Close anyway",
-	"apikeys_revoke_used": "Last used on {date}, with {count} requests in the last 90 days. Agents using it lose access at once.",
+	"apikeys_revoke_used": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Last used on {date}, with {count: number} request in the last 90 days. Agents using it lose access at once.",
+				"countPlural=other": "Last used on {date}, with {count: number} requests in the last 90 days. Agents using it lose access at once."
+			}
+		}
+	],
 	"apikeys_revoke_unused": "No agent has used it yet.",
 	"users_list": "Users and invitations",
 	"invitations_open": "invited {when}, not accepted yet",
@@ -602,7 +682,7 @@
 	"settings_operator_lead": "These come from the environment grimoire was started with. To change one, set its variable and restart grimoire.",
 	"settings_schedule": "Global schedule",
 	"settings_mail": "Mail",
-	"settings_sign_on": "Single sign-on",
+	"settings_sign_on": "Identity providers",
 	"settings_set_with": "Set with",
 	"settings_mail_on": "set up",
 	"settings_mail_off": "not set up: invitations and password links are shown to pass on",

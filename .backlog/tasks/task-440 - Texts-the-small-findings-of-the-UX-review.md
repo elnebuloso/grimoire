@@ -1,21 +1,44 @@
 ---
 id: TASK-440
 title: 'Texts: the small findings of the UX review'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:47:33Z'
+updated_date: '2026-12-31T02:41:00Z'
+field_updated_at:
+  status: '2026-12-31T02:41:00.362Z'
+  assignee: '2026-12-31T02:28:34.208Z'
+  content: '2026-12-31T02:41:00.362Z'
 labels: []
 milestone: Night blue UI
 dependencies:
   - TASK-439
   - TASK-429
   - TASK-434
+modified_files:
+  - .claude/rules/glossary-de.md
+  - app/messages/de.json
+  - app/messages/en.json
+  - app/src/lib/components/QuestionForm.stories.svelte
+  - app/src/lib/components/RequestsPerDay.svelte
+  - app/src/lib/revoke-consequence.ts
+  - app/src/routes/manage/manage.e2e.ts
+  - docs/handbook/admin.md
+  - app/src/lib/messages.spec.ts
 priority: low
 type: enhancement
 ordinal: 502000
 workflow_history:
   - at: '2026-12-30T20:47:35Z'
     status: To Do
+  - at: '2026-12-31T02:28:34Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-31T02:41:00Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -45,6 +68,31 @@ The review of 2026-12-30 found texts that are wrong, stiff or missing. Several g
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each listed text is corrected or gone with its page
-- [ ] #2 Both languages have every key, and de.json follows the glossary
+- [x] #1 Each listed text is corrected or gone with its page
+- [x] #2 Both languages have every key, and de.json follows the glossary
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Counts with a singular as variants of the message (plural of paraglide), given numbers rather than formatted text
+2. The listed German texts, and English "identity provider" throughout
+3. Texts of this milestone checked against the glossary; new terms added to it
+4. A spec that both languages have every key and that de.json avoids the words the glossary rules out
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- Gone with their pages: "Mit Claude Code; einen API-Key …", "aus den Quellen, die ein API-Key …", "dieselbe Antwort wie query …" and "Suche ausprobieren". Queries without results now link each question to Start and say so at the column.
+- Counts with a singular are variants of the message (`count: plural`). They get the number and format it themselves: "1.000" as text would be read as one in German.
+- English says "identity provider" everywhere, German "Anmeldedienst".
+- Texts from TASK-431 to TASK-439 that broke the glossary ("Konto", "Verwaltung", "Single Sign-on") are corrected.
+- `messages.spec.ts` checks that both languages have every key and that de.json avoids the words the glossary rules out.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The listed texts are corrected or gone, counts have a singular, and one term stands for identity providers. A spec now guards both languages and the glossary. Verified with specs, every story and the full e2e suite.
+<!-- SECTION:FINAL_SUMMARY:END -->

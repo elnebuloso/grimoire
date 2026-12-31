@@ -11,7 +11,7 @@
 	args={{ question: '', sources: 38, publicOnly: false }}
 	play={async ({ canvas }) => {
 		const field = canvas.getByRole('searchbox', { name: 'Question to the documentation' });
-		await expect(field).toHaveAttribute('placeholder', 'e.g. rollback deployment');
+		await expect(field).toHaveAttribute('placeholder', 'e.g. roll back a deployment');
 		await expect(field.closest('form')).toHaveAttribute('method', 'get');
 		await expect(canvas.getByText('Searches all 38 sources')).toBeVisible();
 	}}

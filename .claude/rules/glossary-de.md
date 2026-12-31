@@ -32,8 +32,14 @@ follows the table; a term not listed is chosen once and added here.
 | duplicate | Duplikat | Dublette |
 | documentation site | Dokumentations-Website | Dokumentation Website |
 | exclusion (of a source) | Ausschluss | Exclusion |
+| overlap (of two sources) | Überschneidung | Overlap |
+| schedule | Zeitplan | Schedule |
+| housekeeping (on the overview) | Zum Aufräumen | |
+| short description (of a source) | Kurzbeschreibung | |
 
 - The Git username of a source stays „Benutzername“: it is the Git server's term, not a grimoire
   user.
+- A count comes with its singular, as variants of the message; it is passed as a number and formatted
+  there (`{count: number}`), as the text „1.000“ would count as one.
 - Address the reader with „du“, also in hints that say what to do: „Prüf …“, not „… prüfen“.
 - Account is masculine: „der Account“, „den ersten Admin-Account“.

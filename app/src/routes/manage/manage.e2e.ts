@@ -215,7 +215,7 @@ test('logs in through an identity provider, creating an account only where it ma
 	await page.goto('/account');
 	await expect(page).toHaveURL('/login?next=%2Faccount');
 	await expect(page.getByText('There is no sign-up: an admin invites you.')).toContainText(
-		'Some sign-on providers below also create your account on your first login.'
+		'Some identity providers below also create your account on your first login.'
 	);
 	await logInThrough(page, 'GitLab', 'ada', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page).toHaveURL('/account');
@@ -284,7 +284,7 @@ test('creates a source and never shows its token', async ({ page }) => {
 		writeFileSync(join(WORK, 'docs', 'index.md'), '# Auth\n');
 	});
 	await next.click();
-	await expect(page.getByText('Connection works. 1 pages found.')).toBeVisible();
+	await expect(page.getByText('Connection works. 1 page found.')).toBeVisible();
 	expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
 	expect(await page.content()).not.toContain(TOKEN);
 
@@ -851,7 +851,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	await expect(page.getByRole('row', { name: /ci/ })).toContainText('no end');
 	await page.getByRole('link', { name: EMAIL }).click();
 	await expect(page).toHaveURL(`/manage/users?search=${encodeURIComponent(EMAIL)}`);
-	await page.getByRole('link', { name: `Keys of ${EMAIL}` }).click();
+	await page.getByRole('link', { name: `1 API key of ${EMAIL}` }).click();
 	await expect(page.getByRole('status').filter({ hasText: `Keys of ${EMAIL}.` })).toBeVisible();
 	await expect(page.getByRole('row', { name: /ci/ })).toBeVisible();
 
