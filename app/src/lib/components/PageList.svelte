@@ -29,7 +29,7 @@
 		{m.list_count({ count: shown.length })}
 	</p>
 	{#if shown.length === 0}
-		<p>{m.pages_filter_none()}</p>
+		<p class="muted">{m.pages_filter_none()}</p>
 	{:else}
 		<ul>
 			{#each shown as entry (entry.file)}

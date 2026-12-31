@@ -53,7 +53,7 @@
 		} else if (data.unmatchedExclusions.length > 0) {
 			const exclusions = data.unmatchedExclusions.join(', ');
 			say(m.source_sync_done_unmatched({ name, exclusions }), { at });
-		} else say(m.source_sync_done({ name }), { at });
+		} else say(saved ? m.source_saved_synced({ name }) : m.source_sync_done({ name }), { at });
 	}
 
 	let syncButton = $state<HTMLButtonElement>();

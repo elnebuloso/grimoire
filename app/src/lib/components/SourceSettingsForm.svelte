@@ -187,6 +187,8 @@
 		void [refusal, access, values];
 		untrack(followOverlap);
 	});
+	// The notice stands there already when a save without the tick is refused again.
+	let tickMissing = $state(false);
 	const overlapOpen = $derived(overlap?.fixes.some(({ source }) => source || !overlap?.added));
 
 	let addedText = $state<HTMLElement>();
@@ -349,6 +351,8 @@
 					<ChoiceField
 						name="confirmOverlap"
 						label={m.field_confirm_overlap()}
+						error={tickMissing ? m.error_overlap_unconfirmed() : undefined}
+						onchange={() => (tickMissing = false)}
 						aria-describedby="overlap-warning"
 					/>
 				{/if}
@@ -390,6 +394,8 @@ scrolled to; saving a new source leads to it. -->
 		const saving = input.action.search === '?/save';
 		const isNew = !source;
 		const name = String(input.formData.get('name'));
+		const askedBefore = saving && input.formElement.elements.namedItem('confirmOverlap') !== null;
+		tickMissing = false;
 		const submit = submitWithMessage({
 			at: 'save',
 			atNextPage: 'panel',
@@ -404,6 +410,10 @@ scrolled to; saving a new source leads to it. -->
 		return async (output) => {
 			// A new source leads to itself, saved.
 			if (output.result.type === 'redirect') forget();
+			tickMissing =
+				askedBefore &&
+				output.result.type === 'failure' &&
+				output.result.data?.field === 'confirmOverlap';
 			await submit(output);
 			// The answer carries an entered token back only encrypted; as after a reload, the page
 			// keeps no plain copy of it. A failed request brings none back.
@@ -535,8 +545,8 @@ scrolled to; saving a new source leads to it. -->
 			{/if}
 		</div>
 		<div hidden={checking}>
-			{@render overlapNotice()}
 			<input type="hidden" name="suggestedName" value={found?.name ?? ''} />
+			{@render overlapNotice()}
 			{@render general()}
 			{@render schedule()}
 		</div>
@@ -582,6 +592,10 @@ scrolled to; saving a new source leads to it. -->
 	.overlap {
 		display: grid;
 		gap: var(--s3);
+	}
+	/* As far from the section below it as the notice of the pages found. */
+	.overlap + :global(details) {
+		margin-top: var(--s3);
 	}
 	.fix {
 		display: flex;

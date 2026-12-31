@@ -57,3 +57,50 @@ describe('the message after a source was created', () => {
 		expect(message.current).toEqual({ text, at: 'panel', failed: false });
 	});
 });
+
+describe('an overlap that is not confirmed', () => {
+	it.each([
+		['asks for the tick once a save left it out', '?/save', true],
+		['asks for nothing after a connection test', '?/test', false]
+	])('%s', async (_, action, asked) => {
+		form = mount(SourceSettingsForm, {
+			target: document.body,
+			props: {
+				id: 'source',
+				step: 2,
+				values: { ...NEW_SOURCE_FIELDS, removeToken: false, encryptedToken: '' },
+				refusal: {
+					error: 'The path overlaps.',
+					field: 'confirmOverlap',
+					overlapFixes: [{ exclusions: ['docs/**'] }]
+				},
+				globalSchedule: '*/15 * * * *',
+				timeZone: 'UTC',
+				instanceTitle: 'Acme Docs'
+			}
+		});
+		flushSync();
+		const formElement = document.querySelector('form')!;
+		const box = () => formElement.querySelector<HTMLInputElement>('[name="confirmOverlap"]')!;
+		expect(box().getAttribute('aria-invalid')).toBeNull();
+
+		const answer = await enhanced.submit!({
+			action: new URL(`http://localhost/manage/sources/new${action}`),
+			formData: new FormData(formElement),
+			formElement,
+			submitter: null,
+			cancel: () => {}
+		} as never);
+		await answer!({
+			result: { type: 'failure', status: 400, data: { field: 'confirmOverlap' } },
+			formElement,
+			update: async () => {}
+		} as never);
+		flushSync();
+		expect(box().getAttribute('aria-invalid')).toBe(asked ? 'true' : null);
+
+		box().click();
+		flushSync();
+		expect(box().getAttribute('aria-invalid')).toBeNull();
+	});
+});
