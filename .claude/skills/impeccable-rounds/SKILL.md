@@ -13,6 +13,13 @@ browser is work for an agent.
 
 - **Agents are subagents of this chat,** so the user can watch them. No hidden sessions through
   `claude -p`.
+- **Every agent starts with an empty context:** a new one per step, never a `fork`, which would take this
+  chat along, and never an old one sent on to the next step. Only a fix that comes back goes to the
+  agent that made it.
+- **Keep this chat small.** An agent writes its full report to a file in the scratchpad and returns at most
+  30 lines: the result, the findings as a table, open questions, the path. No images, logs or file
+  contents. The two agents of a critique return their reports as its playbook asks.
+- **One area per chat.** The state is in the task, so the next area starts in a new one.
 - **`impeccable:impeccable` has to be in your list of skills.** If it is not, the chat is older than the
   plugin: say so, ask the user to open a new one, and stop.
 - Say in one line before each step what runs now and why, and after it what came out.
