@@ -5,6 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T12:15:09Z'
+updated_date: '2026-12-31T12:19:27Z'
+field_updated_at:
+  content: '2026-12-31T12:19:27.764Z'
 labels:
   - admin
 dependencies: []
@@ -29,3 +32,9 @@ The pilot of the skill `impeccable-rounds`: the list of sources, its filters, th
 - [ ] #2 The user has seen before and after in dark and light
 - [ ] #3 The skill is corrected by what the pilot showed
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Nothing has run yet: a first critique was stopped after a few minutes and left no report. The images "before" are in `.playwright-mcp/before-*.png` (1440 px, German, dark and light), taken at commit 84dcb05. The round needs a chat that knows the skill `impeccable:impeccable`.
+<!-- SECTION:NOTES:END -->

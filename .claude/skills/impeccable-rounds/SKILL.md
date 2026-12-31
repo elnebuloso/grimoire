@@ -5,11 +5,21 @@ description: Improve the interface of grimoire in rounds with the Impeccable plu
 
 # Impeccable rounds
 
-You only orchestrate: write the briefs, start the agents, merge and decide, read their diffs, commit and
-keep the task up to date. Everything else is work for an agent, also preparing the data, taking images,
-checking findings and looking at a fix in the browser. Impeccable's own playbooks say how a command runs; this skill
-says which commands run in which order, what you check between them and when an area is done. The
-rules under "Design" in `.claude/rules/index.md` apply throughout.
+**You stand in for the user.** You work as they would if they called Impeccable themselves: choose the
+next command, call it, read its report, answer its questions, pick what gets fixed and judge the result.
+The hands are agents: you write their briefs, merge, decide, read the diffs, commit and keep the task up
+to date. Preparing data, taking images, checking findings, changing code and looking at a page in the
+browser is work for an agent.
+
+- **Agents are subagents of this chat,** so the user can watch them. No hidden sessions through
+  `claude -p`.
+- **`impeccable:impeccable` has to be in your list of skills.** If it is not, the chat is older than the
+  plugin: say so, ask the user to open a new one, and stop.
+- Say in one line before each step what runs now and why, and after it what came out.
+
+Impeccable's own playbooks say how a command runs; this skill says which commands run in which order,
+what you check between them and when an area is done. The rules under "Design" in
+`.claude/rules/index.md` apply throughout.
 
 Arguments: an area from the table, `next` (the default: the first one not done) or `status`.
 
@@ -42,23 +52,24 @@ round the scores, the number of findings by severity, what was fixed and what wa
 
 ## One round
 
-Every step is a fresh agent. If `impeccable:impeccable` is in your list of skills, start a
-general-purpose agent, else a session of its own: `claude -p` in the root, the brief on stdin, only the
-tools it needs. `critique` always gets a session of its own, since it starts two agents itself.
-
-1. **`critique`** of the target.
-2. **`audit`** of the same target, after it, not beside it: both drive a browser, and this machine has
-   little memory.
+1. **`critique`** of the target. Call the skill yourself, here in the chat: its playbook starts two agents
+   that know nothing of each other, and you join their reports. The one that measures uses the browser
+   only after the other is done with it.
+2. **`audit`** of the same target by a fresh agent that calls the skill, after the critique and not beside
+   it: this machine has little memory for a second browser.
 3. **Merge.** An agent that wrote none of the reports checks every P0 and P1, and every finding about to be
-   fixed, at the code and in the browser, and says confirmed or wrong with its evidence. Drop what is wrong, what a decision settled (`docs/decisions/`, `docs/PRODUCT.md`,
-   `docs/DESIGN.md`, `.impeccable/critique/ignore.md`) and what lies outside the area. Group the rest by
-   the command the reports recommend. All P0 and P1 are fixed; P2 when it is worth its change; P3 only
-   where a fix touches the place anyway.
-4. **Fix**, one agent per command, one after the other, functional defects first. It runs the
-   tests its change calls for and looks at the result in dark and light. After each: read the diff
-   against the findings, send it back if something is missing or too much, commit locally.
-5. **`polish`** of the target, the same checks.
-6. **`critique` again**, by an agent that is told nothing about the changes or the earlier findings.
+   fixed, at the code and in the browser, and says confirmed or wrong with its evidence.
+   Drop what is wrong, what a decision settled (`docs/decisions/`, `docs/PRODUCT.md`, `docs/DESIGN.md`,
+   `.impeccable/critique/ignore.md`) and what lies outside the area. Group the rest by the command the
+   reports recommend. All P0 and P1 are fixed; P2 when it is worth its change; P3 only where a fix
+   touches the place anyway.
+4. **Fix**, one fresh agent per command, which calls the skill with it, one after the other, functional
+   defects first. It runs the tests its change calls for and looks at the result in dark and light. After
+   each: read the diff against the findings, send it back if something is missing or too much, commit
+   locally.
+5. **`polish`** of the target by a fresh agent, the same checks.
+6. **`critique` again,** as in step 1. Its two agents are told nothing about the changes or the earlier
+   findings.
 
 **Done** when no P0 or P1 is left. Otherwise the next round starts at step 3 with the new report. After
 three rounds stop and say what stays open and why. The score shows a direction only: do not chase it,
@@ -71,19 +82,22 @@ environment, and:
 
 - Do not read `.backlog/`, `docs/private/` or, for a critique, the git history.
 - `critique` and `audit` change nothing outside `.impeccable/`; no agent commits.
-- Nobody answers questions during the run: end with "Questions skipped: delegated run".
+- A question goes into the final report, with the answer the agent would choose; you answer it.
 - Desktop from 1024 px, dark and light, German and English. Close the browser at the end.
 - A fixing agent gets its findings word for word, may change only what they need, keeps the look, updates
   texts in both languages, stories and specs that its change breaks, and never edits `docs/DESIGN.md`.
 
 Do not tell a critic what you expect, what is known to be broken or that something was just fixed.
 
-## The user decides
+## Questions of Impeccable
 
-Ask before a fix that changes what a feature does, drops something, contradicts a rule in
-`docs/DESIGN.md` or `docs/PRODUCT.md`, or needs a migration. Collect such questions, go on with the rest
-and ask them together at the end of the round, each with a recommendation. A finding the user turns down
-goes into `.impeccable/critique/ignore.md`, so it does not come back.
+Answer them in the place of the user, from `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/decisions/` and what
+they said before. Note the question, the answer and its reason in the task, so they can correct it.
+
+Leave to the user only what changes what a feature does, drops something, contradicts a rule in
+`docs/DESIGN.md` or `docs/PRODUCT.md`, or needs a migration. Go on with the rest and ask these together at
+the end of the round, each with a recommendation. A finding the user turns down goes into
+`.impeccable/critique/ignore.md`, so it does not come back.
 
 ## After an area
 
