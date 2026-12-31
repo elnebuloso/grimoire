@@ -5,6 +5,7 @@
 	import AppShell from '#lib/components/AppShell.svelte';
 	import { clearMessage } from '#lib/message.svelte.js';
 	import { areaOf } from '#lib/areas.js';
+	import { loginReturningTo } from '#lib/login-address.js';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -28,6 +29,9 @@
 		return undefined;
 	}
 	const auth = $derived(authKind(page.route.id));
+
+	// A question on Start is not lost by logging in. Without one, a login leads where the user works.
+	const asked = $derived(page.route.id === '/' && page.url.searchParams.get('q')?.trim());
 </script>
 
 <AppShell
@@ -37,6 +41,7 @@
 	theme={data.theme}
 	instanceTitle={data.instanceTitle}
 	version={data.version}
+	loginHref={asked ? loginReturningTo(page.url) : undefined}
 >
 	{@render children()}
 </AppShell>

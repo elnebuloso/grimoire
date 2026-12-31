@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect, userEvent } from 'storybook/test';
-	import type { QueryFormHit } from '#lib/server/query-form.js';
+	import type { QueryFormHit, QueryFormPlace } from '#lib/server/query-form.js';
 	import QueryAnswer from './QueryAnswer.svelte';
 
 	const { Story } = defineMeta({
@@ -23,6 +23,12 @@
 		href: 'https://docs.example.com/billing/invoices/#cancel',
 		onSite: true
 	};
+	const refunds: QueryFormPlace = {
+		titlePath: ['Refunds'],
+		source: 'Shop docs',
+		href: 'https://github.com/acme/shop/blob/main/refunds.md',
+		onSite: false
+	};
 	const raw = '### billing-docs › Invoices\nSource: billing-docs/invoices#cancel';
 </script>
 
@@ -30,18 +36,14 @@
 	name="Answered"
 	args={{
 		answer: {
-			hits: [
-				cancel,
-				{
-					titlePath: ['Refunds'],
-					source: 'Shop docs',
-					content: text('Refunds take three days.'),
-					href: 'https://github.com/acme/shop/blob/main/refunds.md',
-					onSite: false
-				}
+			hits: [cancel, { ...refunds, content: text('Refunds take three days.') }],
+			skipped: [refunds, { ...refunds, titlePath: ['Refunds', 'Fees'] }],
+			unknown: [
+				{ word: 'kubernetes' },
+				{ word: 'invoce', searchedAs: 'invoice' },
+				{ word: 'monat', searchedAs: 'monat*' }
 			],
-			skipped: 2,
-			unknown: ['kubernetes'],
+			leftOut: [],
 			raw
 		}
 	}}
@@ -62,8 +64,15 @@
 		await expect(
 			canvas.getByRole('link', { name: 'Open the file in the repository' })
 		).toHaveAccessibleDescription('Refunds');
-		await expect(canvas.getByText(/Not in any source:/)).toHaveTextContent('kubernetes');
+		await expect(canvas.getByText(/Not in any source:/)).toHaveTextContent(
+			'Not in any source: kubernetes, invoce (searched as invoice), monat (searched as words starting with monat)'
+		);
+		await expect(canvas.queryByText(/longest words/)).toBeNull();
 		await expect(canvas.getByText('2 more hits did not fit into the answer.')).toBeVisible();
+		await expect(canvas.getByRole('link', { name: 'Refunds › Fees' })).toHaveAttribute(
+			'href',
+			'https://github.com/acme/shop/blob/main/refunds.md'
+		);
 
 		await expect(canvas.getByText(/^### billing-docs/)).not.toBeVisible();
 		await userEvent.click(canvas.getByText('Raw answer, as an agent gets it'));
@@ -79,8 +88,9 @@
 				...cancel,
 				titlePath: ['Invoices', `Cancel an invoice (${part}/2)`]
 			})),
-			skipped: 0,
+			skipped: [],
 			unknown: [],
+			leftOut: [],
 			raw
 		}
 	}}
@@ -93,7 +103,7 @@
 	name="Nothing found by a visitor"
 	args={{
 		question: 'kubernetes ',
-		answer: { hits: [], skipped: 0, unknown: [], raw: '' },
+		answer: { hits: [], skipped: [], unknown: [], leftOut: [], raw: '' },
 		publicOnly: { loginHref: '/login?next=%2F%3Fq%3Dkubernetes' }
 	}}
 	play={async ({ canvas }) => {
@@ -109,10 +119,22 @@
 />
 
 <Story
+	name="Nothing found, words left out"
+	args={{ answer: { hits: [], skipped: [], unknown: [], leftOut: ['vat', 'tax'], raw: '' } }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText(/Only the 16 longest words were searched/)).toHaveTextContent(
+			'Left out: vat, tax.'
+		);
+		// Not every word of the question was searched, so it is not said to match nothing.
+		await expect(canvas.queryByText(/No section matches/)).toBeNull();
+	}}
+/>
+
+<Story
 	name="A word wider than the page"
 	args={{
 		question: 'w'.repeat(300),
-		answer: { hits: [], skipped: 0, unknown: ['w'.repeat(300)], raw: '' }
+		answer: { hits: [], skipped: [], unknown: [{ word: 'w'.repeat(300) }], leftOut: [], raw: '' }
 	}}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByText(/Not in any source:/)).toBeVisible();
@@ -123,11 +145,14 @@
 
 <Story
 	name="Every hit too long"
-	args={{ answer: { hits: [], skipped: 3, unknown: [], raw } }}
+	args={{
+		answer: { hits: [], skipped: [refunds, refunds, refunds], unknown: [], leftOut: [], raw }
+	}}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('heading', { name: 'Answer' })).toHaveFocus();
 		await expect(
 			canvas.getByText('3 hits found, but each is longer than an answer may be.')
 		).toBeVisible();
+		await expect(canvas.getAllByRole('link', { name: 'Refunds' })).toHaveLength(3);
 	}}
 />

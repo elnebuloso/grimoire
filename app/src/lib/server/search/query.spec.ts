@@ -175,7 +175,7 @@ describe('searchSnippets', () => {
 		const found = searchHits(db, { query: 'rollback', tokens: 200, allowedSources: 'all' });
 		expect(found.markdown).toBe(result);
 		expect(found.hits.map((hit) => hit.anchor)).toEqual(['first', 'last']);
-		expect(found.skipped).toEqual(['auth/deploy#large']);
+		expect(found.skipped).toMatchObject([{ file: 'deploy.md', anchor: 'large' }]);
 	});
 
 	it('names a section once when several of its parts do not fit', () => {
@@ -353,6 +353,7 @@ describe('searchSnippets', () => {
 
 		expect(sourceIds(found.markdown)).toEqual(['platform-docs/a']);
 		expect(found.unknown).toEqual(['instal']);
+		expect([...found.corrections]).toEqual([['instal', 'install']]);
 		expect(found.markdown).toMatch(
 			/\n\nNot in any searched source: instal \(searched as install\)$/
 		);
@@ -479,7 +480,13 @@ describe('searchSnippets', () => {
 		expect(
 			sourceIds(searchSnippets(db, { query: `${short} rollback`, allowedSources: 'all' }))
 		).toEqual(['platform/deploy']);
-		expect(searchSnippets(db, { query: `${long} rollback`, allowedSources: 'all' })).toBe('');
+		expect(searchHits(db, { query: `${long} the rollback`, allowedSources: 'all' })).toMatchObject({
+			markdown: '',
+			leftOut: ['rollback']
+		});
+		expect(searchHits(db, { query: `${short} rollback`, allowedSources: 'all' }).leftOut).toEqual([
+			'w9'
+		]);
 		expect(
 			sourceIds(
 				searchSnippets(db, {

@@ -20,8 +20,17 @@
 
 	const title = $derived.by(() => {
 		if (answer.hits.length > 0) return m.query_answer_hits({ count: answer.hits.length });
-		return answer.skipped > 0 ? m.query_answer() : m.query_answer_none();
+		return answer.skipped.length > 0 ? m.query_answer() : m.query_answer_none();
 	});
+
+	/** What was searched in place of an unknown word, said in brackets behind it. */
+	function instead(searchedAs?: string): string {
+		if (!searchedAs) return '';
+		const said = searchedAs.endsWith('*')
+			? m.query_searched_as_start({ start: searchedAs.slice(0, -1) })
+			: m.query_searched_as({ word: searchedAs });
+		return ` (${said})`;
+	}
 
 	const id = $props.id();
 	let heading = $state<HTMLHeadingElement>();
@@ -46,19 +55,25 @@
 	</p>
 {/if}
 
+{#if answer.leftOut.length > 0}
+	<p class="notice">{m.query_left_out({ words: answer.leftOut.join(', ') })}</p>
+{/if}
+
 {#if answer.unknown.length > 0}
 	<p class="notice warn">
 		{publicOnly ? m.query_unknown_public() : m.query_unknown()}
-		<strong>{answer.unknown.join(', ')}</strong>
+		{#each answer.unknown as { word, searchedAs }, index (word)}{index > 0 ? ', ' : ''}<strong
+				>{word}</strong
+			>{instead(searchedAs)}{/each}
 	</p>
 {/if}
 
 {#if answer.hits.length === 0}
-	<p class="muted">
-		{answer.skipped > 0
-			? m.query_none_fit({ count: answer.skipped })
-			: m.query_nothing_found({ question: question.trim() })}
-	</p>
+	{#if answer.skipped.length > 0}
+		<p class="muted">{m.query_none_fit({ count: answer.skipped.length })}</p>
+	{:else if answer.leftOut.length === 0}
+		<p class="muted">{m.query_nothing_found({ question: question.trim() })}</p>
+	{/if}
 {:else}
 	<!-- By index: the parts of a split section share one address. -->
 	{#each answer.hits as hit, index (index)}
@@ -72,11 +87,22 @@
 			>
 		</article>
 	{/each}
-	{#if answer.skipped > 0}
-		<p class="muted">{m.query_skipped({ count: answer.skipped })}</p>
+	{#if answer.skipped.length > 0}
+		<p class="muted">{m.query_skipped({ count: answer.skipped.length })}</p>
 	{/if}
 {/if}
-{#if answer.hits.length > 0 || answer.skipped > 0}
+{#if answer.skipped.length > 0}
+	<ul>
+		{#each answer.skipped as { titlePath, source, href }, index (index)}
+			<li>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside this site -->
+				<a {href} rel="external">{titlePath.join(' › ')}</a>
+				<span class="from">{source}</span>
+			</li>
+		{/each}
+	</ul>
+{/if}
+{#if answer.hits.length > 0 || answer.skipped.length > 0}
 	<details>
 		<summary>{m.query_raw()}</summary>
 		<pre>{answer.raw}</pre>
@@ -107,6 +133,18 @@
 	h3 {
 		font-size: var(--fs-7);
 		overflow-wrap: anywhere;
+	}
+	ul {
+		display: grid;
+		gap: var(--s2);
+		list-style: none;
+		overflow-wrap: anywhere;
+	}
+	p + ul {
+		margin-top: calc(-1 * var(--s3));
+	}
+	li a {
+		margin-inline-end: var(--s2);
 	}
 	.from {
 		color: var(--muted);

@@ -23,6 +23,7 @@
 		theme,
 		instanceTitle,
 		version,
+		loginHref = resolve('/login'),
 		children
 	}: {
 		user: { name: string; mayManage: boolean } | null;
@@ -32,6 +33,8 @@
 		theme: Theme | 'system';
 		instanceTitle: string;
 		version: string;
+		/** A login that leads back to what is in view. */
+		loginHref?: string;
 		children: Snippet;
 	} = $props();
 
@@ -60,7 +63,8 @@
 		{:else}
 			<!-- A full request: the login page loads no data, so a client-side navigation would never
 			reach the server hook that sends a first visit on to the setup. -->
-			<a class="button" href={resolve('/login')} data-sveltekit-reload>{m.header_log_in()}</a>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+			<a class="button" href={loginHref} data-sveltekit-reload>{m.header_log_in()}</a>
 		{/if}
 	</header>
 

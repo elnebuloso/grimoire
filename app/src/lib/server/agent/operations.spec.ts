@@ -247,6 +247,8 @@ describe('querySources', () => {
 			hits: [],
 			skipped: [],
 			unknown: [],
+			corrections: new Map(),
+			leftOut: [],
 			elsewhere: []
 		});
 		expect(
@@ -264,6 +266,8 @@ describe('querySources', () => {
 			hits: [],
 			skipped: [],
 			unknown: [],
+			corrections: new Map(),
+			leftOut: [],
 			elsewhere: []
 		});
 	});

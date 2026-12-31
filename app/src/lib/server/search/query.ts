@@ -23,6 +23,8 @@ export interface SnippetHit {
 	file: string;
 	anchor: string | null;
 	titlePath: string[];
+	/** Into how many snippets its section was split; above 1, the last title ends in the part's number. */
+	parts: number;
 	content: string;
 	/** Estimated when the page was indexed. */
 	tokens: number;
@@ -35,7 +37,6 @@ export interface SnippetHit {
 interface SnippetRow extends Omit<SnippetHit, 'titlePath'> {
 	title_path: string;
 	part: number;
-	parts: number;
 }
 
 // The read rule, decided here for every page and API: a visitor reads the public sources, a
@@ -141,12 +142,17 @@ export function parseTokenBudget(value: string): number | undefined {
 // Caps the list of hits that did not fit; beyond this the agent should rephrase, not read on.
 const MAX_HITS = 20;
 
-/** What a search found within its budget: the hits, the IDs that did not fit and the rendering. */
+/** What a search found within its budget: the hits, those that did not fit and the rendering. */
 export interface SearchResult {
 	hits: SnippetHit[];
-	skipped: string[];
+	/** The hits that did not fit, one per section. */
+	skipped: SnippetHit[];
 	/** Searched words that occur in no snippet of the searched sources. */
 	unknown: string[];
+	/** What was searched in place of an unknown word: another word, or its own letters and `*` for longer ones. */
+	corrections: Map<string, string>;
+	/** Words of a long question that were not searched. */
+	leftOut: string[];
 	/** Other sources in scope that contain an unknown word, most matches first; only for a search restricted to sources. */
 	elsewhere: string[];
 	/** The answer an agent gets: the rendered hits and lines naming the skipped IDs and unknown words. */
@@ -172,10 +178,11 @@ export function searchHits(db: DatabaseSync, options: SearchOptions): SearchResu
 
 	const expressions: string[] = [];
 	const unknown: string[] = [];
-	const notes: string[] = [];
+	const corrections = new Map<string, string>();
 	// Each word missing here, with the likely correction when only another source might hold it.
 	const missed: string[][] = [];
-	for (const term of searchTerms(options.query)) {
+	const { searched, leftOut } = searchTerms(options.query);
+	for (const term of searched) {
 		const exact = toMatchExpression([term]);
 		if (occursHere(exact)) {
 			expressions.push(exact);
@@ -189,13 +196,21 @@ export function searchHits(db: DatabaseSync, options: SearchOptions): SearchResu
 		const fallback = searchInstead(term, candidates, occursHere);
 		missed.push(fallback ? [term] : [term, ...candidates.slice(0, 1)]);
 		expressions.push(...(fallback ? [fallback.match] : []));
-		notes.push(fallback ? `${term} (searched as ${fallback.shown})` : term);
+		if (fallback) corrections.set(term, fallback.shown);
 	}
 	const elsewhere =
 		sources && unknown.length > 0
 			? otherSourcesContaining(db, missed, options.sources ?? [], options.allowedSources)
 			: [];
-	const nothing = { hits: [], skipped: [], unknown: [], elsewhere, markdown: '' };
+	const nothing = {
+		hits: [],
+		skipped: [],
+		unknown: [],
+		corrections: new Map(),
+		leftOut,
+		elsewhere,
+		markdown: ''
+	};
 	if (expressions.length === 0) return nothing;
 
 	// bm25 weighs the columns title_path, text and code. Internal docs are full of names a title
@@ -217,15 +232,22 @@ export function searchHits(db: DatabaseSync, options: SearchOptions): SearchResu
 	);
 	if (hits.length === 0) return nothing;
 
-	const result = packIntoBudget(hits, options.tokens ?? DEFAULT_TOKENS);
+	const result = {
+		...packIntoBudget(hits, options.tokens ?? DEFAULT_TOKENS),
+		unknown,
+		corrections,
+		leftOut,
+		elsewhere
+	};
 	// Tells "not covered" (a subject the sources never name) from a weak match, and points to a
 	// typo or a question in another language than the documentation.
-	if (unknown.length === 0) return { ...result, unknown, elsewhere };
+	if (unknown.length === 0) return result;
+	const notes = unknown.map((term) =>
+		corrections.has(term) ? `${term} (searched as ${corrections.get(term)})` : term
+	);
 	const otherSources = elsewhere.length > 0 ? `\n${foundInOtherSources(elsewhere)}` : '';
 	return {
 		...result,
-		unknown,
-		elsewhere,
 		markdown: `${result.markdown}\n\nNot in any searched source: ${notes.join(', ')}${otherSources}`
 	};
 }
@@ -499,6 +521,7 @@ function toSnippetHit({ title_path, part, parts, ...row }: SnippetRow): SnippetH
 	if (parts > 1) titlePath.push(`${titlePath.pop()} (${part}/${parts})`);
 	return {
 		...row,
+		parts,
 		titlePath: [row.source, ...titlePath],
 		content: withSlug(row.content, row.source)
 	};
@@ -537,14 +560,15 @@ const STOPWORDS = new Set(
 	).split(' ')
 );
 
-function searchTerms(query: string): string[] {
+function searchTerms(query: string): { searched: string[]; leftOut: string[] } {
 	const words = query.match(SEARCH_WORD) ?? [];
 	const distinct = [...new Set(words.map((word) => word.toLowerCase()))];
 	const meaningful = distinct.filter((word) => !STOPWORDS.has(word));
 	// The longest words: a long question starts with "how do I", and its specific terms come last.
-	return (meaningful.length > 0 ? meaningful : distinct)
-		.toSorted((a, b) => b.length - a.length)
-		.slice(0, MAX_SEARCH_TERMS);
+	const terms = (meaningful.length > 0 ? meaningful : distinct).toSorted(
+		(a, b) => b.length - a.length
+	);
+	return { searched: terms.slice(0, MAX_SEARCH_TERMS), leftOut: terms.slice(MAX_SEARCH_TERMS) };
 }
 
 function toMatchExpression(terms: string[]): string {
@@ -554,25 +578,26 @@ function toMatchExpression(terms: string[]): string {
 function packIntoBudget(
 	hits: SnippetHit[],
 	budget: number
-): Omit<SearchResult, 'unknown' | 'elsewhere'> {
+): Pick<SearchResult, 'hits' | 'skipped' | 'markdown'> {
 	const packed: SnippetHit[] = [];
 	const blocks: string[] = [];
 	// The parts of a long section share one ID.
-	const skipped = new Set<string>();
+	const skipped = new Map<string, SnippetHit>();
 	let remaining = budget;
 	for (const hit of hits) {
 		const block = renderSnippet(hit);
 		const tokens = estimateTokens(`${block}\n\n`);
 		if (tokens > remaining) {
-			skipped.add(grimoireId(hit, hit.anchor));
+			const id = grimoireId(hit, hit.anchor);
+			if (!skipped.has(id)) skipped.set(id, hit);
 			continue;
 		}
 		packed.push(hit);
 		blocks.push(block);
 		remaining -= tokens;
 	}
-	if (skipped.size > 0) blocks.push(`Did not fit: ${[...skipped].join(', ')}`);
-	return { hits: packed, skipped: [...skipped], markdown: blocks.join('\n\n') };
+	if (skipped.size > 0) blocks.push(`Did not fit: ${[...skipped.keys()].join(', ')}`);
+	return { hits: packed, skipped: [...skipped.values()], markdown: blocks.join('\n\n') };
 }
 
 /** Renders a snippet with its title path, its grimoire ID and where to edit it. */

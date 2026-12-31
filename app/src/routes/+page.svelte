@@ -11,6 +11,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { connectCommand } from '#lib/connect-command.js';
+	import { loginReturningTo } from '#lib/login-address.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 	import type { PageProps } from './$types';
 
@@ -18,9 +19,7 @@
 
 	const visitor = $derived(!data.user);
 	// Back to the question after the login.
-	const loginHref = $derived(
-		`${resolve('/login')}?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
-	);
+	const loginHref = $derived(loginReturningTo(page.url));
 	const asked = $derived(data.query?.answer ? data.query.question.trim() : '');
 	const command = $derived(connectCommand(data.origin, data.mcpName, null));
 
@@ -62,6 +61,8 @@
 				{#if data.total > data.readable}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
 					<a href={loginHref} data-sveltekit-reload>{m.query_log_in()}</a>
+				{:else if data.user?.mayManage}
+					<a href={resolve('/manage/sources')}>{m.start_no_pages_manage()}</a>
 				{/if}
 			</p>
 		{/if}

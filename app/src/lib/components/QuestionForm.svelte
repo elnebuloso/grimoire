@@ -54,11 +54,16 @@
 	afterNavigate(({ type }) => {
 		if (type !== 'link' && type !== 'popstate') return;
 		clearMessage();
+		outdated = false;
 		if (field) field.value = question;
 	});
 
 	/** The question under way. */
 	let asking = $state<string>();
+	/** The answer in view belongs to `question`, not to the one asked last. */
+	let outdated = $state(false);
+	// A usual answer is faster: the note does not flicker between two of them.
+	const SLOW = 400;
 	// Who moves on meanwhile is not called back by the answer; the list beside it is no moving on.
 	beforeNavigate(({ type }) => {
 		if (type !== 'goto') asking = undefined;
@@ -72,23 +77,31 @@
 		url.searchParams.set('q', asked);
 		clearMessage();
 		asking = asked;
+		// Without a question answered, the sources are in view, which are nobody's answer.
+		const other = question.trim() !== '' && question.trim() !== asked.trim();
+		const slow = setTimeout(() => {
+			if (asking === asked) outdated = other;
+		}, SLOW);
 		try {
 			// Loaded first: a navigation that fails gives way to the browser's error page.
 			const result = await preloadData(url.href);
 			if (asking !== asked) return;
 			if (result.type === 'error' || (result.type === 'loaded' && result.status >= 500)) {
+				outdated = other;
 				say(m.error_server_failed(), { failed: true });
 				return;
 			}
 			const again = url.href === page.url.href;
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
 			await goto(url, { replace: again, reset: !again });
+			if (asking === asked) outdated = false;
 			// Asked again, the refusal is the same one as before.
 			if (asking === asked && refusal) {
 				shown = refusal;
 				field?.focus();
 			}
 		} finally {
+			clearTimeout(slow);
 			if (asking === asked) asking = undefined;
 		}
 	}
@@ -113,6 +126,9 @@
 		<span>{scope}</span>
 		<button class="primary" aria-busy={asking !== undefined}>{m.query_submit()}</button>
 	</div>
+	<p role="status" class:sr-only={!outdated}>
+		{#if outdated}{m.query_outdated({ question: question.trim() })}{/if}
+	</p>
 </form>
 
 <style>
@@ -142,6 +158,9 @@
 		form input[type='search']:focus {
 			outline: 2px solid;
 		}
+	}
+	p {
+		overflow-wrap: anywhere;
 	}
 	.bar {
 		display: flex;

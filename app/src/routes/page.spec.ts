@@ -224,7 +224,38 @@ describe('start page', () => {
 		});
 
 		it('names the words no searched source contains', () => {
-			expect(load('?q=rollback+kubernetes').query?.answer?.unknown).toEqual(['kubernetes']);
+			expect(load('?q=rollback+kubernetes').query?.answer?.unknown).toEqual([
+				{ word: 'kubernetes' }
+			]);
+		});
+
+		it('names what was searched in place of an unknown word', () => {
+			expect(load('?q=rolback').query?.answer?.unknown).toEqual([
+				{ word: 'rolback', searchedAs: 'rollback' }
+			]);
+		});
+
+		it('names the words of a long question that were not searched', () => {
+			const long = Array.from({ length: 16 }, (_, index) => `configuration${index}`).join('+');
+			expect(load(`?q=${long}+rollback`).query?.answer).toMatchObject({
+				hits: [],
+				leftOut: ['rollback']
+			});
+		});
+
+		it('names a section that did not fit once, and only from sources the viewer reads', () => {
+			const filler = 'Some words that nobody asks for.\n\n'.repeat(900);
+			const page = `# Guide\n\n## Certificates\n\n${filler}`;
+			addSourceWithPage('guide', page, true);
+			addSourceWithPage('secret', page, false);
+			const skipped = (userId?: number) =>
+				load('?q=certificates', userId).query!.answer!.skipped.map(
+					({ source, titlePath, href }) => [source, titlePath, href]
+				);
+			const file = 'https://gitlab.internal.example/x/-/blob/main/docs/index.md';
+
+			expect(skipped()).toEqual([['guide', ['Guide', 'Certificates'], file]]);
+			expect(skipped(1)).toContainEqual(['secret', ['Guide', 'Certificates'], file]);
 		});
 
 		it('refuses an empty question at its field', () => {

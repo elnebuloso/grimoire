@@ -9,7 +9,7 @@ import {
 	scopeParameter,
 	foundInOtherSources,
 	searchHits,
-	type SnippetHit
+	type SearchResult
 } from '../search/query';
 import { recordMissedQuery } from '../missed-queries';
 import instructions from './instructions.md?raw';
@@ -135,16 +135,8 @@ export interface QueryOptions {
 }
 
 /** The answer of `query`; `missed` when the search found nothing. */
-export interface QueryResult extends OperationResult {
+export interface QueryResult extends OperationResult, SearchResult {
 	missed: boolean;
-	/** The hits `markdown` renders, for a page that shows them on its own. */
-	hits: SnippetHit[];
-	/** The IDs of hits that did not fit the token budget. */
-	skipped: string[];
-	/** Searched words that occur in no searched source, while other words found hits. */
-	unknown: string[];
-	/** Other readable sources that hold the words a query restricted to sources missed. */
-	elsewhere: string[];
 }
 
 // Every word becomes a search term, and the search runs synchronously on the server thread: without
@@ -180,25 +172,24 @@ export function querySources(
 			hits: [],
 			skipped: [],
 			unknown: [],
+			corrections: new Map(),
+			leftOut: [],
 			elsewhere: []
 		};
-	const { markdown, hits, skipped, unknown, elsewhere } = searchHits(db, {
+	const result = searchHits(db, {
 		...normalized,
 		allowedSources: scope
 	});
-	if (markdown) return { found: true, markdown, missed: false, hits, skipped, unknown, elsewhere };
+	if (result.markdown) return { ...result, found: true, missed: false };
 	const next =
-		elsewhere.length > 0
-			? `${foundInOtherSources(elsewhere)}.`
+		result.elsewhere.length > 0
+			? `${foundInOtherSources(result.elsewhere)}.`
 			: "Try other terms, or look at a source's `index`.";
 	return {
+		...result,
 		found: true,
 		markdown: `No results for "${normalized.query}". ${next}`,
-		missed: true,
-		hits,
-		skipped,
-		unknown,
-		elsewhere
+		missed: true
 	};
 }
 

@@ -821,6 +821,10 @@ test('answers a visitor from the public sources and leads through the login back
 		await expect(page.getByText('Only public sources were searched.')).toBeInViewport();
 		await expect(ask).toHaveValue('kubernetes');
 
+		await expect(page.getByRole('link', { name: 'Log in', exact: true })).toHaveAttribute(
+			'href',
+			'/login?next=%2F%3Fq%3Dkubernetes'
+		);
 		await page.getByRole('link', { name: 'Log in and search all' }).click();
 		await page.getByLabel('Email address').fill(EMAIL);
 		await page.getByLabel('Password').fill(PASSWORD);
@@ -853,6 +857,27 @@ test('keeps the question and its answer together, however slow or broken the ser
 		await ask.fill('kubernetes');
 		await ask.press('Enter');
 		await expect(answer).toBeFocused();
+
+		// While another question runs or after it failed, the page says whose answer stands beside it.
+		const older = page.getByText('The answer shown is still the one to "kubernetes".');
+		let fail = () => {};
+		const failing = new Promise<void>((resolve) => (fail = resolve));
+		await page.route('**/__data.json*', async (route) => {
+			await failing;
+			await route.abort();
+		});
+		await ask.fill('terraform');
+		await ask.press('Enter');
+		await expect(older).toBeVisible();
+		fail();
+		await expect(page.getByText('The server did not answer or reported an error.')).toBeVisible();
+		await expect(older).toBeVisible();
+		await page.unroute('**/__data.json*');
+		await ask.press('Enter');
+		await expect(page).toHaveURL('/?q=terraform');
+		await expect(older).toHaveCount(0);
+		await page.goBack();
+		await expect(page).toHaveURL('/?q=kubernetes');
 		await ask.fill('terraform');
 		await ask.press('Enter');
 		await expect(page).toHaveURL('/?q=terraform');

@@ -14,7 +14,7 @@
 	name="Anonymous visitor"
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('link', { name: 'Acme Docs' })).toHaveAttribute('href', '/');
-		await expect(canvas.getByRole('link', { name: 'Log in' })).toBeVisible();
+		await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
 		await expect(canvas.getByRole('navigation', { name: 'Areas' })).toHaveTextContent(/^Start$/);
 		await expect(canvas.getByRole('link', { name: 'Help' })).toBeVisible();
 		await expect(canvas.getByRole('form', { name: 'Language' })).toBeVisible();

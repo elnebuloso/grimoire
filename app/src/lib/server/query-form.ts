@@ -11,24 +11,34 @@ import { documentationUrl, repositoryFileUrl } from './reading-links';
 import { m } from '#lib/paraglide/messages.js';
 import type { Refusal } from '#lib/forms.js';
 
-/** A hit as the page shows it: to read, and where to read on. */
-export interface QueryFormHit {
+/** Where a hit stands. */
+export interface QueryFormPlace {
 	/** The titles down to the section, without the source. */
 	titlePath: string[];
 	/** The name of its source. */
 	source: string;
-	content: RootContent[];
 	/** The section on the documentation site, or the file in the repository. */
 	href: string;
 	onSite: boolean;
 }
 
+/** A hit as the page shows it: to read, and where to read on. */
+export interface QueryFormHit extends QueryFormPlace {
+	content: RootContent[];
+}
+
 export interface QueryFormAnswer {
 	hits: QueryFormHit[];
-	/** Hits that did not fit into the answer. */
-	skipped: number;
+	/** The sections that did not fit into the answer. */
+	skipped: QueryFormPlace[];
 	/** Words of the question that no searched source contains. */
-	unknown: string[];
+	unknown: {
+		word: string;
+		/** What was searched instead: another word, or the beginning of longer ones, ending in `*`. */
+		searchedAs?: string;
+	}[];
+	/** Words of a long question that were not searched. */
+	leftOut: string[];
 	/** The answer exactly as an agent gets it. */
 	raw: string;
 }
@@ -60,12 +70,23 @@ export function answerQueryForm(
 
 	const result = querySources(db, { query: question }, scope);
 	const bySlug = new Map(sources.map((source) => [source.slug, source]));
+	const place = (hit: SnippetHit) => placeOf(hit, bySlug.get(hit.source));
 	return {
 		question,
 		answer: {
-			hits: inReadingOrder(result.hits).map((hit) => readableHit(hit, bySlug.get(hit.source))),
-			skipped: result.skipped.length,
-			unknown: result.unknown,
+			hits: inReadingOrder(result.hits).map((hit) => ({
+				...place(hit),
+				content: contentOf(hit)
+			})),
+			// One entry stands for all parts of a split section, so it names none of them.
+			skipped: result.skipped.map((hit) => {
+				const { titlePath, ...rest } = place(hit);
+				const title = titlePath.pop() ?? '';
+				titlePath.push(hit.parts > 1 ? title.replace(/ \(\d+\/\d+\)$/, '') : title);
+				return { ...rest, titlePath };
+			}),
+			unknown: result.unknown.map((word) => ({ word, searchedAs: result.corrections.get(word) })),
+			leftOut: result.leftOut,
 			raw: result.markdown
 		}
 	};
@@ -84,15 +105,18 @@ function inReadingOrder(hits: SnippetHit[]): SnippetHit[] {
 	);
 }
 
-function readableHit(hit: SnippetHit, source: AnswerSource | undefined): QueryFormHit {
+function contentOf(hit: SnippetHit): RootContent[] {
 	const tree = parseMarkdown(hit.content);
 	// Where a node stood in the text is of no use to the page, and longer than the text.
 	visit(tree, (node) => void delete node.position);
+	return tree.children;
+}
+
+function placeOf(hit: SnippetHit, source: AnswerSource | undefined): QueryFormPlace {
 	const docsUrl = source?.docsUrl;
 	return {
 		titlePath: hit.titlePath.slice(1),
 		source: source?.name ?? hit.source,
-		content: tree.children,
 		href: docsUrl
 			? documentationUrl(docsUrl, hit.file, hit.anchor)
 			: repositoryFileUrl(hit.gitUrl, hit.branch, posix.join(hit.path, hit.file)),
