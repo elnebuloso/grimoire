@@ -428,10 +428,12 @@ and code. The font files ship with the application.
 - **Page title** (600, 26px, 1.25, -0.01em): the one heading of a page.
 - **Question field** (400, 22px, 1.5): what is typed into it on Start.
 - **Panel title** (600, 21px, 1.25): the name of the open entry.
-- **Section title** (600, 19px, 1.25): a section, a dialog, a hit in an answer, the name in the top menu.
-- **Body** (400, 15px, 1.5): text. A lead is at most 60ch wide, a rendered page 72ch.
+- **Section title** (600, 19px, 1.25): a section, a dialog, a hit in an answer, the name in the top menu;
+  in the panel the headings in a tab and the sections of a form.
+- **Body** (400, 15px, 1.5): text. A lead and the sentence of an empty list are at most 60ch wide,
+  a rendered page 72ch.
 - **Label** (500, 15px, 1.5): labels, names, menu entries and buttons; at 600 the headings below a
-  section title and those in a tab of the panel.
+  section title.
 - **Primary button** (600, 15px, 1.5): the filled buttons.
 - **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table, a field error and
   the lowest heading.
@@ -439,8 +441,8 @@ and code. The font files ship with the application.
 - **Caption** (12px): the label of a switch, the line above the address in the user menu.
 - **Code** (mono, 13.5px, 1.6): blocks and multi-line fields. In a line of text code is 0.9em, in a
   single-line field 14px.
-- **Slug** (mono, 12.5px): the slug below the name of a source and in the head of its panel, and
-  the original text of a sync error.
+- **Slug** (mono, 12.5px): the slug below or behind the name of a source and in the head of its
+  panel, and the original text of a sync error.
 
 ### Named Rules
 
@@ -466,6 +468,7 @@ scrolling sideways if need be.
 - **The panel** opens on the right, over the full height below the top menu, 480 px wide and 440 px in
   windows up to 1240 px. The list beside it stays usable and is not dimmed; it keeps only what fits, and
   in those narrow windows the side menu gives way.
+- **The overview** has two columns: the problems lead, the totals stand beside them, 304 px wide.
 - **Start** has two columns, up to 1360 px in all: the question on the left, staying in view, and the
   sources or the answer on the right.
 - **Other pages** are centred, up to 1248 px. Login and the other pages of getting in are one column of
@@ -577,6 +580,7 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - Links are underlined, faintly until hovered.
 - Names that open an entry in the list of sources are not; they are underlined on hover. Source names on
   Start lead to other sites and look like any link.
+- A total that leads to its page is a link over its whole cell, since a figure alone is hard to hit.
 
 ### Tables
 
@@ -602,22 +606,51 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   "Overlap", then the number of warnings, in the attention colour without a well. A duplicate comes
   before an overlap. The list and the "Status" tab show these marks beside every state, the head of the
   panel only in place of "ok", so the tabs keep their place.
-- **A running sync** says how far it is: in percent in the list of sources, elsewhere in pages, such as
-  "syncing, 40 of 120".
+- **A running sync** says how far it is: in percent in the list of sources, in its panel in pages, such as
+  "syncing, 40 of 120". The overview says only how many run or wait.
 - **Notes:** running text on a well with a line of 4 px on the left, for an error or something that needs
   attention, or on the selected ground for something under way. An error note begins with "!".
 - **A warning before saving a source** stands in the form as an attention note, with a checkbox below it
   that names the consequence, such as "Save anyway, although no page is left". Nothing is saved until the
   box is ticked or the cause is gone; saving again without either puts an error at the box.
 
+### Problems and totals
+
+- **The line below the title** of the overview says how many syncs run or wait, else when the last check
+  was. It is one link whose text changes, so nothing below it moves.
+- **Sync errors** come first, everything else follows under "Housekeeping". Without an error the section
+  says so, and it claims nothing about sources not synced yet.
+- **A heading names the unit it counts,** such as "Sync errors in 2 sources" or "Duplicates and overlaps:
+  1 pair". Five entries stand below it, and a link leads to all.
+- **An entry** has a line of 3 px on the left, name and slug in one line and its statement below. The slug
+  wraps below the name only where both do not fit.
+- **An error** has that line in the error colour and "!" before what it means. Then come what agents get
+  and since when the sync fails, the fix in muted text, and a button that leads to it.
+- **Warnings** are quoted, at most three per source; a link leads to the rest.
+
+### Pages that keep up
+
+- The overview, the list of sources and its panel keep themselves current while they are in view. The end
+  of a sync shows together with its outcome.
+- When the server does not answer, an error message below the title of the page says since when, and that
+  what is shown may be out of date. It goes once the server answers.
+- A refresh keeps the focus and what was entered. Where the focused control is gone, the title of the
+  panel or the page takes the focus.
+
 ### Panel and dialog
 
 - **Panel:** a source is created and edited here. Its main action stays in view at the foot.
-- **The head of the panel** holds the title with the menu and the close button, the facts, a row of
-  actions, the tabs, and below them the message of an action. "Sync now" comes first in the row and
-  keeps its place on every tab and during a sync. Without tabs a line closes the head.
+- **The head of the panel** holds the title with the menu and the close button, the facts and the tabs.
+  Without tabs a line closes the head.
+- **The facts of a source** take one line, so the tabs keep their place. A long slug ends in an ellipsis,
+  the whole slug is its tooltip, and the link to the documentation gives way during a sync.
 - **The tabs of a source** are "Status", "Edit", "Pages" and "History". A source opens on "Status", one
   whose last sync failed on "Edit", where the error is corrected.
+- **The buttons for the syncs of a source** stand at the top of "Status". "Sync now" comes first and keeps
+  its place during a sync; "Cancel sync" then stands at the far end, in place of "Pause" or "Resume". On
+  "Edit" the notice of a failed sync has a "Sync now" of its own.
+- **The message of an action on a source** stands below these buttons on "Status", on the other tabs below
+  the tabs.
 - **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence.
 
 ### Icons
@@ -642,10 +675,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   every text.
 - **Actions:** a button names what it does, such as "Create a key" or "Revoke", never "OK".
 - **Success** is a text on the page near what was clicked, such as "Saved" beside the button; for an action
-  on a row it stands below the title, for one in the head of the panel below its tabs. It stays until the
-  next action or page.
+  on a row it stands below the title, for one on an open source in its panel. It stays until the next
+  action or page.
 - **Errors** say what failed and what to do about it, at the field they belong to.
-- **Empty lists** say why they are empty and offer the action that changes it.
+- **Empty lists** say why they are empty and offer the action that changes it. Where it fills an empty
+  page, it is the primary button, below the sentence.
 - **What was not done is said too:** sources not searched, pages left out, access wider than chosen.
 - **Languages:** every text exists in English and German.
 

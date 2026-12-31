@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T18:00:00Z",
+  "generatedAt": "2026-12-31T21:50:00Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -754,7 +754,7 @@
       },
       "section-title": {
         "displayName": "Section title",
-        "purpose": "A section, a dialog, a hit in an answer, the name in the top menu."
+        "purpose": "A section, a dialog, a hit in an answer, the name in the top menu; in the panel the headings in a tab and the sections of a form."
       },
       "body": {
         "displayName": "Body",
@@ -762,7 +762,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Labels, names, menu entries and buttons; at 600 the headings below a section title and those in a tab of the panel."
+        "purpose": "Labels, names, menu entries and buttons; at 600 the headings below a section title."
       },
       "button-primary": {
         "displayName": "Primary button",
@@ -786,7 +786,7 @@
       },
       "slug": {
         "displayName": "Slug",
-        "purpose": "The slug below the name of a source and in the head of its panel, and the original text of a sync error."
+        "purpose": "The slug below or behind the name of a source and in the head of its panel, and the original text of a sync error."
       }
     },
     "shadows": [
@@ -1002,6 +1002,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "b1a448abf3bccdce0902abca8b77e7a5344191ce2d631e16706b9d4f2a66d98d"
+    "digest": "dc7e7ceafa61ac0f6ff42c36e772060f59d38d50839c07b83d36656a69d3eb2d"
   }
 }
