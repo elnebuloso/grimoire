@@ -792,7 +792,9 @@ test('links the documentation of a source only once its URL is set', async ({ pa
 });
 
 const OPEN_DOCS = `INSERT INTO sources (slug, name, git_url, branch, path, visibility, paused)
-	VALUES ('open-docs', 'Open Docs', 'https://github.com/acme/open.git', 'main', '', 'public', 1)`;
+	VALUES ('open-docs', 'Open Docs', 'https://github.com/acme/open.git', 'main', '', 'public', 1);
+	INSERT INTO pages (source_id, file, title, content)
+	SELECT id, 'index.md', 'Open', 'Open' FROM sources WHERE slug = 'open-docs'`;
 
 test('answers a visitor from the public sources and leads through the login back to the question', async ({
 	page
@@ -814,8 +816,9 @@ test('answers a visitor from the public sources and leads through the login back
 		await ask.fill('kubernetes');
 		await ask.press('Enter');
 		await expect(page).toHaveURL('/?q=kubernetes');
-		await expect(page.getByRole('heading', { name: 'Answer' })).toBeInViewport();
-		await expect(page.getByText('Only the one public source was searched.')).toBeInViewport();
+		await expect(page).toHaveTitle('kubernetes – grimoire');
+		await expect(page.getByRole('heading', { name: 'Nothing found' })).toBeInViewport();
+		await expect(page.getByText('Only public sources were searched.')).toBeInViewport();
 		await expect(ask).toHaveValue('kubernetes');
 
 		await page.getByRole('link', { name: 'Log in and search all' }).click();
@@ -823,7 +826,7 @@ test('answers a visitor from the public sources and leads through the login back
 		await page.getByLabel('Password').fill(PASSWORD);
 		await page.getByRole('button', { name: 'Log in', exact: true }).click();
 		await expect(page).toHaveURL('/?q=kubernetes');
-		await expect(page.getByText('public source was searched')).toHaveCount(0);
+		await expect(page.getByText('Only public sources were searched.')).toHaveCount(0);
 		await page.getByRole('link', { name: 'Show all sources' }).click();
 		await expect(page.getByRole('link', { name: 'Open Docs' })).toHaveAttribute(
 			'href',
@@ -845,7 +848,7 @@ test('keeps the question and its answer together, however slow or broken the ser
 		await page.goto('/', { waitUntil: 'networkidle' });
 		const ask = page.getByRole('searchbox', { name: 'Question to the documentation' });
 		const submit = page.getByRole('button', { name: 'Search', exact: true });
-		const answer = page.getByRole('heading', { name: 'Answer' });
+		const answer = page.getByRole('heading', { name: 'Nothing found' });
 
 		await ask.fill('kubernetes');
 		await ask.press('Enter');
@@ -871,7 +874,7 @@ test('keeps the question and its answer together, however slow or broken the ser
 		// Refused twice: the second time nothing is loaded anew.
 		for (let time = 0; time < 2; time++) {
 			await submit.click();
-			await expect(ask).toHaveAccessibleDescription('Enter search terms.');
+			await expect(ask).toHaveAccessibleDescription('Enter a question or a few words.');
 			await expect(ask).toBeFocused();
 			await ask.fill('helm');
 			await expect(ask).not.toHaveAttribute('aria-invalid');

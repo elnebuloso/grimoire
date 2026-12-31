@@ -73,6 +73,7 @@
 	/* A reading measure, not a layout width: 60ch of this face is about 78 characters, a line
 	longer is hard to follow back to the next one. */
 	.lead {
+		justify-items: start;
 		max-width: 60ch;
 		text-wrap: pretty;
 		color: var(--muted);

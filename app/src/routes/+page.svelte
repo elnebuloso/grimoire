@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import QueryAnswer from '#lib/components/QueryAnswer.svelte';
 	import QuestionForm from '#lib/components/QuestionForm.svelte';
@@ -20,6 +21,7 @@
 	const loginHref = $derived(
 		`${resolve('/login')}?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
 	);
+	const asked = $derived(data.query?.answer ? data.query.question.trim() : '');
 	const command = $derived(connectCommand(data.origin, data.mcpName, null));
 
 	let askHeight = $state(0);
@@ -39,43 +41,55 @@
 		bind:offsetHeight={askHeight}
 		style:--ask-height={askHeight ? `${askHeight}px` : undefined}
 	>
-		<PageHead title={m.start_question()} documentTitle={data.instanceTitle} namesInstance />
+		{#snippet lead()}<p>{m.start_lead()}</p>{/snippet}
+		<PageHead
+			title={m.start_question()}
+			documentTitle={asked || data.instanceTitle}
+			namesInstance={!asked}
+			children={visitor && data.query ? lead : undefined}
+		/>
 		{#if data.query}
 			<QuestionForm
 				question={data.query.question}
 				refusal={data.query.refusal}
 				sources={data.searched}
+				total={data.readable}
 				publicOnly={visitor}
 			/>
-		{:else if visitor && data.total > 0}
+		{:else if data.total > 0}
 			<p class="muted">
-				{m.start_nothing_public()}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
-				<a href={loginHref} data-sveltekit-reload>{m.query_log_in()}</a>
+				{data.readable === 0 ? m.start_nothing_public() : m.start_no_pages()}
+				{#if data.total > data.readable}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
+					<a href={loginHref} data-sveltekit-reload>{m.query_log_in()}</a>
+				{/if}
 			</p>
 		{/if}
 
-		<section class="connect" aria-labelledby="connect">
-			<h2 id="connect">{m.start_connect_heading()}</h2>
-			{#if data.user}
-				<p>{m.start_connect_user()}</p>
+		{#if data.total > 0}
+			<section class="connect" aria-labelledby="connect">
+				<h2 id="connect">{m.start_connect_heading()}</h2>
+				{#if data.user}
+					<p>{m.start_connect_user()}</p>
+					<p>
+						<a class="button" href="{resolve('/account/api-keys')}?new"
+							>{m.apikeys_welcome_action()}</a
+						>
+					</p>
+				{:else if data.query}
+					<!-- The public sources need no key, so the command works as it stands. -->
+					<p>{m.start_connect_visitor()}</p>
+					<pre><code>{command}</code></pre>
+					<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
+				{/if}
 				<p>
-					<a class="button" href="{resolve('/account/api-keys')}?new"
-						>{m.apikeys_welcome_action()}</a
+					{m.start_connect_other()}
+					<a href="https://elnebuloso.github.io/grimoire/agents/"
+						>{m.start_connect_handbook_link()}</a
 					>
 				</p>
-			{:else if data.query}
-				<!-- The public sources need no key, so the command works as it stands. -->
-				<p>{m.start_connect_visitor()}</p>
-				<pre><code>{command}</code></pre>
-				<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
-			{/if}
-			<p>
-				{m.start_connect_other()}
-				<a href="https://elnebuloso.github.io/grimoire/agents/">{m.start_connect_handbook_link()}</a
-				>
-			</p>
-		</section>
+			</section>
+		{/if}
 	</div>
 
 	<div class="found">
@@ -84,15 +98,10 @@
 				question={data.query.question}
 				answer={data.query.answer}
 				showAllHref={resolve('/')}
-				publicOnly={visitor && data.total > data.searched
-					? { sources: data.searched, loginHref }
-					: undefined}
+				publicOnly={visitor && data.total > data.readable ? { loginHref } : undefined}
 			/>
 		{:else}
-			<div class="sheet-head">
-				<h2 tabindex="-1" bind:this={sourcesHeading}>{m.sources()}</h2>
-				<span class="muted">{data.total.toLocaleString(getLocale())}</span>
-			</div>
+			<h2 tabindex="-1" bind:this={sourcesHeading}>{m.sources()}</h2>
 			<DataTable
 				label={m.sources_table()}
 				list={data.sources}
@@ -100,7 +109,7 @@
 				search={data.total > 0 ? m.start_filter() : undefined}
 				columns={[
 					{ label: m.source(), sort: 'name' },
-					{ label: m.visibility() },
+					{ label: m.visibility(), hint: visitor ? m.start_internal_hint() : undefined },
 					{ label: m.pages(), sort: 'pages', numeric: true }
 				]}
 			>
@@ -115,7 +124,19 @@
 					<td class="num">{source.pages.toLocaleString(getLocale())}</td>
 				{/snippet}
 				{#snippet empty()}
-					<p class="muted">{data.filtered ? m.list_no_match() : m.no_sources_yet()}</p>
+					{#if data.total > 0}
+						<p class="muted">{m.list_no_match()}</p>
+					{:else if data.user?.mayManage}
+						<EmptyState
+							text={m.overview_no_sources()}
+							action={{
+								href: resolve('/manage/sources/[id]/[[tab=tab]]', { id: 'new' }),
+								label: m.source_new()
+							}}
+						/>
+					{:else}
+						<p class="muted">{m.start_no_sources()}</p>
+					{/if}
 				{/snippet}
 			</DataTable>
 		{/if}

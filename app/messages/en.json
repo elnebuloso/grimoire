@@ -20,7 +20,7 @@
 	"start_connect_copy": "Copy command",
 	"start_connect_other": "Other clients, and how it works:",
 	"start_connect_handbook_link": "Connecting agents",
-	"query_nothing_found": "Nothing found for \"{question}\". Try other words.",
+	"query_nothing_found": "No section matches \"{question}\". The search matches words, not meaning: try other words, or the language of the documentation.",
 	"query_none_fit": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -222,7 +222,7 @@
 	"source_sync_done": "{name} synced.",
 	"source_sync_failed": "Sync of {name} failed.",
 	"source_all_pages": "Back to all pages",
-	"source_pages_none": "No pages indexed yet.",
+	"source_pages_none": "No pages yet: the first sync has not finished.",
 	"source_pages_none_failing": "The sync fails, so there are no pages.",
 	"source_go_to_status": "Go to Status",
 	"source_pages_none_paused": "No pages yet: the automatic sync is paused.",
@@ -377,18 +377,50 @@
 		}
 	],
 	"query_question": "Question to the documentation",
-	"query_placeholder": "e.g. roll back a deployment",
+	"query_placeholder": "A question or a few words",
 	"start_question": "What do you want to know?",
 	"start_filter": "Filter sources",
 	"start_nothing_public": "No source is public, so there is nothing to search without logging in.",
+	"start_no_pages": "The sources you can search have no pages yet.",
+	"start_lead": "This searches documentation from Git repositories and shows the sections an AI agent gets.",
+	"start_internal_hint": "Internal: after logging in",
 	"start_connect_user": "Create an API key and copy the ready-made command for Claude Code.",
 	"start_connect_visitor": "The public sources need no API key. This command connects Claude Code:",
 	"query_scope_all": "Searches all {count} sources",
 	"query_scope_all_one": "Searches the one source",
 	"query_scope_public": "Searches {count} public sources",
 	"query_scope_public_one": "Searches the one public source",
-	"query_public_only": "Only the {count} public sources were searched.",
-	"query_public_only_one": "Only the one public source was searched.",
+	"query_scope_some": [
+		{
+			"declarations": [
+				"input count",
+				"input total",
+				"input rest",
+				"local restPlural = rest: plural"
+			],
+			"selectors": ["restPlural"],
+			"match": {
+				"restPlural=one": "Searches {count: number} of {total: number} sources; the other has no pages",
+				"restPlural=other": "Searches {count: number} of {total: number} sources; the others have no pages"
+			}
+		}
+	],
+	"query_scope_public_some": [
+		{
+			"declarations": [
+				"input count",
+				"input total",
+				"input rest",
+				"local restPlural = rest: plural"
+			],
+			"selectors": ["restPlural"],
+			"match": {
+				"restPlural=one": "Searches {count: number} of {total: number} public sources; the other has no pages",
+				"restPlural=other": "Searches {count: number} of {total: number} public sources; the others have no pages"
+			}
+		}
+	],
+	"query_public_only": "Only public sources were searched.",
 	"query_log_in": "Log in and search all",
 	"query_show_sources": "Show all sources",
 	"query_unknown": "Not in any source:",
@@ -397,7 +429,18 @@
 	"query_open_file": "Open the file in the repository",
 	"query_submit": "Search",
 	"query_answer": "Answer",
-	"query_error_question": "Enter search terms.",
+	"query_answer_hits": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Answer: {count: number} hit",
+				"countPlural=other": "Answer: {count: number} hits"
+			}
+		}
+	],
+	"query_answer_none": "Nothing found",
+	"query_error_question": "Enter a question or a few words.",
 	"source_preview_no_snippets": "This page has no snippets: it holds no text {name} indexes.",
 	"source_preview_snippet_tokens": [
 		{
@@ -482,6 +525,7 @@
 	"mail_reset_subject": "Set a new password for {name}",
 	"mail_reset_text": "Someone asked for a new password for the {name} account {email}. Set it within one hour with this link:\n\n{url}\n\nIf it was not you, ignore this mail; the password stays as it is.",
 	"no_sources_yet": "No sources yet.",
+	"start_no_sources": "No sources yet. An admin adds them.",
 	"source_new": "New source",
 	"apikeys_all_sources": "all sources",
 	"apikeys_no_sources": "no sources",
@@ -794,7 +838,7 @@
 	"fix_action_git_url": "Check the Git URL",
 	"fix_action_narrow": "Narrow the source",
 	"fix_action_pages": "Check path and exclusions",
-	"fix_action_settings": "Check the settings",
+	"fix_action_settings": "Edit the source",
 	"source_filter_overlaps_yes": "Yes",
 	"source_filter_overlaps_no": "No",
 	"dead_links_search": "Filter by source, file or target",

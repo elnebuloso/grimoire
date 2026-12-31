@@ -60,9 +60,7 @@
 		{:else}
 			<!-- A full request: the login page loads no data, so a client-side navigation would never
 			reach the server hook that sends a first visit on to the setup. -->
-			<a class="button primary" href={resolve('/login')} data-sveltekit-reload
-				>{m.header_log_in()}</a
-			>
+			<a class="button" href={resolve('/login')} data-sveltekit-reload>{m.header_log_in()}</a>
 		{/if}
 	</header>
 

@@ -20,7 +20,7 @@
 	"start_connect_copy": "Befehl kopieren",
 	"start_connect_other": "Andere Clients und wie es funktioniert:",
 	"start_connect_handbook_link": "Agents verbinden",
-	"query_nothing_found": "Nichts gefunden zu „{question}“. Versuche andere Wörter.",
+	"query_nothing_found": "Kein Abschnitt passt zu „{question}“. Die Suche findet Wörter, nicht ähnliche Bedeutungen: Versuche andere Wörter oder die Sprache der Dokumentation.",
 	"query_none_fit": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -222,7 +222,7 @@
 	"source_sync_done": "{name} synchronisiert.",
 	"source_sync_failed": "Sync von {name} fehlgeschlagen.",
 	"source_all_pages": "Zurück zu allen Seiten",
-	"source_pages_none": "Noch keine Seiten indexiert.",
+	"source_pages_none": "Noch keine Seiten: Der erste Sync ist noch nicht abgeschlossen.",
 	"source_pages_none_failing": "Der Sync schlägt fehl, daher gibt es keine Seiten.",
 	"source_go_to_status": "Zum Status",
 	"source_pages_none_paused": "Noch keine Seiten: Der automatische Sync ist pausiert.",
@@ -377,18 +377,50 @@
 		}
 	],
 	"query_question": "Frage an die Dokumentation",
-	"query_placeholder": "z. B. Deployment zurückrollen",
+	"query_placeholder": "Eine Frage oder ein paar Wörter",
 	"start_question": "Was willst du wissen?",
 	"start_filter": "Quellen filtern",
 	"start_nothing_public": "Keine Quelle ist öffentlich, ohne Anmeldung gibt es also nichts zu durchsuchen.",
+	"start_no_pages": "Die Quellen, die du durchsuchen kannst, haben noch keine Seiten.",
+	"start_lead": "Durchsucht Dokumentation aus Git-Repositories und zeigt die Abschnitte, die auch ein KI-Agent bekommt.",
+	"start_internal_hint": "Intern: nach der Anmeldung",
 	"start_connect_user": "Leg einen API-Key an und kopiere den fertigen Befehl für Claude Code.",
 	"start_connect_visitor": "Die öffentlichen Quellen brauchen keinen API-Key. Dieser Befehl verbindet Claude Code:",
 	"query_scope_all": "Sucht in allen {count} Quellen",
 	"query_scope_all_one": "Sucht in der einen Quelle",
 	"query_scope_public": "Sucht in {count} öffentlichen Quellen",
 	"query_scope_public_one": "Sucht in der einen öffentlichen Quelle",
-	"query_public_only": "Durchsucht wurden nur die {count} öffentlichen Quellen.",
-	"query_public_only_one": "Durchsucht wurde nur die eine öffentliche Quelle.",
+	"query_scope_some": [
+		{
+			"declarations": [
+				"input count",
+				"input total",
+				"input rest",
+				"local restPlural = rest: plural"
+			],
+			"selectors": ["restPlural"],
+			"match": {
+				"restPlural=one": "Sucht in {count: number} von {total: number} Quellen; die andere hat keine Seiten",
+				"restPlural=other": "Sucht in {count: number} von {total: number} Quellen; die anderen haben keine Seiten"
+			}
+		}
+	],
+	"query_scope_public_some": [
+		{
+			"declarations": [
+				"input count",
+				"input total",
+				"input rest",
+				"local restPlural = rest: plural"
+			],
+			"selectors": ["restPlural"],
+			"match": {
+				"restPlural=one": "Sucht in {count: number} von {total: number} öffentlichen Quellen; die andere hat keine Seiten",
+				"restPlural=other": "Sucht in {count: number} von {total: number} öffentlichen Quellen; die anderen haben keine Seiten"
+			}
+		}
+	],
+	"query_public_only": "Durchsucht wurden nur öffentliche Quellen.",
 	"query_log_in": "Anmelden und alle durchsuchen",
 	"query_show_sources": "Alle Quellen zeigen",
 	"query_unknown": "In keiner Quelle:",
@@ -397,7 +429,18 @@
 	"query_open_file": "Datei im Repository öffnen",
 	"query_submit": "Suchen",
 	"query_answer": "Antwort",
-	"query_error_question": "Gib Suchbegriffe ein.",
+	"query_answer_hits": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Antwort: {count: number} Treffer",
+				"countPlural=other": "Antwort: {count: number} Treffer"
+			}
+		}
+	],
+	"query_answer_none": "Nichts gefunden",
+	"query_error_question": "Gib eine Frage oder ein paar Wörter ein.",
 	"source_preview_no_snippets": "Diese Seite hat keine Snippets: Sie enthält keinen Text, den {name} indexiert.",
 	"source_preview_snippet_tokens": [
 		{
@@ -482,6 +525,7 @@
 	"mail_reset_subject": "Neues Passwort für {name} setzen",
 	"mail_reset_text": "Jemand hat ein neues Passwort für den Account {email} bei {name} angefordert. Setze es innerhalb einer Stunde mit diesem Link:\n\n{url}\n\nWarst du es nicht, ignoriere diese Mail; das Passwort bleibt, wie es ist.",
 	"no_sources_yet": "Noch keine Quellen.",
+	"start_no_sources": "Noch keine Quellen. Ein Admin legt sie an.",
 	"source_new": "Neue Quelle",
 	"apikeys_all_sources": "alle Quellen",
 	"apikeys_no_sources": "keine Quellen",
@@ -794,7 +838,7 @@
 	"fix_action_git_url": "Git-URL prüfen",
 	"fix_action_narrow": "Quelle eingrenzen",
 	"fix_action_pages": "Pfad und Ausschlüsse prüfen",
-	"fix_action_settings": "Einstellungen prüfen",
+	"fix_action_settings": "Quelle bearbeiten",
 	"source_filter_overlaps_yes": "Ja",
 	"source_filter_overlaps_no": "Nein",
 	"dead_links_search": "Nach Quelle, Datei oder Ziel filtern",

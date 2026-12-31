@@ -5,6 +5,7 @@ import { visit } from 'unist-util-visit';
 import type { SourceScope } from './api-keys';
 import { querySources } from './agent/operations';
 import type { SnippetHit } from './search/query';
+import { grimoireId } from './grimoire-id';
 import { parseMarkdown } from './parsing/markdown';
 import { documentationUrl, repositoryFileUrl } from './reading-links';
 import { m } from '#lib/paraglide/messages.js';
@@ -62,12 +63,25 @@ export function answerQueryForm(
 	return {
 		question,
 		answer: {
-			hits: result.hits.map((hit) => readableHit(hit, bySlug.get(hit.source))),
+			hits: inReadingOrder(result.hits).map((hit) => readableHit(hit, bySlug.get(hit.source))),
 			skipped: result.skipped.length,
 			unknown: result.unknown,
 			raw: result.markdown
 		}
 	};
+}
+
+/** The parts of a split section, which share one ID, in their order where the best of them stands. */
+function inReadingOrder(hits: SnippetHit[]): SnippetHit[] {
+	const id = (hit: SnippetHit) => grimoireId(hit, hit.anchor);
+	// Their last titles differ in the number only, such as "(2/12)".
+	const title = (hit: SnippetHit) => hit.titlePath.at(-1) ?? '';
+	const order = [...new Set(hits.map(id))];
+	return hits.toSorted(
+		(a, b) =>
+			order.indexOf(id(a)) - order.indexOf(id(b)) ||
+			title(a).localeCompare(title(b), 'en', { numeric: true })
+	);
 }
 
 function readableHit(hit: SnippetHit, source: AnswerSource | undefined): QueryFormHit {

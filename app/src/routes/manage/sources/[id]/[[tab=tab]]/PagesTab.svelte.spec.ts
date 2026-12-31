@@ -46,8 +46,8 @@ describe('the pages tab of a source without pages', () => {
 		}
 	);
 
-	it('says that none is indexed yet while syncs run', () => {
-		expect(show({}).textContent).toContain('No pages indexed yet.');
+	it('says that the first sync has not finished while syncs run', () => {
+		expect(show({}).textContent).toContain('No pages yet: the first sync has not finished.');
 	});
 });
 

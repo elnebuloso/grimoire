@@ -49,7 +49,9 @@
 
 <!-- In the page all the time: it speaks when the number of failing sources changes. -->
 <p class="sr-only" role="status">
-	{broken.length > 0 ? m.attention_group_error({ count: broken[0].total }) : nothingBroken}
+	{#if data.totals.sources > 0}
+		{broken.length > 0 ? m.attention_group_error({ count: broken[0].total }) : nothingBroken}
+	{/if}
 </p>
 
 {#if data.totals.sources === 0}

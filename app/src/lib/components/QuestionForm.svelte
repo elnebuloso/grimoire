@@ -11,12 +11,15 @@
 		question,
 		refusal,
 		sources,
+		total,
 		publicOnly
 	}: {
 		question: string;
 		refusal?: Refusal;
 		/** How many sources it searches. */
 		sources: number;
+		/** How many the viewer reads, those without pages too. */
+		total: number;
 		/** The viewer reads the public ones only. */
 		publicOnly: boolean;
 	} = $props();
@@ -29,13 +32,19 @@
 	let shown = $derived(refusal);
 	const error = $derived(fieldError(shown, 'q'));
 	const scope = $derived(
-		publicOnly
-			? sources === 1
-				? m.query_scope_public_one()
-				: m.query_scope_public({ count: sources })
-			: sources === 1
-				? m.query_scope_all_one()
-				: m.query_scope_all({ count: sources })
+		sources < total
+			? (publicOnly ? m.query_scope_public_some : m.query_scope_some)({
+					count: sources,
+					total,
+					rest: total - sources
+				})
+			: publicOnly
+				? sources === 1
+					? m.query_scope_public_one()
+					: m.query_scope_public({ count: sources })
+				: sources === 1
+					? m.query_scope_all_one()
+					: m.query_scope_all({ count: sources })
 	);
 
 	let field = $state<HTMLInputElement>();

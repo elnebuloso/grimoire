@@ -46,7 +46,7 @@
 		}
 	}}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByRole('heading', { name: 'Answer' })).toHaveFocus();
+		await expect(canvas.getByRole('heading', { name: 'Answer: 2 hits' })).toHaveFocus();
 		await expect(
 			canvas.getByRole('heading', { name: 'Invoices › Cancel an invoice' })
 		).toBeVisible();
@@ -94,17 +94,16 @@
 	args={{
 		question: 'kubernetes ',
 		answer: { hits: [], skipped: 0, unknown: [], raw: '' },
-		publicOnly: { sources: 3, loginHref: '/login?next=%2F%3Fq%3Dkubernetes' }
+		publicOnly: { loginHref: '/login?next=%2F%3Fq%3Dkubernetes' }
 	}}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByText(/Only the 3 public sources were searched/)).toBeVisible();
+		await expect(canvas.getByText(/Only public sources were searched/)).toBeVisible();
 		await expect(canvas.getByRole('link', { name: 'Log in and search all' })).toHaveAttribute(
 			'href',
 			'/login?next=%2F%3Fq%3Dkubernetes'
 		);
-		await expect(
-			canvas.getByText('Nothing found for "kubernetes". Try other words.')
-		).toBeVisible();
+		await expect(canvas.getByRole('heading', { name: 'Nothing found' })).toHaveFocus();
+		await expect(canvas.getByText(/No section matches "kubernetes"/)).toBeVisible();
 		await expect(canvas.queryByText('Raw answer, as an agent gets it')).toBeNull();
 	}}
 />
@@ -126,6 +125,7 @@
 	name="Every hit too long"
 	args={{ answer: { hits: [], skipped: 3, unknown: [], raw } }}
 	play={async ({ canvas }) => {
+		await expect(canvas.getByRole('heading', { name: 'Answer' })).toHaveFocus();
 		await expect(
 			canvas.getByText('3 hits found, but each is longer than an answer may be.')
 		).toBeVisible();

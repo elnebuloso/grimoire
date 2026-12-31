@@ -24,8 +24,8 @@ vi.mock('$app/env/private', () => ({
 	INSTANCE_NAME: 'Acme Agents'
 }));
 
-function addSourceWithPage(slug: string, markdown: string, isPublic: boolean) {
-	const sourceId = Number(
+function addSource(slug: string, isPublic: boolean) {
+	return Number(
 		db
 			.prepare(
 				`INSERT INTO sources (slug, name, git_url, branch, path, visibility)
@@ -33,6 +33,10 @@ function addSourceWithPage(slug: string, markdown: string, isPublic: boolean) {
 			)
 			.run(slug, slug, isPublic ? 'public' : 'internal').lastInsertRowid
 	);
+}
+
+function addSourceWithPage(slug: string, markdown: string, isPublic: boolean) {
+	const sourceId = addSource(slug, isPublic);
 	const metadata = preprocessPage(markdown);
 	const chunked = chunkPage(metadata, 'index.md');
 	const searchTexts = chunked.snippets.map((snippet) => splitCode(snippet.content));
@@ -51,6 +55,7 @@ function load(search: string, userId?: number) {
 		query?: QueryFormState;
 		mcpName: string;
 		sources: { rows: StartSource[] };
+		readable: number;
 		searched: number;
 		total: number;
 	};
@@ -147,8 +152,14 @@ describe('start page', () => {
 	it('counts the sources a question searches, and all there are', () => {
 		db.exec("INSERT INTO users (id, email) VALUES (1, 'writer@example.com')");
 		addSourceWithPage('billing-docs', '# Invoices', true);
-		expect(load('')).toMatchObject({ searched: 1, total: 2 });
-		expect(load('', 1)).toMatchObject({ searched: 2, total: 2 });
+		addSource('empty-docs', true);
+		expect(load('')).toMatchObject({ searched: 1, readable: 2, total: 3 });
+		expect(load('', 1)).toMatchObject({ searched: 2, readable: 3, total: 3 });
+	});
+
+	it('offers no query while no source in reach has pages', () => {
+		addSource('empty-docs', true);
+		expect(load('?q=rollback')).toMatchObject({ query: undefined, searched: 0, readable: 1 });
 	});
 
 	it('offers no query to a visitor while no source is public', () => {
@@ -188,6 +199,21 @@ describe('start page', () => {
 			expect(answer).toContain('Source: billing-docs/index');
 		});
 
+		it('shows the parts of a split section in reading order, the raw answer the best one first', () => {
+			const filler = 'Some words that nobody asks for.\n\n'.repeat(150);
+			addSourceWithPage(
+				'guide',
+				`# Guide\n\n## Certificates\n\n${filler}Renew certificates: certificates.`,
+				true
+			);
+			const { hits, raw } = load('?q=renew+certificates').query!.answer!;
+			const parts = hits.map(({ titlePath }) => titlePath.at(-1));
+
+			expect(parts.length).toBeGreaterThan(1);
+			expect(parts).toEqual(parts.toSorted());
+			expect(raw.indexOf('(2/2)')).toBeLessThan(raw.indexOf('(1/2)'));
+		});
+
 		it('leads a hit to its section on the documentation site', () => {
 			db.exec(
 				"UPDATE sources SET docs_url = 'https://docs.example.com/billing' WHERE slug = 'billing-docs'"
@@ -204,7 +230,7 @@ describe('start page', () => {
 		it('refuses an empty question at its field', () => {
 			expect(load('?q=+').query).toEqual({
 				question: ' ',
-				refusal: { error: 'Enter search terms.', field: 'q' }
+				refusal: { error: 'Enter a question or a few words.', field: 'q' }
 			});
 		});
 

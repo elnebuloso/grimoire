@@ -196,6 +196,7 @@
 	<form
 		class="tools"
 		class:gathered
+		class:alone={filters.length === 0}
 		role="search"
 		aria-label={search ?? m.list_filters()}
 		onsubmit={(event) => event.preventDefault()}
@@ -331,6 +332,16 @@
 	.gathered {
 		--search-width: 22rem;
 		flex-wrap: nowrap;
+	}
+	/* The search makes room for "Clear filters", so the table keeps its place. */
+	.alone {
+		flex-wrap: nowrap;
+	}
+	.alone .search {
+		min-width: 0;
+	}
+	.alone button {
+		flex: none;
 	}
 	.field {
 		display: grid;

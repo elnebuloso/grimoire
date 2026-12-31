@@ -12,15 +12,16 @@ export const load: PageServerLoad = ({ url, locals }) => {
 	// The same sources an API key of the user reads; for a visitor the public ones.
 	const scope = viewerScope(locals.user ? 'user' : 'visitor');
 	const stats = sourceStats(db);
-	const searched = stats.filter((source) => inScope(scope, source));
+	const readable = stats.filter((source) => inScope(scope, source));
+	const searched = readable.filter((source) => source.pages > 0);
 	// Every source is listed to anyone, so the scope of the instance shows before logging in; its
 	// content is read only within the viewer's scope.
 	const sources = startSources(db, stats, scope);
 	const params = readListParams(url, START_LIST);
 	return {
 		sources: listPage(sources, params, START_LIST, 10),
-		filtered: params.search !== '',
 		total: sources.length,
+		readable: readable.length,
 		searched: searched.length,
 		query: searched.length > 0 ? answerQueryForm(db, url, scope, searched) : undefined,
 		...connectTarget(url)

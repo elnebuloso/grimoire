@@ -15,8 +15,13 @@
 		/** Back to the sources. */
 		showAllHref: string;
 		/** Set for a visitor while internal sources were left out. */
-		publicOnly?: { sources: number; loginHref: string };
+		publicOnly?: { loginHref: string };
 	} = $props();
+
+	const title = $derived.by(() => {
+		if (answer.hits.length > 0) return m.query_answer_hits({ count: answer.hits.length });
+		return answer.skipped > 0 ? m.query_answer() : m.query_answer_none();
+	});
 
 	const id = $props.id();
 	let heading = $state<HTMLHeadingElement>();
@@ -27,16 +32,14 @@
 </script>
 
 <div class="head">
-	<h2 tabindex="-1" bind:this={heading}>{m.query_answer()}</h2>
+	<h2 tabindex="-1" bind:this={heading}>{title}</h2>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
 	<a href={showAllHref}>{m.query_show_sources()}</a>
 </div>
 
 {#if publicOnly}
 	<p class="notice">
-		{publicOnly.sources === 1
-			? m.query_public_only_one()
-			: m.query_public_only({ count: publicOnly.sources })}
+		{m.query_public_only()}
 		<!-- A full request, as for the login in the top menu. -->
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
 		<a href={publicOnly.loginHref} data-sveltekit-reload>{m.query_log_in()}</a>
