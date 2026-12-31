@@ -113,6 +113,10 @@
 		gap: var(--s2);
 		counter-increment: snippet;
 	}
+	/* The usual ground of code is that of the panel. */
+	.snippets pre {
+		background: var(--page);
+	}
 	.snippets h3::before {
 		content: counter(snippet) '  ';
 		color: var(--muted);

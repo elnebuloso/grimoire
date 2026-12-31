@@ -312,6 +312,9 @@
 		gap: var(--s2) var(--s4);
 		color: var(--muted);
 	}
+	.facts code {
+		font-size: var(--fs-2);
+	}
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;

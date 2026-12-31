@@ -303,7 +303,7 @@
 	.group th {
 		padding-top: var(--s5);
 	}
-	tbody tr:not(.group):hover {
+	tbody tr:not(.group, .current):hover {
 		background: var(--hover);
 	}
 	tbody tr.current {

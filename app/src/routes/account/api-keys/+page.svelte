@@ -376,7 +376,6 @@
 		gap: var(--s4);
 	}
 	pre {
-		margin: 0;
 		overflow-x: auto;
 	}
 </style>

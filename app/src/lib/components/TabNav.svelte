@@ -25,9 +25,8 @@
 	}
 	a {
 		margin-bottom: -1px;
-		padding: 6px 0 9px;
+		padding: 6px 0 12px;
 		color: var(--muted);
-		border-bottom: 3px solid transparent;
 		font-weight: 500;
 		text-decoration: none;
 		transition: color var(--t);
@@ -35,8 +34,10 @@
 	a:hover {
 		color: var(--ink);
 	}
+	/* The others have no transparent border: forced colours would draw it. */
 	a[aria-current] {
+		padding-bottom: 9px;
 		color: var(--ink);
-		border-color: currentColor;
+		border-bottom: 3px solid;
 	}
 </style>

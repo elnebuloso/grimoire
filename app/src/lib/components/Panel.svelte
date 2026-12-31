@@ -213,6 +213,7 @@
 		align-content: start;
 		gap: var(--s5);
 		overflow-y: auto;
+		scrollbar-width: thin;
 		overscroll-behavior: contain;
 		padding: var(--s5);
 	}
