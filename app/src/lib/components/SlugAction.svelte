@@ -91,6 +91,7 @@
 					oninput={(event) => (slug = event.currentTarget.value)}
 				/>
 			</div>
+			<FormError message={refusal?.field ? undefined : refusal?.error} />
 		</form>
 	{:else if open}
 		<form id={formId} method="post" action="{address}?/slug" novalidate use:enhance={change}>

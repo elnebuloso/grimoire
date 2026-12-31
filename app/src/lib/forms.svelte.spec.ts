@@ -17,10 +17,13 @@ function form() {
 /** Runs a submit through `submitWithMessage` as `enhance` would, with the action's `result`. */
 async function submit(options: Parameters<typeof submitWithMessage>[0], result: ActionResult) {
 	const { element, button } = form();
+	button.focus();
 	const update = vi.fn(async () => {});
 	const after = submitWithMessage(options)({ submitter: button, formElement: element } as never);
 	expect(button.disabled).toBe(true);
 	expect(button.getAttribute('aria-busy')).toBe('true');
+	// A browser takes the focus from a disabled button with the next frame.
+	await vi.waitFor(() => expect(document.activeElement).toBe(document.body));
 	await (after as (input: unknown) => Promise<void>)({ result, formElement: element, update });
 	return { element, button, update };
 }
@@ -44,6 +47,36 @@ describe('submitWithMessage', () => {
 		expect(onsuccess).toHaveBeenCalledOnce();
 		expect(button.disabled).toBe(false);
 		expect(button.hasAttribute('aria-busy')).toBe(false);
+		expect(document.activeElement).toBe(button);
+	});
+
+	it('leaves a button alone that the refresh marked as busy with something that goes on', async () => {
+		vi.mocked(invalidateAll).mockImplementationOnce(async () => {
+			const button = document.querySelector('button')!;
+			button.setAttribute('aria-disabled', 'true');
+			button.setAttribute('aria-busy', 'true');
+		});
+		const { button } = await submit(
+			{},
+			{ type: 'redirect', status: 303, location: location.pathname }
+		);
+
+		expect(button.getAttribute('aria-disabled')).toBe('true');
+		expect(button.getAttribute('aria-busy')).toBe('true');
+		expect(document.activeElement).toBe(button);
+	});
+
+	it('posts nothing from a button marked as disabled', () => {
+		say('Sync started.');
+		const { element, button } = form();
+		button.setAttribute('aria-disabled', 'true');
+		const cancel = vi.fn();
+
+		submitWithMessage()({ submitter: button, formElement: element, cancel } as never);
+
+		expect(cancel).toHaveBeenCalledOnce();
+		expect(message.current?.text).toBe('Sync started.');
+		expect(button.disabled).toBe(false);
 	});
 
 	it('says so below the title of the page it leads to', async () => {
@@ -55,6 +88,15 @@ describe('submitWithMessage', () => {
 		expect(message.current).toEqual({ text: 'Created.', at: 'page', failed: false });
 		expect(update).toHaveBeenCalledWith({ reset: false });
 		expect(invalidateAll).not.toHaveBeenCalled();
+	});
+
+	it('says so where the form wants it on the page it leads to', async () => {
+		await submit(
+			{ success: () => 'Created.', at: 'save', atNextPage: 'panel' },
+			{ type: 'redirect', status: 303, location: '/elsewhere' }
+		);
+
+		expect(message.current).toEqual({ text: 'Created.', at: 'panel', failed: false });
 	});
 
 	it('hands a refusal to the page, drops the last message and focuses the field it names', async () => {
@@ -93,6 +135,52 @@ describe('submitWithMessage', () => {
 		expect(document.activeElement).toBe(element.querySelector('[name="name"]'));
 	});
 
+	it('returns the focus to the button after a refusal that names no field', async () => {
+		const { button } = await submit(
+			{},
+			{
+				type: 'failure',
+				status: 400,
+				location: '/manage/sources/new',
+				data: { error: 'The Git server could not be reached.' }
+			}
+		);
+
+		expect(document.activeElement).toBe(button);
+	});
+
+	it.each([500, undefined])(
+		'keeps the page and says so when the server fails, with status %s',
+		async (status) => {
+			const onsuccess = vi.fn();
+			const result = { type: 'error', status, error: { message: 'Failed to fetch' } } as const;
+			const { button, update } = await submit({ at: 'save', onsuccess }, result as ActionResult);
+
+			expect(update).not.toHaveBeenCalled();
+			expect(message.current).toEqual({
+				text: 'The server did not answer or reported an error. Try again.',
+				at: 'save',
+				failed: true
+			});
+			expect(onsuccess).not.toHaveBeenCalled();
+			expect(document.activeElement).toBe(button);
+		}
+	);
+
+	it('gives a failed request to onfailure too', async () => {
+		const onfailure = vi.fn();
+		const { update } = await submit({ onfailure }, {
+			type: 'error',
+			error: { message: 'Failed to fetch' }
+		} as ActionResult);
+
+		expect(onfailure).toHaveBeenCalledWith({
+			error: 'The server did not answer or reported an error. Try again.'
+		});
+		expect(update).not.toHaveBeenCalled();
+		expect(message.current).toBeUndefined();
+	});
+
 	it('refuses a date typed only in part instead of sending none', () => {
 		const { element, button } = form();
 		const date = element.querySelector('[name="email"]')!;
@@ -107,10 +195,10 @@ describe('submitWithMessage', () => {
 		expect(button.disabled).toBe(false);
 	});
 
-	it('lets the page show an error answer, without a message', async () => {
+	it('lets the page show that what it was about is gone, without a message', async () => {
 		const { button, update } = await submit(
 			{ success: () => 'Saved.' },
-			{ type: 'error', status: 500, error: { message: 'database is locked' } as App.Error }
+			{ type: 'error', status: 404, error: { message: 'Not Found' } as App.Error }
 		);
 
 		expect(update).toHaveBeenCalledWith({ reset: false, navigate: false });

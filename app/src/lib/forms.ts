@@ -51,6 +51,8 @@ interface SubmitOptions {
 	success?: (result: ActionResult) => string | undefined;
 	/** The `Message` that says it, by default the one below the page's title. */
 	at?: string;
+	/** The `Message` that says it after a redirect to another page, by default the one below its title. */
+	atNextPage?: string;
 	/** Empty the form after success, for forms that create something. */
 	reset?: boolean;
 	/** Runs after a successful result was applied, with that result. */
@@ -66,16 +68,23 @@ interface SubmitOptions {
  * The submit handler of every form on a page with JavaScript: the button shows that its action is
  * running, the page stays where it is and only refreshes its data, and a `Message` says what was
  * done. On the same page the text is taken after the refresh, so it can read the page's new data. A
- * refusal moves the focus to the field it names, once the page marked it.
+ * refusal moves the focus to the field it names, once the page marked it. A server that fails or
+ * cannot be reached is a message too: the page would give way to the error page, with all that was
+ * entered. Else the focus stays on the button, and one marked `aria-disabled` posts nothing.
  */
 export function submitWithMessage({
 	success,
 	at,
+	atNextPage,
 	reset = false,
 	onsuccess,
 	onfailure
 }: SubmitOptions = {}): SubmitFunction {
 	return ({ submitter, formElement: form, cancel }) => {
+		if (submitter?.getAttribute('aria-disabled') === 'true') {
+			cancel();
+			return;
+		}
 		clearMessage();
 		// A date typed only in part is sent as none at all, which for an expiry means never.
 		const partial = [...form.elements].find(
@@ -89,6 +98,7 @@ export function submitWithMessage({
 			return;
 		}
 		const button = submitter instanceof HTMLButtonElement ? submitter : null;
+		const focused = button !== null && document.activeElement === button;
 		button?.setAttribute('aria-busy', 'true');
 		if (button) button.disabled = true;
 		return async ({ result, formElement, update }) => {
@@ -103,13 +113,20 @@ export function submitWithMessage({
 				} else if (result.type === 'redirect') {
 					// To another page: the text is taken before this form is gone, and said over there.
 					text = success?.(result);
-					place = undefined;
+					place = atNextPage;
 					await update({ reset });
 				} else if (result.type === 'failure') {
 					const data = result.data as RefusalData | undefined;
 					if (onfailure) onfailure(data);
 					else await update({ reset, navigate: false });
 					await focusRefusal(formElement, data?.field);
+					return;
+				} else if (result.type === 'error' && (result.status ?? 500) >= 500) {
+					const error = m.error_server_failed();
+					if (onfailure) {
+						onfailure({ error });
+						await focusRefusal(formElement);
+					} else say(error, { at, failed: true });
 					return;
 				} else {
 					await update({ reset, navigate: false });
@@ -120,8 +137,13 @@ export function submitWithMessage({
 				await tick();
 				if (text) say(text, { at: place });
 			} finally {
-				button?.removeAttribute('aria-busy');
-				if (button) button.disabled = false;
+				if (button) {
+					// The refresh may have marked it as busy with something that goes on, such as a sync.
+					if (button.getAttribute('aria-disabled') !== 'true') button.removeAttribute('aria-busy');
+					button.disabled = false;
+					// Disabling it dropped the focus; a field or dialog that took it meanwhile keeps it.
+					if (focused && document.activeElement === document.body) button.focus();
+				}
 			}
 		};
 	};

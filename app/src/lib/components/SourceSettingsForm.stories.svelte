@@ -52,8 +52,10 @@
 
 <Story
 	name="Tests the connection, then saves"
-	play={async ({ canvas }) => {
+	play={async ({ canvas, canvasElement }) => {
 		const posts = recordPosts();
+		// In the page before the answer, or that would not be announced.
+		await expect(canvasElement.querySelector('details [role="status"]')).toBeEmptyDOMElement();
 		await expect(canvas.getByText('with a token')).toBeVisible();
 		await userEvent.click(canvas.getByText('Access'));
 		await expect(
@@ -63,6 +65,20 @@
 		await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
 		await waitFor(() => expect(posts).toEqual(['?/test', 'save']));
 		await expect(canvas.queryByRole('dialog')).toBeNull();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="The connection works"
+	args={{ access: { message: 'Connection works. 42 pages found.' } }}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByText('Access'));
+		await expect(canvas.getByText('Connection works. 42 pages found.')).toBeVisible();
+		await expect(
+			canvas.getAllByRole('status').filter((status) => status.textContent?.includes('42 pages'))
+		).toHaveLength(1);
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}
@@ -97,6 +113,40 @@
 			within(await page.findByRole('dialog')).getByRole('button', { name: 'Save as public' })
 		);
 		await waitFor(() => expect(posts).toEqual(['?/test', 'save']));
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="Asks before making a new source public, once the overlap is confirmed"
+	args={{
+		source: undefined,
+		step: 2,
+		found: { pages: 42, wholeRepository: false, name: 'Billing docs' },
+		refusal: {
+			error: 'This source overlaps with "Billing API". Confirm to save it anyway.',
+			field: 'confirmOverlap',
+			overlapFixes: [{ exclusions: ['docs/api/**'] }]
+		}
+	}}
+	play={async ({ canvasElement, canvas }) => {
+		const posts = recordPosts();
+		const page = within(canvasElement.ownerDocument.body);
+		const name = canvas.getByLabelText('Name');
+		await userEvent.clear(name);
+		await userEvent.type(name, 'Invoices');
+		await userEvent.click(canvas.getByRole('radio', { name: /public/i }));
+
+		// The server refuses this one, so nothing is asked yet.
+		await userEvent.click(canvas.getByRole('button', { name: 'Create source' }));
+		await waitFor(() => expect(posts).toEqual(['save']));
+		await expect(page.queryByRole('dialog')).toBeNull();
+
+		await userEvent.click(canvas.getByRole('checkbox', { name: /indexed twice/ }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Create source' }));
+		await expect(await page.findByRole('dialog')).toHaveAccessibleName(/Invoices/);
+		await expect(posts).toEqual(['save']);
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}
@@ -185,6 +235,10 @@
 		}
 		await expect(canvas.getByLabelText('Path in the repository')).not.toBeRequired();
 		await expect(canvas.getByLabelText('Name')).not.toBeVisible();
+		// Ready to announce what the check finds, outside of the hidden second step.
+		const found = canvasElement.querySelector('form > [role="status"]');
+		await expect(found).toBeEmptyDOMElement();
+		await expect(found).not.toHaveAttribute('hidden');
 		await expect(canvasElement.querySelector('form')).toHaveAttribute('action', '?/check');
 	}}
 >
@@ -203,6 +257,9 @@
 		await expect(canvas.getByRole('button', { name: 'Create source' })).toBeVisible();
 		await expect(canvas.getByRole('button', { name: 'Back' })).toBeVisible();
 		await expect(canvas.getByText('Connection works. 42 pages found.')).toBeVisible();
+		await expect(canvasElement.querySelector('form > [role="status"]')).toHaveTextContent(
+			'42 pages found.'
+		);
 		await expect(canvas.queryByText(/whole repository will be indexed/)).toBeNull();
 		await expect(canvas.getByLabelText('Name')).toHaveValue('Billing docs');
 		// Nothing checks a source that does not exist yet.

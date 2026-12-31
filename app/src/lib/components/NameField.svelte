@@ -33,7 +33,7 @@
 		><span>{label}</span>
 		<input
 			{...input}
-			{...errorAttributes(error, errorId)}
+			{...errorAttributes(error, errorId, input['aria-describedby'])}
 			{name}
 			required
 			maxlength={MAX_NAME_LENGTH}

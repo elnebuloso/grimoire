@@ -308,7 +308,9 @@ test('creates a source and never shows its token', async ({ page }) => {
 
 	const row = page.getByRole('row', { name: /Auth Service/ });
 	await expect(row).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
+	// The panel shows what was created: it has the focus, and says so.
+	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeFocused();
+	await expect(page.locator('[data-message="panel"]')).toContainText('Auth Service');
 	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
 	// A page opens in the panel and leads back to the list of pages.
 	await sourceTab(page, 'Pages');
@@ -343,11 +345,15 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	const row = page.getByRole('row', { name: /Auth Service/ });
 	await expect(row).not.toContainText('syncing', { timeout: 15_000 });
 
-	await page.getByRole('button', { name: 'Sync now' }).click();
+	const syncNow = page.getByRole('button', { name: 'Sync now' });
+	await syncNow.press('Enter');
 
+	// Locked until the sync ends, and still in the hands of the keyboard.
+	await expect(syncing(page)).toBeVisible();
+	await expect(syncNow).toBeFocused();
+	await expect(syncNow).toHaveAttribute('aria-disabled', 'true');
 	// The sync runs after the answer; the page refreshes by itself until its outcome shows, also
 	// on another sub page.
-	await expect(syncing(page)).toBeVisible();
 	await sourceTab(page, 'History');
 	await expect(message(page)).toContainText('Sync of Auth Service failed.', { timeout: 15_000 });
 	await expect(syncing(page)).toHaveCount(0);
@@ -400,6 +406,14 @@ test('opens a source beside the list, which keeps its place, and asks before cha
 	await openSection(page, 'Name and description');
 	const description = page.getByLabel('Short description');
 	await description.fill('Not saved yet');
+	// Without an answer the form stays as it is, and the button at hand for the next try.
+	const save = page.getByRole('button', { name: 'Save', exact: true });
+	await page.route('**/*?/save', (route) => route.abort());
+	await save.press('Enter');
+	await expect(message(page)).toContainText('The server did not answer');
+	await expect(description).toHaveValue('Not saved yet');
+	await expect(save).toBeFocused();
+	await page.unroute('**/*?/save');
 	await sourceTab(page, 'Status');
 	await sourceTab(page, 'Edit');
 	await expect(description).toHaveValue('Not saved yet');
@@ -443,6 +457,11 @@ test('opens a source that fails to sync where it is corrected, and changes its s
 	await changeSlug('auth-service');
 	await expect(dialog.getByRole('alert')).toHaveText('That is the current slug.');
 	await expect(dialog.getByLabel('Type auth-service to confirm')).toHaveCount(0);
+	// The dialog says it too when no answer comes.
+	await page.route('**/*?/checkSlug', (route) => route.abort());
+	await dialog.getByRole('button', { name: 'Continue' }).click();
+	await expect(dialog.getByRole('alert')).toContainText('The server did not answer');
+	await page.unroute('**/*?/checkSlug');
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	for (const [from, to] of [
 		['auth-service', 'login'],
@@ -815,6 +834,11 @@ test('creates an API key that works for its source until it is revoked', async (
 
 	await dialog.getByRole('searchbox').fill('auth');
 	await dialog.getByRole('checkbox', { name: /auth-service/ }).check();
+	// Without an answer the dialog says so and keeps what was entered.
+	await page.route('**/*?/create', (route) => route.abort());
+	await dialog.getByRole('button', { name: 'Create key' }).click();
+	await expect(dialog.getByRole('alert')).toContainText('The server did not answer');
+	await page.unroute('**/*?/create');
 	await dialog.getByRole('button', { name: 'Create key' }).click();
 
 	// The result replaces the form: nothing is left to create the key a second time.

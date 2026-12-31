@@ -366,6 +366,7 @@
 	"error_not_found": "Diese Seite gibt es nicht.",
 	"error_forbidden": "Diese Seite darfst du nicht öffnen.",
 	"error_unexpected": "Etwas ist schiefgegangen. Versuch es später noch einmal.",
+	"error_server_failed": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Versuch es noch einmal.",
 	"error_start_page": "Zur Startseite",
 	"error_forbidden_admins": "Diese Seite ist Admins vorbehalten.",
 	"error_account": "Zu deinem Account",

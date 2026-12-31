@@ -5,6 +5,7 @@
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
+	import FormError from '#lib/components/FormError.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import ShownOnce from '#lib/components/ShownOnce.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
@@ -334,6 +335,7 @@
 						error={fieldError(inviteRefusal, 'current')}
 					/>
 				{/if}
+				<FormError message={inviteRefusal?.field ? undefined : inviteRefusal?.error} />
 			</form>
 		{/key}
 	{/if}

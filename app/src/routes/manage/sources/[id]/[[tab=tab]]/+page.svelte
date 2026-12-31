@@ -131,12 +131,14 @@
 	// svelte-ignore state_referenced_locally
 	follow(settingsAnswer);
 	$effect(() => follow(settingsAnswer));
-	// The next new source starts empty, also when the panel stayed open in between.
+	// The next new source starts empty, also when the panel stayed open in between. Reading starts at
+	// the title of what is open now, as when the panel opens.
 	afterNavigate(({ from, to }) => {
 		if (!from || from.params?.id === to?.params?.id) return;
 		kept = undefined;
 		found = undefined;
 		step = 1;
+		document.querySelector<HTMLElement>('[data-panel] h2')?.focus({ preventScroll: true });
 	});
 
 	// What the settings form shows: what was sent, after a refusal or a test, else what is stored.
@@ -199,6 +201,7 @@
 						method="post"
 						action="?/cancel"
 						use:enhance={submitWithMessage({
+							at: 'panel',
 							onsuccess: () => void tick().then(() => syncButton?.focus())
 						})}
 					>
@@ -213,7 +216,7 @@
 						success: () => m.source_sync_started({ name: data.source!.name })
 					})}
 				>
-					<button bind:this={syncButton} disabled={syncing} aria-busy={syncing}
+					<button bind:this={syncButton} aria-disabled={syncing} aria-busy={syncing}
 						>{m.source_sync_now()}</button
 					>
 				</form>

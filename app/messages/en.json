@@ -366,6 +366,7 @@
 	"error_not_found": "This page does not exist.",
 	"error_forbidden": "You may not open this page.",
 	"error_unexpected": "Something went wrong. Try again later.",
+	"error_server_failed": "The server did not answer or reported an error. Try again.",
 	"error_start_page": "To the start page",
 	"error_forbidden_admins": "This page is for admins only.",
 	"error_account": "To your account",

@@ -29,6 +29,21 @@
 />
 
 <Story
+	name="Refused, with its hint still read"
+	args={{ label: 'Name', name: 'name', error: 'Enter a name.', 'aria-describedby': 'name-hint' }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByLabelText('Name')).toHaveAccessibleDescription(
+			'Enter a name. At most 80 characters.'
+		);
+	}}
+>
+	{#snippet template(args)}
+		<NameField {...args} />
+		<p id="name-hint">At most 80 characters.</p>
+	{/snippet}
+</Story>
+
+<Story
 	name="Without letters or digits"
 	args={{ label: 'Name', name: 'name', value: '!!!' }}
 	play={async ({ canvas }) => {

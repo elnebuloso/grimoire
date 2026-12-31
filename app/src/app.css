@@ -354,7 +354,9 @@ button.destructive {
 }
 /* With :hover, to win over the hover of the filled buttons above. */
 button:disabled,
-button:disabled:hover {
+button:disabled:hover,
+button[aria-disabled='true'],
+button[aria-disabled='true']:hover {
 	color: var(--muted);
 	background: none;
 	border: 1px dashed var(--edge);

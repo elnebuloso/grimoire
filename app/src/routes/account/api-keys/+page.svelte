@@ -11,6 +11,7 @@
 	import DateTime from '#lib/components/DateTime.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
+	import FormError from '#lib/components/FormError.svelte';
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import ShownOnce from '#lib/components/ShownOnce.svelte';
@@ -294,6 +295,7 @@
 					error={fieldError(createRefusal, 'name')}
 				/>
 				{@render accessFields(createValues, createRefusal)}
+				<FormError message={createRefusal?.field ? undefined : createRefusal?.error} />
 			</form>
 		{/key}
 	{/if}
@@ -333,6 +335,7 @@
 					editRefusal,
 					editing.sources === 'all' ? [] : editing.sources
 				)}
+				<FormError message={editRefusal?.field ? undefined : editRefusal?.error} />
 			</form>
 		{/key}
 	{/if}

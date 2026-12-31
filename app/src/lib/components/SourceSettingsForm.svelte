@@ -23,7 +23,7 @@
 	 * `?/test`. A new one is entered in two steps: the repository, posted to `?/check`, then the
 	 * name, schedule and visibility, posted to `?/save` with everything of the first step. Its
 	 * buttons are in `SourceSettingsFooter`. Saving a source as public asks first. An entered token
-	 * comes back only encrypted, in `encryptedToken`, and the field is emptied after every answer.
+	 * comes back only encrypted, in `encryptedToken`, and the field is emptied once it did.
 	 */
 	let {
 		id,
@@ -64,7 +64,6 @@
 	// More than a documentation usually has: rather a whole repository entered by mistake.
 	const MANY_PAGES = 1000;
 
-	let testPending = $state(false);
 	const checking = $derived(!source && step === 1);
 
 	// Saving a source as public opens it to everyone: asked once, then the same submit again.
@@ -76,9 +75,13 @@
 	// Runs before the submit handler of `enhance`, which it keeps from posting until confirmed.
 	function confirmPublic(event: SubmitEvent) {
 		const saving = !checking && event.submitter?.getAttribute('formaction') !== '?/test';
-		const data = new FormData(event.currentTarget as HTMLFormElement, event.submitter);
+		const form = event.currentTarget as HTMLFormElement;
+		const data = new FormData(form, event.submitter);
 		const becomesPublic = data.get('visibility') === 'public' && source?.visibility !== 'public';
-		if (!saving || publicConfirmed || !becomesPublic) {
+		// Refused by the server until it is ticked: asked before, the question would come twice.
+		const overlap = form.elements.namedItem('confirmOverlap');
+		const refused = overlap instanceof HTMLInputElement && !overlap.checked;
+		if (!saving || publicConfirmed || !becomesPublic || refused) {
 			publicConfirmed = false;
 			return;
 		}
@@ -170,6 +173,7 @@
 		token: entered?.token || values.encryptedToken || (source?.hasToken && !values.removeToken)
 	});
 
+	const reachable = $derived(access && 'message' in access ? access.message : undefined);
 	const errorAt = (field: string) => fieldError(refusal, field);
 </script>
 
@@ -301,13 +305,12 @@ scrolled to; saving a new source leads to it. -->
 		);
 	}}
 	use:enhance={(input) => {
-		const testing = input.action.search === '?/test';
 		const saving = input.action.search === '?/save';
 		const isNew = !source;
 		const name = String(input.formData.get('name'));
-		if (testing) testPending = true;
 		const submit = submitWithMessage({
 			at: 'save',
+			atNextPage: 'panel',
 			success: (result) => {
 				if (!saving) return undefined;
 				if (isNew) return m.source_created({ name });
@@ -319,11 +322,10 @@ scrolled to; saving a new source leads to it. -->
 			// A new source leads to itself, saved.
 			if (output.result.type === 'redirect') forget();
 			await submit(output);
-			testPending = false;
 			// The answer carries an entered token back only encrypted; as after a reload, the page
-			// keeps no plain copy of it.
+			// keeps no plain copy of it. A failed request brings none back.
 			const token = input.formElement.elements.namedItem('token');
-			if (token instanceof HTMLInputElement) token.value = '';
+			if (output.result.type !== 'error' && token instanceof HTMLInputElement) token.value = '';
 			if (saving && output.result.type === 'success') forget();
 		};
 	}}
@@ -412,19 +414,19 @@ scrolled to; saving a new source leads to it. -->
 			</div>
 			<input type="hidden" name="encryptedToken" value={values.encryptedToken} />
 			{#if source}
-				{#if access}
-					{#if 'error' in access}
-						<p class="notice alert" role="alert">{access.error}</p>
-					{:else}
-						<p class="notice reachable" role="status">
+				{#if access && 'error' in access}
+					<p class="notice alert" role="alert">{access.error}</p>
+				{/if}
+				<!-- Present while empty: a live region announces only what is added to it. -->
+				<div role="status" class:sr-only={!reachable}>
+					{#if reachable}
+						<p class="notice reachable">
 							<CircleCheck size={18} aria-hidden="true" />
-							{access.message}
+							{reachable}
 						</p>
 					{/if}
-				{/if}
-				<button class="test" formaction="?/test" disabled={testPending} aria-busy={testPending}
-					>{m.access_test()}</button
-				>
+				</div>
+				<button class="test" formaction="?/test">{m.access_test()}</button>
 			{/if}
 		</FormSection>
 	</div>
@@ -432,10 +434,11 @@ scrolled to; saving a new source leads to it. -->
 		{@render schedule()}
 		{@render general()}
 	{:else}
-		<div hidden={checking}>
-			{#if found}
+		<!-- Present while empty, as above, so outside of what the first step hides. -->
+		<div role="status" class:sr-only={checking || !found}>
+			{#if found && !checking}
 				<div class="found">
-					<p class="notice" role="status">{m.source_found({ count: found.pages })}</p>
+					<p class="notice">{m.source_found({ count: found.pages })}</p>
 					{#if found.wholeRepository || found.pages === 0 || found.pages > MANY_PAGES}
 						<div class="notice warn">
 							{#if found.wholeRepository}<p>{m.source_found_whole()}</p>{/if}
@@ -445,6 +448,8 @@ scrolled to; saving a new source leads to it. -->
 					{/if}
 				</div>
 			{/if}
+		</div>
+		<div hidden={checking}>
 			<input type="hidden" name="suggestedName" value={found?.name ?? ''} />
 			{@render general()}
 			{@render schedule()}
@@ -453,7 +458,7 @@ scrolled to; saving a new source leads to it. -->
 </form>
 <ConfirmDialog
 	bind:open={askPublic}
-	title={m.source_public_title({ name: values.name || m.source_new() })}
+	title={m.source_public_title({ name: shown.name || m.source_new() })}
 	consequence={m.source_public_consequence({ instance: instanceTitle })}
 	confirmLabel={m.source_public_confirm()}
 	onconfirm={() => {
