@@ -19,7 +19,8 @@ browser is work for an agent.
 - **Keep this chat small.** An agent writes its full report to a file in the scratchpad and returns at most
   30 lines: the result, the findings as a table, open questions, the path. No images, logs or file
   contents. The two agents of a critique do the same with up to 60 lines, whatever its playbook asks.
-- **One area per chat.** The state is in the task, so the next area starts in a new one.
+- **One area per chat,** unless the user lets them run on. The state is in the task after every step, so
+  a new chat, or this one after a summary, goes on from there.
 - **`impeccable:impeccable` has to be in your list of skills.** If it is not, the chat is older than the
   plugin: say so, ask the user to open a new one, and stop.
 - Say in one line before each step what runs now and why, and after it what came out.
@@ -103,6 +104,9 @@ environment, and:
   of its table.
 - Independent test runs start side by side, at most three, none beside an open browser. `make lint` and a
   test run can leave the agent environment answering 500: `make agent-stop && make agent-start`.
+
+The two critics get [critique-a.md](critique-a.md) and [critique-b.md](critique-b.md) as they are, with the
+target, its pages and a prefix for images and report: the same measure for every area and round.
 
 Do not tell a critic what you expect, what is known to be broken or that something was just fixed.
 
