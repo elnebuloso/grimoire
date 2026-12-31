@@ -105,6 +105,20 @@ encryption key and backups in [docs/handbook/database.md](docs/handbook/database
 `make image` need Docker. How components and their stories are written:
 [.claude/rules/ui-components.md](.claude/rules/ui-components.md).
 
+### Design
+
+The rules of the interface are in [docs/DESIGN.md](docs/DESIGN.md). For work on it with Claude Code we
+recommend the plugin [Impeccable](https://github.com/pbakaus/impeccable), which checks changes against
+them. The repository enables it; install it once per clone:
+
+```bash
+claude plugin marketplace add pbakaus/impeccable
+claude plugin install impeccable@impeccable --scope project
+```
+
+Its hooks then run on your machine after every edit of a UI file. To work without it, set
+`"enabledPlugins": { "impeccable@impeccable": false }` in `.claude/settings.local.json`.
+
 ### Schema changes
 
 A schema change is a new migration file in `app/src/lib/server/db/migrations/`. A released

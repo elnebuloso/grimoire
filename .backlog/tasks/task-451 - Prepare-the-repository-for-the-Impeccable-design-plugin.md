@@ -5,10 +5,10 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T11:41:17Z'
-updated_date: '2026-12-31T11:41:45Z'
+updated_date: '2026-12-31T11:46:50Z'
 field_updated_at:
   status: '2026-12-31T11:41:37.578Z'
-  content: '2026-12-31T11:41:45.501Z'
+  content: '2026-12-31T11:46:50.103Z'
 labels: []
 dependencies: []
 priority: medium
@@ -41,13 +41,13 @@ The owner wants to work on the design with Impeccable (https://github.com/pbakau
 
 <!-- SECTION:NOTES:BEGIN -->
 Tried in a throwaway clone first.
-- The switch is local, not in a committed `.claude/settings.json`: the repository is public, and a committed one would ask every contributor for the plugin.
+- The switch is in the committed `.claude/settings.json`, decided by the owner on 2026-12-31: contributors are to look after the design with the same tool. It installs nothing on their machines; the README names the two commands and the way to opt out.
 - `docs/` is one of the places Impeccable looks in by itself. `"projectRoots": ["."]` was needed for `app/`; `["app"]` works there too but asks for a target in the root.
-- The ignore list of the plugin's README misses files the source writes, such as `live/roots.json` and `seed-salt`; ours ignores everything and names what is shared.
+- The ignore list of the plugin's README misses files the source writes, such as `live/roots.json` and `seed-salt`; ours ignores everything and names what is shared. Compared with the README of 2026-12-29: all of its 17 entries are covered, all 7 shared files tracked.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Impeccable is enabled in this repository only through `.claude/settings.local.json`, with the one installation of the user. `.gitignore` keeps its shared files and leaves out the rest (checked with 29 paths below the root and below `app/`). It finds `docs/DESIGN.md` from the root and from `app/`; its hook named a foreign font in a test file in both cases. Setup and pitfalls are in `.claude/memory/impeccable.md`.
+Impeccable is enabled in this repository through the committed `.claude/settings.json` and stays disabled elsewhere, with one installation. Checked with the setup of the owner and as a new contributor who follows the README. `.gitignore` keeps its shared files and leaves out the rest. It finds `docs/DESIGN.md` from the root and from `app/`; its hook named a foreign font in a test file in both cases. Setup and pitfalls are in `.claude/memory/impeccable.md`.
 <!-- SECTION:FINAL_SUMMARY:END -->

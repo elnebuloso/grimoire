@@ -4,10 +4,11 @@ The design plugin (https://github.com/pbakaus/impeccable), tried with 4.13.20 on
 
 ## Setup
 
-- **Enabled in this repository only.** The plugin is installed once, for the user, and disabled there.
-  `claude plugin enable impeccable@impeccable --scope local` in the root writes the switch into
-  `.claude/settings.local.json`, which wins over the user's setting and is not committed: repeat it
-  in a fresh clone. A running session sees it only after a restart.
+- **Enabled in the committed `.claude/settings.json`,** which wins over a user who has it installed but
+  disabled, and leaves other projects alone. It installs nothing: a contributor without the plugin
+  sees "isn't installed here" under `/plugin` until they run the commands in the README. `false` in
+  `.claude/settings.local.json` turns it off for one person. A running session sees a change only
+  after a restart.
 - **`PRODUCT.md` and `DESIGN.md` lie in `docs/`.** Impeccable looks in the root first, then in
   `.agents/context/`, then in `docs/`, and takes the first directory that holds either file.
 - **Never put one of the two into the root:** a `PRODUCT.md` there hides `docs/DESIGN.md`. The skill
