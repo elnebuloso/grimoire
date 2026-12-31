@@ -18,7 +18,7 @@ browser is work for an agent.
   agent that made it.
 - **Keep this chat small.** An agent writes its full report to a file in the scratchpad and returns at most
   30 lines: the result, the findings as a table, open questions, the path. No images, logs or file
-  contents. The two agents of a critique return their reports as its playbook asks.
+  contents. The two agents of a critique do the same with up to 60 lines, whatever its playbook asks.
 - **One area per chat.** The state is in the task, so the next area starts in a new one.
 - **`impeccable:impeccable` has to be in your list of skills.** If it is not, the chat is older than the
   plugin: say so, ask the user to open a new one, and stop.
@@ -61,7 +61,8 @@ round the scores, the number of findings by severity, what was fixed and what wa
 
 1. **`critique`** of the target. Call the skill yourself, here in the chat: its playbook starts two agents
    that know nothing of each other, and you join their reports. The one that measures uses the browser
-   only after the other is done with it.
+   only after the other is done with it. Its snapshot goes to `app/.impeccable/critique/`, where `polish`
+   finds it: that folder is ignored by git and may stay.
 2. **`audit`** of the same target by a fresh agent that calls the skill, after the critique and not beside
    it: this machine has little memory for a second browser.
 3. **Merge.** An agent that wrote none of the reports checks every P0 and P1, and every finding about to be
@@ -69,11 +70,14 @@ round the scores, the number of findings by severity, what was fixed and what wa
    Drop what is wrong, what a decision settled (`docs/decisions/`, `docs/PRODUCT.md`, `docs/DESIGN.md`,
    `.impeccable/critique/ignore.md`) and what lies outside the area. Group the rest by the command the
    reports recommend. All P0 and P1 are fixed; P2 when it is worth its change; P3 only where a fix
-   touches the place anyway.
+   touches the place anyway. It writes the confirmed ones into one file per command in the scratchpad: what
+   is wrong, how to reproduce it, root cause as `file:line`, the smallest fix, what else uses the code, which
+   test covers it. That file is the brief of the fixing agent; read it and decide before you hand it on.
 4. **Fix**, one fresh agent per command, which calls the skill with it, one after the other, functional
-   defects first. It runs the tests its change calls for and looks at the result in dark and light. After
-   each: read the diff against the findings, send it back if something is missing or too much, commit
-   locally.
+   defects first. More than about ten findings are split over two agents. It runs the tests its change calls
+   for and looks at the result in dark and light. After each: read the diff against the findings and look at
+   one or two of its images yourself, send it back if something is missing or too much, commit locally.
+   A wish of the user in between gets an agent and a commit of its own.
 5. **`polish`** of the target by a fresh agent, the same checks.
 6. **`critique` again,** as in step 1. Its two agents are told nothing about the changes or the earlier
    findings.
@@ -93,6 +97,12 @@ environment, and:
 - Desktop from 1024 px, dark and light, German and English. Close the browser at the end.
 - A fixing agent gets its findings word for word, may change only what they need, keeps the look, updates
   texts in both languages, stories and specs that its change breaks, and never edits `docs/DESIGN.md`.
+- A new control or a changed flow is tried with the cases that break it: nothing left, very many, refused,
+  offline, a second click. In the pilot the only P1 of round 2 came from a button added in round 1.
+- It measures what the user complained about, not a stand-in for it: the row that was clicked, not the head
+  of its table.
+- Independent test runs start side by side, at most three, none beside an open browser. `make lint` and a
+  test run can leave the agent environment answering 500: `make agent-stop && make agent-start`.
 
 Do not tell a critic what you expect, what is known to be broken or that something was just fixed.
 
@@ -109,5 +119,5 @@ the end of the round, each with a recommendation. A finding the user turns down 
 ## After an area
 
 Show before and after as images, dark first, with the scores of the first and last critique and what is
-left. Run `make lint`, `make test` and `make e2e`. When every area is done, or when a change altered a
+left. Run `make lint`, `make test` and `make e2e`, before the images. When every area is done, or when a change altered a
 rule or a shared component: `document` refreshes `docs/DESIGN.md`, checked as the rules say.
