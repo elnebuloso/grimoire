@@ -16,6 +16,21 @@ export const SYNC_FIX: Record<SyncErrorKind, () => string> = {
 	unknown: m.admin_fix_unknown
 };
 
+/** The button that leads to where each kind of sync error is fixed, on Edit. */
+export const SYNC_FIX_ACTION: Record<SyncErrorKind, () => string> = {
+	path: m.fix_action_path,
+	branch: m.fix_action_branch,
+	access: m.fix_action_access,
+	unreachable: m.fix_action_git_url,
+	redirect: m.fix_action_git_url,
+	forbidden: m.fix_action_git_url,
+	noAddress: m.fix_action_git_url,
+	deadline: m.fix_action_narrow,
+	aborted: m.fix_action_narrow,
+	noPage: m.fix_action_pages,
+	unknown: m.fix_action_settings
+};
+
 /** What each kind of sync error means, in the reader's language; `unknown` has no summary. */
 export const SYNC_ERROR: Record<Exclude<SyncErrorKind, 'unknown'>, () => string> = {
 	path: m.sync_error_path,

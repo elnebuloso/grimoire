@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
@@ -40,6 +41,13 @@
 </script>
 
 <PageHead title={m.sources()} {documentTitle} />
+
+{#if data.syncsPaused}
+	<p class="notice warn" role="status">
+		{m.syncs_paused_notice()}
+		<a href={resolve('/manage/settings')}>{m.settings_title()}</a>
+	</p>
+{/if}
 
 <section class="sheet" aria-labelledby="sources">
 	<div class="sheet-head">

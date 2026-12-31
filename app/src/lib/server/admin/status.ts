@@ -323,8 +323,7 @@ export function groupProblems(found: Problem[]): ProblemGroup[] {
 					{
 						kind,
 						total: ofKind.length,
-						// Duplicates have no list of their own to lead to.
-						shown: kind === 'duplicate' ? ofKind : ofKind.slice(0, SHOWN_PER_GROUP)
+						shown: ofKind.slice(0, SHOWN_PER_GROUP)
 					}
 				];
 	});

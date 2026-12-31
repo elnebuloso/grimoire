@@ -4,10 +4,10 @@
 	import SyncError from './SyncError.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { sourceFilterQuery } from '#lib/source-state.js';
-	import { SYNC_FIX } from '#lib/sync-fix.js';
+	import { SYNC_FIX, SYNC_FIX_ACTION } from '#lib/sync-fix.js';
 	import type { Problem, ProblemGroup } from '#lib/server/admin/status.js';
 
-	/** What needs an admin to act, by kind; each group with its first entries. */
+	/** The problems of sources by kind, each group with its first entries; only sync errors in red. */
 	let { groups }: { groups: ProblemGroup[] } = $props();
 
 	const HEADING: Record<Problem['kind'], (count: { count: number }) => string> = {
@@ -20,27 +20,18 @@
 	};
 
 	const sources = resolve('/manage/sources');
-	// Duplicates are always shown in full.
-	const ALL: Record<Exclude<Problem['kind'], 'duplicate'>, string> = {
+	const ALL: Record<Problem['kind'], string> = {
 		error: `${sources}${sourceFilterQuery('status', 'error')}`,
+		duplicate: `${sources}${sourceFilterQuery('overlaps', 'yes')}`,
 		warnings: `${sources}${sourceFilterQuery('warnings', 'yes')}`,
 		deadLinks: resolve('/manage/dead-links'),
 		paused: `${sources}${sourceFilterQuery('status', 'paused')}`,
 		neverSynced: `${sources}${sourceFilterQuery('status', 'never')}`
 	};
 
-	const statusOf = (sourceId: number) =>
-		resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(sourceId) });
-
-	// Where a problem is fixed: the settings of the source, or its status for what it reports.
-	function fixAt(problem: Problem): string {
-		return problem.kind === 'error' || problem.kind === 'paused'
-			? resolve('/manage/sources/[id]/[[tab=tab]]', {
-					id: String(problem.sourceId),
-					tab: 'settings'
-				})
-			: statusOf(problem.sourceId);
-	}
+	// A name opens the source where the list of sources does.
+	const open = (sourceId: number) =>
+		resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(sourceId), tab: 'settings' });
 </script>
 
 <div class="groups">
@@ -51,10 +42,15 @@
 				<!-- By index: a source that overlaps several others is listed once for each. -->
 				{#each group.shown as item, index (index)}
 					<li class:error={item.kind === 'error'}>
-						<SourceLabel name={item.name} slug={item.source} href={fixAt(item)} />
+						<SourceLabel name={item.name} slug={item.source} href={open(item.sourceId)} />
 						{#if item.kind === 'error'}
 							<p class="error"><SyncError error={item.error} kind={item.errorKind} /></p>
 							<p class="fix">{SYNC_FIX[item.errorKind]()}</p>
+							{@const action = SYNC_FIX_ACTION[item.errorKind]()}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in open() -->
+							<a class="button" href={open(item.sourceId)} aria-label="{action}: {item.name}"
+								>{action}</a
+							>
 						{:else if item.kind === 'duplicate'}
 							– {item.overlap === 'duplicate'
 								? m.attention_duplicate_of()
@@ -62,7 +58,7 @@
 							<SourceLabel
 								name={item.other.name}
 								slug={item.other.source}
-								href={statusOf(item.other.sourceId)}
+								href={open(item.other.sourceId)}
 							/>
 						{:else if item.kind === 'warnings'}
 							– {item.warnings.length === 1
@@ -90,10 +86,12 @@
 					</li>
 				{/each}
 			</ul>
-			{#if group.kind !== 'duplicate' && group.total > group.shown.length}
+			{#if group.total > group.shown.length}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
 				<a class="all" href={ALL[group.kind]} aria-describedby="attention-{group.kind}"
-					>{m.attention_show_all({ count: group.total })}</a
+					><!-- The filter lists the sources, not their pairs. -->{group.kind === 'duplicate'
+						? m.attention_show_all_duplicates()
+						: m.attention_show_all({ count: group.total })}</a
 				>
 			{/if}
 		</section>
@@ -116,7 +114,7 @@
 	}
 	.attention > li {
 		padding: var(--s2) 0 var(--s2) var(--s4);
-		border-inline-start: 3px solid var(--attention);
+		border-inline-start: 3px solid var(--line);
 		overflow-wrap: anywhere;
 	}
 	.attention > li.error {
@@ -140,6 +138,9 @@
 	.fix {
 		margin-top: var(--s1);
 		color: var(--muted);
+	}
+	.button {
+		margin-top: var(--s3);
 	}
 	.attention code {
 		font-size: var(--fs-3);

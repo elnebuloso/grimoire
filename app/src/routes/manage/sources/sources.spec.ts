@@ -4,6 +4,7 @@ import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { saveSettings } from '#lib/server/settings.js';
 import type { RunningSyncs } from '#lib/source-state.js';
+import * as sourceList from './+layout.server';
 import * as sourcePage from './[id]/[[tab=tab]]/+page.server';
 import type { AccessResult } from '#lib/server/admin/source-access.js';
 
@@ -679,6 +680,23 @@ describe('duplicate sources', () => {
 		checkAccess.mockClear();
 		expect(await checkNew(duplicate)).toMatchObject({ status: 400, data: { field: 'path' } });
 		expect(checkAccess).not.toHaveBeenCalled();
+	});
+
+	it('filters the list by duplicates and overlaps, and names paused syncs', async () => {
+		await thrown(() =>
+			saveSource('new', { ...SOURCE, name: 'Auth API', path: 'docs/api', confirmOverlap: 'on' })
+		);
+		await thrown(() => saveSource('new', { ...SOURCE, name: 'Runbooks', path: 'runbooks' }));
+		saveSettings(db, { syncsPaused: true });
+		const load = (search: string) =>
+			sourceList.load({
+				url: new URL(`https://grimoire.example/manage/sources${search}`)
+			} as never) as { sources: { rows: { name: string }[] }; syncsPaused: boolean };
+		const names = (search: string) => load(search).sources.rows.map(({ name }) => name);
+
+		expect(names('?overlaps=yes')).toEqual(['Auth API', 'Auth Service']);
+		expect(names('?overlaps=no')).toEqual(['Runbooks']);
+		expect(load('').syncsPaused).toBe(true);
 	});
 
 	it('sees no overlap where the outer source excludes the inner directory', async () => {

@@ -186,8 +186,9 @@ as they are is saved without the check, even if it already has a duplicate.
 
 ### Duplicate sources
 
-`Management > Overview` lists every pair of sources that hold the same documentation under
-**Needs attention**, judged by the same rule as saving a source:
+`Management > Overview` lists pairs of sources that hold the same documentation under
+**Housekeeping**, the first five; the filter **Duplicates** of `Management > Sources` shows every source
+concerned, and its **Status** names the others. Both judge by the same rule as saving a source:
 
 - **Duplicate**: same repository and path, on any branch, created before the check existed. Keep
   one: delete the other, after moving any API key limited to it. Agents find every page of a
@@ -211,7 +212,9 @@ The new slug must be free.
 ## Sync errors
 
 A failed sync keeps the index of the last successful one in use and shows its error on the source
-page and under **Needs attention** in `Management > Overview`.
+page and under **Needs attention** in `Management > Overview`, where a button such as **Correct the
+path** opens the source where it is fixed. What works but could be tidied up, such as warnings, dead links
+and paused sources, stands below under **Housekeeping**.
 
 Above the error stands a summary of its kind; the error itself is in English and names the
 detail.

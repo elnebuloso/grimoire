@@ -371,7 +371,8 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	const attention = page.getByRole('listitem').filter({ hasText: 'auth-service' });
 	await expect(attention).toContainText('The path does not exist in the repository.');
 	await expect(attention).toContainText('source path "docs" does not exist');
-	await attention.getByRole('link').click();
+	await attention.getByRole('link', { name: 'Correct the path: Auth Service' }).click();
+	await expect(page.getByLabel('Path in the repository')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
 });
 
@@ -721,7 +722,7 @@ test('leads through the management area with one navigation that marks the curre
 	);
 	// Given up as a page; an address that never was one keeps both menus too.
 	await page.goto('/manage/duplicates');
-	await expect(page).toHaveURL('/manage');
+	await expect(page).toHaveURL('/manage/sources?overlaps=yes');
 	const missing = await page.goto('/manage/no/such/page');
 	expect(missing?.status()).toBe(404);
 	await expect(page.getByRole('heading', { name: 'This page does not exist.' })).toBeVisible();

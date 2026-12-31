@@ -566,5 +566,18 @@
 	"users_give_up": "Admin-Rolle abgeben",
 	"users_give_up_title": "Deine Admin-Rolle abgeben?",
 	"users_give_up_consequence": "Du behältst dein Konto und deine API-Keys, aber die Verwaltung ist sofort für dich geschlossen. Nur ein anderer Admin kann dir die Rolle zurückgeben.",
-	"users_gave_up": "Du bist kein Admin mehr."
+	"users_gave_up": "Du bist kein Admin mehr.",
+	"admin_housekeeping": "Zum Aufräumen",
+	"admin_nothing_broken": "Keine Quelle hat einen Sync-Fehler.",
+	"attention_show_all_duplicates": "Alle betroffenen Quellen anzeigen",
+	"source_filter_overlaps": "Duplikate",
+	"fix_action_path": "Pfad korrigieren",
+	"fix_action_branch": "Branch korrigieren",
+	"fix_action_access": "Zugang erneuern",
+	"fix_action_git_url": "Git-URL prüfen",
+	"fix_action_narrow": "Quelle eingrenzen",
+	"fix_action_pages": "Pfad und Ausschlüsse prüfen",
+	"fix_action_settings": "Einstellungen prüfen",
+	"source_filter_overlaps_yes": "Ja",
+	"source_filter_overlaps_no": "Nein"
 }

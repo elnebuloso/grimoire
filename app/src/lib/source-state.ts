@@ -21,15 +21,17 @@ export function sourceState(
 }
 
 /**
- * The values of the source list's filters on state and warnings, as they stand in its URL. The
+ * The values of the source list's filters on state, warnings and duplicates, as they stand in its URL. The
  * list's page and the links to a filtered list are built from these; the server reads the same.
  */
 export const SOURCE_FILTERS = {
 	status: ['error', 'paused', 'never', 'synced'],
-	warnings: ['yes', 'no']
+	warnings: ['yes', 'no'],
+	overlaps: ['yes', 'no']
 } as const satisfies {
 	status: readonly Exclude<SourceState, 'syncing'>[];
 	warnings: readonly string[];
+	overlaps: readonly string[];
 };
 
 export type SourceFilter = keyof typeof SOURCE_FILTERS;

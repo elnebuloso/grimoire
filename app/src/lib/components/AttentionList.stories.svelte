@@ -71,6 +71,9 @@
 			'href',
 			'/manage/sources/1/settings'
 		);
+		await expect(
+			errors.getByRole('link', { name: 'Correct the path: Auth Service' })
+		).toHaveAttribute('href', '/manage/sources/1/settings');
 		await expect(canvas.getByRole('link', { name: '3 dead links' })).toHaveAttribute(
 			'href',
 			'/manage/dead-links#source-3'
@@ -89,11 +92,11 @@
 		await expect(items[1]).toHaveTextContent(/Platform.*duplicate of.*Platform next/s);
 		await expect(canvas.getByRole('link', { name: 'Platform' })).toHaveAttribute(
 			'href',
-			'/manage/sources/3'
+			'/manage/sources/3/settings'
 		);
 		await expect(canvas.getByRole('link', { name: 'Platform next' })).toHaveAttribute(
 			'href',
-			'/manage/sources/4'
+			'/manage/sources/4/settings'
 		);
 	}}
 />
@@ -103,6 +106,7 @@
 	args={{
 		groups: [
 			{ kind: 'neverSynced', total: 12, shown: neverSynced },
+			{ kind: 'duplicate', total: 7, shown: [overlap] },
 			{ kind: 'warnings', total: 6, shown: [] }
 		]
 	}}
@@ -116,6 +120,10 @@
 		await expect(canvas.getByRole('link', { name: 'Show all 6' })).toHaveAttribute(
 			'href',
 			`/manage/sources${sourceFilterQuery('warnings', 'yes')}`
+		);
+		await expect(canvas.getByRole('link', { name: 'Show all sources concerned' })).toHaveAttribute(
+			'href',
+			`/manage/sources${sourceFilterQuery('overlaps', 'yes')}`
 		);
 	}}
 />

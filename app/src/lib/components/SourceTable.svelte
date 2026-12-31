@@ -65,6 +65,10 @@
 				]
 	);
 
+	const OVERLAP_LABELS: Record<(typeof SOURCE_FILTERS.overlaps)[number], () => string> = {
+		yes: m.source_filter_overlaps_yes,
+		no: m.source_filter_overlaps_no
+	};
 	const WARNING_LABELS: Record<(typeof SOURCE_FILTERS.warnings)[number], () => string> = {
 		yes: m.source_filter_warnings_yes,
 		no: m.source_filter_warnings_no
@@ -93,6 +97,14 @@
 			options: SOURCE_FILTERS.warnings.map((value) => ({
 				value,
 				label: WARNING_LABELS[value]()
+			}))
+		},
+		{
+			name: 'overlaps',
+			label: m.source_filter_overlaps(),
+			options: SOURCE_FILTERS.overlaps.map((value) => ({
+				value,
+				label: OVERLAP_LABELS[value]()
 			}))
 		}
 	]}

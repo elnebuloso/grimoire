@@ -11,6 +11,9 @@
 
 	let { data }: PageProps = $props();
 
+	const broken = $derived(data.attention.filter(({ kind }) => kind === 'error'));
+	const housekeeping = $derived(data.attention.filter(({ kind }) => kind !== 'error'));
+
 	const syncs = followSyncs(() => data.syncs);
 	// A check of every source at once would fill the page.
 	const MAX_SYNCING = 5;
@@ -33,8 +36,11 @@
 		<ul>
 			{#each data.syncing.slice(0, MAX_SYNCING) as source (source.id)}
 				<li>
-					<a href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(source.id) })}
-						>{source.name}</a
+					<a
+						href={resolve('/manage/sources/[id]/[[tab=tab]]', {
+							id: String(source.id),
+							tab: 'settings'
+						})}>{source.name}</a
 					>
 					<StatusBadge state="syncing" progress={syncs()[source.id]} />
 				</li>
@@ -57,19 +63,29 @@
 {/snippet}
 
 <div class="split">
-	<section class="sheet" aria-labelledby="attention">
-		<h2 id="attention">{m.admin_attention()}</h2>
-		{#if data.totals.sources === 0}
-			<p class="muted">
-				{m.no_sources_yet()}
-				<a href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: 'new' })}>{m.source_new()}</a>
-			</p>
-		{:else if data.attention.length === 0}
-			<p class="muted">{m.admin_all_fine()}</p>
-		{:else}
-			<AttentionList groups={data.attention} />
+	<div class="problems">
+		<section class="sheet" aria-labelledby="attention">
+			<h2 id="attention">{m.admin_attention()}</h2>
+			{#if data.totals.sources === 0}
+				<p class="muted">
+					{m.no_sources_yet()}
+					<a href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: 'new' })}>{m.source_new()}</a>
+				</p>
+			{:else if data.attention.length === 0}
+				<p class="muted">{m.admin_all_fine()}</p>
+			{:else if broken.length === 0}
+				<p class="muted">{m.admin_nothing_broken()}</p>
+			{:else}
+				<AttentionList groups={broken} />
+			{/if}
+		</section>
+		{#if housekeeping.length > 0}
+			<section class="sheet" aria-labelledby="housekeeping">
+				<h2 id="housekeeping">{m.admin_housekeeping()}</h2>
+				<AttentionList groups={housekeeping} />
+			</section>
 		{/if}
-	</section>
+	</div>
 	<section class="sheet" aria-labelledby="overview">
 		<h2 id="overview">{m.admin_totals()}</h2>
 		<DescriptionList
@@ -94,6 +110,11 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 var(--s3);
+	}
+	.problems {
+		display: grid;
+		align-content: start;
+		gap: var(--s6);
 	}
 	/* The problems lead; the totals sit beside them, and both sheets end on one line. */
 	.split {

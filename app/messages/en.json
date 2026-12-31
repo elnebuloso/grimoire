@@ -566,5 +566,18 @@
 	"users_give_up": "Give up admin role",
 	"users_give_up_title": "Give up your admin role?",
 	"users_give_up_consequence": "You keep your account and your API keys, but Management is closed to you at once. Only another admin can give you the role back.",
-	"users_gave_up": "You are no longer an admin."
+	"users_gave_up": "You are no longer an admin.",
+	"admin_housekeeping": "Housekeeping",
+	"admin_nothing_broken": "No source has a sync error.",
+	"attention_show_all_duplicates": "Show all sources concerned",
+	"source_filter_overlaps": "Duplicates",
+	"fix_action_path": "Correct the path",
+	"fix_action_branch": "Correct the branch",
+	"fix_action_access": "Renew the access",
+	"fix_action_git_url": "Check the Git URL",
+	"fix_action_narrow": "Narrow the source",
+	"fix_action_pages": "Check path and exclusions",
+	"fix_action_settings": "Check the settings",
+	"source_filter_overlaps_yes": "Yes",
+	"source_filter_overlaps_no": "No"
 }
