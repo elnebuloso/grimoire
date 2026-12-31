@@ -109,6 +109,8 @@ try {
 		1,
 		'internal'
 	);
+	// The running server caches by source and generation: neither may repeat after a reset.
+	db.exec('UPDATE sources SET index_generation = unixepoch()');
 	db.exec('COMMIT');
 } catch (error) {
 	if (db.isTransaction) db.exec('ROLLBACK');
