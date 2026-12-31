@@ -61,6 +61,18 @@ one is the developer's, with their `app/.env` and their database. `make agent-st
 `make agent-stop` stops it. Run `make agent-reset` after anything that changed its data or the
 schema. Read `.claude/memory/trying-by-hand.md` first.
 
+## Design
+
+- **Work on the interface goes through the skill `impeccable:impeccable`,** enabled in
+  `.claude/settings.json`, with the command that fits, such as `polish` or `audit`. Run it from the
+  root of the repository: from `app/` it keeps a second `.impeccable/` there.
+- **`DESIGN.md` and `PRODUCT.md` lie in `docs/`, never in the root.** The skill writes a new
+  `PRODUCT.md` into the root unless told otherwise, and there it hides `docs/DESIGN.md`.
+- **`"projectRoots": ["."]` in `.impeccable/config.json` stays:** without it the hook of the plugin
+  silently checks nothing while the working directory is `app/`.
+- **A new kind of shared file below `.impeccable/`** needs a line in `.gitignore`, which leaves out
+  everything it does not name.
+
 ## Dependencies
 
 - **Pinned to an exact version, at least two weeks old:** npm packages, images in examples and
@@ -78,7 +90,6 @@ before working in its area.
 | `.claude/memory/testing.md` | choosing, running or writing tests, specs that mock modules, e2e files, the benchmark |
 | `.claude/memory/trying-by-hand.md` | the agent environment, its fixture data, curl, the Playwright MCP browser, `docker exec` |
 | `.claude/memory/ui.md` | messages, components or stories |
-| `.claude/memory/impeccable.md` | the Impeccable plugin, `docs/DESIGN.md` or `docs/PRODUCT.md` |
 | `.claude/memory/database.md` | a schema change, `/setup`, export or import |
 | `.claude/memory/sync-and-search.md` | the sync, the indexing process or the search index |
 | `.claude/memory/releases-and-handbook.md` | a release or a page in `docs/handbook/` |
