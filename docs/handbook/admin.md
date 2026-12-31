@@ -63,9 +63,9 @@ Where the path of one source lies inside that of another, such as `docs` and `do
 the inner pages twice. Exclude the inner directory in the outer source (`docs/api/**`). Save both
 anyway only if the inner part needs a visibility of its own.
 
-In `Management > Sources`, both are named beside the state of a source, and **Filter > Duplicates**
-lists them. Before you delete a duplicate,
-move the API keys limited to it to the other source: they lose a source that is deleted.
+`Management > Sources` marks such sources as **Duplicate** or **Overlap**, and **Filter > Duplicates**
+lists only them. The **Status** tab of a source names the other one. Before you delete a duplicate, move
+the API keys limited to it to the other source: they lose a source that is deleted.
 
 ### Changing a slug
 
@@ -85,8 +85,8 @@ done. Sources are indexed one after the other, so a large one delays the others.
   state, and the next waiting source starts. The schedule does not start that sync again: the source
   waits for a new commit, **Sync now** or a change of its URL, branch, path or exclusions. Only a sync
   cancelled before the Git server named the latest commit starts again at the next check.
-- **While a repository moves or its token is replaced**, use **Pause** on the
-  **Status** tab of the source. Agents keep reading its last state.
+- **While a repository moves or its token is replaced**, use **Pause** on the **Status** tab of the
+  source. Agents keep reading its last state.
 - **To stop all syncs**, use **Pause all syncs** in `Management > Settings`. Sources paused on their
   own stay paused when you lift it.
 

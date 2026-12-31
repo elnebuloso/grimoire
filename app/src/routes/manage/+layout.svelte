@@ -127,6 +127,9 @@
 		padding-inline: var(--s3);
 		text-decoration: none;
 	}
+	.failed:hover .count {
+		text-decoration: underline;
+	}
 	.count {
 		min-width: 20px;
 		padding: 0 6px;

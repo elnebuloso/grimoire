@@ -841,6 +841,10 @@ describe('duplicate sources', () => {
 		]);
 		expect(names('?overlaps=no')).toEqual(['Runbooks']);
 		expect(load('').syncsPaused).toBe(true);
+		// The head of the open source names it on every tab.
+		expect(loadSource('1', '', 'settings')).toMatchObject({
+			overlaps: [{ overlap: 'overlap' }, { overlap: 'overlap' }]
+		});
 	});
 
 	it('sees no overlap where the outer source excludes the inner directory', async () => {

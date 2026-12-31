@@ -55,7 +55,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 		redirect(303, `${url.pathname}/pages${url.search}`);
 	const { syncsPaused } = readSettings(database());
 	const tab = params.tab ?? 'status';
-	// Only what the tab shows; the head needs the state, which every tab gets.
+	// Only what the tab shows; the head needs the state and the overlaps, which every tab gets.
 	const status =
 		source &&
 		sourceStatus(database(), source.id, {
@@ -68,7 +68,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 		tab,
 		status,
 		unmatchedExclusions: unmatchedExclusions(status?.warnings ?? []),
-		overlaps: source && tab === 'status' ? overlapsOf(database(), source.id) : [],
+		overlaps: source ? overlapsOf(database(), source.id) : [],
 		syncs: runningSyncs(),
 		preview:
 			source && previewFile

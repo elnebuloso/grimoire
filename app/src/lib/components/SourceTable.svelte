@@ -74,10 +74,6 @@
 		yes: m.source_filter_overlaps_yes,
 		no: m.source_filter_overlaps_no
 	};
-	const OVERLAP_MARKS: Record<Overlap, () => string> = {
-		duplicate: m.source_mark_duplicate,
-		overlap: m.source_mark_overlap
-	};
 	const WARNING_LABELS: Record<(typeof SOURCE_FILTERS.warnings)[number], () => string> = {
 		yes: m.source_filter_warnings_yes,
 		no: m.source_filter_warnings_no
@@ -134,17 +130,15 @@
 				{/if}
 			</td>
 		{/if}
-		{@const state = sourceState(source, source.id in syncs)}
-		{@const flawed = source.overlap !== undefined || source.warnings > 0}
 		<td>
 			<div class="state">
-				{#if state !== 'synced' || !flawed}
-					<StatusBadge {state} progress={syncs[source.id]} short />
-				{/if}
-				{#if source.overlap}<span class="mark">{OVERLAP_MARKS[source.overlap]()}</span>{/if}
-				{#if source.warnings > 0}
-					<span class="mark">{m.source_mark_warnings({ count: source.warnings })}</span>
-				{/if}
+				<StatusBadge
+					state={sourceState(source, source.id in syncs)}
+					progress={syncs[source.id]}
+					overlap={source.overlap}
+					warnings={source.warnings}
+					short
+				/>
 			</div>
 		</td>
 		{#if !beside}<td class="actions">{@render actions(source)}</td>{/if}
@@ -180,8 +174,8 @@
 	.state {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1lh var(--s2);
-		width: 12.25rem;
+		gap: 1lh var(--s3);
+		width: 12.5rem;
 		height: 1lh;
 		/* The smaller text stands on the line of the name. */
 		padding-top: 0.15em;
@@ -189,13 +183,7 @@
 	}
 	@media (min-width: 90rem) {
 		.state {
-			width: 17.25rem;
+			width: 17.5rem;
 		}
-	}
-	.mark {
-		color: var(--attention);
-		font-size: var(--fs-3);
-		font-weight: 500;
-		white-space: nowrap;
 	}
 </style>

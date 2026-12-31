@@ -6,6 +6,7 @@
 	import SyncFailure from '#lib/components/SyncFailure.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import type { Overlap } from '#lib/server/admin/duplicates.js';
 	import type { SyncProgress } from '#lib/server/sync/index-worker.js';
 	import type { SourceState } from '#lib/source-state.js';
 	import { listAddress, sourceAddress } from '#lib/source-address.js';
@@ -15,6 +16,7 @@
 	let {
 		data,
 		state,
+		overlap,
 		progress
 	}: {
 		data: PageData & {
@@ -22,6 +24,7 @@
 			status: NonNullable<PageData['status']>;
 		};
 		state: SourceState;
+		overlap?: Overlap;
 		progress?: SyncProgress;
 	} = $props();
 </script>
@@ -47,7 +50,9 @@
 {/snippet}
 
 {#snippet stateOf()}
-	<StatusBadge {state} {progress} />
+	<div class="state">
+		<StatusBadge {state} {progress} {overlap} warnings={data.status.warnings.length} />
+	</div>
 	{#if data.source.paused}
 		<p class="muted">{m.source_polling_paused()}</p>
 	{:else if data.syncsPaused}
@@ -116,6 +121,12 @@
 	.sheet {
 		display: grid;
 		gap: var(--s4);
+	}
+	.state {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s1) var(--s3);
 	}
 	.part {
 		display: grid;

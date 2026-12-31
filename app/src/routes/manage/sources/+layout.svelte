@@ -95,7 +95,13 @@
 {@render children()}
 
 <style>
+	/* Cut off here, not by its cell, which would cut the focus ring too. */
 	.name {
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		color: var(--ink);
 		font-weight: 500;
 		text-decoration: none;

@@ -93,6 +93,11 @@
 			: 'never'
 	);
 
+	// As in the list, a duplicate comes before an overlap.
+	const overlap = $derived(
+		(data.overlaps.find((pair) => pair.overlap === 'duplicate') ?? data.overlaps[0])?.overlap
+	);
+
 	// The answer to the settings form goes on when the tab changes, as what was entered does: a tested
 	// token is only in there.
 	let kept = $state.raw<{ id?: number; form: NonNullable<typeof form> }>();
@@ -182,7 +187,13 @@
 		<div class="facts">
 			<code>{data.source.slug}</code>
 			<span>{VISIBILITY_LABEL[data.source.visibility]()}</span>
-			<StatusBadge state={headState} {progress} />
+			<!-- What is wrong only in place of "ok": beside another state it could take a second line, and
+			the tabs would move when a sync starts. -->
+			{#if headState === 'synced'}
+				<StatusBadge state="synced" {overlap} warnings={data.status?.warnings.length} />
+			{:else}
+				<StatusBadge state={headState} {progress} />
+			{/if}
 			{#if isWebUrl(data.source.docsUrl)}
 				<a href={data.source.docsUrl} rel="external">{m.source_docs_link()}</a>
 			{/if}
@@ -273,7 +284,7 @@
 			{@const source = data.source}
 			{@const status = data.status}
 			{#if data.tab === 'status'}
-				<StatusTab data={{ ...data, source, status }} state={headState} {progress} />
+				<StatusTab data={{ ...data, source, status }} state={headState} {overlap} {progress} />
 			{:else if data.tab === 'pages'}
 				<PagesTab data={{ ...data, source, status }} />
 			{:else if data.tab === 'history'}

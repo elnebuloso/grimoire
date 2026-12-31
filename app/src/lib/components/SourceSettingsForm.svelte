@@ -350,7 +350,7 @@
 	{#if overlap}
 		<!-- Another overlap is confirmed anew. -->
 		{#key overlap.fixes}
-			<div class="overlap">
+			<div class="confirm">
 				<div class="notice" class:warn={overlapOpen} role="alert">
 					{#if overlapOpen}<p id="overlap-warning">{overlap.error}</p>{/if}
 					{#each overlap.fixes as { source: other, exclusions }, index (index)}
@@ -399,7 +399,7 @@
 
 {#snippet emptyNotice()}
 	{#if empty}
-		<div class="overlap">
+		<div class="confirm">
 			<p class="notice warn" id="empty-warning" role="alert">{m.source_found_none()}</p>
 			<ChoiceField
 				name="confirmEmpty"
@@ -665,16 +665,16 @@ scrolled to; saving a new source leads to it. -->
 	}
 	.found,
 	.found .warn,
-	.overlap .notice {
+	.confirm .notice {
 		display: grid;
 		gap: var(--s2);
 	}
-	.overlap {
+	.confirm {
 		display: grid;
 		gap: var(--s3);
 	}
 	/* As far from the section below it as the notice of the pages found. */
-	.overlap + :global(details) {
+	.confirm + :global(details) {
 		margin-top: var(--s3);
 	}
 	.fix {
