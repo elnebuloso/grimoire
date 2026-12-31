@@ -108,6 +108,9 @@ environment, and:
 The two critics get [critique-a.md](critique-a.md) and [critique-b.md](critique-b.md) as they are, with the
 target, its pages and a prefix for images and report: the same measure for every area and round.
 
+A fixing agent, `polish` included, gets [fixer.md](fixer.md) with the command, its findings, what is decided and
+a prefix.
+
 Do not tell a critic what you expect, what is known to be broken or that something was just fixed.
 
 ## Questions of Impeccable
