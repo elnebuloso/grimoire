@@ -74,7 +74,10 @@
 					: undefined}
 			/>
 		{:else}
-			<h2>{m.sources()}</h2>
+			<div class="sheet-head">
+				<h2>{m.sources()}</h2>
+				<span class="muted">{data.total.toLocaleString(getLocale())}</span>
+			</div>
 			<DataTable
 				label={m.sources_table()}
 				list={data.sources}
@@ -115,7 +118,10 @@
 		gap: var(--s5);
 	}
 	.start {
-		gap: var(--s7);
+		gap: var(--s7) calc(var(--s7) + var(--s5));
+	}
+	.found {
+		--search-width: 100%;
 	}
 	.ask :global(h1) {
 		font-size: var(--fs-question);
@@ -125,7 +131,7 @@
 	}
 	.connect {
 		gap: var(--s3);
-		margin-top: var(--s6);
+		margin-top: var(--s7);
 		color: var(--muted);
 	}
 	.connect h2,
@@ -142,12 +148,12 @@
 		.start {
 			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 			align-items: start;
-			padding-top: var(--s5);
+			padding-top: var(--s6);
 		}
 		/* The question stays in view while one reads. */
 		.ask {
 			position: sticky;
-			top: calc(var(--head) + var(--s6));
+			top: calc(var(--head) + 2 * var(--s6));
 		}
 	}
 </style>

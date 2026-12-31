@@ -332,8 +332,8 @@ A desktop application from 1024 px; nothing is laid out for phones.
   content beside it uses the width up to 1720 px in all.
 - **The panel** opens on the right, over the full height below the top menu. The list beside it stays
   usable and is not dimmed; it keeps only what fits, and on narrow windows the side menu gives way.
-- **Start** has two columns: the question on the left, staying in view, and the sources or the answer
-  on the right.
+- **Start** has two columns, up to 1360 px in all: the question on the left, staying in view, and the
+  sources or the answer on the right.
 - **Long lists have pages**, with the range, previous, numbers and next.
 
 Distances come from the scale `s1` to `s7`. Sections are set apart by space and a line, not by boxes.
@@ -386,7 +386,8 @@ Nothing loops except the spinner of a running action, and `prefers-reduced-motio
   fill. The destructive one is filled red and appears only in the dialog that confirms. A disabled
   button has no fill, a dashed edge and muted text.
 - **Fields:** the label above, a hint in small muted text below. A wrong field has an error edge and
-  its message in place of the hint.
+  its message in place of the hint. Only the search field of a list without further filters carries its
+  name inside.
 - **Links** are underlined. Names in a table are not; they are underlined on hover.
 - **Tables:** muted headings, a line under each row, no stripes and no frame. A heading may explain its
   column in small muted text below it. Rows that belong together stand under a head of their own, across

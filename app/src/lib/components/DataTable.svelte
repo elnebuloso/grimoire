@@ -36,7 +36,7 @@
 		row: Snippet<[Row]>;
 		/** Rows that follow each other with the same key stand under one head, given their first row. */
 		group?: { key: (row: Row) => string | number; head: Snippet<[Row]> };
-		/** The label of the search field; no field without it. */
+		/** Names the search field, inside it where no filter stands beside it; no field without it. */
 		search?: string;
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
@@ -94,11 +94,13 @@
 {#if search || filters.length > 0}
 	<form class="tools" role="search" onsubmit={(event) => event.preventDefault()}>
 		{#if search}
-			<div class="field">
-				<label for={searchId}>{search}</label>
+			<div class="field search">
+				{#if filters.length > 0}<label for={searchId}>{search}</label>{/if}
 				<input
 					id={searchId}
 					type="search"
+					aria-label={filters.length > 0 ? undefined : search}
+					placeholder={filters.length > 0 ? undefined : search}
 					defaultValue={params.get('search') ?? ''}
 					oninput={(event) => searchFor(event.currentTarget.value)}
 				/>
@@ -203,8 +205,9 @@
 		font-size: var(--fs-3);
 		font-weight: 600;
 	}
-	input[type='search'] {
-		width: 20rem;
+	/* A page may set the width, such as that of the table below. */
+	.search {
+		width: var(--search-width, 20rem);
 	}
 	.sort {
 		display: inline-flex;
