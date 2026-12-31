@@ -1,3 +1,4 @@
 {
-	"projectRoots": ["."]
+	"projectRoots": ["."],
+	"telemetry": false
 }

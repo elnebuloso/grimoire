@@ -1,0 +1,987 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T12:00:00Z",
+  "title": "Design System: grimoire",
+  "extensions": {
+    "colorMeta": {
+      "page-dark": {
+        "role": "neutral",
+        "displayName": "Page, dark",
+        "canonical": "#0D1320",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "page-light": {
+        "role": "neutral",
+        "displayName": "Page, light",
+        "canonical": "#DCE1EA",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface, dark",
+        "canonical": "#131B2C",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Surface, light",
+        "canonical": "#E8ECF2",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "panel-dark": {
+        "role": "neutral",
+        "displayName": "Panel, dark",
+        "canonical": "#182136",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "panel-light": {
+        "role": "neutral",
+        "displayName": "Panel, light",
+        "canonical": "#E8ECF2",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "field-dark": {
+        "role": "neutral",
+        "displayName": "Field, dark",
+        "canonical": "#0A0F1A",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "field-light": {
+        "role": "neutral",
+        "displayName": "Field, light",
+        "canonical": "#F1F3F7",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line, dark",
+        "canonical": "#27324C",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Line, light",
+        "canonical": "#BCC5D5",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge, dark",
+        "canonical": "#65749A",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "edge-light": {
+        "role": "neutral",
+        "displayName": "Edge, light",
+        "canonical": "#66738F",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink, dark",
+        "canonical": "#E3E8F2",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink, light",
+        "canonical": "#1A2338",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted, dark",
+        "canonical": "#9FABC5",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Muted, light",
+        "canonical": "#46526B",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "selected-dark": {
+        "role": "neutral",
+        "displayName": "Selected, dark",
+        "canonical": "#1F2A45",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "selected-light": {
+        "role": "neutral",
+        "displayName": "Selected, light",
+        "canonical": "#C9D3E6",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "button-dark": {
+        "role": "primary",
+        "displayName": "Button, dark",
+        "canonical": "#DCE3F0",
+        "tonalRamp": [
+          "oklch(15% 0.03 267)",
+          "oklch(26% 0.055 267)",
+          "oklch(38% 0.07 267)",
+          "oklch(50% 0.075 267)",
+          "oklch(61% 0.07 267)",
+          "oklch(73% 0.055 267)",
+          "oklch(84% 0.035 267)",
+          "oklch(95% 0.012 267)"
+        ]
+      },
+      "button-light": {
+        "role": "primary",
+        "displayName": "Button, light",
+        "canonical": "#1F2C4D",
+        "tonalRamp": [
+          "oklch(15% 0.03 267)",
+          "oklch(26% 0.055 267)",
+          "oklch(38% 0.07 267)",
+          "oklch(50% 0.075 267)",
+          "oklch(61% 0.07 267)",
+          "oklch(73% 0.055 267)",
+          "oklch(84% 0.035 267)",
+          "oklch(95% 0.012 267)"
+        ]
+      },
+      "button-hover-dark": {
+        "role": "primary",
+        "displayName": "Button under the pointer, dark",
+        "canonical": "#F0F3F9",
+        "tonalRamp": [
+          "oklch(15% 0.03 267)",
+          "oklch(26% 0.055 267)",
+          "oklch(38% 0.07 267)",
+          "oklch(50% 0.075 267)",
+          "oklch(61% 0.07 267)",
+          "oklch(73% 0.055 267)",
+          "oklch(84% 0.035 267)",
+          "oklch(95% 0.012 267)"
+        ]
+      },
+      "button-hover-light": {
+        "role": "primary",
+        "displayName": "Button under the pointer, light",
+        "canonical": "#2E3F6B",
+        "tonalRamp": [
+          "oklch(15% 0.03 267)",
+          "oklch(26% 0.055 267)",
+          "oklch(38% 0.07 267)",
+          "oklch(50% 0.075 267)",
+          "oklch(61% 0.07 267)",
+          "oklch(73% 0.055 267)",
+          "oklch(84% 0.035 267)",
+          "oklch(95% 0.012 267)"
+        ]
+      },
+      "on-button-dark": {
+        "role": "primary",
+        "displayName": "Text on a button, dark",
+        "canonical": "#0D1320",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "on-button-light": {
+        "role": "primary",
+        "displayName": "Text on a button, light",
+        "canonical": "#F1F3F7",
+        "tonalRamp": [
+          "oklch(15% 0.02 265)",
+          "oklch(26% 0.035 265)",
+          "oklch(38% 0.045 265)",
+          "oklch(50% 0.05 265)",
+          "oklch(61% 0.05 265)",
+          "oklch(73% 0.04 265)",
+          "oklch(84% 0.025 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "link-dark": {
+        "role": "secondary",
+        "displayName": "Link, dark",
+        "canonical": "#A9BFF7",
+        "tonalRamp": [
+          "oklch(15% 0.05 265)",
+          "oklch(26% 0.09 265)",
+          "oklch(38% 0.125 265)",
+          "oklch(50% 0.13 265)",
+          "oklch(61% 0.12 265)",
+          "oklch(73% 0.095 265)",
+          "oklch(84% 0.06 265)",
+          "oklch(95% 0.02 265)"
+        ]
+      },
+      "link-light": {
+        "role": "secondary",
+        "displayName": "Link, light",
+        "canonical": "#25448F",
+        "tonalRamp": [
+          "oklch(15% 0.05 265)",
+          "oklch(26% 0.09 265)",
+          "oklch(38% 0.125 265)",
+          "oklch(50% 0.13 265)",
+          "oklch(61% 0.12 265)",
+          "oklch(73% 0.095 265)",
+          "oklch(84% 0.06 265)",
+          "oklch(95% 0.02 265)"
+        ]
+      },
+      "bookmark-dark": {
+        "role": "tertiary",
+        "displayName": "Bookmark, dark",
+        "canonical": "#F5785A",
+        "tonalRamp": [
+          "oklch(15% 0.04 34)",
+          "oklch(26% 0.08 34)",
+          "oklch(38% 0.12 34)",
+          "oklch(50% 0.16 34)",
+          "oklch(61% 0.18 34)",
+          "oklch(73% 0.15 34)",
+          "oklch(84% 0.08 34)",
+          "oklch(95% 0.025 34)"
+        ]
+      },
+      "bookmark-light": {
+        "role": "tertiary",
+        "displayName": "Bookmark, light",
+        "canonical": "#CF4526",
+        "tonalRamp": [
+          "oklch(15% 0.04 34)",
+          "oklch(26% 0.08 34)",
+          "oklch(38% 0.12 34)",
+          "oklch(50% 0.16 34)",
+          "oklch(61% 0.18 34)",
+          "oklch(73% 0.15 34)",
+          "oklch(84% 0.08 34)",
+          "oklch(95% 0.025 34)"
+        ]
+      },
+      "error-dark": {
+        "role": "error",
+        "displayName": "Error, dark",
+        "canonical": "#FFB3B0",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "error-light": {
+        "role": "error",
+        "displayName": "Error, light",
+        "canonical": "#8C1826",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "error-well-dark": {
+        "role": "error",
+        "displayName": "Error well, dark",
+        "canonical": "#551A25",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "error-well-light": {
+        "role": "error",
+        "displayName": "Error well, light",
+        "canonical": "#F0CDD1",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "error-ink-dark": {
+        "role": "error",
+        "displayName": "Text on an error well, dark",
+        "canonical": "#FFE4E2",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "error-ink-light": {
+        "role": "error",
+        "displayName": "Text on an error well, light",
+        "canonical": "#4F121B",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "attention-dark": {
+        "role": "attention",
+        "displayName": "Attention, dark",
+        "canonical": "#F2D489",
+        "tonalRamp": [
+          "oklch(15% 0.03 87)",
+          "oklch(26% 0.05 87)",
+          "oklch(38% 0.075 87)",
+          "oklch(50% 0.1 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(73% 0.12 87)",
+          "oklch(84% 0.105 87)",
+          "oklch(95% 0.035 87)"
+        ]
+      },
+      "attention-light": {
+        "role": "attention",
+        "displayName": "Attention, light",
+        "canonical": "#5C3F00",
+        "tonalRamp": [
+          "oklch(15% 0.03 87)",
+          "oklch(26% 0.05 87)",
+          "oklch(38% 0.075 87)",
+          "oklch(50% 0.1 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(73% 0.12 87)",
+          "oklch(84% 0.105 87)",
+          "oklch(95% 0.035 87)"
+        ]
+      },
+      "attention-well-dark": {
+        "role": "attention",
+        "displayName": "Attention well, dark",
+        "canonical": "#3D3214",
+        "tonalRamp": [
+          "oklch(15% 0.03 87)",
+          "oklch(26% 0.05 87)",
+          "oklch(38% 0.075 87)",
+          "oklch(50% 0.1 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(73% 0.12 87)",
+          "oklch(84% 0.105 87)",
+          "oklch(95% 0.035 87)"
+        ]
+      },
+      "attention-well-light": {
+        "role": "attention",
+        "displayName": "Attention well, light",
+        "canonical": "#EBDBAE",
+        "tonalRamp": [
+          "oklch(15% 0.03 87)",
+          "oklch(26% 0.05 87)",
+          "oklch(38% 0.075 87)",
+          "oklch(50% 0.1 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(73% 0.12 87)",
+          "oklch(84% 0.105 87)",
+          "oklch(95% 0.035 87)"
+        ]
+      },
+      "attention-ink-dark": {
+        "role": "attention",
+        "displayName": "Text on an attention well, dark",
+        "canonical": "#F4E4BC",
+        "tonalRamp": [
+          "oklch(15% 0.03 87)",
+          "oklch(26% 0.05 87)",
+          "oklch(38% 0.075 87)",
+          "oklch(50% 0.1 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(73% 0.12 87)",
+          "oklch(84% 0.105 87)",
+          "oklch(95% 0.035 87)"
+        ]
+      },
+      "attention-ink-light": {
+        "role": "attention",
+        "displayName": "Text on an attention well, light",
+        "canonical": "#443003",
+        "tonalRamp": [
+          "oklch(15% 0.03 87)",
+          "oklch(26% 0.05 87)",
+          "oklch(38% 0.075 87)",
+          "oklch(50% 0.1 87)",
+          "oklch(61% 0.115 87)",
+          "oklch(73% 0.12 87)",
+          "oklch(84% 0.105 87)",
+          "oklch(95% 0.035 87)"
+        ]
+      },
+      "destructive-dark": {
+        "role": "destructive",
+        "displayName": "Destructive, dark",
+        "canonical": "#FF5C6C",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "destructive-light": {
+        "role": "destructive",
+        "displayName": "Destructive, light",
+        "canonical": "#A51D2B",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "on-destructive-dark": {
+        "role": "destructive",
+        "displayName": "Text on destructive, dark",
+        "canonical": "#1A0606",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "on-destructive-light": {
+        "role": "destructive",
+        "displayName": "Text on destructive, light",
+        "canonical": "#FBF3F4",
+        "tonalRamp": [
+          "oklch(15% 0.045 21)",
+          "oklch(26% 0.09 21)",
+          "oklch(38% 0.14 21)",
+          "oklch(50% 0.18 21)",
+          "oklch(61% 0.19 21)",
+          "oklch(73% 0.14 21)",
+          "oklch(84% 0.085 21)",
+          "oklch(95% 0.025 21)"
+        ]
+      },
+      "logo-book-dark": {
+        "role": "logo",
+        "displayName": "Logo book, dark",
+        "canonical": "#E3E8F2",
+        "tonalRamp": [
+          "oklch(15% 0.03 267)",
+          "oklch(26% 0.055 267)",
+          "oklch(38% 0.07 267)",
+          "oklch(50% 0.075 267)",
+          "oklch(61% 0.07 267)",
+          "oklch(73% 0.055 267)",
+          "oklch(84% 0.035 267)",
+          "oklch(95% 0.012 267)"
+        ]
+      },
+      "logo-book-light": {
+        "role": "logo",
+        "displayName": "Logo book, light",
+        "canonical": "#1F2C4D",
+        "tonalRamp": [
+          "oklch(15% 0.03 267)",
+          "oklch(26% 0.055 267)",
+          "oklch(38% 0.07 267)",
+          "oklch(50% 0.075 267)",
+          "oklch(61% 0.07 267)",
+          "oklch(73% 0.055 267)",
+          "oklch(84% 0.035 267)",
+          "oklch(95% 0.012 267)"
+        ]
+      },
+      "logo-ribbon": {
+        "role": "logo",
+        "displayName": "Logo ribbon",
+        "canonical": "#F5785A",
+        "tonalRamp": [
+          "oklch(15% 0.04 34)",
+          "oklch(26% 0.08 34)",
+          "oklch(38% 0.12 34)",
+          "oklch(50% 0.16 34)",
+          "oklch(61% 0.18 34)",
+          "oklch(73% 0.15 34)",
+          "oklch(84% 0.08 34)",
+          "oklch(95% 0.025 34)"
+        ]
+      },
+      "hover-dark": {
+        "role": "overlay",
+        "displayName": "Hover tint, dark",
+        "canonical": "rgb(255 255 255 / 0.07)"
+      },
+      "hover-light": {
+        "role": "overlay",
+        "displayName": "Hover tint, light",
+        "canonical": "rgb(23 32 58 / 0.06)"
+      },
+      "shade-dark": {
+        "role": "overlay",
+        "displayName": "Shadow colour, dark",
+        "canonical": "rgb(0 0 0 / 0.4)"
+      },
+      "shade-light": {
+        "role": "overlay",
+        "displayName": "Shadow colour, light",
+        "canonical": "rgb(23 32 58 / 0.15)"
+      },
+      "backdrop": {
+        "role": "overlay",
+        "displayName": "Dimmed page behind a dialog",
+        "canonical": "rgb(0 0 0 / 0.63)"
+      }
+    },
+    "typographyMeta": {
+      "question": {
+        "displayName": "Question",
+        "purpose": "The heading of Start, the only large type."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "The one heading of a page."
+      },
+      "question-field": {
+        "displayName": "Question field",
+        "purpose": "What is typed into it on Start."
+      },
+      "panel-title": {
+        "displayName": "Panel title",
+        "purpose": "The name of the open entry."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "A section, a dialog, a hit in an answer, the name in the top menu."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Labels, names, menu entries and buttons."
+      },
+      "button-primary": {
+        "displayName": "Primary button",
+        "purpose": "The filled buttons."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Where a hit comes from; at 500 the head of a table and a field error."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Hints and options of a switch; at 500 or 600 state marks and filter labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The label of a switch, the line above the address in the user menu."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Blocks and multi-line fields."
+      },
+      "slug": {
+        "displayName": "Slug",
+        "purpose": "The slug below the name of a source."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 12px 30px var(--shade)",
+        "purpose": "Menus."
+      },
+      {
+        "name": "panel-edge",
+        "value": "-18px 0 40px var(--shade)",
+        "purpose": "The left edge of the panel."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "180ms cubic-bezier(0.2, 0.7, 0.3, 1)",
+        "purpose": "Colour on hover and focus; 0ms with reduced motion."
+      },
+      {
+        "name": "panel-enter",
+        "value": "220ms ease-out",
+        "purpose": "The panel slides in from the right once; off with reduced motion."
+      },
+      {
+        "name": "spinner",
+        "value": "0.8s linear infinite",
+        "purpose": "A running action; 2.4s with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop",
+        "value": "64rem"
+      },
+      {
+        "name": "panel-narrow",
+        "value": "77.5rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary-dark",
+      "description": "The one main action of a page, panel, dialog or separate form.",
+      "html": "<button class=\"ds-btn-primary\">Create key</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 600 15px/1.5 var(--font); color: var(--on-button); background: var(--button); border: 1px solid var(--button); border-radius: var(--r-control); cursor: pointer; transition: background-color var(--t), border-color var(--t); } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--button-hover); border-color: var(--button-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn-primary:disabled { color: var(--muted); background: none; border: 1px dashed var(--edge); cursor: not-allowed; }"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Every other action: an edge and no fill.",
+      "html": "<button class=\"ds-btn\">Test connection</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); cursor: pointer; transition: border-color var(--t); } .ds-btn:hover, .ds-btn:active { border-color: var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn:disabled { color: var(--muted); border: 1px dashed var(--edge); cursor: not-allowed; }"
+    },
+    {
+      "name": "Destructive button",
+      "kind": "button",
+      "refersTo": "button-destructive-dark",
+      "description": "Only in the dialog that confirms.",
+      "html": "<button class=\"ds-btn-destructive\">Revoke</button>",
+      "css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 600 15px/1.5 var(--font); color: var(--on-destructive); background: var(--destructive); border: 1px solid var(--destructive); border-radius: var(--r-control); cursor: pointer; } .ds-btn-destructive:hover, .ds-btn-destructive:active { border-color: var(--destructive); }.ds-btn-destructive:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text field with an error",
+      "kind": "input",
+      "refersTo": "field-dark",
+      "description": "The label above, the message right below the field.",
+      "html": "<label class=\"ds-field\"><span>Branch</span><input value=\"\" aria-invalid=\"true\"></label><p class=\"ds-field-error\">Enter the branch.</p>",
+      "css": ".ds-field { display: grid; gap: 6px; font: 500 15px/1.5 var(--font); color: var(--ink); } .ds-field input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-field input:hover { border-color: var(--muted); } .ds-field input:focus-visible { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 2px; } .ds-field input[aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); } .ds-field-error { margin: 6px 0 0; font: 500 14px/1.5 var(--font); color: var(--error); } .ds-field-error::before { content: '! ' / ''; }"
+    },
+    {
+      "name": "Question field",
+      "kind": "input",
+      "refersTo": "question-field",
+      "description": "The search on Start: no box, only a line, coral while focused.",
+      "html": "<input class=\"ds-question\" type=\"search\" aria-label=\"Question to the documentation\" placeholder=\"e.g. roll back a deployment\">",
+      "css": ".ds-question { box-sizing: border-box; width: 100%; min-height: 42px; padding: 10px 0; font: 400 22px/1.5 var(--font); color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; } .ds-question::placeholder { color: var(--muted); opacity: 1; } .ds-question:hover { border-color: var(--muted); } .ds-question:focus, .ds-question:focus-visible { border-color: var(--bookmark); outline: none; }"
+    },
+    {
+      "name": "Top menu",
+      "kind": "nav",
+      "refersTo": "label",
+      "description": "The areas; the bookmark hangs above the current one.",
+      "html": "<nav class=\"ds-areas\" aria-label=\"Areas\"><a href=\"#\">Start</a><a href=\"#\">API keys</a><a href=\"#\" aria-current=\"true\">Management</a></nav>",
+      "css": ".ds-areas { display: flex; gap: 4px; height: 64px; background: var(--page); border-bottom: 1px solid var(--line); } .ds-areas a { position: relative; display: flex; align-items: center; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--muted); text-decoration: none; } .ds-areas a:hover, .ds-areas a:active, .ds-areas a[aria-current] { color: var(--ink); } .ds-areas a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-areas a[aria-current]::after { content: ''; position: absolute; top: 0; left: 14px; width: 13px; height: 17px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%); }"
+    },
+    {
+      "name": "Side menu",
+      "kind": "nav",
+      "refersTo": "label",
+      "description": "The pages of Management; the bookmark lies beside the current one, the number counts errors only.",
+      "html": "<nav class=\"ds-side\" aria-label=\"Management\"><a href=\"#\">Overview</a><a href=\"#\" aria-current=\"page\">Sources <span class=\"ds-count\">2</span></a><a href=\"#\">Dead links</a></nav>",
+      "css": ".ds-side { display: grid; width: 232px; background: var(--page); } .ds-side a { position: relative; display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 12px 0 38px; font: 500 15px/1.5 var(--font); color: var(--muted); text-decoration: none; transition: color var(--t); } .ds-side a:hover, .ds-side a:active, .ds-side a[aria-current] { color: var(--ink); } .ds-side a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-side a[aria-current]::before { content: ''; position: absolute; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-count { min-width: 20px; margin-left: auto; padding: 0 6px; box-sizing: border-box; color: var(--on-destructive); background: var(--destructive); border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; }"
+    },
+    {
+      "name": "State marks",
+      "kind": "chip",
+      "refersTo": "mark-error-dark",
+      "description": "The state of a source: a word, on a well only when a person is needed.",
+      "html": "<span class=\"ds-mark ds-mark-error\">Error</span> <span class=\"ds-mark ds-mark-paused\">Paused</span> <span class=\"ds-mark\">ok</span>",
+      "css": ".ds-mark { display: inline-block; font: 500 13px/1.5 var(--font); color: var(--muted); border-radius: var(--r-mark); white-space: nowrap; } .ds-mark-error, .ds-mark-paused { padding: 0 8px; font-weight: 600; } .ds-mark-error { color: var(--error); background: var(--error-well); } .ds-mark-error::before { content: '! ' / ''; } .ds-mark-paused { color: var(--attention); background: var(--attention-well); }"
+    },
+    {
+      "name": "Notes",
+      "kind": "custom",
+      "refersTo": "note-attention-dark",
+      "description": "Running text with a thick line on the left: under way, needs attention, error.",
+      "html": "<p class=\"ds-note\">Connection works. 12 pages found.</p><p class=\"ds-note ds-note-warn\">All syncs are paused; polling checks no source.</p><p class=\"ds-note ds-note-alert\">! The repository has no branch main.</p>",
+      "css": ".ds-note { margin: 0 0 12px; padding: 12px 14px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-left: 4px solid var(--link); } .ds-note-warn { color: var(--attention-ink); background: var(--attention-well); border-color: var(--attention); } .ds-note-alert { color: var(--error-ink); background: var(--error-well); border-color: var(--error); }"
+    },
+    {
+      "name": "Table row, open",
+      "kind": "custom",
+      "refersTo": "row-selected-dark",
+      "description": "The list of sources: a line under each row, the open one on the selected ground with the bookmark.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr class=\"ds-current\"><th scope=\"row\"><a href=\"#\">Auth service</a></th><td>ok</td></tr><tr><th scope=\"row\"><a href=\"#\">Gateway</a></th><td>ok</td></tr></tbody></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-table th, .ds-table td { position: relative; padding: 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); } .ds-table thead th { padding-block: 8px; font-size: 14px; font-weight: 500; color: var(--muted); border-top: 0; } .ds-table th:first-child { padding-left: 34px; } .ds-table tbody tr:hover { background: var(--hover); } .ds-table tbody .ds-current { background: var(--selected); } .ds-table td { color: var(--muted); font-size: 13px; font-weight: 500; } .ds-current th::before { content: ''; position: absolute; top: 17px; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-table a { color: var(--ink); font-weight: 500; text-decoration: none; } .ds-table a:hover, .ds-table a:active { text-decoration: underline; } .ds-table a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Coral Bookmark",
+    "overview": "grimoire serves documentation to agents, and its interface is a tool for the people who look after the sources or ask a question. It is calm and dense enough for long lists: a deep night blue, flat sections divided by lines, and one coral bookmark that says where you are.\n\nThe look is designed in the dark scheme and the light one is derived from it. Both are complete, and every change is checked in both. The values that ship are the custom properties in `app/src/app.css`; a colour changes there and here in the same commit. Here each has the suffix `-dark` or `-light`, there one name holds both.\n\nThe logo, a closed book out of which a bookmark cuts the G, has its own rules in `docs/brand/logo/guidelines.md`.",
+    "keyCharacteristics": [
+      "Dark first, with a complete light scheme.",
+      "One lead per page: one thing comes first and one action is primary; the rest is quieter.",
+      "The result appears where the action was, in view and next to the control that caused it.",
+      "Flat sections, divided by space and a line.",
+      "Coral only for \"you are here\"."
+    ],
+    "rules": [
+      {
+        "name": "The You Are Here Rule",
+        "body": "Coral marks the current place and nothing else, with the line under the focused question field as the only exception.",
+        "section": "colors"
+      },
+      {
+        "name": "The Not By Colour Alone Rule",
+        "body": "An error always comes with \"!\" and a word, so nobody has to tell its red from the coral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Rule",
+        "body": "Text keeps at least 4.5:1 against its ground, bookmarks and edges 3:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "400 for text, 500 for labels and names, 600 for titles, filled buttons and the few small words that must stand out, such as a state mark.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Steps Rule",
+        "body": "Outside Start the size steps are small; weight and the muted colour do the ordering.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Numbers in columns use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "Only what lies over the page casts a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Rule",
+        "body": "What lies over or fills the page is square; what is clicked or typed into is slightly rounded.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do design in dark first, then check light.",
+      "Do give every error \"!\" and a word besides its colour.",
+      "Do take every value from a token.",
+      "Do keep one primary action per page, panel, dialog or separate form.",
+      "Do show the result where the action was."
+    ],
+    "donts": [
+      "Don't use coral for a button, a link, a tab, the paging or decoration.",
+      "Don't use pure white in the light scheme.",
+      "Don't confirm success with a toast.",
+      "Don't combine violet with gold or use beige backgrounds.",
+      "Don't move towards near-black with green or a centred column with a table: that is context7.com.",
+      "Don't lay a page out as an open book."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "bf66b9d95feee93a94726161979ffdf65296914b083cf166d4999278cb87169a"
+  }
+}

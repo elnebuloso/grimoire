@@ -68,6 +68,10 @@ schema. Read `.claude/memory/trying-by-hand.md` first.
   root of the repository: from `app/` it keeps a second `.impeccable/` there.
 - **`DESIGN.md` and `PRODUCT.md` lie in `docs/`, never in the root.** The skill writes a new
   `PRODUCT.md` into the root unless told otherwise, and there it hides `docs/DESIGN.md`.
+- **`docs/DESIGN.md` and `.impeccable/design.json` are written by `document` of the skill,** not by
+  hand: change the interface first, then let it refresh both. It records what the code does, so compare
+  the result with the version before. A rule that got lost or softer because the code breaks it goes
+  back to the skill as a requirement, and the code is what gets fixed.
 - **`"projectRoots": ["."]` in `.impeccable/config.json` stays:** without it the hook of the plugin
   silently checks nothing while the working directory is `app/`.
 - **A new kind of shared file below `.impeccable/`** needs a line in `.gitignore`, which leaves out

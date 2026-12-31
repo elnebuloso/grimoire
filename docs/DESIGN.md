@@ -3,115 +3,132 @@ version: alpha
 name: grimoire
 description: Night blue, designed dark first; one coral bookmark marks where you are.
 colors:
-  primary: "{colors.light.button}"
-  dark:
-    page: "#0D1320"
-    surface: "#131B2C"
-    panel: "#182136"
-    field: "#0A0F1A"
-    line: "#27324C"
-    edge: "#65749A"
-    ink: "#E3E8F2"
-    muted: "#9FABC5"
-    button: "#DCE3F0"
-    button-hover: "#F0F3F9"
-    on-button: "#0D1320"
-    link: "#A9BFF7"
-    bookmark: "#F5785A"
-    selected: "#1F2A45"
-    error: "#FFB3B0"
-    error-well: "#551A25"
-    error-ink: "#FFE4E2"
-    attention: "#F2D489"
-    attention-well: "#3D3214"
-    attention-ink: "#F4E4BC"
-    destructive: "#FF5C6C"
-    on-destructive: "#1A0606"
-    logo-book: "#E3E8F2"
-    logo-ribbon: "#F5785A"
-  light:
-    page: "#DCE1EA"
-    surface: "#E8ECF2"
-    panel: "#E8ECF2"
-    field: "#F1F3F7"
-    line: "#BCC5D5"
-    edge: "#66738F"
-    ink: "#1A2338"
-    muted: "#46526B"
-    button: "#1F2C4D"
-    button-hover: "#2E3F6B"
-    on-button: "#F1F3F7"
-    link: "#25448F"
-    bookmark: "#CF4526"
-    selected: "#C9D3E6"
-    error: "#8C1826"
-    error-well: "#F0CDD1"
-    error-ink: "#4F121B"
-    attention: "#5C3F00"
-    attention-well: "#EBDBAE"
-    attention-ink: "#443003"
-    destructive: "#A51D2B"
-    on-destructive: "#FBF3F4"
-    logo-book: "#1F2C4D"
-    logo-ribbon: "#F5785A"
+  page-dark: "#0D1320"
+  page-light: "#DCE1EA"
+  surface-dark: "#131B2C"
+  surface-light: "#E8ECF2"
+  panel-dark: "#182136"
+  panel-light: "#E8ECF2"
+  field-dark: "#0A0F1A"
+  field-light: "#F1F3F7"
+  line-dark: "#27324C"
+  line-light: "#BCC5D5"
+  edge-dark: "#65749A"
+  edge-light: "#66738F"
+  ink-dark: "#E3E8F2"
+  ink-light: "#1A2338"
+  muted-dark: "#9FABC5"
+  muted-light: "#46526B"
+  button-dark: "#DCE3F0"
+  button-light: "#1F2C4D"
+  button-hover-dark: "#F0F3F9"
+  button-hover-light: "#2E3F6B"
+  on-button-dark: "#0D1320"
+  on-button-light: "#F1F3F7"
+  link-dark: "#A9BFF7"
+  link-light: "#25448F"
+  bookmark-dark: "#F5785A"
+  bookmark-light: "#CF4526"
+  selected-dark: "#1F2A45"
+  selected-light: "#C9D3E6"
+  error-dark: "#FFB3B0"
+  error-light: "#8C1826"
+  error-well-dark: "#551A25"
+  error-well-light: "#F0CDD1"
+  error-ink-dark: "#FFE4E2"
+  error-ink-light: "#4F121B"
+  attention-dark: "#F2D489"
+  attention-light: "#5C3F00"
+  attention-well-dark: "#3D3214"
+  attention-well-light: "#EBDBAE"
+  attention-ink-dark: "#F4E4BC"
+  attention-ink-light: "#443003"
+  destructive-dark: "#FF5C6C"
+  destructive-light: "#A51D2B"
+  on-destructive-dark: "#1A0606"
+  on-destructive-light: "#FBF3F4"
+  logo-book-dark: "#E3E8F2"
+  logo-book-light: "#1F2C4D"
+  logo-ribbon: "#F5785A"
+  hover-dark: "rgb(255 255 255 / 0.07)"
+  hover-light: "rgb(23 32 58 / 0.06)"
+  shade-dark: "rgb(0 0 0 / 0.4)"
+  shade-light: "rgb(23 32 58 / 0.15)"
+  backdrop: "rgb(0 0 0 / 0.63)"
 typography:
   question:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 44px
     fontWeight: 500
     lineHeight: 1.1
     letterSpacing: -0.025em
   page-title:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 26px
     fontWeight: 600
-    lineHeight: 1.2
+    lineHeight: 1.25
     letterSpacing: -0.01em
-  panel-title:
-    fontFamily: IBM Plex Sans
-    fontSize: 21px
-    fontWeight: 600
-    lineHeight: 1.3
-  section-title:
-    fontFamily: IBM Plex Sans
-    fontSize: 19px
-    fontWeight: 600
-    lineHeight: 1.3
   question-field:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 22px
     fontWeight: 400
     lineHeight: 1.5
+  panel-title:
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: 21px
+    fontWeight: 600
+    lineHeight: 1.25
+  section-title:
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: 19px
+    fontWeight: 600
+    lineHeight: 1.25
   body:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 15px
     fontWeight: 500
     lineHeight: 1.5
   button-primary:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 15px
     fontWeight: 600
     lineHeight: 1.5
   small:
-    fontFamily: IBM Plex Sans
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
+  hint:
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.5
+  caption:
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.5
   code:
-    fontFamily: IBM Plex Mono
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
     fontSize: 13.5px
     fontWeight: 400
     lineHeight: 1.6
+  slug:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: 12.5px
+    fontWeight: 400
+    lineHeight: 1.5
 rounded:
   none: 0px
   mark: 5px
   control: 6px
   menu: 8px
+  count: 999px
 spacing:
   s1: 4px
   s2: 8px
@@ -123,294 +140,463 @@ spacing:
   header: 64px
   side-menu: 232px
   panel: 480px
-motion:
-  state-change:
-    duration: 180ms
-    timingFunction: cubic-bezier(0.2, 0.7, 0.3, 1)
-  panel-enter:
-    duration: 220ms
-    timingFunction: ease-out
+  panel-narrow: 440px
 components:
   page-dark:
-    backgroundColor: "{colors.dark.page}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.page-dark}"
+    textColor: "{colors.ink-dark}"
     typography: "{typography.body}"
   page-light:
-    backgroundColor: "{colors.light.page}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.page-light}"
+    textColor: "{colors.ink-light}"
     typography: "{typography.body}"
   button-dark:
-    backgroundColor: "{colors.dark.page}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.page-dark}"
+    textColor: "{colors.ink-dark}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 0 14px
+    height: 40px
   button-light:
-    backgroundColor: "{colors.light.page}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.page-light}"
+    textColor: "{colors.ink-light}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 0 14px
+    height: 40px
   button-primary-dark:
-    backgroundColor: "{colors.dark.button}"
-    textColor: "{colors.dark.on-button}"
+    backgroundColor: "{colors.button-dark}"
+    textColor: "{colors.on-button-dark}"
     typography: "{typography.button-primary}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 0 14px
+    height: 40px
   button-primary-dark-hover:
-    backgroundColor: "{colors.dark.button-hover}"
-    textColor: "{colors.dark.on-button}"
+    backgroundColor: "{colors.button-hover-dark}"
+    textColor: "{colors.on-button-dark}"
   button-primary-light:
-    backgroundColor: "{colors.light.button}"
-    textColor: "{colors.light.on-button}"
+    backgroundColor: "{colors.button-light}"
+    textColor: "{colors.on-button-light}"
     typography: "{typography.button-primary}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 0 14px
+    height: 40px
   button-primary-light-hover:
-    backgroundColor: "{colors.light.button-hover}"
-    textColor: "{colors.light.on-button}"
+    backgroundColor: "{colors.button-hover-light}"
+    textColor: "{colors.on-button-light}"
   button-destructive-dark:
-    backgroundColor: "{colors.dark.destructive}"
-    textColor: "{colors.dark.on-destructive}"
+    backgroundColor: "{colors.destructive-dark}"
+    textColor: "{colors.on-destructive-dark}"
     typography: "{typography.button-primary}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 0 14px
+    height: 40px
   button-destructive-light:
-    backgroundColor: "{colors.light.destructive}"
-    textColor: "{colors.light.on-destructive}"
+    backgroundColor: "{colors.destructive-light}"
+    textColor: "{colors.on-destructive-light}"
     typography: "{typography.button-primary}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 0 14px
+    height: 40px
   field-dark:
-    backgroundColor: "{colors.dark.field}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.field-dark}"
+    textColor: "{colors.ink-dark}"
+    typography: "{typography.body}"
     rounded: "{rounded.control}"
     padding: 9px 11px
+    height: 42px
   field-light:
-    backgroundColor: "{colors.light.field}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.field-light}"
+    textColor: "{colors.ink-light}"
+    typography: "{typography.body}"
     rounded: "{rounded.control}"
     padding: 9px 11px
+    height: 42px
   panel-dark:
-    backgroundColor: "{colors.dark.panel}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.panel-dark}"
+    textColor: "{colors.ink-dark}"
     rounded: "{rounded.none}"
     width: "{spacing.panel}"
   panel-light:
-    backgroundColor: "{colors.light.panel}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.panel-light}"
+    textColor: "{colors.ink-light}"
     rounded: "{rounded.none}"
     width: "{spacing.panel}"
   dialog-dark:
-    backgroundColor: "{colors.dark.page}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.page-dark}"
+    textColor: "{colors.ink-dark}"
     rounded: "{rounded.none}"
     padding: "{spacing.s5}"
+    width: 512px
   dialog-light:
-    backgroundColor: "{colors.light.page}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.page-light}"
+    textColor: "{colors.ink-light}"
     rounded: "{rounded.none}"
     padding: "{spacing.s5}"
+    width: 512px
   menu-dark:
-    backgroundColor: "{colors.dark.panel}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.panel-dark}"
+    textColor: "{colors.ink-dark}"
     rounded: "{rounded.menu}"
   menu-light:
-    backgroundColor: "{colors.light.panel}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.panel-light}"
+    textColor: "{colors.ink-light}"
     rounded: "{rounded.menu}"
   code-block-dark:
-    backgroundColor: "{colors.dark.surface}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.surface-dark}"
+    textColor: "{colors.ink-dark}"
     typography: "{typography.code}"
+    padding: "{spacing.s4}"
   code-block-light:
-    backgroundColor: "{colors.light.surface}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.surface-light}"
+    textColor: "{colors.ink-light}"
     typography: "{typography.code}"
+    padding: "{spacing.s4}"
   row-selected-dark:
-    backgroundColor: "{colors.dark.selected}"
-    textColor: "{colors.dark.ink}"
+    backgroundColor: "{colors.selected-dark}"
+    textColor: "{colors.ink-dark}"
   row-selected-light:
-    backgroundColor: "{colors.light.selected}"
-    textColor: "{colors.light.ink}"
+    backgroundColor: "{colors.selected-light}"
+    textColor: "{colors.ink-light}"
   mark-error-dark:
-    backgroundColor: "{colors.dark.error-well}"
-    textColor: "{colors.dark.error}"
+    backgroundColor: "{colors.error-well-dark}"
+    textColor: "{colors.error-dark}"
     rounded: "{rounded.mark}"
+    padding: 0 8px
   mark-error-light:
-    backgroundColor: "{colors.light.error-well}"
-    textColor: "{colors.light.error}"
+    backgroundColor: "{colors.error-well-light}"
+    textColor: "{colors.error-light}"
     rounded: "{rounded.mark}"
+    padding: 0 8px
   mark-attention-dark:
-    backgroundColor: "{colors.dark.attention-well}"
-    textColor: "{colors.dark.attention}"
+    backgroundColor: "{colors.attention-well-dark}"
+    textColor: "{colors.attention-dark}"
     rounded: "{rounded.mark}"
+    padding: 0 8px
   mark-attention-light:
-    backgroundColor: "{colors.light.attention-well}"
-    textColor: "{colors.light.attention}"
+    backgroundColor: "{colors.attention-well-light}"
+    textColor: "{colors.attention-light}"
     rounded: "{rounded.mark}"
+    padding: 0 8px
+  count-dark:
+    backgroundColor: "{colors.destructive-dark}"
+    textColor: "{colors.on-destructive-dark}"
+    rounded: "{rounded.count}"
+    padding: 0 6px
+  count-light:
+    backgroundColor: "{colors.destructive-light}"
+    textColor: "{colors.on-destructive-light}"
+    rounded: "{rounded.count}"
+    padding: 0 6px
+  note-dark:
+    backgroundColor: "{colors.selected-dark}"
+    textColor: "{colors.ink-dark}"
+    padding: 12px 14px
+  note-light:
+    backgroundColor: "{colors.selected-light}"
+    textColor: "{colors.ink-light}"
+    padding: 12px 14px
   note-error-dark:
-    backgroundColor: "{colors.dark.error-well}"
-    textColor: "{colors.dark.error-ink}"
+    backgroundColor: "{colors.error-well-dark}"
+    textColor: "{colors.error-ink-dark}"
     padding: 12px 14px
   note-error-light:
-    backgroundColor: "{colors.light.error-well}"
-    textColor: "{colors.light.error-ink}"
+    backgroundColor: "{colors.error-well-light}"
+    textColor: "{colors.error-ink-light}"
     padding: 12px 14px
   note-attention-dark:
-    backgroundColor: "{colors.dark.attention-well}"
-    textColor: "{colors.dark.attention-ink}"
+    backgroundColor: "{colors.attention-well-dark}"
+    textColor: "{colors.attention-ink-dark}"
     padding: 12px 14px
   note-attention-light:
-    backgroundColor: "{colors.light.attention-well}"
-    textColor: "{colors.light.attention-ink}"
+    backgroundColor: "{colors.attention-well-light}"
+    textColor: "{colors.attention-ink-light}"
     padding: 12px 14px
 ---
 
-# grimoire design
-
-The visual identity of the web interface. The values that ship are the custom properties in
-`app/src/app.css`; a colour changes there and here in the same commit.
+# Design System: grimoire
 
 ## Overview
 
-grimoire serves documentation to agents, and its interface is a tool for the people who ask a
-question or look after the sources. It is calm and dense enough for long lists: a deep night blue,
-flat sections divided by lines, and one coral bookmark.
+**Creative North Star: "The Coral Bookmark"**
 
-- **Dark first.** The look is designed in the dark scheme and the light one is derived from it. Both
-  are complete, and every change is checked in both.
-- **One lead per page.** One thing comes first and one action is primary; the rest is quieter.
-- **The result appears where the action was**, in view and next to the control that caused it.
+grimoire serves documentation to agents, and its interface is a tool for the people who look after the
+sources or ask a question. It is calm and dense enough for long lists: a deep night blue, flat sections
+divided by lines, and one coral bookmark that says where you are.
+
+The look is designed in the dark scheme and the light one is derived from it. Both are complete, and
+every change is checked in both. The values that ship are the custom properties in `app/src/app.css`; a
+colour changes there and here in the same commit. Here each has the suffix `-dark` or `-light`, there one
+name holds both.
 
 The logo, a closed book out of which a bookmark cuts the G, has its own rules in
-`brand/logo/guidelines.md`.
+`docs/brand/logo/guidelines.md`.
+
+**Key Characteristics:**
+
+- Dark first, with a complete light scheme.
+- One lead per page: one thing comes first and one action is primary; the rest is quieter.
+- The result appears where the action was, in view and next to the control that caused it.
+- Flat sections, divided by space and a line.
+- Coral only for "you are here".
 
 ## Colors
 
-Every colour has a role and a value in each scheme, under the same name.
+Night blue in several depths, one coral, and signal colours that appear only when something needs a
+person. Every colour has a role and a value in each scheme.
 
-- **Page, surface, panel, field:** the grounds. The page is the darkest blue but for the fields,
-  which are cut into it. The light scheme has a blue-grey page and no pure white anywhere.
-- **Line and edge:** a line divides and may be faint; an edge outlines something that can be used
-  and keeps 3:1 against its ground.
-- **Ink and muted:** text, and text that steps back. "ok" is muted text, not green: what works needs
-  no signal.
-- **Button:** light on dark, night blue on light. It is for actions only, so the primary action
-  stands out without a colour of its own.
-- **Link:** a lighter or deeper blue, for whatever leads somewhere, and for the focus ring.
-- **Bookmark:** coral says "you are here" and nothing else: in the top menu, in the side menu and at
-  the open source in the list. The one other place is the line under the focused question field.
-- **Selected:** the ground of the open row and of the current page number, which gets no bookmark.
-- **Error:** always with "!" and a word, so nobody has to tell its red from the coral.
-- **Attention:** something waits for a person but is not broken, such as a paused source.
-- **Destructive:** the button that deletes, and the number of errors in the side menu.
-- **Logo book and logo ribbon:** the symbol only. Its ribbon keeps one coral in both schemes, as the
+### Primary
+
+- **Button** (dark `#DCE3F0`, light `#1F2C4D`): light on dark, night blue on light. It is for actions
+  only, so the primary action stands out without a colour of its own.
+
+### Secondary
+
+- **Link** (dark `#A9BFF7`, light `#25448F`): a lighter or deeper blue for whatever leads somewhere and
+  for the focus ring. It also colours the word of a running sync and the line of a plain note.
+
+### Tertiary
+
+- **Bookmark** (dark `#F5785A`, light `#CF4526`): coral says "you are here": in the top menu, in the side
+  menu and at the open source in the list. The one other place is the line under the focused question
+  field.
+
+### Neutral
+
+- **Page, surface, panel, field:** the grounds. The page is the darkest blue but for the fields, which
+  are cut into it. The light scheme has a blue-grey page and no pure white anywhere.
+- **Line and edge:** a line divides and may be faint; an edge outlines something that can be used and
+  keeps 3:1 against its ground.
+- **Ink and muted:** text, and text that steps back. "ok" is muted text, not green: what works needs no
+  signal.
+- **Selected:** the ground of what is picked: the open row, the current page number, the chosen option of
+  a switch, a chosen source. Plain notes and the message below a title stand on it too. None of these
+  gets a bookmark except the open row.
+- **Hover:** a faint tint over a row, a menu entry or the three dots.
+- **Shade and backdrop:** the colour of shadows, and the dimmed page behind a dialog.
+- **Logo book and logo ribbon:** the symbol only. Its ribbon keeps one coral in both schemes, as the logo
   guidelines ask.
 
+### Signals
+
+- **Error** (dark `#FFB3B0`, light `#8C1826`): something is broken or was refused. It also colours the
+  text of a button that leads to something destructive.
+- **Attention** (dark `#F2D489`, light `#5C3F00`): something waits for a person but is not broken, such as
+  a paused source.
+- **Destructive** (dark `#FF5C6C`, light `#A51D2B`): the button that deletes, and the number of errors in
+  the side menu.
+
 On a well, the plain name colours the mark or heading (`error`) and the `-ink` name the running text
-(`error-ink`). Text keeps at least 4.5:1 against its ground, bookmarks and edges 3:1.
+(`error-ink`).
+
+### Named Rules
+
+**The You Are Here Rule.** Coral marks the current place and nothing else, with the line under the focused
+question field as the only exception.
+
+**The Not By Colour Alone Rule.** An error always comes with "!" and a word, so nobody has to tell its red
+from the coral.
+
+**The Contrast Rule.** Text keeps at least 4.5:1 against its ground, bookmarks and edges 3:1.
 
 ## Typography
 
-**IBM Plex Sans** for everything people read, **IBM Plex Mono** for technical names: slugs, paths,
-branches, commits, commands and code. Three weights: 400 for text, 500 for labels and names, 600 for
-titles and the primary button.
+**Text Font:** IBM Plex Sans, with system-ui and sans-serif behind it
+**Label/Mono Font:** IBM Plex Mono, with ui-monospace and monospace behind it
 
-The question on Start is the only large type. Everywhere else size steps are small, and weight and
-the muted colour do the ordering. Numbers in columns use tabular figures.
+Sans is for everything people read. Mono is for technical names: slugs, paths, branches, commits, commands
+and code. The font files ship with the application.
+
+### Hierarchy
+
+- **Question** (500, 44px, 1.1, -0.025em): the heading of Start, the only large type.
+- **Page title** (600, 26px, 1.25, -0.01em): the one heading of a page.
+- **Question field** (400, 22px, 1.5): what is typed into it on Start.
+- **Panel title** (600, 21px, 1.25): the name of the open entry.
+- **Section title** (600, 19px, 1.25): a section, a dialog, a hit in an answer, the name in the top menu.
+- **Body** (400, 15px, 1.5): text. A lead is at most 60ch wide, a rendered page 72ch.
+- **Label** (500, 15px, 1.5): labels, names, menu entries and buttons.
+- **Primary button** (600, 15px, 1.5): the filled buttons.
+- **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table and a field error.
+- **Hint** (400, 13px, 1.5): hints and options of a switch; at 500 or 600 state marks and filter labels.
+- **Caption** (12px): the label of a switch, the line above the address in the user menu.
+- **Code** (mono, 13.5px, 1.6): blocks and multi-line fields. In a line of text code is 0.9em, in a
+  single-line field 14px.
+- **Slug** (mono, 12.5px): the slug below the name of a source.
+
+### Named Rules
+
+**The Three Weights Rule.** 400 for text, 500 for labels and names, 600 for titles, filled buttons and the
+few small words that must stand out, such as a state mark.
+
+**The Quiet Steps Rule.** Outside Start the size steps are small; weight and the muted colour do the
+ordering.
+
+**The Tabular Rule.** Numbers in columns use tabular figures.
 
 ## Layout
 
-A desktop application from 1024 px; nothing is laid out for phones.
+A desktop application from 1024 px; nothing is laid out for phones. Below that a page stays usable,
+scrolling sideways if need be.
 
 - **The top menu** stays in view, is 64 px high and runs from edge to edge of the window.
-- **The footer** runs from edge to edge too and stands at the lower edge of the window under a short
-  page. It holds language and theme for everyone: the browser keeps them, not the account, so they are
-  not in the user menu.
-- **Management** starts at the left edge with a side menu, a plain list without group headings. The
-  content beside it uses the width up to 1720 px in all.
-- **The panel** opens on the right, over the full height below the top menu. The list beside it stays
-  usable and is not dimmed; it keeps only what fits, and on narrow windows the side menu gives way.
+- **The footer** runs from edge to edge too and stands at the lower edge of the window under a short page.
+  It holds language and theme for everyone: the browser keeps them, not the account, so they are not in
+  the user menu.
+- **Management** starts at the left edge with a side menu of 232 px, a plain list without group headings.
+  The content beside it uses the width up to 1720 px in all.
+- **The panel** opens on the right, over the full height below the top menu, 480 px wide and 440 px in
+  windows up to 1240 px. The list beside it stays usable and is not dimmed; it keeps only what fits, and
+  in those narrow windows the side menu gives way.
 - **Start** has two columns, up to 1360 px in all: the question on the left, staying in view, and the
   sources or the answer on the right.
+- **Other pages** are centred, up to 1248 px. Login and the other pages of getting in are one column of
+  480 px; the setup, with its two ways, takes 992 px.
 - **A page that is one list** has one heading, its title, with the primary button in the same row, then
   the lead, the filters and the table. Only a page with several sections has headings below it.
 - **Long lists have pages**, with the range, previous, numbers and next.
 
-Distances come from the scale `s1` to `s7`. Sections are set apart by space and a line, not by boxes.
+Distances come from the scale `s1` to `s7` (4, 8, 12, 16, 24, 32, 48 px). Sections are set apart by space
+and a line, not by boxes.
 
 ## Elevation & Depth
 
-The page is flat: no raised cards, no glossy edges, no pressed-in shadows. Only what lies over the
-page has depth:
+The page is flat: no raised cards, no glossy edges, no pressed-in shadows. Only what lies over the page
+has depth.
 
-- **The panel** is a little lighter than the page, with a line and a soft shadow on its left edge,
-  because the list beside it stays bright.
-- **A dialog** has the colour of the page and an edge; the dimmed page sets it apart.
+- **The panel** is a little lighter than the page, with a line and a soft shadow on its left edge, because
+  the list beside it stays bright.
+- **A dialog** has the colour of the page and an edge; the dimmed page sets it apart, not a shadow.
 - **A menu** has the colour of the panel, an edge and a soft shadow.
+
+### Shadow Vocabulary
+
+- **Lift** (`0 12px 30px` in the shade colour): menus.
+- **Panel edge** (`-18px 0 40px` in the shade colour): the left edge of the panel.
+
+### Named Rules
+
+**The Flat Page Rule.** Only what lies over the page casts a shadow.
 
 ## Shapes
 
 Large surfaces are square, small controls slightly rounded.
 
-- Panel, dialog and notes: square corners.
-- Buttons and fields: 6 px. State marks: 5 px. Menus: 8 px.
-- The question field on Start has no box, only a line below it.
-- The bookmark is a ribbon with a notch. It hangs from the top edge in the top menu, and lies on its
-  side, coming from the left edge, in the side menu and in a list.
+- **Square:** panel, dialog, notes and code blocks.
+- **6 px:** buttons, fields, switches and chosen sources.
+- **5 px:** state marks, menu entries and the options of a switch.
+- **8 px:** menus.
+- **Fully round:** only the number in the side menu.
+- **The question field on Start** has no box, only a line of 2 px below it.
+- **The bookmark** is a ribbon with a notch. It hangs from the top edge in the top menu, 13 by 17 px, and
+  lies on its side, coming from the left edge, in the side menu and in a list, 24 by 14 px.
 
-## Motion & Micro-interaction
+### Named Rules
 
-Motion explains where something came from and is otherwise absent. The panel slides in from the right
-once; changing its tab or the source in it does not move it again. Hover and focus change colour only.
-Nothing loops except the spinner of a running action, and `prefers-reduced-motion` turns movement off.
+**The Square Rule.** What lies over or fills the page is square; what is clicked or typed into is slightly
+rounded.
 
-## Voice & Content Strategy
+## Components
+
+Flat and quiet: controls show what can be used by an edge, and change only their colour when touched.
+
+### Buttons
+
+- **Primary:** filled, one per page, panel or dialog; a page of separate forms has one per form.
+- **Others:** an edge and no fill; the edge turns to ink on hover.
+- **Leading to something destructive:** the text in the error colour, in a menu or a list.
+- **Destructive:** filled red, only in the dialog that confirms. It does not change on hover.
+- **Size:** at least 40 px high with 14 px at the sides. Three dots, close and paging are at least 34 px.
+- **Disabled:** no fill, a dashed edge and muted text.
+- **Running:** a spinner before the label, and no second click.
+- **Focus:** a ring of 2 px in the link colour, 2 px away.
+
+### Fields
+
+- **Style:** the label above, the field cut into the page with an edge, a hint in small muted text below.
+- **Hover and focus:** the edge turns muted, then the link colour, with the focus ring.
+- **Error:** an error edge, and the message right below the field in place of the hint.
+- **Read-only:** no fill, a dashed edge and muted text.
+- **Search:** only the search field of a list without further filters carries its name inside.
+- **Required:** a star behind the label in the long form of a source.
+- **Checkbox and radio:** 18 px, in ink, the label after them.
+
+### Navigation
+
+- **Top menu:** muted names at weight 500; the current one in ink, with the bookmark hanging above it.
+- **Side menu:** the same names in a list, 39 px each, the bookmark lying to the left of the current one.
+- **The number in the side menu** counts errors only and disappears when there are none.
+- **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark.
+- **Switches** for language and theme: options on a surface ground, the chosen one on the selected ground.
+
+### Links
+
+- Links are underlined, faintly until hovered.
+- Names that open an entry in the list of sources are not; they are underlined on hover. Source names on
+  Start lead to other sites and look like any link.
+
+### Tables
+
+- Muted headings, a line under each row, no stripes and no frame.
+- A heading may explain its column in small muted text below it.
+- Rows that belong together stand under a head of their own, across all columns.
+- The row under the pointer is tinted; the open one has the selected ground and the bookmark.
+- **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
+
+### State marks and notes
+
+- **State marks:** "! Error" and "Paused" stand on their well, "ok" is plain muted text.
+- **Notes:** running text on a well with a line of 4 px on the left, for an error or something that needs
+  attention, or on the selected ground for something under way.
+
+### Panel and dialog
+
+- **Panel:** a source is created and edited here. Its main action stays in view at the foot.
+- **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence.
+
+### Icons
+
+- Few, from Lucide, 18 px in the colour of the text. The GitHub mark in the footer is the only brand icon.
+
+### Motion
+
+- Motion explains where something came from and is otherwise absent.
+- The panel slides in from the right once (220ms, ease-out); changing its tab or the source in it does not
+  move it again.
+- Hover and focus change colour only (180ms).
+- Nothing loops except the spinner of a running action.
+- `prefers-reduced-motion` turns movement off; only the spinner goes on, at a third of its speed.
+
+### Voice and texts
 
 - **Tone:** plain, short and exact. No marketing, no jokes, no exclamation marks; the "!" belongs to
   errors.
 - **Capitalization:** sentence case everywhere.
-- **Terminology:** one word, one meaning. The name in the menu is the heading of the page and the word
-  in every text.
+- **Terminology:** one word, one meaning. The name in the menu is the heading of the page and the word in
+  every text.
 - **Actions:** a button names what it does, such as "Create a key" or "Revoke", never "OK".
-- **Success** is a text on the page near what was clicked, such as "Saved" beside the button. It stays
-  until the next action or page.
+- **Success** is a text on the page near what was clicked, such as "Saved" beside the button; for an action
+  on a row it stands below the title. It stays until the next action or page.
 - **Errors** say what failed and what to do about it, at the field they belong to.
 - **Empty lists** say why they are empty and offer the action that changes it.
 - **What was not done is said too:** sources not searched, pages left out, access wider than chosen.
 - **Languages:** every text exists in English and German.
 
-## Components
-
-- **Buttons:** the primary one is filled, one per page, panel or dialog; a page of separate forms has one
-  per form. The others have an edge and no
-  fill. The destructive one is filled red and appears only in the dialog that confirms. A disabled
-  button has no fill, a dashed edge and muted text.
-- **Fields:** the label above, a hint in small muted text below. A wrong field has an error edge and
-  its message in place of the hint. Only the search field of a list without further filters carries its
-  name inside.
-- **Links** are underlined. Names in a table are not; they are underlined on hover.
-- **Tables:** muted headings, a line under each row, no stripes and no frame. A heading may explain its
-  column in small muted text below it. Rows that belong together stand under a head of their own, across
-  all columns.
-- **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
-- **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark.
-- **State marks:** "! Error" and "Paused" stand on their well, "ok" is plain muted text.
-- **Notes:** running text on a well with a thick line on the left, for an error or something that
-  needs attention, or for something under way.
-- **The number in the side menu** counts errors only and disappears when there are none.
-- **Panel or dialog:** a source is created and edited in the panel; a dialog is for a few fields or for
-  confirming something risky. It names the item and the consequence.
-
 ## Do's and Don'ts
 
-- Do design in dark first, then check light.
-- Do give every error "!" and a word besides its colour.
-- Do take every value from a token.
-- Don't use coral for a button, a link, a tab, the paging or decoration.
-- Don't use pure white in the light scheme.
-- Don't confirm success with a toast.
-- Don't combine violet with gold or use beige backgrounds.
-- Don't move towards near-black with green or a centred column with a table: that is context7.com.
-- Don't lay a page out as an open book.
+### Do:
+
+- **Do** design in dark first, then check light.
+- **Do** give every error "!" and a word besides its colour.
+- **Do** take every value from a token.
+- **Do** keep one primary action per page, panel, dialog or separate form.
+- **Do** show the result where the action was.
+
+### Don't:
+
+- **Don't** use coral for a button, a link, a tab, the paging or decoration.
+- **Don't** use pure white in the light scheme.
+- **Don't** confirm success with a toast.
+- **Don't** combine violet with gold or use beige backgrounds.
+- **Don't** move towards near-black with green or a centred column with a table: that is context7.com.
+- **Don't** lay a page out as an open book.

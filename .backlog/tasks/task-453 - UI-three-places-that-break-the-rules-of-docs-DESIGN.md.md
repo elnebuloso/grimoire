@@ -1,0 +1,35 @@
+---
+id: TASK-453
+title: 'UI: three places that break the rules of docs/DESIGN.md'
+status: To Do
+assignee: []
+created_date: '2026-12-31T12:05:15Z'
+labels:
+  - admin
+dependencies: []
+priority: medium
+type: enhancement
+ordinal: 515000
+workflow_history:
+  - at: '2026-12-31T12:05:17Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Writing `docs/DESIGN.md` anew (TASK-452) turned up places where the interface departs from its own rules. The rules stay as the owner decided them.
+- Errors told by colour and words only, without the "!": the error notes of `SourceSettingsForm.svelte` (connection test), `StatusTab.svelte` and the settings tab of a source, the pages of an invalid invitation or reset link, the list of errors on the overview, and "expired" on both pages of API keys and on Users.
+- A field with an error keeps its hint below the message, except the Git URL. The hint may hold what is needed to correct the value: look at each before removing it.
+- On Start a visitor sees two primary buttons, "Log in" in the top menu and "Search".
+
+Also found: `README.md` ("Connecting agents") still says a key adds "its owner's private" sources, which ADR 0016 abolished, and names a menu entry "My API keys" that is now "API keys".
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Every error in the interface carries "!" and a word
+- [ ] #2 A field with an error shows its message in place of the hint, or `docs/DESIGN.md` names the exception the owner agreed to
+- [ ] #3 A visitor sees one primary button on Start
+- [ ] #4 The README describes keys and the menu as they are
+<!-- AC:END -->
