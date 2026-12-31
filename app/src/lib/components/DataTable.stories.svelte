@@ -214,6 +214,15 @@
 		await expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
 		await expect(line.clientHeight).toBeLessThan(clear.clientHeight);
 
+		// Leaving the open filters by key closes them: they would cover the button that follows.
+		await userEvent.click(canvas.getByRole('button', { name: 'Filter (2)' }));
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect(canvas.getByRole('combobox', { name: 'Visibility' })).toHaveFocus();
+		await userEvent.tab();
+		await expect(canvas.queryByRole('combobox')).toBeNull();
+		await expect(clear).toHaveFocus();
+
 		await userEvent.click(clear);
 		await expect(urls.at(-1)!.search).toBe('');
 		await expect(canvas.getByRole('searchbox', { name: 'Filter by name' })).toHaveFocus();

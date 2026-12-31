@@ -597,7 +597,8 @@ scrolled to; saving a new source leads to it. -->
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 		gap: var(--s4);
 	}
-	.stacked {
+	.stacked,
+	fieldset {
 		display: grid;
 		gap: var(--s2);
 	}

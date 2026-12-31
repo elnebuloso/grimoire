@@ -269,7 +269,6 @@ input[type='radio'] {
 	width: 18px;
 	height: 18px;
 	margin: 0;
-	accent-color: var(--ink);
 }
 /* Drawn here: the ground of a native one is pure white. In forced colours the native one stays. */
 @media (forced-colors: none) {
@@ -304,11 +303,13 @@ input[type='radio'] {
 	}
 }
 input:hover,
-textarea:hover {
+textarea:hover,
+select:hover {
 	border-color: var(--muted);
 }
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
 	border-color: var(--link);
 }
 :is(input, textarea, select)[aria-invalid='true'],

@@ -121,6 +121,12 @@
 		if (event.newState === 'closed' && focused instanceof HTMLElement && focused.tabIndex < 0)
 			filterButton?.focus();
 	}
+	// Open, it would cover what the next Tab leads to. A focus that goes nowhere is a click beside it
+	// or another window.
+	function closeOnLeave({ relatedTarget }: FocusEvent) {
+		if (!(relatedTarget instanceof Node) || relatedTarget === filterButton) return;
+		if (!filterPopover?.contains(relatedTarget)) filterPopover?.hidePopover();
+	}
 
 	function clearFilters() {
 		clearTimeout(timer);
@@ -209,6 +215,7 @@
 				aria-label={m.list_filters()}
 				onbeforetoggle={(event) => placeBelow(event, filterButton, filterPopover, 4)}
 				ontoggle={returnFocus}
+				onfocusout={closeOnLeave}
 			>
 				{#each filters as filter (filter.name)}{@render select(filter)}{/each}
 			</div>

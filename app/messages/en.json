@@ -486,7 +486,7 @@
 	"invitations_new_link_title": "Create a new invitation link for {email}?",
 	"invitations_new_link_consequence": "The link created before stops working. No mail server is set up: pass on the new link yourself.",
 	"error_source_duplicate": "This documentation is already registered as \"{name}\": same repository and path. A source follows one branch; change the branch there instead of adding another source.",
-	"warning_source_overlap": "The path overlaps with {names}: one lies inside the other, so pages under the inner path would be indexed twice. Exclude the directory in the outer source, or save anyway.",
+	"warning_source_overlap": "The path overlaps with {names}: one lies inside the other, so pages under the inner path would be indexed twice. Exclude the inner folder in the outer source, or save anyway.",
 	"field_confirm_overlap": "Save anyway, although pages are indexed twice",
 	"error_overlap_unconfirmed": "Tick the box to save anyway, or exclude the pages in one of the sources.",
 	"overlap_fix_here": "To avoid this, add to the exclusions of this source:",

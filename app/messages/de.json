@@ -486,7 +486,7 @@
 	"invitations_new_link_title": "Neuen Einladungslink für {email} erzeugen?",
 	"invitations_new_link_consequence": "Der zuvor erzeugte Link funktioniert nicht mehr. Es ist kein Mailserver eingerichtet: Gib den neuen Link selbst weiter.",
 	"error_source_duplicate": "Diese Dokumentation ist schon als „{name}“ angelegt: gleiches Repository, gleicher Pfad. Eine Quelle folgt einem Branch; ändere dort den Branch, statt eine weitere Quelle anzulegen.",
-	"warning_source_overlap": "Der Pfad überschneidet sich mit {names}: Einer liegt im anderen, Seiten unter dem inneren Pfad würden doppelt indexiert. Schließ das Verzeichnis in der äußeren Quelle aus oder speichere trotzdem.",
+	"warning_source_overlap": "Der Pfad überschneidet sich mit {names}: Einer liegt im anderen, Seiten unter dem inneren Pfad würden doppelt indexiert. Schließ den inneren Ordner in der äußeren Quelle aus oder speichere trotzdem.",
 	"field_confirm_overlap": "Trotzdem speichern, obwohl Seiten doppelt indexiert werden",
 	"error_overlap_unconfirmed": "Setz den Haken, um trotzdem zu speichern, oder schließ die Seiten in einer der Quellen aus.",
 	"overlap_fix_here": "Um das zu vermeiden, ergänze in den Ausschlüssen dieser Quelle:",
