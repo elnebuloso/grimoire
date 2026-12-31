@@ -186,7 +186,8 @@
 	args={{
 		source: undefined,
 		step: 2,
-		found: { pages: 42, wholeRepository: false, name: 'Billing docs' }
+		found: { pages: 42, wholeRepository: false, name: 'Billing docs' },
+		nextCheck: '2026-11-06T09:00:00Z'
 	}}
 	play={async ({ canvas, canvasElement }) => {
 		await expect(canvas.getByRole('button', { name: 'Create source' })).toBeVisible();
@@ -194,6 +195,8 @@
 		await expect(canvas.getByText('Connection works. 42 pages found.')).toBeVisible();
 		await expect(canvas.queryByText(/whole repository will be indexed/)).toBeNull();
 		await expect(canvas.getByLabelText('Name')).toHaveValue('Billing docs');
+		// Nothing checks a source that does not exist yet.
+		await expect(canvas.queryByText(/Next check:/)).toBeNull();
 		// Out of sight, but sent along.
 		await expect(canvas.getByLabelText('Branch')).not.toBeVisible();
 		const form = canvasElement.querySelector('form')!;

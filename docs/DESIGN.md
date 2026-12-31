@@ -377,17 +377,20 @@ Nothing loops except the spinner of a running action, and `prefers-reduced-motio
 
 ## Components
 
-- **Buttons:** the primary one is filled, one per page, panel or dialog. The others have an edge and no
+- **Buttons:** the primary one is filled, one per page, panel or dialog; a page of separate forms has one
+  per form. The others have an edge and no
   fill. The destructive one is filled red and appears only in the dialog that confirms. A disabled
   button has no fill, a dashed edge and muted text.
 - **Fields:** the label above, a hint in small muted text below. A wrong field has an error edge and
   its message in place of the hint.
 - **Links** are underlined. Names in a table are not; they are underlined on hover.
-- **Tables:** muted headings, a line under each row, no stripes and no frame.
+- **Tables:** muted headings, a line under each row, no stripes and no frame. A heading may explain its
+  column in small muted text below it. Rows that belong together stand under a head of their own, across
+  all columns.
 - **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark.
 - **State marks:** "! Error" and "Paused" stand on their well, "ok" is plain muted text.
 - **Notes:** running text on a well with a thick line on the left, for an error or something that
-  needs attention.
+  needs attention, or for something under way.
 - **The number in the side menu** counts errors only and disappears when there are none.
 - **Panel or dialog:** a source is created and edited in the panel; a dialog is for a few fields or for
   confirming something risky. It names the item and the consequence.

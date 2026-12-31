@@ -395,7 +395,6 @@
 	"apikeys_all_sources": "alle Quellen",
 	"apikeys_no_sources": "keine Quellen",
 	"apikeys_error_source_gone": "Eine gewählte Quelle gibt es nicht mehr, oder du darfst sie nicht mehr lesen.",
-	"query_all_sources": "Alle Quellen",
 	"field_visibility_internal": "Intern: der API-Key jedes Nutzers von {name} darf diese Quelle durchsuchen und lesen",
 	"field_visibility_public": "Öffentlich: jeder, der {name} erreicht, darf diese Quelle ohne API-Key durchsuchen und lesen",
 	"visibility": "Sichtbarkeit",
@@ -406,7 +405,6 @@
 	"last_check_in_zone": "Letzte Prüfung ({zone})",
 	"api_keys_all": "Alle API-Keys",
 	"apikeys_admin_lead": "Jeder Key jedes Nutzers. Widerrufe einen, der bekannt wurde oder nicht mehr gebraucht wird; ändern kann ihn nur sein Besitzer.",
-	"apikeys_owner": "Besitzer",
 	"apikeys_no_owner": "niemand",
 	"apikeys_last_used_heading": "Zuletzt benutzt",
 	"requests_none": "Keine Anfragen in den letzten 90 Tagen",
@@ -667,7 +665,7 @@
 	"dead_links_copy": "Liste kopieren ({count})",
 	"dead_links_of": "Tote Links in {name} ({count})",
 	"missed_question_hint": "Öffnet sich auf der Startseite, die alle Quellen durchsucht.",
-	"missed_searched": "Durchsucht",
+	"missed_searched": "Durchsucht:",
 	"missed_unknown_words_hint": "Ein fehlendes Thema, ein Tippfehler oder eine andere Sprache als die der Dokumentation.",
 	"missed_key_reads": "Der Key liest:",
 	"missed_all_readable": "alles, was dieser Key lesen darf",
@@ -692,5 +690,8 @@
 	"apikeys_revoke_owner": "Er gehört {owner}.",
 	"apikeys_revoke_no_owner": "Er gehört niemandem.",
 	"account_as_admin": "{email}, Admin: Du verwaltest Quellen, Nutzer, alle API-Keys und die Einstellungen.",
-	"account_as_user": "{email}, Nutzer: Du liest die Quellen und verwaltest deine eigenen API-Keys."
+	"account_as_user": "{email}, Nutzer: Du liest die Quellen und verwaltest deine eigenen API-Keys.",
+	"apikeys_name_and_owner": "Name und Besitzer",
+	"missed_all_sources": "alle Quellen",
+	"missed_question": "Frage"
 }

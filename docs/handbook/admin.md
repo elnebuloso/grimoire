@@ -298,7 +298,7 @@ asked in the reader's language — the agent was told to ask again in the docume
 the search on the start page to check it again after the docs changed; it searches all
 sources, not only the ones the agent asked for.
 
-**Searched** names the sources the agent asked for, else those its key may read. The words may exist
+**Searched**, below the question, names the sources the agent asked for, else those its key may read. The words may exist
 all the same, so look there before you have documentation written:
 
 - `exists in Infra docs, which the agent did not search`: its key may read that source. Agents pick

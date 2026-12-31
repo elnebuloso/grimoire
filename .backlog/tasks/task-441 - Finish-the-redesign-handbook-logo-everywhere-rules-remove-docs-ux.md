@@ -1,12 +1,15 @@
 ---
 id: TASK-441
 title: 'Finish the redesign: handbook, logo everywhere, rules, remove docs/ux'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-30T20:47:35Z'
-updated_date: '2026-12-30T20:50:37Z'
+updated_date: '2026-12-31T02:56:38Z'
 field_updated_at:
-  content: '2026-12-30T20:50:37.807Z'
+  status: '2026-12-31T02:42:23.500Z'
+  assignee: '2026-12-31T02:42:23.500Z'
+  content: '2026-12-31T02:56:38.856Z'
 labels: []
 milestone: Night blue UI
 dependencies:
@@ -25,6 +28,11 @@ ordinal: 503000
 workflow_history:
   - at: '2026-12-30T20:47:37Z'
     status: To Do
+  - at: '2026-12-31T02:42:23Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-31T02:56:38Z'
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -50,10 +58,37 @@ Ask the owner before deleting `docs/ux/`: it is not in Git, so it is gone for go
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No page of the handbook names a menu item or button that does not exist
-- [ ] #2 The old logo is nowhere in the repository except the history
+- [x] #1 No page of the handbook names a menu item or button that does not exist
+- [x] #2 The old logo is nowhere in the repository except the history
 - [ ] #3 Every entry of the review checklist is done, a task, or dropped with a reason
 - [ ] #4 docs/DESIGN.md matches the app, and docs/ux/ is deleted after the owner agreed
 - [ ] #5 logo.svg and logo.png in the root are the new logo, and README.md shows it
 - [ ] #6 The handbook site has the new logo and favicon
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Handbook: every bold name and menu path checked against the messages
+2. logo.svg, logo.png and the handbook logo from the app icon
+3. ui-components.md: panel, shapes, bookmark, what belongs where, pointing to DESIGN.md; DESIGN.md compared with what was built
+4. Checklist of the UX review: what is still open goes to the owner before docs/ux/ is deleted (their choice A)
+5. HANDOFF.md, then make lint, make test, make e2e
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- Checked every bold name and menu path of the handbook against the messages.
+- logo.svg, logo.png and the handbook logo and favicon are the new app icon.
+- Found on the way and fixed: "Next check" showed for a source not created yet; All API keys and Queries without results were too wide at 1024 px.
+- Still open from the UX review, before `docs/ux/` goes:
+  1. A running sync cannot be cancelled (F12).
+  2. Queries without results do not say which key asked (F11).
+  3. A dead link is not shown as written, nor with its line (F10); needs a migration and a new indexing.
+  4. The refusal of an overlap offers no exclusion lines to copy.
+  5. Nothing shows what was synced lately across all sources.
+  6. A user without a role is not told whom to ask for more.
+  7. On the login and setup pages the handbook is an icon with a tooltip only.
+  Not tested, as in the review: a screen reader, real people.
+<!-- SECTION:NOTES:END -->

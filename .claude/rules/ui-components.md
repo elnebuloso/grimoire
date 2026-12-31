@@ -44,6 +44,27 @@ next to it.
   them would reset what was typed before it finished, and the callback must not run its load a
   second time in the browser. A new exception names its reason in the same way.
 
+## What belongs where
+
+`docs/DESIGN.md` says how each of these looks; this is what they are for.
+
+- **The panel** (`Panel`) is for one entry of a list with more than a few fields or several views: a
+  source is created, edited and looked at there. It has an address of its own, so the back button
+  closes it, and the list beside it stays usable and shows the result. Every way out asks before
+  entered changes are lost; its main action stays in view in the footer.
+- **A dialog** (`Dialog`, `ConfirmDialog`) is for a few fields, such as an invitation or a new key, or
+  for a question before something risky. It names the item and the consequence. Where closing it loses
+  something for good, `mayClose` asks first.
+- **A page** has one lead and one primary action; a page of separate forms, such as Settings, has one
+  primary action per form.
+- **The "…" menu** (`ActionMenu`) holds the rare and the destructive actions of a row, in the list and
+  in the panel alike.
+- **The bookmark says "you are here"** and nothing else: top menu, side menu, the open row. A tab, the
+  paging or a button never gets one.
+- **Square is what lies over or fills the page** (panel, dialog, notes); what is clicked or typed into is
+  slightly rounded.
+- **A number in the side menu means something is broken.** Counts of anything else stay on their page.
+
 ## When something becomes a component
 
 - **One thing, one place.** Every function has exactly one home; a second page links there or shows a

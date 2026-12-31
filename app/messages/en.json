@@ -395,7 +395,6 @@
 	"apikeys_all_sources": "all sources",
 	"apikeys_no_sources": "no sources",
 	"apikeys_error_source_gone": "A selected source no longer exists or you may no longer read it.",
-	"query_all_sources": "All sources",
 	"field_visibility_internal": "Internal: the API key of every user of {name} may search and read this source",
 	"field_visibility_public": "Public: anyone who can reach {name} may search and read this source without an API key",
 	"visibility": "Visibility",
@@ -406,7 +405,6 @@
 	"last_check_in_zone": "Last check ({zone})",
 	"api_keys_all": "All API keys",
 	"apikeys_admin_lead": "Every key of every user. Revoke one that leaked or is no longer needed; only its owner can change it.",
-	"apikeys_owner": "Owner",
 	"apikeys_no_owner": "nobody",
 	"apikeys_last_used_heading": "Last used",
 	"requests_none": "No requests in the last 90 days",
@@ -667,7 +665,7 @@
 	"dead_links_copy": "Copy list ({count})",
 	"dead_links_of": "Dead links in {name} ({count})",
 	"missed_question_hint": "Opens on Start, which searches all sources.",
-	"missed_searched": "Searched",
+	"missed_searched": "Searched:",
 	"missed_unknown_words_hint": "A missing topic, a typo, or another language than the documentation.",
 	"missed_key_reads": "The key reads:",
 	"missed_all_readable": "all this key may read",
@@ -692,5 +690,8 @@
 	"apikeys_revoke_owner": "It belongs to {owner}.",
 	"apikeys_revoke_no_owner": "It belongs to nobody.",
 	"account_as_admin": "{email}, admin: you manage sources, users, all API keys and the settings.",
-	"account_as_user": "{email}, user: you read the sources and manage your own API keys."
+	"account_as_user": "{email}, user: you read the sources and manage your own API keys.",
+	"apikeys_name_and_owner": "Name and owner",
+	"missed_all_sources": "all sources",
+	"missed_question": "Question"
 }

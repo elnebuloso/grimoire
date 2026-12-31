@@ -194,7 +194,7 @@
 			{timeZone}
 		/>
 		<!-- Only what is stored has a next check. -->
-		{#if nextCheck && !shown.paused && shown.schedule === (source?.schedule ?? '')}
+		{#if source && nextCheck && !shown.paused && shown.schedule === (source.schedule ?? '')}
 			<p class="hint">
 				{m.source_next_check()}
 				<DateTime value={nextCheck} {timeZone} />

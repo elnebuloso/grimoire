@@ -5,20 +5,17 @@
 - **1.16.0 is released.** Everything since then is local on purpose: the owner releases it together with the new UI
   (1.17.0 expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview
   with overlapping sources since 0.14.0.
-- **Milestone "Night blue UI": TASK-421 … TASK-430 are done.** Each task has notes on what was decided on the way.
+- **Milestone "Night blue UI" is built:** TASK-421 … TASK-440 are done, each with notes on what was decided on the way.
+- **TASK-441 is open for one step:** the owner looks at what is left of the UX review (list in the notes of TASK-441), then
+  `docs/ux/` is deleted together with its lines in `.gitignore` and here. It is not in Git, so it is gone for good.
 
-## Next: TASK-431, then TASK-432 … TASK-441
+## Before the release
 
-- **TASK-431** (create a source in steps): today a new source opens in the panel with all four sections open.
-  `SourceSettingsForm` has the fields, `SourceSettingsFooter` the buttons outside the form (`form="source-settings"`).
-- **TASK-432** (status, pages, history in the panel): the tabs already show in the panel, with their old content. "Sync now"
-  sits in the panel's head on every tab. An address without a tab still means Status, while names in the list lead to Edit.
-- **TASK-436:** `/manage/duplicates` is gone; the overview lists all duplicates in full until this task ranks them.
-- **TASK-437:** `repositoryFileUrl()` in `app/src/lib/server/reading-links.ts` knows the file addresses of the Git hosts.
-- **What words cannot show:** the clickable draft, `python3 -m http.server 5190 --bind 127.0.0.1 --directory
-  docs/ux/entwurf`. Where it differs from `docs/DESIGN.md`, `docs/DESIGN.md` wins, e.g. the current tab has a line in the
-  text colour, not coral. The checklist of the UX review in `docs/ux/DESIGN.md` is not ticked off yet.
-- **`docs/ux/` is ignored by git and exists only on this machine.** TASK-441 deletes it at the end, after asking the owner.
+- **Two migrations** (0012 role of an invitation, 0013 scope of a query without results): an older version does not start
+  with a database that has them.
+- **The release notes need** the changed menu, the steps for a new source, and what is under "Watch out" below.
+- **The mark was not searched for similar protected logos** (`docs/brand/logo/guidelines.md`): remind the owner.
+- `make lint`, `make test`, `make e2e`, and `make image && make image-smoke`, after the last change.
 
 ## Open decisions (owner)
 
@@ -50,6 +47,8 @@
   "Not in any searched source" / "Found in other sources" come on top of the token budget; OIDC-only accounts need a password
   before linking, exporting or making admins; exclusions do not apply to includes; API keys need no password to create.
 - **The agent instructions are at 995 of 999 characters** (`operations.spec.ts`).
+- **Entries of queries without results from before 0013** do not know what their key could read.
+- **A sync the schedule starts while a page is open** shows there only after the next page load.
 - **Skill `.claude/skills/ponytail-audit-to-backlog-tasks/`** is generic on purpose; the owner moves it to
   `~/.claude/skills/` later. Not yet run for real.
 - **`backlog cleanup` is interactive**: the owner runs it.
