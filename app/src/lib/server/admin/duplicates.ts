@@ -50,6 +50,15 @@ export function compareSources(a: SourceLocation, b: SourceLocation): Overlap | 
 	return undefined;
 }
 
+/** The exclusion that ends the overlap of the paths `a` and `b`, and which of the two needs it. */
+export function resolvingExclusion(a: string, b: string): { outer: 'a' | 'b'; pattern: string } {
+	const pathA = directoryKey(a);
+	const pathB = directoryKey(b);
+	const [outer, inner] = contains(pathA, pathB) ? (['a', pathB] as const) : (['b', pathA] as const);
+	// `matchesGlob` knows no escaping: `?` stands for a bracket in the name of a directory.
+	return { outer, pattern: `${inner.replace(/[[\]{}()]/g, '?')}/**` };
+}
+
 /** Every pair of `sources` that are duplicates or overlap, in the order of the list. */
 export function findOverlaps<Source extends SourceLocation>(
 	sources: Source[]

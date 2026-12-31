@@ -108,11 +108,21 @@
 		refusal: {
 			error: 'This source overlaps with "Billing API". Confirm to save it anyway.',
 			field: 'confirmOverlap',
-			overlap: true
+			overlapFixes: [
+				{ exclusions: ['docs/api/**', 'docs/drafts/**'] },
+				{ source: 'Billing API', exclusions: ['docs/**'] }
+			]
 		}
 	}}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByRole('alert')).toHaveTextContent('overlaps with "Billing API"');
+		const warning = canvas.getByRole('alert');
+		await expect(warning).toHaveTextContent('overlaps with "Billing API"');
+		await expect(warning).toHaveTextContent(
+			/exclusions of this source.*docs\/api\/\*\*\s+docs\/drafts\/\*\*.*exclusions of "Billing API".*docs\/\*\*/
+		);
+		await expect(within(warning).getAllByRole('button', { name: 'Copy exclusions' })).toHaveLength(
+			2
+		);
 		await expect(canvas.getByRole('checkbox', { name: /indexed twice/ })).toBeVisible();
 	}}
 >

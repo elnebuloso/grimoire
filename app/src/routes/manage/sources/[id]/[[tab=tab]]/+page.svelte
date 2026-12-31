@@ -151,7 +151,7 @@
 				? {
 						error: answer.error,
 						field: answer.field,
-						overlap: 'overlap' in answer && answer.overlap === true
+						overlapFixes: 'overlapFixes' in answer ? answer.overlapFixes : undefined
 					}
 				: undefined,
 		access: answer?.access,

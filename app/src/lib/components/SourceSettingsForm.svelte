@@ -16,7 +16,7 @@
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 	import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
-	import type { SourceFields } from '#lib/source-fields.js';
+	import type { OverlapFix, SourceFields } from '#lib/source-fields.js';
 
 	/**
 	 * The settings of a source. A saved one posts to `?/save`, with a connection test posting to
@@ -46,8 +46,8 @@
 		/** What the first step found in the repository, and the name it suggested. */
 		found?: { pages: number; wholeRepository: boolean; name: string };
 		values: SourceFields & { removeToken: boolean; encryptedToken: string };
-		/** Why the last save or test was refused; `overlap` asks for the confirmation box. */
-		refusal?: Refusal & { overlap?: boolean };
+		/** Why the last save or test was refused; `overlapFixes` ask for the confirmation box. */
+		refusal?: Refusal & { overlapFixes?: OverlapFix[] };
 		/** The answer of the last connection test. */
 		access?: { message: string } | Refusal;
 		/** The saved source; undefined for a new one. */

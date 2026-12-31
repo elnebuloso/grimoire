@@ -1,11 +1,22 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { redactUrl } from '../redact-url';
 import { parseSchedule } from '../sync/schedule';
-import type { SourceFields, StoredSourceFields, Visibility } from '#lib/source-fields.js';
+import type {
+	OverlapFix,
+	SourceFields,
+	StoredSourceFields,
+	Visibility
+} from '#lib/source-fields.js';
 import { encryptSecret } from '../secret-encryption';
 import { m } from '#lib/paraglide/messages.js';
 import { isSlug, MAX_NAME_LENGTH, MAX_SLUG_LENGTH, slugify } from '../../slug';
-import { compareSources, directoryKey, repositoryKey, type Overlap } from './duplicates';
+import {
+	compareSources,
+	directoryKey,
+	repositoryKey,
+	resolvingExclusion,
+	type Overlap
+} from './duplicates';
 import type { Refusal } from '#lib/forms.js';
 
 /** A new slug, and the current one typed again to show the admin knows what changes. */
@@ -226,6 +237,8 @@ export function suggestedName(gitUrl: string): string {
 export interface SourceConflict {
 	kind: Overlap;
 	names: string[];
+	/** What ends the overlaps; empty for a duplicate. */
+	fixes: OverlapFix[];
 }
 
 /**
@@ -265,14 +278,24 @@ export function sourceConflict(
 			path: other.path,
 			exclusions: JSON.parse(other.exclusions) as string[]
 		});
-		return kind ? [{ kind, name: other.name }] : [];
+		return kind ? [{ kind, name: other.name, path: other.path }] : [];
 	});
 	const named = (kind: Overlap) =>
 		conflicts.filter((conflict) => conflict.kind === kind).map(({ name }) => name);
 	const duplicates = named('duplicate');
-	if (duplicates.length > 0) return { kind: 'duplicate', names: duplicates };
-	const overlaps = named('overlap');
-	return overlaps.length > 0 ? { kind: 'overlap', names: overlaps } : undefined;
+	if (duplicates.length > 0) return { kind: 'duplicate', names: duplicates, fixes: [] };
+	if (conflicts.length === 0) return undefined;
+
+	// A set: two sources at the same path need the same line.
+	const here = new Set<string>();
+	const elsewhere: OverlapFix[] = [];
+	for (const { name, path } of conflicts) {
+		const { outer, pattern } = resolvingExclusion(form.path, path);
+		if (outer === 'a') here.add(pattern);
+		else elsewhere.push({ source: name, exclusions: [pattern] });
+	}
+	const fixes = here.size > 0 ? [{ exclusions: [...here] }, ...elsewhere] : elsewhere;
+	return { kind: 'overlap', names: named('overlap'), fixes };
 }
 
 /** What saving a form changes about a source. */

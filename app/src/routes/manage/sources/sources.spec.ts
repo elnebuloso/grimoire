@@ -656,7 +656,7 @@ describe('duplicate sources', () => {
 			data: {
 				error: expect.stringContaining('"Auth Service"'),
 				field: 'confirmOverlap',
-				overlap: true,
+				overlapFixes: [{ source: 'Auth Service', exclusions: ['docs/api/**'] }],
 				values: { path: 'docs/api' }
 			}
 		});
@@ -669,11 +669,22 @@ describe('duplicate sources', () => {
 
 	it('names every overlap at once', async () => {
 		await thrown(() => saveSource('new', { ...SOURCE, name: 'Runbooks', path: 'runbooks' }));
+		// A duplicate from before the check, which needs no second line.
+		db.exec(`INSERT INTO sources (slug, name, git_url, branch, path)
+			VALUES ('runbooks-old', 'Runbooks old', '${SOURCE.gitUrl}', 'main', 'runbooks')`);
 		expect(await checkNew({ ...SOURCE, name: '', path: '' })).toMatchObject({
-			error: expect.stringContaining('"Auth Service", "Runbooks"'),
-			overlap: true,
+			error: expect.stringContaining('"Auth Service", "Runbooks", "Runbooks old"'),
+			overlapFixes: [{ exclusions: ['docs/**', 'runbooks/**'] }],
 			found: { wholeRepository: true }
 		});
+		const resolved = await checkNew({
+			...SOURCE,
+			name: '',
+			path: '',
+			exclusions: 'docs/**\nrunbooks/**'
+		});
+		expect(resolved).toMatchObject({ found: { wholeRepository: true } });
+		expect(resolved).not.toHaveProperty('overlapFixes');
 	});
 
 	it('refuses a duplicate in the first step, before asking the Git server', async () => {

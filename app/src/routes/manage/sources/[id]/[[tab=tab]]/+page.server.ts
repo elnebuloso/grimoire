@@ -11,7 +11,7 @@ import { nextRun } from '#lib/server/sync/schedule.js';
 import { checkAccess, checkSourceAccess } from '#lib/server/admin/source-access.js';
 import { directoryKey } from '#lib/server/admin/duplicates.js';
 import { readFormSecret } from '#lib/server/admin/form-secret.js';
-import { readSourceFields } from '#lib/source-fields.js';
+import { readSourceFields, type OverlapFix } from '#lib/source-fields.js';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	changeSourceSlug,
@@ -123,7 +123,7 @@ async function accessProblem(
 function conflictAnswer(
 	conflict: SourceConflict | undefined,
 	overlapConfirmed: boolean
-): (Refusal & { overlap?: true }) | undefined {
+): (Refusal & { overlapFixes?: OverlapFix[] }) | undefined {
 	if (conflict?.kind === 'duplicate')
 		return { error: m.error_source_duplicate({ name: conflict.names[0] }), field: 'path' };
 	if (conflict?.kind === 'overlap' && !overlapConfirmed) {
@@ -132,7 +132,7 @@ function conflictAnswer(
 				names: conflict.names.map((name) => m.quoted_name({ name })).join(', ')
 			}),
 			field: 'confirmOverlap',
-			overlap: true
+			overlapFixes: conflict.fixes
 		};
 	}
 	return undefined;

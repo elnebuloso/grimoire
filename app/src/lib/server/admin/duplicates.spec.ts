@@ -4,6 +4,7 @@ import {
 	directoryKey,
 	findOverlaps,
 	repositoryKey,
+	resolvingExclusion,
 	type SourceLocation
 } from './duplicates';
 
@@ -42,6 +43,26 @@ describe('directoryKey', () => {
 	it.each(['', '.', './', '/'])('writes %s as the whole repository', (path) => {
 		expect(directoryKey(path)).toBe('');
 	});
+});
+
+describe('resolvingExclusion', () => {
+	it('names the outer source and the line that ends the overlap', () => {
+		expect(resolvingExclusion('docs/', './docs/api')).toEqual({
+			outer: 'a',
+			pattern: 'docs/api/**'
+		});
+		expect(resolvingExclusion('docs/api', '')).toEqual({ outer: 'b', pattern: 'docs/api/**' });
+	});
+
+	it.each(['docs/api', 'docs/[slug]', 'docs/{a,b}', 'docs/+(x)', 'docs/a*b'])(
+		'ends the overlap with %s',
+		(inner) => {
+			const { pattern } = resolvingExclusion('docs', inner);
+			const outer = source('docs', { exclusions: [pattern] });
+			expect(compareSources(source('docs'), source(inner))).toBe('overlap');
+			expect(compareSources(outer, source(inner))).toBeUndefined();
+		}
+	);
 });
 
 describe('compareSources', () => {

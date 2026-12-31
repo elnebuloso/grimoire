@@ -102,3 +102,10 @@ export function isWebUrl(url: string | null | undefined): url is string {
 		return false;
 	}
 }
+
+/** The exclusions that end an overlap, and the source they belong in. */
+export interface OverlapFix {
+	/** The name of another source; undefined for the one in the form. */
+	source?: string;
+	exclusions: string[];
+}
