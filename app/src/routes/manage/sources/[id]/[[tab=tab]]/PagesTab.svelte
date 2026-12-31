@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, snapshot } from '$app/navigation';
 	import PageList from '#lib/components/PageList.svelte';
 	import { listAddress, sourceAddress } from '#lib/source-address.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -14,6 +14,10 @@
 			status: NonNullable<PageData['status']>;
 		};
 	} = $props();
+
+	// Kept here, as a preview takes the place of the list, and for the way back from another page.
+	let filter = $state('');
+	snapshot({ id: 'pages-filter', capture: () => filter, restore: (value) => (filter = value) });
 
 	let heading = $state<HTMLHeadingElement>();
 
@@ -79,7 +83,7 @@
 				{/if}
 			</p>
 		{:else}
-			<PageList pages={data.status.pages} sourceId={data.source.id} />
+			<PageList pages={data.status.pages} sourceId={data.source.id} bind:filter />
 		{/if}
 	{/if}
 </section>

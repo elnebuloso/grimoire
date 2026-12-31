@@ -489,6 +489,8 @@
 	"warning_source_overlap": "The path overlaps with {names}: one lies inside the other, so pages under the inner path would be indexed twice. Exclude the inner folder in the outer source, or save anyway.",
 	"field_confirm_overlap": "Save anyway, although pages are indexed twice",
 	"error_overlap_unconfirmed": "Tick the box to save anyway, or exclude the pages in one of the sources.",
+	"field_confirm_empty": "Save anyway, although no page is left",
+	"error_empty_unconfirmed": "Tick the box to save anyway, or correct the path or the exclusions.",
 	"overlap_fix_here": "To avoid this, add to the exclusions of this source:",
 	"overlap_fix_other": "To avoid this, add to the exclusions of \"{name}\":",
 	"overlap_fix_add": "Add these exclusions",

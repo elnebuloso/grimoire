@@ -104,3 +104,125 @@ describe('an overlap that is not confirmed', () => {
 		expect(box().getAttribute('aria-invalid')).toBeNull();
 	});
 });
+
+const VALUES = {
+	...NEW_SOURCE_FIELDS,
+	name: 'Billing docs',
+	removeToken: false,
+	encryptedToken: ''
+};
+
+/** A saved source, with props the page may replace. */
+function showSaved(refusal?: { error: string; field: string }) {
+	const props = $state({
+		id: 'source',
+		values: VALUES,
+		refusal,
+		source: { name: 'Billing docs', visibility: 'internal', hasToken: true, schedule: null },
+		globalSchedule: '*/15 * * * *',
+		timeZone: 'UTC',
+		instanceTitle: 'Acme Docs'
+	});
+	form = mount(SourceSettingsForm, { target: document.body, props });
+	flushSync();
+	const formElement = document.querySelector('form')!;
+	const field = (name: string) =>
+		formElement.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`)!;
+	const type = (name: string, value: string) => {
+		field(name).value = value;
+		field(name).dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+	};
+	/** Sends the form, and has the page show the refusal it is answered with. */
+	const refuse = async (answer: { error: string; field: string }) => {
+		const after = await enhanced.submit!({
+			action: new URL('http://localhost/manage/sources/4?/save'),
+			formData: new FormData(formElement),
+			formElement,
+			submitter: null,
+			cancel: () => {}
+		} as never);
+		await after!({
+			result: { type: 'failure', status: 400, data: answer },
+			formElement,
+			update: async () => {
+				props.refusal = answer;
+			}
+		} as never);
+		flushSync();
+	};
+	return { props, formElement, field, type, refuse };
+}
+
+describe('the error of a refused field', () => {
+	const refusal = { error: 'This schedule never runs.', field: 'schedule' };
+
+	it('goes with the first change of that field, and stays gone when the page refreshes', () => {
+		const { props, field, type } = showSaved(refusal);
+		const invalid = () => field('schedule').getAttribute('aria-invalid');
+
+		type('description', 'Invoices');
+		expect(invalid()).toBe('true');
+		type('schedule', '0 2 * * *');
+		expect(invalid()).toBeNull();
+
+		props.refusal = { ...refusal };
+		flushSync();
+		expect(invalid()).toBeNull();
+	});
+
+	it.each([
+		['after a change', true],
+		['unchanged', false]
+	])('is announced again when it is refused again, %s', async (_, changed) => {
+		const { formElement, type, refuse } = showSaved(refusal);
+		const shown = () => formElement.querySelector('[role="alert"]');
+		const before = shown();
+		if (changed) type('schedule', '0 0 31 2 *');
+
+		await refuse(refusal);
+
+		expect(shown()?.textContent).toBe(refusal.error);
+		// A screen reader reads out what is added, not what stands there.
+		expect(shown()).not.toBe(before);
+	});
+});
+
+it('names in a closed section what its fields hold after the page refreshed', () => {
+	const { props, formElement, field, type } = showSaved();
+	const sections = () =>
+		[...formElement.querySelectorAll('summary')].map((summary) => summary.textContent).join('\n');
+	type('name', 'Invoices');
+	type('path', 'handbook');
+	field('removeToken').click();
+	flushSync();
+
+	props.values = { ...VALUES, description: 'Changed elsewhere' };
+	flushSync();
+
+	expect(sections()).toContain('Invoices');
+	expect(sections()).toContain('handbook');
+	expect(sections()).toContain('without a token');
+});
+
+it('asks to confirm that no page is left, until the pages are chosen anew', async () => {
+	const { field, type, refuse } = showSaved();
+	const refusal = { error: 'No page is left.', field: 'confirmEmpty' };
+	const box = () => field('confirmEmpty') as HTMLInputElement | null;
+	type('exclusions', '**');
+
+	await refuse(refusal);
+	expect(document.activeElement).toBe(box());
+	expect(box()!.getAttribute('aria-invalid')).toBeNull();
+	await refuse(refusal);
+	expect(box()!.getAttribute('aria-invalid')).toBe('true');
+
+	// The tick outlasts what has nothing to do with it.
+	box()!.click();
+	type('description', 'Invoices');
+	await refuse({ error: 'This name is taken.', field: 'name' });
+	expect(box()!.checked).toBe(true);
+
+	type('exclusions', 'drafts/**');
+	expect(box()).toBeNull();
+});

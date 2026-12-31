@@ -9,7 +9,8 @@ vi.mock('$app/navigation', () => ({
 	afterNavigate: () => {},
 	beforeNavigate: () => {},
 	goto: () => {},
-	invalidateAll: () => {}
+	invalidateAll: () => {},
+	snapshot: () => {}
 }));
 vi.mock('$app/state', () => ({
 	navigating: {},

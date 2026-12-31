@@ -69,6 +69,9 @@
 	// More than a documentation usually has: rather a whole repository entered by mistake.
 	const MANY_PAGES = 1000;
 
+	// The boxes that save a source although the server warned.
+	const CONFIRMATIONS = ['confirmOverlap', 'confirmEmpty'];
+
 	const checking = $derived(!source && step === 1);
 
 	// Saving a source as public opens it to everyone: asked once, then the same submit again.
@@ -84,8 +87,10 @@
 		const data = new FormData(form, event.submitter);
 		const becomesPublic = data.get('visibility') === 'public' && source?.visibility !== 'public';
 		// Refused by the server until it is ticked: asked before, the question would come twice.
-		const overlap = form.elements.namedItem('confirmOverlap');
-		const refused = overlap instanceof HTMLInputElement && !overlap.checked;
+		const refused = CONFIRMATIONS.some((name) => {
+			const box = form.elements.namedItem(name);
+			return box instanceof HTMLInputElement && !box.checked;
+		});
 		if (!saving || publicConfirmed || !becomesPublic || refused) {
 			publicConfirmed = false;
 			return;
@@ -132,6 +137,7 @@
 		path: 'repository',
 		exclusions: 'repository',
 		confirmOverlap: 'repository',
+		confirmEmpty: 'repository',
 		token: 'access',
 		schedule: 'schedule'
 	};
@@ -188,8 +194,8 @@
 		void [refusal, access, values];
 		untrack(followOverlap);
 	});
-	// The notice stands there already when a save without the tick is refused again.
-	let tickMissing = $state(false);
+	// The box whose notice stood there already when a save without the tick was refused again.
+	let tickMissing = $state<string>();
 	const overlapOpen = $derived(overlap?.fixes.some(({ source }) => source || !overlap?.added));
 
 	let addedText = $state<HTMLElement>();
@@ -206,9 +212,16 @@
 
 	// What a closed section names: as entered, not only as stored.
 	let entered = $state.raw<Record<string, string>>();
+	function readEntered() {
+		if (!formElement) return;
+		entered = Object.fromEntries(
+			[...new FormData(formElement)].map(([name, value]) => [name, String(value)])
+		);
+	}
+	// New values come with every refresh, and the fields keep what was typed.
 	$effect(() => {
 		void values;
-		entered = undefined;
+		readEntered();
 	});
 	const shown = $derived({
 		path: entered?.path ?? values.path,
@@ -216,11 +229,29 @@
 		schedule: (entered?.schedule ?? values.schedule).trim(),
 		visibility: (entered?.visibility ?? values.visibility) as typeof values.visibility,
 		paused: entered ? 'paused' in entered : values.paused,
-		token: entered?.token || values.encryptedToken || (source?.hasToken && !values.removeToken)
+		token:
+			entered?.token ||
+			(values.encryptedToken && !(entered && 'discardToken' in entered)) ||
+			(source?.hasToken && !(entered ? 'removeToken' in entered : values.removeToken))
 	});
 
+	// Where nothing would be left to index: its notice goes with the first change of that, and the
+	// server counts again.
+	const pagesFrom = (fields: Record<string, unknown>) =>
+		JSON.stringify(
+			['gitUrl', 'branch', 'path', 'exclusions'].map((name) =>
+				String(fields[name] ?? '').replaceAll('\r\n', '\n')
+			)
+		);
+	// Set from the start only without JavaScript, where the answer comes as a new page.
+	// svelte-ignore state_referenced_locally
+	let emptyFrom = $state(refusal?.field === 'confirmEmpty' ? pagesFrom({ ...values }) : undefined);
+	const empty = $derived(emptyFrom === pagesFrom(entered ?? { ...values }));
+
 	const reachable = $derived(access && 'message' in access ? access.message : undefined);
-	const errorAt = (field: string) => fieldError(refusal, field);
+	// The field changed since it was refused.
+	let corrected = $state<string>();
+	const errorAt = (field: string) => (field === corrected ? undefined : fieldError(refusal, field));
 </script>
 
 <!-- What each Git host calls the token the access section asks for. -->
@@ -362,13 +393,28 @@
 					<ChoiceField
 						name="confirmOverlap"
 						label={m.field_confirm_overlap()}
-						error={tickMissing ? m.error_overlap_unconfirmed() : undefined}
-						onchange={() => (tickMissing = false)}
+						error={tickMissing === 'confirmOverlap' ? m.error_overlap_unconfirmed() : undefined}
+						onchange={() => (tickMissing = undefined)}
 						aria-describedby="overlap-warning"
 					/>
 				{/if}
 			</div>
 		{/key}
+	{/if}
+{/snippet}
+
+{#snippet emptyNotice()}
+	{#if empty}
+		<div class="overlap">
+			<p class="notice warn" id="empty-warning" role="alert">{m.source_found_none()}</p>
+			<ChoiceField
+				name="confirmEmpty"
+				label={m.field_confirm_empty()}
+				error={tickMissing === 'confirmEmpty' ? m.error_empty_unconfirmed() : undefined}
+				onchange={() => (tickMissing = undefined)}
+				aria-describedby="empty-warning"
+			/>
+		</div>
 	{/if}
 {/snippet}
 
@@ -397,16 +443,18 @@ scrolled to; saving a new source leads to it. -->
 	bind:this={formElement}
 	onsubmit={confirmPublic}
 	oninput={(event) => {
-		entered = Object.fromEntries(
-			[...new FormData(event.currentTarget)].map(([name, value]) => [name, String(value)])
-		);
+		readEntered();
+		const field = (event.target as HTMLInputElement).name;
+		if (field === refusal?.field) corrected = field;
 	}}
 	use:enhance={(input) => {
 		const saving = input.action.search === '?/save';
 		const isNew = !source;
 		const name = String(input.formData.get('name'));
-		const askedBefore = saving && input.formElement.elements.namedItem('confirmOverlap') !== null;
-		tickMissing = false;
+		const asked = CONFIRMATIONS.filter(
+			(box) => saving && input.formElement.elements.namedItem(box)
+		);
+		tickMissing = undefined;
 		const submit = submitWithMessage({
 			at: 'save',
 			atNextPage: 'panel',
@@ -421,11 +469,24 @@ scrolled to; saving a new source leads to it. -->
 		return async (output) => {
 			// A new source leads to itself, saved.
 			if (output.result.type === 'redirect') forget();
-			tickMissing =
-				askedBefore &&
-				output.result.type === 'failure' &&
-				output.result.data?.field === 'confirmOverlap';
-			await submit(output);
+			const refused = output.result.type === 'failure' && String(output.result.data?.field);
+			tickMissing = asked.find((box) => box === refused);
+			if (refused) {
+				// Out of the page for a moment: the same message again would not be announced.
+				corrected = refusal?.field;
+				await tick();
+			}
+			await submit({
+				...output,
+				update: async (options) => {
+					await output.update(options);
+					corrected = undefined;
+					if (refused === 'confirmEmpty') {
+						readEntered();
+						emptyFrom = entered && pagesFrom(entered);
+					} else if (saving && output.result.type === 'success') emptyFrom = undefined;
+				}
+			});
 			// The button that adds exclusions is gone with the overlap.
 			if (
 				input.action.search === '?/check' &&
@@ -436,7 +497,10 @@ scrolled to; saving a new source leads to it. -->
 			// The answer carries an entered token back only encrypted; as after a reload, the page
 			// keeps no plain copy of it. A failed request brings none back.
 			const token = input.formElement.elements.namedItem('token');
-			if (output.result.type !== 'error' && token instanceof HTMLInputElement) token.value = '';
+			if (output.result.type !== 'error' && token instanceof HTMLInputElement) {
+				token.value = '';
+				readEntered();
+			}
 			if (saving && output.result.type === 'success') forget();
 		};
 	}}
@@ -485,7 +549,10 @@ scrolled to; saving a new source leads to it. -->
 				value={values.exclusions}
 				error={errorAt('exclusions')}
 			/>
-			{#if source}{@render overlapNotice()}{/if}
+			{#if source}
+				{@render emptyNotice()}
+				{@render overlapNotice()}
+			{/if}
 		</FormSection>
 		<FormSection
 			title={m.source_section_access()}

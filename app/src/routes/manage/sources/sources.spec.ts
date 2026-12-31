@@ -387,7 +387,7 @@ describe('source page', () => {
 		expect(requestSyncInBackground).not.toHaveBeenCalled();
 	});
 
-	it('asks the Git server again only when the URL, branch, path, username or token change', async () => {
+	it('asks the Git server again only when the URL, branch, path, exclusions, username or token change', async () => {
 		await thrown(() => saveSource('new', SOURCE));
 		checkAccess.mockClear();
 
@@ -397,7 +397,6 @@ describe('source page', () => {
 				token: '',
 				name: 'Login',
 				path: 'docs/',
-				exclusions: 'drafts/**',
 				schedule: '0 2 * * *'
 			})
 		);
@@ -408,6 +407,45 @@ describe('source page', () => {
 
 		await thrown(() => saveSource('1', { ...SOURCE, token: '', path: 'site', branch: 'develop' }));
 		expect(checkAccess).toHaveBeenCalledTimes(2);
+	});
+
+	describe('left without a page', () => {
+		const saved = { ...SOURCE, token: '' };
+		beforeEach(async () => {
+			await thrown(() => saveSource('new', SOURCE));
+			checkAccess.mockClear();
+		});
+
+		it.each([
+			{ exclusions: '**' },
+			{ path: 'site' },
+			{ branch: 'develop' },
+			{ gitUrl: 'https://gitlab.example.com/platform/login.git' }
+		])('says so before it saves %j, and saves it once confirmed', async (change) => {
+			checkAccess.mockResolvedValueOnce({ message: 'Reachable', pages: 0 });
+			expect(await saveSource('1', { ...saved, ...change })).toMatchObject({
+				status: 400,
+				data: { error: expect.stringContaining('leave none'), field: 'confirmEmpty' }
+			});
+			expect(checkAccess.mock.lastCall).toHaveProperty('4', true);
+			expect(loadSource('1')).toMatchObject({ source: { path: 'docs', exclusions: [] } });
+
+			expect(await saveSource('1', { ...saved, ...change, confirmEmpty: 'on' })).toMatchObject({
+				saved: true
+			});
+		});
+
+		it('saves changed exclusions as before when the pages cannot be counted', async () => {
+			checkAccess.mockResolvedValueOnce({ error: 'Not reachable.', field: 'gitUrl' });
+			expect(await saveSource('1', { ...saved, exclusions: '**' })).toMatchObject({ saved: true });
+			expect(checkAccess).toHaveBeenCalledOnce();
+		});
+
+		it('refuses a whole repository only for what a save without the count asks', async () => {
+			checkAccess.mockResolvedValueOnce({ error: 'git clone failed', field: 'gitUrl' });
+			expect(await saveSource('1', { ...saved, path: '' })).toMatchObject({ saved: true });
+			expect(checkAccess.mock.lastCall).toHaveProperty('4', false);
+		});
 	});
 
 	it('saves nothing when the path is missing, and shows why at the path field', async () => {

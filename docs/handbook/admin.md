@@ -29,7 +29,8 @@ sources.
 - **Path**: name the directory that holds the documentation. An empty path indexes the whole
   repository.
 - **Exclusions** are glob patterns relative to the repository root, not to the path, such as
-  `docs/drafts/**`. They keep pages out, not the files other pages include.
+  `docs/drafts/**`. They keep pages out, not the files other pages include. If a change to a saved
+  source leaves no page, grimoire says so and saves it only once you confirm.
 - **Short description**: agents choose where to search by it. Name what the documentation covers, such
   as `Login, sessions and tokens of the auth service`.
 - **Visibility**: a public source can be read by anyone who can reach grimoire, without a key. What

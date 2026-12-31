@@ -70,7 +70,8 @@ interface SubmitOptions {
  * done. On the same page the text is taken after the refresh, so it can read the page's new data. A
  * refusal moves the focus to the field it names, once the page marked it. A server that fails or
  * cannot be reached is a message too: the page would give way to the error page, with all that was
- * entered. Else the focus stays on the button, and one marked `aria-disabled` posts nothing.
+ * entered. Else the focus stays where it was, or on the button that was pressed. A button marked
+ * `aria-disabled` posts nothing.
  */
 export function submitWithMessage({
 	success,
@@ -97,11 +98,16 @@ export function submitWithMessage({
 			void focusRefusal(form, partial.name);
 			return;
 		}
+		// Svelte never takes it back, and SvelteKit moves the focus there after every later success.
+		for (const field of document.querySelectorAll('[autofocus]'))
+			field.removeAttribute('autofocus');
 		const button = submitter instanceof HTMLButtonElement ? submitter : null;
-		const focused = button !== null && document.activeElement === button;
+		const focused = document.activeElement;
 		button?.setAttribute('aria-busy', 'true');
 		if (button) button.disabled = true;
 		return async ({ result, formElement, update }) => {
+			// Perhaps moved on since, by the user or a dialog that closed.
+			const focusedLast = document.activeElement;
 			let text: string | undefined;
 			let place = at;
 			try {
@@ -141,8 +147,12 @@ export function submitWithMessage({
 					// The refresh may have marked it as busy with something that goes on, such as a sync.
 					if (button.getAttribute('aria-disabled') !== 'true') button.removeAttribute('aria-busy');
 					button.disabled = false;
-					// Disabling it dropped the focus; a field or dialog that took it meanwhile keeps it.
-					if (focused && document.activeElement === document.body) button.focus();
+				}
+				// Disabling the button dropped the focus, and so does SvelteKit after a success. A field or
+				// dialog that took it meanwhile keeps it; one that is gone or hidden does not take it back.
+				for (const element of [focusedLast, focused, button]) {
+					if (document.activeElement !== document.body) break;
+					if (element instanceof HTMLElement) element.focus({ preventScroll: true });
 				}
 			}
 		};

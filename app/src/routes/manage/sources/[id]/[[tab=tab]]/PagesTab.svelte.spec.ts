@@ -1,11 +1,12 @@
-import { mount, unmount, type ComponentProps } from 'svelte';
+import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import PagesTab from './PagesTab.svelte';
 
 vi.mock('$app/navigation', () => ({
 	afterNavigate: () => {},
 	goto: () => {},
-	invalidateAll: () => {}
+	invalidateAll: () => {},
+	snapshot: () => {}
 }));
 vi.mock('$app/state', () => ({
 	navigating: {},
@@ -41,4 +42,34 @@ describe('the pages tab of a source without pages', () => {
 	it('says that none is indexed yet while syncs run', () => {
 		expect(show({}).textContent).toContain('No pages indexed yet.');
 	});
+});
+
+it('keeps the filter of the list while one of its pages is open', () => {
+	const pages = ['index.md', 'deploy.md'].map((file) => ({
+		file,
+		title: file,
+		snippets: 1,
+		tokens: 1
+	}));
+	const props = $state({
+		data: { source: { id: 4 }, status: { error: null, pages }, preview: undefined as unknown }
+	});
+	tab = mount(PagesTab, {
+		target: document.body,
+		props: props as unknown as ComponentProps<typeof PagesTab>
+	});
+	const filter = () => document.querySelector('input');
+	filter()!.value = 'deploy';
+	filter()!.dispatchEvent(new Event('input', { bubbles: true }));
+
+	props.data.preview = { file: 'deploy.md', snippets: [] };
+	flushSync();
+	expect(filter()).toBeNull();
+	props.data.preview = undefined;
+	flushSync();
+
+	expect(filter()!.value).toBe('deploy');
+	expect([...document.querySelectorAll('li a')].map((link) => link.textContent)).toEqual([
+		'deploy.md'
+	]);
 });

@@ -207,6 +207,60 @@ describe('submitWithMessage', () => {
 	});
 });
 
+describe('the focus after a success', () => {
+	/** Applies the answer as SvelteKit does: to the element marked `autofocus`, else to none. */
+	const answer = async () => {
+		const marked = document.querySelector<HTMLElement>('[autofocus]');
+		if (marked) marked.focus();
+		else (document.activeElement as HTMLElement).blur();
+	};
+	/** Sends the form from `focused`, runs `meanwhile` and answers. */
+	async function save(
+		{ element, button }: ReturnType<typeof form>,
+		focused: HTMLElement,
+		meanwhile = () => {}
+	) {
+		focused.focus();
+		const after = submitWithMessage()({ submitter: button, formElement: element } as never);
+		meanwhile();
+		await (after as (input: unknown) => Promise<void>)({
+			result: { type: 'success', status: 200 },
+			formElement: element,
+			update: answer
+		});
+	}
+	const field = (name: string) => document.querySelector<HTMLElement>(`[name="${name}"]`)!;
+
+	it('stays in the field Enter was pressed in', async () => {
+		const page = form();
+		await save(page, field('name'));
+		expect(document.activeElement).toBe(field('name'));
+	});
+
+	it('stays in the field the user went on to', async () => {
+		const page = form();
+		await save(page, field('name'), () => field('email').focus());
+		expect(document.activeElement).toBe(field('email'));
+	});
+
+	it('goes to the button once the dialog that asked is closed', async () => {
+		const page = form();
+		const dialog = document.createElement('dialog');
+		dialog.innerHTML = '<button type="button">Save as public</button>';
+		document.body.append(dialog);
+		dialog.showModal();
+		await save(page, dialog.querySelector('button')!, () => dialog.close());
+		expect(document.activeElement).toBe(page.button);
+	});
+
+	it('does not go to a field that was refused before', async () => {
+		const page = form();
+		field('email').setAttribute('autofocus', '');
+		await save(page, page.button);
+		expect(document.activeElement).toBe(page.button);
+	});
+});
+
 describe('focusRefusal', () => {
 	it('keeps the field in view when its message stands far above it', async () => {
 		const { element } = form();

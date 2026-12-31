@@ -489,6 +489,8 @@
 	"warning_source_overlap": "Der Pfad überschneidet sich mit {names}: Einer liegt im anderen, Seiten unter dem inneren Pfad würden doppelt indexiert. Schließ den inneren Ordner in der äußeren Quelle aus oder speichere trotzdem.",
 	"field_confirm_overlap": "Trotzdem speichern, obwohl Seiten doppelt indexiert werden",
 	"error_overlap_unconfirmed": "Setz den Haken, um trotzdem zu speichern, oder schließ die Seiten in einer der Quellen aus.",
+	"field_confirm_empty": "Trotzdem speichern, obwohl keine Seite übrig bleibt",
+	"error_empty_unconfirmed": "Setz den Haken, um trotzdem zu speichern, oder korrigiere den Pfad oder die Ausschlüsse.",
 	"overlap_fix_here": "Um das zu vermeiden, ergänze in den Ausschlüssen dieser Quelle:",
 	"overlap_fix_other": "Um das zu vermeiden, ergänze in den Ausschlüssen von „{name}“:",
 	"overlap_fix_add": "Ausschlüsse ergänzen",

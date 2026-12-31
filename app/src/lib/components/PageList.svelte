@@ -5,9 +5,11 @@
 	import TextField from './TextField.svelte';
 
 	/** The pages of a source, each linked to its preview on the source page, with a filter. */
-	let { pages, sourceId }: { pages: PageSummary[]; sourceId: number } = $props();
-
-	let filter = $state('');
+	let {
+		pages,
+		sourceId,
+		filter = $bindable('')
+	}: { pages: PageSummary[]; sourceId: number; filter?: string } = $props();
 
 	const shown = $derived.by(() => {
 		const words = filter.trim().toLowerCase();

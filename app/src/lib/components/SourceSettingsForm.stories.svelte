@@ -193,6 +193,21 @@
 </Story>
 
 <Story
+	name="Refused, as no page would be left"
+	args={{
+		values: { ...values, exclusions: '**' },
+		refusal: { error: 'No page is left.', field: 'confirmEmpty' }
+	}}
+	play={async ({ canvas }) => {
+		const box = canvas.getByRole('checkbox', { name: /no page is left/ });
+		await expect(box).toBeVisible();
+		await expect(box).toHaveAccessibleDescription(/the exclusions leave none/);
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
 	name="Checks a new source again with the exclusions that end the overlap"
 	args={{
 		source: undefined,

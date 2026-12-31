@@ -29,6 +29,7 @@ import {
 	type SourceConflict,
 	type SourceForm,
 	type SourceSettings,
+	type SavingChanges,
 	type StoredSource
 } from '#lib/server/admin/sources.js';
 import { unmatchedExclusions } from '#lib/server/sync/unmatched-exclusions.js';
@@ -102,17 +103,39 @@ function readSourceForm(data: FormData) {
 	return { form, values, damaged };
 }
 
-/** Why the Git server refuses the source in `form`, as the form shows it; undefined when it may be saved. */
+/**
+ * Why the source in `form` cannot be saved as the Git server answers, as the form shows it;
+ * undefined when it may be. A saved source left without a page asks for the confirmation box; a new
+ * one was told so by its first step.
+ */
 async function accessProblem(
 	stored: StoredSource | undefined,
-	form: SourceForm
+	form: SourceForm,
+	changes: SavingChanges,
+	emptyConfirmed: boolean
 ): Promise<Refusal | undefined> {
-	const access = await checkAccess(
-		ENCRYPTION_KEY.sourceTokens,
-		stored,
-		form,
-		connectionPolicy(GIT_ALLOWED_HOSTS)
-	);
+	const ask = (countPages: boolean) =>
+		checkAccess(
+			ENCRYPTION_KEY.sourceTokens,
+			stored,
+			form,
+			connectionPolicy(GIT_ALLOWED_HOSTS),
+			countPages
+		);
+	const required = changes.access || changes.location;
+	if (stored && changes.index && !emptyConfirmed) {
+		const counted = await ask(true);
+		if (!('error' in counted)) {
+			return counted.pages === 0
+				? { error: m.source_found_none(), field: 'confirmEmpty' }
+				: undefined;
+		}
+		// What a save without the count would not have asked for must not refuse it: of a whole
+		// repository there is no path to look up.
+		if (required && directoryKey(form.path) !== '') return counted;
+	}
+	if (!required) return undefined;
+	const access = await ask(false);
 	return 'error' in access ? access : undefined;
 }
 
@@ -198,9 +221,9 @@ export const actions = {
 		const conflict = conflictAnswer(sourceConflict(db, source?.id, stored, form), confirmed);
 		if (conflict) return fail(400, { ...conflict, values });
 
-		const unreachable =
-			changes.access || changes.location ? await accessProblem(stored, form) : undefined;
-		if (unreachable) return fail(400, { ...unreachable, values });
+		const emptyConfirmed = data.get('confirmEmpty') === 'on';
+		const refused = await accessProblem(stored, form, changes, emptyConfirmed);
+		if (refused) return fail(400, { ...refused, values });
 		// The Git server may take seconds; another save may have changed this source, taken its name
 		// or added the same documentation meanwhile. No await follows, so nothing changes between
 		// these checks and the write.

@@ -314,10 +314,17 @@ test('creates a source and never shows its token', async ({ page }) => {
 	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
 	// A page opens in the panel and leads back to the list of pages.
 	await sourceTab(page, 'Pages');
+	const filter = page.getByRole('searchbox', { name: 'Filter pages' });
+	await filter.fill('index');
 	await page.getByRole('link', { name: 'index.md' }).press('Enter');
 	await expect(page.getByRole('heading', { name: 'Preview of index.md' })).toBeFocused();
+	// One step back closes the panel, one forward opens it as it was left.
+	await page.goBack();
+	await expect(page.getByRole('heading', { name: 'Preview of index.md' })).toBeHidden();
+	await page.goForward();
 	await page.getByRole('link', { name: 'Back to all pages' }).press('Enter');
 	await expect(page.getByRole('link', { name: 'index.md' })).toBeFocused();
+	await expect(filter).toHaveValue('index');
 	await sourceTab(page, 'Edit');
 	for (const section of ['Repository', 'Access', 'Name and description']) {
 		await openSection(page, section);
@@ -570,11 +577,13 @@ test('opens a source that fails to sync where it is corrected, and changes its s
 	await expect(page.getByLabel('Path in the repository')).toBeInViewport();
 	const save = page.getByRole('button', { name: 'Save', exact: true });
 	await expect(save).toBeInViewport();
-	// Saving works, whatever becomes of the sync it starts.
-	await save.click();
+	// Saving works, whatever becomes of the sync it starts, and the focus stays where it was.
+	const path = page.getByLabel('Path in the repository');
+	await path.press('Enter');
 	await expect(message(page)).toContainText('Auth Service is saved, but its sync fails.', {
 		timeout: 15_000
 	});
+	await expect(path).toBeFocused();
 	await page.keyboard.press('Escape');
 
 	const changeSlug = async (to: string) => {
