@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import type { Visibility } from '../source-fields.ts';
 import { sha256 } from './sha256.ts';
 import { inTransaction } from './db/transaction.ts';
 
@@ -246,10 +247,13 @@ export function revokeApiKey(db: DatabaseSync, id: number, ownerId?: number): bo
 }
 
 /** Every source a key can be scoped to, by name, as the source picker offers them. */
-export function sourceChoices(db: DatabaseSync): { slug: string; name: string }[] {
-	return db.prepare('SELECT slug, name FROM sources ORDER BY name, slug').all() as {
+export function sourceChoices(
+	db: DatabaseSync
+): { slug: string; name: string; visibility: Visibility }[] {
+	return db.prepare('SELECT slug, name, visibility FROM sources ORDER BY name, slug').all() as {
 		slug: string;
 		name: string;
+		visibility: Visibility;
 	}[];
 }
 

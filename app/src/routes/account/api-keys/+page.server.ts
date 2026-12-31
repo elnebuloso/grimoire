@@ -78,7 +78,8 @@ export const actions = {
 		if ('error' in created) {
 			return fail(400, { error: m.apikeys_error_source_gone(), field: 'scope', values });
 		}
-		return { created: { name, key: created.key } };
+		const sources = values.allSources ? ('all' as const) : values.sources;
+		return { created: { name, key: created.key, sources } };
 	},
 	update: async ({ request, locals }) => {
 		const data = await request.formData();

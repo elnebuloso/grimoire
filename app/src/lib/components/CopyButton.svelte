@@ -1,24 +1,40 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	/**
 	 * Copies `value` to the clipboard and says whether that worked. Appears only where the browser
 	 * offers a clipboard; the value itself stays on the page to be selected by hand.
 	 */
-	let { value, label }: { value: string; label: string } = $props();
+	let {
+		value,
+		label,
+		main = false,
+		oncopied
+	}: {
+		value: string;
+		label: string;
+		/** The main action where it stands: it looks so and takes the focus. */
+		main?: boolean;
+		oncopied?: () => void;
+	} = $props();
+
+	let button = $state<HTMLButtonElement>();
 
 	let available = $state(false);
 	let outcome = $state<'copied' | 'failed'>();
 
-	onMount(() => {
+	onMount(async () => {
 		available = navigator.clipboard !== undefined;
+		await tick();
+		if (main) button?.focus();
 	});
 
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(value);
 			outcome = 'copied';
+			oncopied?.();
 		} catch {
 			// The browser may refuse, e.g. without permission or focus.
 			outcome = 'failed';
@@ -27,7 +43,7 @@
 </script>
 
 {#if available}
-	<button type="button" onclick={copy}>{label}</button>
+	<button type="button" class:primary={main} bind:this={button} onclick={copy}>{label}</button>
 	<span role="status" class={outcome}
 		>{outcome === 'copied' ? m.copy_done() : outcome === 'failed' ? m.copy_failed() : ''}</span
 	>

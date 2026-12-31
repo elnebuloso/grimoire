@@ -9,6 +9,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { formatDate } from '#lib/time-zone.js';
+	import { revokeConsequence } from '#lib/revoke-consequence.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -70,7 +71,7 @@
 				<ConfirmAction
 					action="?/revoke"
 					title={m.apikeys_revoke_title({ name: key.name })}
-					consequence={m.apikeys_revoke_consequence()}
+					consequence={revokeConsequence(key, data.timeZone)}
 					danger
 					label={m.apikeys_revoke()}
 					buttonLabel={m.apikeys_revoke_named({ name: key.name })}

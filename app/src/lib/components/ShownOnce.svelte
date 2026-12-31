@@ -2,13 +2,24 @@
 	import CopyButton from './CopyButton.svelte';
 
 	/** A secret shown only once, such as a new API key or an invitation link, to select or copy. */
-	let { value, copyLabel }: { value: string; copyLabel: string } = $props();
+	let {
+		value,
+		copyLabel,
+		main = false,
+		oncopied
+	}: {
+		value: string;
+		copyLabel: string;
+		/** Copying it is the main action where it stands. */
+		main?: boolean;
+		oncopied?: () => void;
+	} = $props();
 </script>
 
 <!-- Sunk in a well, dashed: it is not stored anywhere it could be shown again. -->
 <div class="secret">
 	<output>{value}</output>
-	<CopyButton {value} label={copyLabel} />
+	<CopyButton {value} label={copyLabel} {main} {oncopied} />
 </div>
 
 <style>

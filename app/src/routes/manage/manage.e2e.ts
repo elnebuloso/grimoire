@@ -797,10 +797,10 @@ test('creates an API key that works for its source until it is revoked', async (
 	await dialog.getByRole('textbox', { name: 'Name' }).fill('ci');
 	// No source can be ticked while the key would get all of them.
 	await expect(dialog.getByRole('checkbox', { name: /auth-service/ })).toBeHidden();
-	await dialog.getByLabel('Only these:').check();
+	await dialog.getByLabel('Only certain sources').check();
 	await dialog.getByRole('button', { name: 'Create key' }).click();
 	await expect(dialog.getByRole('alert')).toHaveText('Choose all sources or at least one.');
-	await expect(dialog.getByLabel('Only these:')).toBeFocused();
+	await expect(dialog.getByLabel('Only certain sources')).toBeFocused();
 
 	await dialog.getByRole('searchbox').fill('auth');
 	await dialog.getByRole('checkbox', { name: /auth-service/ }).check();
@@ -810,8 +810,29 @@ test('creates an API key that works for its source until it is revoked', async (
 	const key = await dialog.locator('output').textContent();
 	expect(key).toMatch(/^grimoire_/);
 	await expect(dialog.locator('pre')).toContainText(`--header "Authorization: Bearer ${key}"`);
+	await expect(dialog).toContainText('It reads Auth Service, and all public sources.');
+	await expect(dialog.getByRole('button', { name: 'Copy key' })).toBeFocused();
 	await expect(dialog.getByRole('button', { name: 'Create key' })).toHaveCount(0);
-	await dialog.getByRole('button', { name: 'Done' }).click();
+	// Not copied yet: every way out asks first, Escape also a second time.
+	const created = page.getByRole('dialog', { name: 'ci is created' });
+	const question = page.getByRole('dialog', { name: 'Close without copying?' });
+	for (const leave of [
+		() => page.keyboard.press('Escape'),
+		() => page.keyboard.press('Escape'),
+		() => created.getByRole('button', { name: 'Done' }).click()
+	]) {
+		await leave();
+		await expect(question).toBeVisible();
+		await question.getByRole('button', { name: 'Cancel' }).click();
+		await expect(question).toBeHidden();
+		await expect(created).toBeVisible();
+	}
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+	await created.getByRole('button', { name: 'Copy key' }).click();
+	await expect(created.getByText('Copied.')).toBeVisible();
+	await created.getByRole('button', { name: 'Done' }).click();
+	await expect(created).toBeHidden();
+	expect(await page.content()).not.toContain(key!);
 	const sources = () => request.get('/sources', { headers: { Authorization: `Bearer ${key}` } });
 	expect(await (await sources()).text()).toBe('- auth-service: Login and billing');
 
@@ -825,22 +846,30 @@ test('creates an API key that works for its source until it is revoked', async (
 
 	await page.goto('/account/api-keys');
 	expect(await page.content()).not.toContain(key!);
-	const keyEntry = page
-		.getByRole('listitem')
-		.filter({ has: page.getByText('ci', { exact: true }) });
+	const keyEntry = page.getByRole('row', { name: /^ci / });
 	await expect(keyEntry).toContainText('auth-service');
 
-	await page.getByRole('button', { name: 'Edit ci' }).click();
+	await page.getByRole('button', { name: 'Actions for ci' }).click();
+	await page.getByRole('button', { name: 'Change ci' }).click();
 	await dialog.getByLabel('All sources, including future ones').check();
 	await dialog.getByRole('button', { name: 'Save changes' }).click();
 	await expect(message(page)).toContainText('ci changed.');
 	await expect(dialog).toBeHidden();
 	await expect(keyEntry).toContainText('all sources');
 
+	await page.getByRole('button', { name: 'Actions for ci' }).click();
 	await page.getByRole('button', { name: 'Revoke ci' }).click();
+	await expect(page.getByRole('dialog')).toContainText(/Last used on .+ with \d+ requests? /);
 	await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
 	await expect(page.getByText('No API keys yet.')).toBeVisible();
 	expect((await sources()).status()).toBe(401);
+
+	// The start page links here with the dialog open; a reload does not open it again.
+	await page.goto('/account/api-keys?new');
+	await expect(page.getByRole('dialog', { name: 'New key' })).toBeVisible();
+	await expect(page).toHaveURL('/account/api-keys');
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(page.getByRole('dialog', { name: 'New key' })).toBeHidden();
 });
 
 test('invites a user who reads internal sources with their own key, but manages no source', async ({

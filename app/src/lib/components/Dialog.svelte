@@ -3,16 +3,19 @@
 
 	/**
 	 * A modal dialog over the page. It closes with Escape, a click beside it, or by setting `open`
-	 * to false; the page behind cannot be used meanwhile.
+	 * to false; the page behind cannot be used meanwhile. With `mayClose`, it first asks there.
 	 */
 	let {
 		open = $bindable(false),
 		title,
+		mayClose = () => true,
 		children,
 		actions
 	}: {
 		open?: boolean;
 		title: string;
+		/** Called on Escape and a click beside the dialog; false keeps it open. */
+		mayClose?: () => boolean;
 		children?: Snippet;
 		/** The buttons at the end, e.g. cancel and confirm. */
 		actions?: Snippet;
@@ -34,6 +37,14 @@
 <dialog
 	bind:this={dialog}
 	aria-labelledby={titleId}
+	onkeydown={(event) => {
+		// Not left to `cancel` alone: a browser lets that be prevented only once in a row.
+		if (event.key === 'Escape' && !mayClose()) event.preventDefault();
+	}}
+	oncancel={(event) => {
+		// Other ways a device asks to close it, such as the back gesture of a phone.
+		if (event.target === dialog && !mayClose()) event.preventDefault();
+	}}
 	onclose={() => {
 		// Reported late: opened again meanwhile, it stays open.
 		if (!dialog?.open) open = false;
@@ -41,7 +52,7 @@
 	onpointerdown={(event) => (pressedOnBackdrop = event.target === dialog)}
 	onclick={(event) => {
 		// Only the backdrop is the dialog element itself; its content is inside the box.
-		if (event.target === dialog && pressedOnBackdrop) open = false;
+		if (event.target === dialog && pressedOnBackdrop && mayClose()) open = false;
 	}}
 >
 	<div class="box">

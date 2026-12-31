@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
+	import ActionMenu from '#lib/components/ActionMenu.svelte';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
+	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -19,6 +22,8 @@
 	import { formatDate } from '#lib/time-zone.js';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { connectCommand } from '#lib/connect-command.js';
+	import { wholeList } from '#lib/list.js';
+	import { revokeConsequence } from '#lib/revoke-consequence.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -38,19 +43,41 @@
 	let creating = $state(false);
 	let createValues = $state(NEW_KEY);
 	let createRefusal = $state<Refusal>();
-	let created = $state<{ name: string; key: string }>();
+	let created = $state<{ name: string; key: string; sources: 'all' | string[] }>();
+	let copied = $state(false);
+	let askClose = $state(false);
 
 	function openNew() {
 		createValues = NEW_KEY;
 		createRefusal = undefined;
-		created = undefined;
+		copied = false;
 		opened++;
 		creating = true;
 	}
 
+	// The key leaves the page with its dialog.
+	$effect(() => {
+		if (!creating) created = undefined;
+	});
+
+	/** Whether the dialog may close: a key not copied yet would be lost, so that is asked first. */
+	function mayCloseNew(): boolean {
+		if (created && !copied) askClose = true;
+		return !askClose;
+	}
+	const closeNew = () => {
+		if (mayCloseNew()) creating = false;
+	};
+
 	// The start page links here to create a key straight away.
-	onMount(() => {
-		if (page.url.searchParams.has('new')) openNew();
+	afterNavigate(() => {
+		if (!page.url.searchParams.has('new')) return;
+		openNew();
+		// Out of the address, or a reload would open the dialog again.
+		const url = new URL(page.url.href);
+		url.searchParams.delete('new');
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
+		void goto(url, { replace: true, reset: false });
 	});
 
 	let editOpen = $state(false);
@@ -77,10 +104,12 @@
 		},
 		// The form gives way to the key, and the dialog says so: nothing is left to send a second time.
 		onsuccess: (result) => {
-			if (result.type === 'success')
-				created = result.data?.created as { name: string; key: string };
+			if (result.type === 'success') created = result.data?.created as typeof created;
 		}
 	});
+
+	const nameOf = (slug: string) =>
+		data.sources.find((source) => source.slug === slug)?.name ?? slug;
 
 	const editSubmit = submitWithMessage({
 		success: () => (editing ? m.apikeys_updated({ name: editing.name }) : undefined),
@@ -92,7 +121,7 @@
 	});
 </script>
 
-{#snippet accessFields(access: Access, refusal: Refusal | undefined)}
+{#snippet accessFields(access: Access, refusal: Refusal | undefined, kept: string[] = [])}
 	<fieldset>
 		<legend>{m.apikeys_scope()}</legend>
 		<ChoiceField
@@ -115,10 +144,13 @@
 		<!-- Hidden, not removed: a choice made before survives switching back and forth. -->
 		<div class="sources" hidden={access.allSources}>
 			<SourcePicker
-				sources={data.sources}
+				sources={data.sources.filter(
+					(source) => source.visibility === 'internal' || kept.includes(source.slug)
+				)}
 				selected={access.sources}
 				label={m.apikeys_scope_selected_sources()}
 			/>
+			<p class="hint">{m.apikeys_scope_public_hint()}</p>
 		</div>
 	</fieldset>
 	<TextField
@@ -160,75 +192,97 @@
 	{#if data.keys.length === 0}
 		<EmptyState text={m.apikeys_none()} action={{ label: m.apikeys_new(), onclick: openNew }} />
 	{:else}
-		<!-- role="list": WebKit drops the list role of a list without bullets. -->
-		<ul class="keys" role="list">
-			{#each data.keys as key (key.id)}
-				<li>
-					<div class="key">
-						<div class="facts">
-							<strong>{key.name}</strong>
-							<p>
-								<KeyScope sources={key.sources} />
-							</p>
-							<p class="meta">
-								<span
-									>{m.apikeys_created_at()}
-									<DateTime value={key.createdAt} timeZone={data.timeZone} /></span
-								>
-								<span>
-									{#if key.lastUsedAt}
-										{m.apikeys_last_used()}
-										<DateTime value={key.lastUsedAt} timeZone={data.timeZone} />
-									{:else}
-										{m.apikeys_never_used()}
-									{/if}
-								</span>
-								{#if key.validUntil}
-									<span class:expired={key.expired}
-										>{key.expired
-											? m.apikeys_expired({ date: formatDate(key.validUntil, getLocale()) })
-											: m.apikeys_valid_until_date({
-													date: formatDate(key.validUntil, getLocale())
-												})}</span
-									>
-								{/if}
-							</p>
-							<RequestsPerDay days={key.requests} />
-						</div>
-						<div class="key-actions">
-							<button
-								type="button"
-								aria-haspopup="dialog"
-								aria-label={m.apikeys_edit_named({ name: key.name })}
-								onclick={() => openEdit(key)}>{m.apikeys_edit()}</button
-							>
-							<ConfirmAction
-								action="?/revoke"
-								title={m.apikeys_revoke_title({ name: key.name })}
-								consequence={m.apikeys_revoke_consequence()}
-								danger
-								label={m.apikeys_revoke()}
-								buttonLabel={m.apikeys_revoke_named({ name: key.name })}
-								success={m.apikeys_revoked({ name: key.name })}
-							>
-								<input type="hidden" name="id" value={key.id} />
-							</ConfirmAction>
-						</div>
-					</div>
-				</li>
-			{/each}
-		</ul>
+		<DataTable
+			label={m.apikeys_list()}
+			list={wholeList(data.keys)}
+			key={(key) => key.id}
+			columns={[
+				{ label: m.field_name() },
+				{ label: m.apikeys_reads() },
+				{ label: m.apikeys_last_used_heading() },
+				{ label: m.requests_count() },
+				{ label: m.apikeys_valid_until_heading() },
+				{ label: m.users_actions() }
+			]}
+		>
+			{#snippet row(key)}
+				<th scope="row"><code>{key.name}</code></th>
+				<td><KeyScope sources={key.sources} /></td>
+				<td>
+					{#if key.lastUsedAt}<DateTime
+							value={key.lastUsedAt}
+							timeZone={data.timeZone}
+							short
+						/>{:else}{m.apikeys_never_used()}{/if}
+				</td>
+				<td><RequestsPerDay days={key.requests} /></td>
+				<td class:expired={key.expired}>
+					{#if !key.validUntil}
+						{m.apikeys_no_expiry()}
+					{:else}
+						{formatDate(key.validUntil, getLocale())}
+						{#if key.expired}<br />{m.apikeys_expired_short()}{/if}
+					{/if}
+				</td>
+				<td class="action">
+					<ActionMenu label={m.source_actions_named({ name: key.name })}>
+						<button
+							type="button"
+							aria-haspopup="dialog"
+							aria-label={m.apikeys_edit_named({ name: key.name })}
+							onclick={() => openEdit(key)}>{m.apikeys_edit()}</button
+						>
+						<ConfirmAction
+							action="?/revoke"
+							title={m.apikeys_revoke_title({ name: key.name })}
+							consequence={revokeConsequence(key, data.timeZone)}
+							danger
+							label={m.apikeys_revoke()}
+							buttonLabel={m.apikeys_revoke_named({ name: key.name })}
+							success={m.apikeys_revoked({ name: key.name })}
+						>
+							<input type="hidden" name="id" value={key.id} />
+						</ConfirmAction>
+					</ActionMenu>
+				</td>
+			{/snippet}
+			<!-- Replaced by the state above, which also offers to create one. -->
+			{#snippet empty()}{/snippet}
+		</DataTable>
 	{/if}
 </section>
 
-<Dialog bind:open={creating} title={m.apikeys_new()}>
+<Dialog
+	bind:open={creating}
+	title={created ? m.apikeys_created_title({ name: created.name }) : m.apikeys_new()}
+	mayClose={mayCloseNew}
+>
 	{#if created}
-		<p class="notice" role="status">{m.apikeys_created({ name: created.name })}</p>
-		<ShownOnce value={created.key} copyLabel={m.apikeys_copy()} />
-		<p>{m.apikeys_connect_intro()}</p>
 		{@const command = connectCommand(data.origin, data.mcpName, created.key)}
-		<pre><code>{command}</code></pre>
-		<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
+		<p>
+			{created.sources === 'all'
+				? m.apikeys_created_reads_all()
+				: m.apikeys_created_reads({ sources: created.sources.map(nameOf).join(', ') })}
+			<strong>{m.apikeys_created_once()}</strong>
+		</p>
+		<!-- Copied by hand counts too: without https the browser offers no button. -->
+		<div class="copies" role="group" oncopy={() => (copied = true)}>
+			<ShownOnce
+				value={created.key}
+				copyLabel={m.apikeys_copy()}
+				main
+				oncopied={() => (copied = true)}
+			/>
+			<p>{m.apikeys_connect_intro()}</p>
+			<pre><code>{command}</code></pre>
+			<div>
+				<CopyButton
+					value={command}
+					label={m.start_connect_copy()}
+					oncopied={() => (copied = true)}
+				/>
+			</div>
+		</div>
 	{:else}
 		{#key opened}
 			<form id="create-key" method="post" action="?/create" novalidate use:enhance={createSubmit}>
@@ -246,15 +300,25 @@
 	{/if}
 	{#snippet actions()}
 		{#if created}
-			<button type="button" class="primary" onclick={() => (creating = false)}
-				>{m.dialog_done()}</button
-			>
+			<button type="button" onclick={closeNew}>{m.dialog_done()}</button>
 		{:else}
 			<button type="button" onclick={() => (creating = false)}>{m.dialog_cancel()}</button>
 			<button class="primary" form="create-key">{m.apikeys_submit()}</button>
 		{/if}
 	{/snippet}
 </Dialog>
+
+<ConfirmDialog
+	bind:open={askClose}
+	title={m.apikeys_uncopied_title()}
+	consequence={m.apikeys_uncopied_consequence()}
+	confirmLabel={m.apikeys_uncopied_confirm()}
+	danger
+	onconfirm={() => {
+		askClose = false;
+		creating = false;
+	}}
+/>
 
 <Dialog
 	bind:open={editOpen}
@@ -264,7 +328,12 @@
 		{#key opened}
 			<form id="edit-key" method="post" action="?/update" novalidate use:enhance={editSubmit}>
 				<input type="hidden" name="id" value={editing.id} />
-				{@render accessFields(editValues, editRefusal)}
+				<!-- A public source chosen for the key before stays in view. -->
+				{@render accessFields(
+					editValues,
+					editRefusal,
+					editing.sources === 'all' ? [] : editing.sources
+				)}
 			</form>
 		{/key}
 	{/if}
@@ -279,57 +348,26 @@
 		display: grid;
 		gap: var(--s2);
 	}
-	.sources {
+	.sources:not([hidden]) {
+		display: grid;
+		gap: var(--s2);
 		padding-inline-start: 30px;
 	}
-	.keys {
-		display: grid;
-		list-style: none;
-	}
-	.keys > li {
-		display: grid;
-		gap: var(--s3);
-		padding: var(--s4) 0;
-		border-top: 1px solid var(--line);
-	}
-	.keys > li:first-child {
-		padding-top: 0;
-		border-top: 0;
-	}
-	.keys > li:last-child {
-		padding-bottom: 0;
-	}
-	.key {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: flex-start;
-		gap: var(--s3);
-	}
-	.facts {
-		display: grid;
-		flex: 1 1 20rem;
-		gap: var(--s1);
-	}
-	.facts strong {
-		font-family: var(--mono);
-		font-weight: 500;
-	}
-	/* Created, last used and validity as separate facts on one line, wrapping between them. */
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--s4);
+	.hint {
 		color: var(--muted);
 		font-size: var(--fs-3);
+	}
+	.copies {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--s4);
+	}
+	.action {
+		text-align: end;
 	}
 	.expired {
 		color: var(--error);
 		font-weight: 500;
-	}
-	.key-actions {
-		display: flex;
-		gap: var(--s2);
 	}
 	form {
 		display: grid;

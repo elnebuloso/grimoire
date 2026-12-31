@@ -86,13 +86,15 @@ your password and identity providers. A key reads all sources, public and intern
 ones, or a selection of them; public sources need no key.
 
 - The key is shown once, in the dialog after **Create key**, together with the `claude mcp add`
-  command that already contains it. Closing the dialog with **Done** hides both for good. A lost
-  key cannot be recovered: revoke it and create a new one.
-- **Only these:** finds sources by name or slug as you type; with many sources it lists the first 8
+  command that already contains it. Closing the dialog hides both for good, so it asks first while
+  neither is copied. A lost key cannot be recovered: revoke it and create a new one.
+- **Only certain sources** offers the internal ones, as every key reads the public ones anyway. It
+  finds sources by name or slug as you type; with many sources it lists the first 8
   matches, so narrow the search until the one you want appears.
-- **Edit** edits sources and expiry without replacing the key; the name stays.
+- **Change**, in the **…** menu of a key, edits sources and expiry without replacing the key; the name stays.
 - **Valid until** is optional. The key works through that day in the instance's time zone.
-- Each key shows its requests per day for the last 90 days. Counts can lag a minute behind and
+- Each key shows its requests of the last 90 days, opened per day. **Revoke**, in the same menu, names
+  them and the last use before it asks. Counts can lag a minute behind and
   lose that minute when the server restarts.
 - Admins see every key with its owner, sources, expiry, last use and requests, and may revoke it.
 

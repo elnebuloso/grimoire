@@ -58,8 +58,8 @@ describe('create', () => {
 		expect(data).toMatchObject({
 			keys: [{ name: 'ci', sources: ['platform-docs'] }],
 			sources: [
-				{ slug: 'billing-docs', name: 'Billing docs' },
-				{ slug: 'platform-docs', name: 'Platform docs' }
+				{ slug: 'billing-docs', name: 'Billing docs', visibility: 'internal' },
+				{ slug: 'platform-docs', name: 'Platform docs', visibility: 'internal' }
 			],
 			origin: 'https://grimoire.example',
 			mcpName: 'acme-docs'
@@ -317,8 +317,8 @@ describe('keys of other users', () => {
 		expect(page.load(asOther as never)).toMatchObject({
 			keys: [],
 			sources: [
-				{ slug: 'billing-docs', name: 'Billing docs' },
-				{ slug: 'platform-docs', name: 'Platform docs' }
+				{ slug: 'billing-docs', name: 'Billing docs', visibility: 'internal' },
+				{ slug: 'platform-docs', name: 'Platform docs', visibility: 'internal' }
 			],
 			origin: 'https://grimoire.example',
 			mcpName: 'acme-docs'

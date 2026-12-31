@@ -9,6 +9,7 @@
 
 <script lang="ts">
 	let open = $state(true);
+	let asked = 0;
 </script>
 
 <Story
@@ -22,6 +23,39 @@
 	{#snippet template()}
 		<Dialog open title="Invite a user">
 			<p>They get a link by mail.</p>
+		</Dialog>
+	{/snippet}
+</Story>
+
+<Story
+	name="Asked before it closes"
+	play={async ({ canvas }) => {
+		open = true;
+		const dialog = canvas.getByRole('dialog') as HTMLDialogElement;
+		await waitFor(() => expect(dialog).toBeVisible());
+		asked = 0;
+		// Prevented, the key press never reaches the browser's own closing.
+		const press = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		dialog.dispatchEvent(press);
+		await expect(press.defaultPrevented).toBe(true);
+		const cancel = new Event('cancel', { cancelable: true });
+		dialog.dispatchEvent(cancel);
+		await expect(cancel.defaultPrevented).toBe(true);
+		await userEvent.pointer({ keys: '[MouseLeft]', target: dialog });
+		await expect(asked).toBe(3);
+		await expect(dialog).toBeVisible();
+	}}
+>
+	{#snippet template()}
+		<Dialog
+			bind:open
+			title="A new key"
+			mayClose={() => {
+				asked++;
+				return false;
+			}}
+		>
+			<button>Copy key</button>
 		</Dialog>
 	{/snippet}
 </Story>
