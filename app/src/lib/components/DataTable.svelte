@@ -333,7 +333,8 @@
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 	}
-	.pages button:hover:not([aria-disabled='true']) {
+	.pages button:hover,
+	.pages button[aria-disabled='true'] {
 		border-color: var(--edge);
 	}
 	.pages [aria-current] {

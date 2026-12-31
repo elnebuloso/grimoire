@@ -124,7 +124,7 @@
 	data-sveltekit-reset="false"
 	data-sveltekit-replacestate="true"
 >
-	<header>
+	<header class:line={!tabs}>
 		<div class="title">
 			<h2 id={titleId} tabindex="-1" bind:this={heading}>{title}</h2>
 			{@render menu?.()}
@@ -183,6 +183,11 @@
 		display: grid;
 		gap: var(--s3);
 		padding: var(--s4) var(--s5) 0;
+	}
+	/* With tabs, theirs is the line. */
+	header.line {
+		padding-bottom: var(--s4);
+		border-bottom: 1px solid var(--line);
 	}
 	.title {
 		display: flex;

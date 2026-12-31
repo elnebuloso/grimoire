@@ -264,6 +264,45 @@ textarea {
 	font-family: var(--mono);
 	font-size: var(--fs-4);
 }
+input[type='checkbox'],
+input[type='radio'] {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--ink);
+}
+/* Drawn here: the ground of a native one is pure white. In forced colours the native one stays. */
+@media (forced-colors: none) {
+	input:is([type='checkbox'], [type='radio']) {
+		appearance: none;
+		display: grid;
+		place-content: center;
+		color: var(--field);
+		background: var(--field);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-mark);
+	}
+	input[type='radio'] {
+		border-radius: 50%;
+	}
+	input:is([type='checkbox'], [type='radio']):checked {
+		background: var(--ink);
+		border-color: var(--ink);
+	}
+	input:is([type='checkbox'], [type='radio']):checked::before {
+		content: '';
+		width: 10px;
+		height: 10px;
+		background: currentColor;
+		clip-path: polygon(14% 44%, 0 60%, 38% 96%, 100% 18%, 84% 4%, 36% 64%);
+	}
+	input[type='radio']:checked::before {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		clip-path: none;
+	}
+}
 input:hover,
 textarea:hover {
 	border-color: var(--muted);
@@ -272,7 +311,8 @@ input:focus-visible,
 textarea:focus-visible {
 	border-color: var(--link);
 }
-[aria-invalid='true'] {
+:is(input, textarea, select)[aria-invalid='true'],
+input[aria-invalid='true']:checked {
 	border-color: var(--error);
 	box-shadow: 0 0 0 1px var(--error);
 }
@@ -305,13 +345,6 @@ input[type='file']::file-selector-button {
 	border: 0;
 	border-inline-end: 1px solid var(--edge);
 	cursor: pointer;
-}
-input[type='checkbox'],
-input[type='radio'] {
-	width: 18px;
-	height: 18px;
-	margin: 0;
-	accent-color: var(--ink);
 }
 
 button,
@@ -373,15 +406,17 @@ button[aria-disabled='true']:hover {
 	border: 1px dashed var(--edge);
 	cursor: not-allowed;
 }
-/* A button whose action is running: a spinner before its label, no second click. */
+/* A button whose action is running: a spinner before its label, no second click. The spinner and
+its gap take 16px, 8 from each side of the padding, so the button keeps its width. */
 button[aria-busy='true'] {
-	gap: var(--s2);
+	gap: var(--s1);
+	padding-inline: 6px;
 	cursor: progress;
 }
 button[aria-busy='true']::before {
 	content: '';
-	width: 14px;
-	height: 14px;
+	width: 12px;
+	height: 12px;
 	border: 2px solid currentColor;
 	border-inline-end-color: transparent;
 	border-radius: 50%;

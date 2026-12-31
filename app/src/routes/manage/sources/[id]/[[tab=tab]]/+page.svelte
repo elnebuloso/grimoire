@@ -195,29 +195,7 @@
 			<!-- Only the page data reloads: the settings form keeps what was entered, a tested token
 			included, which following the redirect would drop. -->
 			<div class="buttons">
-				<!-- Not during a sync: three buttons do not fit one row in every language. -->
-				{#if data.tab === 'status' && !syncing}
-					<form method="post" action="?/pause" use:enhance={submitPause}>
-						{#if !data.source.paused}<input type="hidden" name="paused" value="on" />{/if}
-						<button bind:this={pauseButton}
-							>{data.source.paused ? m.source_resume() : m.source_pause()}</button
-						>
-					</form>
-				{/if}
-				{#if syncing}
-					<!-- What to say comes with the end of the sync, as for one that ends by itself. The button
-					is gone then and leaves the focus to its neighbour. -->
-					<form
-						method="post"
-						action="?/cancel"
-						use:enhance={submitWithMessage({
-							at: 'panel',
-							onsuccess: () => void tick().then(() => syncButton?.focus())
-						})}
-					>
-						<button>{m.source_sync_cancel()}</button>
-					</form>
-				{/if}
+				<!-- First, so it stays where it is on every tab and during a sync. -->
 				<form
 					method="post"
 					action="?/sync"
@@ -230,6 +208,30 @@
 						>{m.source_sync_now()}</button
 					>
 				</form>
+				<!-- Not during a sync: three buttons do not fit one row in every language. -->
+				{#if data.tab === 'status' && !syncing}
+					<form method="post" action="?/pause" use:enhance={submitPause}>
+						{#if !data.source.paused}<input type="hidden" name="paused" value="on" />{/if}
+						<button bind:this={pauseButton}
+							>{data.source.paused ? m.source_resume() : m.source_pause()}</button
+						>
+					</form>
+				{/if}
+				{#if syncing}
+					<!-- What to say comes with the end of the sync, as for one that ends by itself. The button
+					is gone then and leaves the focus to "Sync now". -->
+					<form
+						class="cancel"
+						method="post"
+						action="?/cancel"
+						use:enhance={submitWithMessage({
+							at: 'panel',
+							onsuccess: () => void tick().then(() => syncButton?.focus())
+						})}
+					>
+						<button>{m.source_sync_cancel()}</button>
+					</form>
+				{/if}
 			</div>
 		</div>
 	{:else}
@@ -317,6 +319,10 @@
 		/* A row of its own on every tab and during a sync: the tabs below stay where they are. */
 		flex-basis: 100%;
 		gap: var(--s2);
+	}
+	/* Away from where "Pause" and "Resume" stand: a second click there must not cancel the sync. */
+	.cancel {
+		margin-inline-start: auto;
 	}
 	.settings:not([hidden]) {
 		display: grid;
