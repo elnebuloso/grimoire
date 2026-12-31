@@ -87,6 +87,7 @@
 	play={async ({ canvas }) => {
 		const urls = recordNavigation();
 		const read = () => readListParams(urls.at(-1)!, SPEC);
+		await expect(canvas.queryByRole('button', { name: 'Clear filters' })).toBeNull();
 
 		await userEvent.type(canvas.getByRole('searchbox', { name: 'Filter by name' }), 'Source 4');
 		await waitFor(() => expect(urls).toHaveLength(1));
@@ -104,12 +105,56 @@
 		await expect(read().page).toBe(2);
 		await userEvent.click(canvas.getByRole('button', { name: 'Page 6' }));
 		await expect(read().page).toBe(6);
+		// There is no page before the first one, but the button keeps the focus.
+		const previous = canvas.getByRole('button', { name: 'Previous' });
+		const before = urls.length;
+		await userEvent.click(previous);
+		await expect(previous).toHaveFocus();
+		await expect(urls).toHaveLength(before);
 	}}
 >
 	{#snippet template()}
 		<DataTable
 			label="Sources"
 			list={{ rows, total: 512, page: 1, pageCount: 6, sort: { key: 'name', descending: false } }}
+			{columns}
+			key={(source) => source.id}
+			search="Filter by name"
+			{filters}
+		>
+			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
+				></td>{/snippet}
+			{#snippet empty()}<p>No sources.</p>{/snippet}
+		</DataTable>
+	{/snippet}
+</Story>
+
+<Story
+	name="Filters cleared, the sort kept"
+	parameters={{
+		sveltekit_experimental: {
+			state: {
+				page: {
+					url: new URL('http://localhost/?search=Source&status=synced&sort=pages&page=2')
+				}
+			}
+		}
+	}}
+	play={async ({ canvas }) => {
+		const urls = recordNavigation();
+		const field = canvas.getByRole('searchbox', { name: 'Filter by name' });
+		await expect(field).toHaveValue('Source');
+
+		await userEvent.click(canvas.getByRole('button', { name: 'Clear filters' }));
+		await expect(urls.at(-1)!.search).toBe('?sort=pages');
+		await expect(field).toHaveValue('');
+		await expect(field).toHaveFocus();
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Sources"
+			list={{ rows: rows.slice(0, 3), total: 3, page: 1, pageCount: 1 }}
 			{columns}
 			key={(source) => source.id}
 			search="Filter by name"
@@ -141,8 +186,17 @@
 		await expect(canvas.getAllByRole('row')).toHaveLength(101);
 		const pages = canvas.getByRole('navigation', { name: 'Pages of Sources' });
 		await expect(pages).toHaveTextContent('1 to 100 of 512');
-		await expect(canvas.getByRole('button', { name: 'Previous' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+		// The range shows the number already.
+		await expect(canvas.getByRole('status')).toHaveTextContent('512 entries');
+		await expect(canvas.getByRole('status')).toHaveClass('sr-only');
+		await expect(canvas.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
+		await expect(canvas.getByRole('button', { name: 'Next' })).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
 		await expect(canvas.getByRole('button', { name: 'Page 1' })).toHaveAttribute(
 			'aria-current',
 			'page'
@@ -175,7 +229,10 @@
 	name="The last page, shorter than the others"
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('navigation')).toHaveTextContent('511 to 512 of 512');
-		await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+		await expect(canvas.getByRole('button', { name: 'Next' })).toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
 	}}
 >
 	{#snippet template()}
@@ -198,6 +255,7 @@
 		await expect(canvas.getAllByRole('row')).toHaveLength(4);
 		await expect(canvas.queryByRole('navigation')).toBeNull();
 		await expect(canvas.queryByRole('search')).toBeNull();
+		await expect(canvas.queryByRole('status')).toBeNull();
 	}}
 >
 	{#snippet template()}
@@ -222,6 +280,8 @@
 	play={async ({ canvas }) => {
 		await expect(canvas.queryByRole('table')).toBeNull();
 		await expect(canvas.getByText('Nothing matches.')).toBeVisible();
+		await expect(canvas.getByRole('status')).toHaveTextContent('0 entries');
+		await expect(canvas.getByRole('status')).toHaveClass('sr-only');
 		await expect(canvas.getByRole('searchbox', { name: 'Filter by name' })).toBeVisible();
 	}}
 >

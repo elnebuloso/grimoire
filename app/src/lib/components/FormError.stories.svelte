@@ -11,6 +11,8 @@
 	args={{ message: 'Wrong username or password.' }}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('alert')).toHaveTextContent('Wrong username or password.');
+		// Not told by its colour alone.
+		await expect(getComputedStyle(canvas.getByRole('alert'), '::before').content).toContain('!');
 	}}
 />
 

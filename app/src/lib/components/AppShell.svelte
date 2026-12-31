@@ -111,7 +111,9 @@
 		position: absolute;
 		top: var(--s2);
 		inset-inline-start: var(--s4);
-		z-index: 1;
+		/* Above the header. */
+		z-index: 11;
+		background: var(--page);
 	}
 	/* In view on every page, as wide as the window. */
 	header {

@@ -7,10 +7,3 @@
 </script>
 
 {#if message}<p class="notice alert" role="alert" {id}>{message}</p>{/if}
-
-<style>
-	/* So that the error is not told by its colour alone. */
-	p::before {
-		content: '! ' / '';
-	}
-</style>

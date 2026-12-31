@@ -136,7 +136,10 @@
 </DataTable>
 
 <style>
+	/* Above the link of the row, where the page stretches it over all cells. */
 	.actions {
+		position: relative;
+		z-index: 1;
 		width: 1%;
 	}
 	.when {

@@ -35,6 +35,7 @@
 		await userEvent.type(filter, 'ROLL');
 		await expect(canvas.getAllByRole('listitem')).toHaveLength(1);
 		await expect(canvas.getByRole('link', { name: 'runbooks/rollback.md' })).toBeVisible();
+		await expect(canvas.getByRole('status')).toHaveTextContent('1 entry');
 
 		await userEvent.clear(filter);
 		await userEvent.type(filter, 'auth service');
@@ -51,6 +52,7 @@
 	play={async ({ canvas }) => {
 		await userEvent.type(canvas.getByRole('searchbox', { name: 'Filter pages' }), 'kubernetes');
 		await expect(canvas.queryAllByRole('listitem')).toHaveLength(0);
+		await expect(canvas.getByRole('status')).toHaveTextContent('0 entries');
 		await expect(canvas.getByText('No page matches the filter.')).toBeVisible();
 	}}
 />

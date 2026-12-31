@@ -477,6 +477,11 @@ td.num {
 	border-color: var(--error);
 	color: var(--error-ink);
 }
+/* So that an error is not told by its colour alone. */
+p.notice.alert::before,
+.notice.alert > p:first-child::before {
+	content: '! ' / '';
+}
 .notice a {
 	color: inherit;
 	font-weight: 500;

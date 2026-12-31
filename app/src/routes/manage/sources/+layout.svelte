@@ -69,10 +69,13 @@
 		{#snippet name(source)}
 			<!-- The list keeps its place, and one step back closes the panel, whatever was open last. -->
 			<span data-sveltekit-reset="false" data-sveltekit-replacestate={open ? 'true' : 'false'}>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-				<a class="name" href={sourceAddress(page.url, source.id, { tab: 'settings' })}
-					>{source.name}</a
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+				<a
+					class="name"
+					aria-current={open === String(source.id) ? 'true' : undefined}
+					href={sourceAddress(page.url, source.id, { tab: 'settings' })}>{source.name}</a
 				>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</span>
 		{/snippet}
 		{#snippet actions(source)}<SourceActions {source} />{/snippet}
@@ -93,6 +96,12 @@
 		color: var(--ink);
 		font-weight: 500;
 		text-decoration: none;
+	}
+	/* The whole row opens the source. */
+	.name::after {
+		content: '';
+		position: absolute;
+		inset: 0;
 	}
 	.name:hover {
 		text-decoration: underline;

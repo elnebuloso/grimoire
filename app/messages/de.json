@@ -164,6 +164,17 @@
 	"list_previous": "Zurück",
 	"list_next": "Weiter",
 	"list_range": "{from} bis {to} von {total}",
+	"list_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Eintrag",
+				"countPlural=other": "{count: number} Einträge"
+			}
+		}
+	],
+	"list_filters_clear": "Filter zurücksetzen",
 	"source_state_error": "Fehler",
 	"source_state_ok": "ok",
 	"key_scope_more": "und {count} weitere",

@@ -24,16 +24,23 @@
 		value={filter}
 		oninput={(event) => (filter = event.currentTarget.value)}
 	/>
+	<!-- Said after each change of the filter. -->
+	<p class="muted" class:sr-only={shown.length === 0} role="status">
+		{m.list_count({ count: shown.length })}
+	</p>
 	{#if shown.length === 0}
 		<p>{m.pages_filter_none()}</p>
 	{:else}
 		<ul>
 			{#each shown as entry (entry.file)}
 				<li>
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-					<a href={sourceAddress(page.url, sourceId, { tab: 'pages', preview: entry.file })}
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+					<a
+						data-file={entry.file}
+						href={sourceAddress(page.url, sourceId, { tab: 'pages', preview: entry.file })}
 						>{entry.file}</a
 					>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					–
 					<span class="muted"
 						>{m.source_page_line({

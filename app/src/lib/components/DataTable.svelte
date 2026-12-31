@@ -1,6 +1,6 @@
 <script lang="ts" generics="Row">
 	import { onDestroy, type Snippet } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import TableScroll from './TableScroll.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -56,17 +56,45 @@
 		}
 		if (!('page' in changes)) url.searchParams.delete('page');
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
-		goto(url, { replace: true, reset: false });
+		return goto(url, { replace: true, reset: false });
+	}
+
+	// The buttons stand below the rows: the next page would open at its end.
+	let head = $state<HTMLElement>();
+	async function showPage(number: number) {
+		if (number < 1 || number > list.pageCount) return;
+		await show({ page: String(number) });
+		head?.scrollIntoView({ block: 'nearest' });
 	}
 
 	// Each key typed would load the list again: only a pause of 300 ms does. Leaving the page
 	// cancels it, or the search would follow onto the next page.
+	let field = $state<HTMLInputElement>();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	function searchFor(value: string) {
 		clearTimeout(timer);
 		timer = setTimeout(() => show({ search: value }), 300);
 	}
 	onDestroy(() => clearTimeout(timer));
+
+	// A link or the back button may drop the search, which a field once typed into goes on showing.
+	// Its own searches leave the field alone: more may have been typed meanwhile.
+	afterNavigate(({ type }) => {
+		if (type !== 'link' && type !== 'popstate') return;
+		clearTimeout(timer);
+		if (field) field.value = params.get('search') ?? '';
+	});
+
+	const filterNames = $derived(['search', ...filters.map((filter) => filter.name)]);
+	const filtered = $derived(filterNames.some((name) => params.get(name)));
+	function clearFilters() {
+		clearTimeout(timer);
+		show(Object.fromEntries(filterNames.map((name) => [name, ''])));
+		if (!field) return;
+		field.value = '';
+		// The button goes with the filters.
+		field.focus();
+	}
 
 	// As the server applied it, whatever the URL asked for.
 	function sortState(column: { sort?: string }): 'ascending' | 'descending' | 'none' {
@@ -97,6 +125,7 @@
 			<div class="field search">
 				{#if filters.length > 0}<label for={searchId}>{search}</label>{/if}
 				<input
+					bind:this={field}
 					id={searchId}
 					type="search"
 					aria-label={filters.length > 0 ? undefined : search}
@@ -121,7 +150,14 @@
 				</select>
 			</div>
 		{/each}
+		{#if filtered}
+			<button type="button" onclick={clearFilters}>{m.list_filters_clear()}</button>
+		{/if}
 	</form>
+	<!-- Said after each change; seen only where neither the range nor the empty text tells it. -->
+	<p class="muted" class:sr-only={list.pageCount > 1 || list.total === 0} role="status">
+		{m.list_count({ count: list.total })}
+	</p>
 {/if}
 
 {#if list.total === 0}
@@ -129,7 +165,7 @@
 {:else}
 	<TableScroll {label}>
 		<table class:opens={current !== undefined}>
-			<thead>
+			<thead bind:this={head}>
 				<tr>
 					{#each columns as column (column.label)}
 						<th
@@ -168,7 +204,8 @@
 			<span class="range"
 				>{m.list_range({ from: count(from), to: count(to), total: count(list.total) })}</span
 			>
-			<button disabled={list.page === 1} onclick={() => show({ page: String(list.page - 1) })}
+			<!-- Not `disabled`, which would drop the focus of who pages by key to the end. -->
+			<button aria-disabled={list.page === 1} onclick={() => showPage(list.page - 1)}
 				>{m.list_previous()}</button
 			>
 			{#each pageNumbers(list.page, list.pageCount) as number, index (number ?? `gap-${index}`)}
@@ -178,13 +215,12 @@
 					<button
 						aria-label={m.list_page({ page: count(number) })}
 						aria-current={number === list.page ? 'page' : undefined}
-						onclick={() => show({ page: String(number) })}>{count(number)}</button
+						onclick={() => showPage(number)}>{count(number)}</button
 					>
 				{/if}
 			{/each}
-			<button
-				disabled={list.page === list.pageCount}
-				onclick={() => show({ page: String(list.page + 1) })}>{m.list_next()}</button
+			<button aria-disabled={list.page === list.pageCount} onclick={() => showPage(list.page + 1)}
+				>{m.list_next()}</button
 			>
 		</nav>
 	{/if}
@@ -245,14 +281,15 @@
 	table :global(:is(th, td):last-child) {
 		padding-inline-end: var(--s3);
 	}
-	/* The open row, marked where the others have their space. */
-	tr.current > :global(:first-child) {
+	/* Holds the bookmark, and lets a page stretch the link of a row over all of it. */
+	table.opens tr {
 		position: relative;
 	}
 	/* Kept free while no row is open too, so nothing moves when one is. */
 	table.opens :global(:is(th, td):first-child) {
 		padding-inline-start: 34px;
 	}
+	/* The open row, marked where the others have their space. */
 	tr.current > :global(:first-child)::before {
 		content: '';
 		position: absolute;
@@ -286,7 +323,7 @@
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 	}
-	.pages button:hover:enabled {
+	.pages button:hover:not([aria-disabled='true']) {
 		border-color: var(--edge);
 	}
 	.pages [aria-current] {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import PageList from '#lib/components/PageList.svelte';
 	import { sourceAddress } from '#lib/source-address.js';
@@ -14,6 +15,22 @@
 			status: NonNullable<PageData['status']>;
 		};
 	} = $props();
+
+	let heading = $state<HTMLHeadingElement>();
+
+	// The list and a preview take each other's place, and with it the link that had the focus. Reading
+	// goes on at the title of the preview, and back in the list at the page left.
+	afterNavigate(({ from, to }) => {
+		if (!from || from.params?.id !== to?.params?.id) return;
+		const left = from.url.searchParams.get('preview');
+		const shown = data.preview?.file;
+		if (shown === (left ?? undefined)) return;
+		const link =
+			left && !shown
+				? document.querySelector<HTMLElement>(`a[data-file="${CSS.escape(left)}"]`)
+				: undefined;
+		(link ?? heading)?.focus();
+	});
 </script>
 
 <section class="sheet" aria-labelledby="pages">
@@ -22,7 +39,9 @@
 		<a class="back" href={sourceAddress(page.url, data.source.id, { tab: 'pages' })}
 			>{m.source_all_pages()}</a
 		>
-		<h2 id="pages">{m.source_preview_title({ file: data.preview.file })}</h2>
+		<h2 id="pages" tabindex="-1" bind:this={heading}>
+			{m.source_preview_title({ file: data.preview.file })}
+		</h2>
 		{#if data.preview.snippets?.length === 0}
 			<p class="notice warn">{m.source_preview_no_snippets({ name: data.instanceTitle })}</p>
 		{:else if data.preview.snippets}
@@ -47,7 +66,7 @@
 			<p class="notice warn">{m.source_preview_missing({ file: data.preview.file })}</p>
 		{/if}
 	{:else}
-		<h2 id="pages">{m.pages()}</h2>
+		<h2 id="pages" tabindex="-1" bind:this={heading}>{m.pages()}</h2>
 		{#if data.status.pages.length === 0}
 			<p class="muted">{m.source_pages_none()}</p>
 		{:else}
@@ -60,6 +79,10 @@
 	.sheet {
 		display: grid;
 		gap: var(--s4);
+	}
+	/* Focused by a script to start reading here. */
+	h2:focus {
+		outline: none;
 	}
 	.back {
 		justify-self: start;

@@ -314,10 +314,10 @@ test('creates a source and never shows its token', async ({ page }) => {
 	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
 	// A page opens in the panel and leads back to the list of pages.
 	await sourceTab(page, 'Pages');
-	await page.getByRole('link', { name: 'index.md' }).click();
-	await expect(page.getByRole('heading', { name: 'Preview of index.md' })).toBeVisible();
-	await page.getByRole('link', { name: 'Back to all pages' }).click();
-	await expect(page.getByRole('link', { name: 'index.md' })).toBeVisible();
+	await page.getByRole('link', { name: 'index.md' }).press('Enter');
+	await expect(page.getByRole('heading', { name: 'Preview of index.md' })).toBeFocused();
+	await page.getByRole('link', { name: 'Back to all pages' }).press('Enter');
+	await expect(page.getByRole('link', { name: 'index.md' })).toBeFocused();
 	await sourceTab(page, 'Edit');
 	for (const section of ['Repository', 'Access', 'Name and description']) {
 		await openSection(page, section);
@@ -391,8 +391,15 @@ test('opens a source beside the list, which keeps its place, and asks before cha
 	const row = page.getByRole('table').getByRole('link', { name: 'Auth Service', exact: true });
 	const question = page.getByRole('dialog', { name: 'Discard the changes?' });
 
-	await row.click();
+	// The whole row opens the source, not its name alone: forced, as the link lies over the cell.
+	await expect(row).not.toHaveAttribute('aria-current');
+	await page
+		.getByRole('row', { name: /Auth Service/ })
+		.getByRole('cell')
+		.first()
+		.click({ force: true });
 	await expect(panel).toBeVisible();
+	await expect(row).toHaveAttribute('aria-current', 'true');
 	await expect(page).toHaveURL(/\/manage\/sources\/\d+\/settings\?search=auth$/);
 	// Another tab takes the place of the first: one step back closes.
 	await sourceTab(page, 'History');
@@ -432,6 +439,29 @@ test('opens a source beside the list, which keeps its place, and asks before cha
 	await question.getByRole('button', { name: 'Discard changes' }).click();
 	await expect(page).toHaveURL('/manage/sources?search=auth');
 	await expect(row).toBeFocused();
+});
+
+test('filters the list of sources, and shows no filter that is not applied', async ({ page }) => {
+	await asAdmin(page);
+	await page.goto('/manage/sources', { waitUntil: 'networkidle' });
+	const field = page.getByRole('searchbox');
+	const source = page.getByRole('link', { name: 'Auth Service', exact: true });
+	const clear = page.getByRole('button', { name: 'Clear filters' });
+	await expect(clear).toHaveCount(0);
+
+	await field.fill('zzz');
+	await expect(page.getByText('Nothing matches the filters.')).toBeVisible();
+	await clear.click();
+	await expect(source).toBeVisible();
+	await expect(page).toHaveURL('/manage/sources');
+	await expect(field).toHaveValue('');
+	await expect(field).toBeFocused();
+
+	await field.fill('zzz');
+	await expect(source).toHaveCount(0);
+	await openSources(page);
+	await expect(source).toBeVisible();
+	await expect(field).toHaveValue('');
 });
 
 test('opens a source that fails to sync where it is corrected, and changes its slug once it is free', async ({
