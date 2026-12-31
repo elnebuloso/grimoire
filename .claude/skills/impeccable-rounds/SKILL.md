@@ -5,7 +5,9 @@ description: Improve the interface of grimoire in rounds with the Impeccable plu
 
 # Impeccable rounds
 
-You orchestrate, agents do the work. Impeccable's own playbooks say how a command runs; this skill
+You only orchestrate: write the briefs, start the agents, merge and decide, read their diffs, commit and
+keep the task up to date. Everything else is work for an agent, also preparing the data, taking images,
+checking findings and looking at a fix in the browser. Impeccable's own playbooks say how a command runs; this skill
 says which commands run in which order, what you check between them and when an area is done. The
 rules under "Design" in `.claude/rules/index.md` apply throughout.
 
@@ -36,6 +38,7 @@ round the scores, the number of findings by severity, what was fixed and what wa
 - Clean working tree, the agent environment running with fresh data (`make agent-reset`,
   `make agent-start`), at least 10 GB free on `/mnt/d`.
 - The task of the area in progress.
+- An agent took the images "before" of every page of the area, in dark and light.
 
 ## One round
 
@@ -46,13 +49,14 @@ tools it needs. `critique` always gets a session of its own, since it starts two
 1. **`critique`** of the target.
 2. **`audit`** of the same target, after it, not beside it: both drive a browser, and this machine has
    little memory.
-3. **Merge.** Check every P0 and P1, and every finding about to be fixed, at the code or in the browser
-   yourself. Drop what is wrong, what a decision settled (`docs/decisions/`, `docs/PRODUCT.md`,
+3. **Merge.** An agent that wrote none of the reports checks every P0 and P1, and every finding about to be
+   fixed, at the code and in the browser, and says confirmed or wrong with its evidence. Drop what is wrong, what a decision settled (`docs/decisions/`, `docs/PRODUCT.md`,
    `docs/DESIGN.md`, `.impeccable/critique/ignore.md`) and what lies outside the area. Group the rest by
    the command the reports recommend. All P0 and P1 are fixed; P2 when it is worth its change; P3 only
    where a fix touches the place anyway.
-4. **Fix**, one agent per command, one after the other, functional defects first. After each: read the
-   diff, run the tests the change calls for, look at it in dark and light, commit locally.
+4. **Fix**, one agent per command, one after the other, functional defects first. It runs the
+   tests its change calls for and looks at the result in dark and light. After each: read the diff
+   against the findings, send it back if something is missing or too much, commit locally.
 5. **`polish`** of the target, the same checks.
 6. **`critique` again**, by an agent that is told nothing about the changes or the earlier findings.
 
