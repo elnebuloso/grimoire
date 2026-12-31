@@ -42,7 +42,7 @@
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
 	{#if back}<a class="back" href={back.href}>{back.label}</a>{/if}
 	<div class="title">
-		<h1>{title}</h1>
+		<h1 tabindex="-1">{title}</h1>
 		{@render action?.()}
 	</div>
 	{#if children}<div class="lead">{@render children()}</div>{/if}
@@ -61,6 +61,10 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--s3);
+	}
+	/* Focused by a script to start reading here. */
+	h1:focus {
+		outline: none;
 	}
 	.back {
 		justify-self: start;

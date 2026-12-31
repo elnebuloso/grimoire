@@ -101,12 +101,31 @@
 		askPublic = true;
 	}
 
+	// Submitting by Enter clicks the hidden button: the visible one submits in its place, so that it
+	// shows that its action is running.
+	function passOn(event: MouseEvent) {
+		const visible = document.querySelector<HTMLElement>(`button.primary[form="${id}"]`);
+		if (!visible) return;
+		event.preventDefault();
+		visible.click();
+	}
+
 	// Compared as they would be sent, so an undone change is none. The snapshot is what was loaded or
 	// saved last.
 	const sent = () =>
 		formElement ? new URLSearchParams([...new FormData(formElement)] as [string, string][]) : '';
 	let savedFields = '';
 	onMount(() => forget());
+	// A refresh brings what was saved elsewhere into the fields nobody typed into: no input to lose.
+	let untouched = false;
+	$effect.pre(() => {
+		void values;
+		untouched = untrack(() => formElement !== undefined && !unsaved());
+	});
+	$effect(() => {
+		void values;
+		if (untouched) forget();
+	});
 
 	/** Whether something was entered that is not saved yet. */
 	export function unsaved(): boolean {
@@ -501,7 +520,7 @@ scrolled to; saving a new source leads to it. -->
 >
 	<!-- Enter in a field submits with the first submit button: saving or the next step, not the
 	connection test further down. -->
-	<button class="default-submit" tabindex="-1" aria-hidden="true"></button>
+	<button class="default-submit" tabindex="-1" aria-hidden="true" onclick={passOn}></button>
 	<!-- Hidden like the stars it explains; screen readers announce `required` instead. -->
 	<p class="hint" aria-hidden="true">{m.source_required_legend()}</p>
 	<!-- Hidden, not removed: every post carries both steps. -->

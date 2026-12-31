@@ -384,6 +384,8 @@ function sourceRef(source: Named): SourceRef {
 export interface Dashboard {
 	totals: Totals;
 	attention: ProblemGroup[];
+	/** The latest sync run of any source; null while none was ever run. */
+	lastCheck: string | null;
 }
 
 /** Every pair of sources that hold the same documentation, or some of it. */
@@ -413,7 +415,12 @@ export function dashboard(db: DatabaseSync): Dashboard {
 			deadLinks: sum('deadLinks'),
 			apiKeys
 		},
-		attention: groupProblems(problems(health, sourceOverlaps(db)))
+		attention: groupProblems(problems(health, sourceOverlaps(db))),
+		lastCheck: sources.reduce<string | null>(
+			(latest, { lastCheck }) =>
+				lastCheck && (!latest || lastCheck > latest) ? lastCheck : latest,
+			null
+		)
 	};
 }
 

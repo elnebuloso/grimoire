@@ -663,7 +663,19 @@
 			}
 		}
 	],
-	"overview_syncing": "Syncing now",
+	"overview_syncs_running": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} sync running or waiting",
+				"countPlural=other": "{count: number} syncs running or waiting"
+			}
+		}
+	],
+	"overview_last_check": "Last check: {time}",
+	"overview_never_checked": "No source was checked yet",
+	"syncs_unanswered": "The server has not answered since {time}. What is shown may be out of date.",
 	"apikeys_scope_public_hint": "Public sources are not listed here: every key reads them anyway.",
 	"apikeys_reads": "Reads",
 	"apikeys_created_title": "{name} is created",

@@ -42,8 +42,7 @@
 		<section class="group" aria-labelledby="attention-{group.kind}">
 			<h3 id="attention-{group.kind}">{HEADING[group.kind]({ count: group.total })}</h3>
 			<ul class="attention">
-				<!-- By index: a source that overlaps several others is listed once for each. -->
-				{#each group.shown as item, index (index)}
+				{#each group.shown as item (item.kind === 'duplicate' ? `${item.sourceId}-${item.other.sourceId}` : item.sourceId)}
 					<li class:error={item.kind === 'error'}>
 						<SourceLabel
 							name={item.name}

@@ -18,6 +18,7 @@ import {
 	sessionUser,
 	touchSession
 } from '#lib/server/auth/auth.js';
+import { REFRESH_COOKIE } from '#lib/refresh-cookie.js';
 import { THEME_COOKIE, themeAttribute } from '#lib/theme.js';
 import { getTextDirection } from '#lib/paraglide/runtime.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
@@ -83,7 +84,7 @@ export const handleAccess: Handle = async ({ event, resolve }) => {
 	// Read once, for every request: also a page that does not exist shows who is logged in.
 	event.locals.user = sessionUser(db, session);
 	if (event.route.id === null) return resolve(event);
-	if (event.locals.user && !BACKGROUND_ROUTES.has(event.route.id)) touchSession(db, session);
+	if (event.locals.user && !inBackground(event)) touchSession(db, session);
 	const target = accessRedirect(db, event.route.id, event.locals.user);
 	if (target === 'not-found' || target === 'forbidden') {
 		const status = target === 'not-found' ? 404 : 403;
@@ -105,7 +106,10 @@ export const handleAccess: Handle = async ({ event, resolve }) => {
 };
 
 // Requests a page sends on its own, not its user: they must not keep an idle session alive.
-const BACKGROUND_ROUTES = new Set(['/manage/syncs']);
+function inBackground({ route, request, cookies }: RequestEvent): boolean {
+	if (route.id === '/manage/syncs') return true;
+	return request.method === 'GET' && cookies.get(REFRESH_COOKIE) !== undefined;
+}
 
 /** The login, which sends the user back to the page they asked for; a form's action name is dropped. */
 function loginReturningTo({ url, request }: RequestEvent): string {

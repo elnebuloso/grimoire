@@ -3,10 +3,10 @@
 	import PageHead from '#lib/components/PageHead.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import AttentionList from '#lib/components/AttentionList.svelte';
-	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { followSyncs } from '#lib/running-syncs.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { formatDateTime } from '#lib/time-zone.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,13 +15,22 @@
 	const housekeeping = $derived(data.attention.filter(({ kind }) => kind !== 'error'));
 
 	const syncs = followSyncs(() => data.syncs);
-	// A check of every source at once would fill the page.
-	const MAX_SYNCING = 5;
+	const checks = $derived.by(() => {
+		const running = Object.keys(syncs()).length;
+		if (running > 0) return m.overview_syncs_running({ count: running });
+		if (!data.lastCheck) return m.overview_never_checked();
+		return m.overview_last_check({
+			time: formatDateTime(data.lastCheck, getLocale(), data.timeZone)
+		});
+	});
 
 	const count = (value: number) => value.toLocaleString(getLocale());
 </script>
 
-<PageHead title={m.admin_overview()} />
+<PageHead title={m.admin_overview()}>
+	<!-- One link whose text changes: its line and the focus on it stay through every sync. -->
+	{#if data.totals.sources > 0}<a href={resolve('/manage/sources')}>{checks}</a>{/if}
+</PageHead>
 
 {#if data.syncsPaused}
 	<p class="notice warn" role="status">
@@ -30,27 +39,12 @@
 	</p>
 {/if}
 
-{#if data.syncing.length > 0}
-	<div class="notice">
-		<p><strong>{m.overview_syncing()}</strong></p>
-		<ul>
-			{#each data.syncing.slice(0, MAX_SYNCING) as source (source.id)}
-				<li>
-					<a
-						href={resolve('/manage/sources/[id]/[[tab=tab]]', {
-							id: String(source.id),
-							tab: source.failed ? 'settings' : undefined
-						})}>{source.name}</a
-					>
-					<StatusBadge state="syncing" progress={syncs()[source.id]} />
-				</li>
-			{/each}
-		</ul>
-		{#if data.syncing.length > MAX_SYNCING}
-			<p>{m.key_scope_more({ count: data.syncing.length - MAX_SYNCING })}</p>
-		{/if}
-	</div>
-{/if}
+<!-- In the page all the time: it speaks when the number of failing sources changes. -->
+<p class="sr-only" role="status">
+	{broken.length > 0
+		? m.attention_group_error({ count: broken[0].total })
+		: m.admin_nothing_broken()}
+</p>
 
 {#snippet deadLinks()}
 	<a
@@ -103,14 +97,6 @@
 </div>
 
 <style>
-	ul {
-		list-style: none;
-	}
-	li {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--s3);
-	}
 	.problems {
 		display: grid;
 		align-content: start;

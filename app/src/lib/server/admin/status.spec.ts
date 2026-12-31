@@ -342,6 +342,17 @@ describe('dashboard', () => {
 		expect(countFailedSources(db)).toBe(0);
 	});
 
+	it('names the latest check of any source', () => {
+		db.exec('UPDATE sources SET last_checked_at = NULL');
+		expect(dashboard(db).lastCheck).toBeNull();
+		db.exec(`
+			UPDATE sources SET last_checked_at = '2026-10-28T10:00:00.000Z' WHERE slug = 'broken';
+			UPDATE sources SET last_checked_at = '2026-10-29T09:00:00.000Z' WHERE slug = 'fine';
+			UPDATE sources SET last_checked_at = '2026-10-27T11:00:00.000Z' WHERE slug = 'held';
+		`);
+		expect(dashboard(db).lastCheck).toBe('2026-10-29T09:00:00.000Z');
+	});
+
 	it('counts the dead links of the new index after a sync', () => {
 		expect(dashboard(db).totals.deadLinks).toBe(1);
 

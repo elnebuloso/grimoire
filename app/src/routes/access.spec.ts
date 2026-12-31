@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { createUser } from '#lib/server/auth/test-user.js';
+import { REFRESH_COOKIE } from '#lib/refresh-cookie.js';
 
 let db: DatabaseSync;
 let logged: () => string[];
@@ -315,7 +316,7 @@ describe('admin access guard', () => {
 		path: string,
 		session?: string,
 		routeId: string | null = path,
-		{ method = 'GET', response = served } = {}
+		{ method = 'GET', response = served, cookies = {} as Record<string, string> } = {}
 	) {
 		const resolve = vi.fn(async () => response);
 		const url = new URL(`https://grimoire.example${path}`);
@@ -325,7 +326,7 @@ describe('admin access guard', () => {
 			isDataRequest: false,
 			locals: {} as App.Locals,
 			route: { id: routeId },
-			cookies: fakeCookies(session ? { grimoire_session: session } : {})
+			cookies: fakeCookies(session ? { grimoire_session: session, ...cookies } : cookies)
 		};
 		return { event, resolve, run: () => admin.handleAccess({ event, resolve } as never) };
 	}
@@ -412,7 +413,7 @@ describe('admin access guard', () => {
 		expect(isRedirect(logout) && logout.location).toBe('/login');
 	});
 
-	it('keeps an idle session alive on page requests, not on the sync poll', async () => {
+	it('keeps an idle session alive on what its user does, not on what a page does by itself', async () => {
 		const session = await setUpAdmin();
 		const idleEnd = () =>
 			(db.prepare('SELECT expires_at FROM sessions').get() as { expires_at: string }).expires_at;
@@ -421,8 +422,17 @@ describe('admin access guard', () => {
 		try {
 			await request('/manage/syncs', session).run();
 			expect(idleEnd()).toBe(before);
+			const cookies = { [REFRESH_COOKIE]: '1' };
+			await request('/manage', session, '/manage', { cookies }).run();
+			expect(idleEnd()).toBe(before);
+
 			await request('/manage', session).run();
-			expect(idleEnd() > before).toBe(true);
+			const afterPage = idleEnd();
+			expect(afterPage > before).toBe(true);
+			vi.setSystemTime(Date.now() + 5 * 60_000);
+			const post = { method: 'POST', cookies };
+			await request('/manage/sources/3?/sync', session, '/manage/sources/[id]', post).run();
+			expect(idleEnd() > afterPage).toBe(true);
 		} finally {
 			vi.useRealTimers();
 		}

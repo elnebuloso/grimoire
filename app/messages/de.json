@@ -663,7 +663,19 @@
 			}
 		}
 	],
-	"overview_syncing": "Wird gerade synchronisiert",
+	"overview_syncs_running": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Sync läuft oder wartet",
+				"countPlural=other": "{count: number} Syncs laufen oder warten"
+			}
+		}
+	],
+	"overview_last_check": "Letzte Prüfung: {time}",
+	"overview_never_checked": "Noch keine Quelle geprüft",
+	"syncs_unanswered": "Der Server antwortet seit {time} nicht. Die Anzeige kann veraltet sein.",
 	"apikeys_scope_public_hint": "Öffentliche Quellen stehen hier nicht: Die liest jeder Key sowieso.",
 	"apikeys_reads": "Liest",
 	"apikeys_created_title": "{name} ist angelegt",

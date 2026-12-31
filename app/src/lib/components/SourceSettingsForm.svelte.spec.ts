@@ -205,6 +205,22 @@ it('names in a closed section what its fields hold after the page refreshed', ()
 	expect(sections()).toContain('without a token');
 });
 
+it('takes over what was saved elsewhere without calling it unsaved, but keeps what was typed', () => {
+	const { props, field, type } = showSaved();
+	const { unsaved } = form as unknown as { unsaved: () => boolean };
+
+	props.values = { ...VALUES, path: 'handbook', visibility: 'public' as 'internal' };
+	flushSync();
+	expect(field('path').value).toBe('handbook');
+	expect(unsaved()).toBe(false);
+
+	type('name', 'Invoices');
+	props.values = { ...VALUES, name: 'Billing' };
+	flushSync();
+	expect(field('name').value).toBe('Invoices');
+	expect(unsaved()).toBe(true);
+});
+
 it('asks to confirm that no page is left, until the pages are chosen anew', async () => {
 	const { field, type, refuse } = showSaved();
 	const refusal = { error: 'No page is left.', field: 'confirmEmpty' };

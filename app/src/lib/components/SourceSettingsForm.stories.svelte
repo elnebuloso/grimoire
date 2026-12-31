@@ -84,6 +84,21 @@
 </Story>
 
 <Story
+	name="Enter in a field saves with the visible button"
+	play={async ({ canvas }) => {
+		const submitters: (HTMLElement | null)[] = [];
+		window.addEventListener('storybook:enhance', (event) => {
+			submitters.push((event as CustomEvent<[SubmitEvent]>).detail[0].submitter);
+		});
+		await userEvent.click(canvas.getByText('Name and description'));
+		await userEvent.type(canvas.getByRole('textbox', { name: 'Name' }), '{Enter}');
+		await waitFor(() => expect(submitters).toEqual([canvas.getByRole('button', { name: 'Save' })]));
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
 	name="The connection works"
 	args={{ access: { message: 'Connection works. 42 pages found.' } }}
 	play={async ({ canvas }) => {

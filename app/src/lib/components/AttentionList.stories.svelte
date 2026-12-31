@@ -36,7 +36,31 @@
 		name: `Team ${index + 1}`,
 		kind: 'neverSynced' as const
 	}));
+	const archive = { ...error, sourceId: 6, source: 'archive', name: 'Archive' };
 </script>
+
+<script lang="ts">
+	let shown = $state.raw([error]);
+</script>
+
+<Story
+	name="Another source fails while a link has the focus"
+	play={async ({ canvas }) => {
+		const fix = canvas.getByRole('link', { name: 'Correct the path: Auth Service' });
+		fix.focus();
+		// Without the pointer, which would take the focus.
+		canvas.getByRole('button', { name: 'Refresh' }).click();
+		await canvas.findByRole('link', { name: 'Correct the path: Archive' });
+		await expect(fix).toHaveFocus();
+		await expect(fix).toHaveAccessibleName('Correct the path: Auth Service');
+		await expect(fix).toHaveAttribute('href', '/manage/sources/1/settings');
+	}}
+>
+	{#snippet template()}
+		<AttentionList groups={[{ kind: 'error', total: shown.length, shown }]} />
+		<button onclick={() => (shown = [archive, error])}>Refresh</button>
+	{/snippet}
+</Story>
 
 <Story
 	name="Every kind"
