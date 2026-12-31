@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
@@ -9,7 +8,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { SyncProgress } from '#lib/server/sync/index-worker.js';
 	import type { SourceState } from '#lib/source-state.js';
-	import { sourceAddress } from '#lib/source-address.js';
+	import { listAddress, sourceAddress } from '#lib/source-address.js';
 	import type { PageData } from './$types';
 
 	/** How a saved source is doing: what is wrong first, then the facts. */
@@ -74,7 +73,7 @@
 		>
 			{#snippet link()}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-				<a href={sourceAddress(page.url, data.source.id, { tab: 'settings' })}
+				<a href={sourceAddress(listAddress(), data.source.id, { tab: 'settings' })}
 					>{m.source_fix_in_settings()}</a
 				>
 			{/snippet}
@@ -84,7 +83,7 @@
 		<p class="notice warn">
 			{overlap === 'duplicate' ? m.source_duplicate_of() : m.source_overlaps_with()}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-			<a href={sourceAddress(page.url, other.sourceId)}>{other.name}</a>.
+			<a href={sourceAddress(listAddress(), other.sourceId)}>{other.name}</a>.
 			{m.source_found_twice()}
 			{overlap === 'duplicate' ? m.source_duplicate_fix() : m.source_overlap_fix()}
 		</p>

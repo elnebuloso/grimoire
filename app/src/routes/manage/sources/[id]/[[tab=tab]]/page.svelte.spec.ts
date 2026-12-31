@@ -12,6 +12,7 @@ vi.mock('$app/navigation', () => ({
 	invalidateAll: () => {}
 }));
 vi.mock('$app/state', () => ({
+	navigating: {},
 	page: { url: new URL('http://localhost/manage/sources/4') }
 }));
 

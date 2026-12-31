@@ -9,13 +9,13 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { followSyncs, setRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
-	import { sourceAddress } from '#lib/source-address.js';
+	import { listAddress, sourceAddress } from '#lib/source-address.js';
 	import type { LayoutProps } from './$types';
 
 	/** The list of sources, with the open one beside it in a `Panel`. */
 	let { data, children }: LayoutProps = $props();
 
-	const newSource = $derived(sourceAddress(page.url, 'new'));
+	const newSource = $derived(sourceAddress(listAddress(), 'new'));
 	const open = $derived(page.params.id);
 	// Set here for the open source too: the title goes back with it when the panel closes.
 	const documentTitle = $derived.by(() => {
@@ -73,7 +73,7 @@
 				<a
 					class="name"
 					aria-current={open === String(source.id) ? 'true' : undefined}
-					href={sourceAddress(page.url, source.id, { tab: 'settings' })}>{source.name}</a
+					href={sourceAddress(listAddress(), source.id, { tab: 'settings' })}>{source.name}</a
 				>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</span>

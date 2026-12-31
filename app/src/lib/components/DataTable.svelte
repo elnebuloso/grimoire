@@ -1,11 +1,13 @@
 <script lang="ts" generics="Row">
 	import { onDestroy, type Snippet } from 'svelte';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import TableScroll from './TableScroll.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { pageNumbers, type ListPage } from '#lib/list.js';
+	import { placeBelow } from '#lib/popover.js';
 
 	/**
 	 * A list as a table, its search, filters, sort and page held in the URL: the server applies
@@ -36,8 +38,9 @@
 		row: Snippet<[Row]>;
 		/** Rows that follow each other with the same key stand under one head, given their first row. */
 		group?: { key: (row: Row) => string | number; head: Snippet<[Row]> };
-		/** Names the search field, inside it where no filter stands beside it; no field without it. */
+		/** Names the search field, inside it where no select stands beside it; no field without it. */
 		search?: string;
+		/** One stands beside the search as a select; several open from a button. */
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
 		current?: string;
@@ -96,6 +99,29 @@
 
 	const filterNames = $derived(['search', ...filters.map((filter) => filter.name)]);
 	const filtered = $derived(filterNames.some((name) => params.get(name)));
+
+	// A single select fits every width and shows its choice itself; a button would only hide it.
+	const gathered = $derived(filters.length > 1);
+	const labelled = $derived(filters.length === 1);
+	const chosen = $derived(
+		filters.flatMap(({ name, label, options }) => {
+			const value = params.get(name);
+			if (!value) return [];
+			const option = options.find((option) => option.value === value);
+			return `${label}: ${option?.label ?? value}`;
+		})
+	);
+	const filtersId = `${searchId}-filters`;
+	let filterButton = $state<HTMLButtonElement>();
+	let filterPopover = $state<HTMLElement>();
+	// Escape gives the focus back by itself. A click beside the popover drops it to the page, unless
+	// it was on something that takes it.
+	function returnFocus(event: ToggleEvent) {
+		const focused = document.activeElement;
+		if (event.newState === 'closed' && focused instanceof HTMLElement && focused.tabIndex < 0)
+			filterButton?.focus();
+	}
+
 	function clearFilters() {
 		clearTimeout(timer);
 		show(Object.fromEntries(filterNames.map((name) => [name, ''])));
@@ -131,45 +157,82 @@
 	);
 </script>
 
+{#snippet select(filter: (typeof filters)[number])}
+	<div class="field">
+		<label for="{searchId}-{filter.name}">{filter.label}</label>
+		<select
+			id="{searchId}-{filter.name}"
+			value={params.get(filter.name) ?? ''}
+			onchange={(event) => show({ [filter.name]: event.currentTarget.value })}
+		>
+			<option value="">{m.list_filter_all()}</option>
+			{#each filter.options as option (option.value)}
+				<option value={option.value}>{option.label}</option>
+			{/each}
+		</select>
+	</div>
+{/snippet}
+
+{#snippet clear()}
+	{#if filtered}
+		<button type="button" onclick={clearFilters}>{m.list_filters_clear()}</button>
+	{/if}
+{/snippet}
+
 {#if search || filters.length > 0}
-	<form class="tools" role="search" onsubmit={(event) => event.preventDefault()}>
+	<form class="tools" class:gathered role="search" onsubmit={(event) => event.preventDefault()}>
 		{#if search}
 			<div class="field search">
-				{#if filters.length > 0}<label for={searchId}>{search}</label>{/if}
+				{#if labelled}<label for={searchId}>{search}</label>{/if}
 				<input
 					bind:this={field}
 					id={searchId}
 					type="search"
-					aria-label={filters.length > 0 ? undefined : search}
-					placeholder={filters.length > 0 ? undefined : search}
+					aria-label={labelled ? undefined : search}
+					placeholder={labelled ? undefined : search}
 					defaultValue={params.get('search') ?? ''}
 					oninput={(event) => searchFor(event.currentTarget.value)}
 				/>
 			</div>
 		{/if}
-		{#each filters as filter (filter.name)}
-			<div class="field">
-				<label for="{searchId}-{filter.name}">{filter.label}</label>
-				<select
-					id="{searchId}-{filter.name}"
-					value={params.get(filter.name) ?? ''}
-					onchange={(event) => show({ [filter.name]: event.currentTarget.value })}
-				>
-					<option value="">{m.list_filter_all()}</option>
-					{#each filter.options as option (option.value)}
-						<option value={option.value}>{option.label}</option>
-					{/each}
-				</select>
+		{#if gathered}
+			<button bind:this={filterButton} type="button" class="open" popovertarget={filtersId}>
+				{chosen.length > 0 ? m.list_filters_set({ count: chosen.length }) : m.list_filters()}
+				<ChevronDown size={18} aria-hidden="true" />
+			</button>
+			<div
+				bind:this={filterPopover}
+				id={filtersId}
+				class="filters"
+				popover="auto"
+				role="group"
+				aria-label={m.list_filters()}
+				onbeforetoggle={(event) => placeBelow(event, filterButton, filterPopover, 4)}
+				ontoggle={returnFocus}
+			>
+				{#each filters as filter (filter.name)}{@render select(filter)}{/each}
 			</div>
-		{/each}
-		{#if filtered}
-			<button type="button" onclick={clearFilters}>{m.list_filters_clear()}</button>
+		{:else}
+			{#each filters as filter (filter.name)}{@render select(filter)}{/each}
+			{@render clear()}
 		{/if}
 	</form>
-	<!-- Said after each change; seen only where neither the range nor the empty text tells it. -->
-	<p class="muted" class:sr-only={list.pageCount > 1 || list.total === 0} role="status">
-		{list.pageCount > 1 ? range : m.list_count({ count: list.total })}
-	</p>
+	<!-- The number is said after each change. Without filters it is seen only where neither the range
+	nor the empty text tells it; with them the line always stands, so the table keeps its place. -->
+	<div
+		class="hits"
+		class:sr-only={filters.length === 0 && (list.pageCount > 1 || list.total === 0)}
+	>
+		<p class="muted" role="status">
+			{list.pageCount > 1 ? range : m.list_count({ count: list.total })}
+		</p>
+		{#if gathered}
+			{#if chosen.length > 0}<p class="chosen" title={chosen.join(' · ')}>
+					{chosen.join(' · ')}
+				</p>{/if}
+			{@render clear()}
+		{/if}
+	</div>
 {/if}
 
 {#if list.total === 0}
@@ -243,6 +306,11 @@
 		align-items: end;
 		gap: var(--s4);
 	}
+	/* Beside an open source too: one row, the name of the search readable in its field. */
+	.gathered {
+		--search-width: 22rem;
+		flex-wrap: nowrap;
+	}
 	.field {
 		display: grid;
 		gap: var(--s1);
@@ -250,6 +318,50 @@
 	.field label {
 		font-size: var(--fs-3);
 		font-weight: 600;
+	}
+	/* As high as the search field, and as wide with a number as without: the filters below it, in line
+	with its end, would lose it when the first one is set. */
+	.open {
+		justify-content: space-between;
+		align-self: stretch;
+		min-width: 7.5rem;
+	}
+	.filters {
+		position: absolute;
+		inset: auto;
+		margin: 0;
+		display: none;
+		gap: var(--s4);
+		width: 16rem;
+		padding: var(--s4);
+		color: var(--ink);
+		background: var(--panel);
+		border: 1px solid var(--edge);
+		border-radius: var(--r-menu);
+		box-shadow: var(--lift);
+	}
+	.filters:popover-open {
+		display: grid;
+	}
+	.hits {
+		display: flex;
+		align-items: center;
+		gap: var(--s4);
+		min-width: 0;
+	}
+	.hits p {
+		white-space: nowrap;
+	}
+	.chosen {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	/* Taller than the line, which it leaves as high as it is without it. */
+	.hits button {
+		flex: none;
+		min-height: 34px;
+		margin-block: -6px;
 	}
 	/* A page may set the width, such as that of the table below. */
 	.search {

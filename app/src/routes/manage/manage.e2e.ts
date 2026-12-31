@@ -464,6 +464,100 @@ test('filters the list of sources, and shows no filter that is not applied', asy
 	await expect(field).toHaveValue('');
 });
 
+test('gathers the filters of the sources behind a button, and the list keeps its place', async ({
+	page
+}) => {
+	await asAdmin(page);
+	await page.goto('/manage/sources', { waitUntil: 'networkidle' });
+	const button = page.getByRole('button', { name: /^Filter( \(\d\))?$/ });
+	const status = page.getByLabel('Status', { exact: true });
+	const source = page.getByRole('link', { name: 'Auth Service', exact: true });
+	const panel = page.locator('[data-panel]');
+	const top = async () => (await page.getByRole('columnheader').first().boundingBox())!.y;
+	const before = await top();
+
+	await source.click();
+	await expect(panel).toBeVisible();
+	expect(await top()).toBe(before);
+
+	await button.click();
+	await page.getByLabel('Visibility', { exact: true }).selectOption('internal');
+	await page.getByLabel('Duplicates', { exact: true }).selectOption('no');
+	await expect(page).toHaveURL(/settings\?visibility=internal&overlaps=no$/);
+	await expect(button).toHaveText('Filter (2)');
+	await expect(page.getByText('Visibility: internal · Duplicates: No')).toBeVisible();
+	expect(await top()).toBe(before);
+
+	// One key press closes what lies on top only.
+	await expect(status).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(status).toBeHidden();
+	await expect(button).toBeFocused();
+	await expect(panel).toBeVisible();
+	await button.click();
+	await page.getByRole('heading', { name: 'Sources', exact: true }).click();
+	await expect(status).toBeHidden();
+	await expect(button).toBeFocused();
+
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeHidden();
+	expect(await top()).toBe(before);
+	await page.getByRole('button', { name: 'Clear filters' }).click();
+	await expect(page).toHaveURL('/manage/sources');
+	await expect(button).toHaveText('Filter');
+	expect(await top()).toBe(before);
+});
+
+test('keeps the row clicked far down the list in its place beside the open source', async ({
+	page
+}) => {
+	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
+	const add = db.prepare(`INSERT INTO sources (slug, name, git_url, branch, path, paused)
+		VALUES (?, ?, 'https://github.com/acme/many.git', 'main', ?, 1)`);
+	for (let index = 10; index < 30; index++) add.run(`many-${index}`, `Many ${index}`, `${index}`);
+	try {
+		await asAdmin(page);
+		await page.goto('/manage/sources', { waitUntil: 'networkidle' });
+		const panel = page.locator('[data-panel]');
+		const row = page.getByRole('link', { name: 'Many 16', exact: true });
+		const other = page.getByRole('link', { name: 'Many 12', exact: true });
+		const y = async () => (await row.boundingBox())!.y;
+		const before = await y();
+
+		for (const link of [row, other]) {
+			await link.click();
+			await expect(link).toHaveAttribute('aria-current', 'true');
+			expect(Math.abs((await y()) - before)).toBeLessThanOrEqual(1);
+		}
+		await page.keyboard.press('Escape');
+		await expect(panel).toBeHidden();
+		expect(Math.abs((await y()) - before)).toBeLessThanOrEqual(1);
+	} finally {
+		db.exec("DELETE FROM sources WHERE slug LIKE 'many-%'");
+		db.close();
+	}
+});
+
+test('opens a source with the filter chosen just before, its list still loading', async ({
+	page
+}) => {
+	await asAdmin(page);
+	await page.goto('/manage/sources', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'Filter', exact: true }).click();
+	let answer = () => {};
+	const answered = new Promise<void>((resolve) => (answer = resolve));
+	await page.route('**/__data.json*', async (route) => {
+		await answered;
+		await route.continue();
+	});
+	await page.getByLabel('Visibility', { exact: true }).selectOption('internal');
+	await page.keyboard.press('Escape');
+	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
+	answer();
+	await expect(page).toHaveURL(/\/manage\/sources\/\d+\/settings\?visibility=internal$/);
+	await expect(page.getByText('Visibility: internal')).toBeVisible();
+});
+
 test('opens a source that fails to sync where it is corrected, and changes its slug once it is free', async ({
 	page
 }) => {

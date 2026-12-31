@@ -44,6 +44,7 @@ the button above. The clicks, by key too, are those of the actions inside. -->
 	/* Taller than a line of text: neither the row grows by it, nor do the dots leave its line. */
 	:global(td) > .trigger {
 		margin-block: -6px;
+		vertical-align: top;
 	}
 	/* No frame in every row of a table; the ground says that it can be clicked. */
 	.trigger:hover {

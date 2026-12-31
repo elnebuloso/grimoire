@@ -47,6 +47,10 @@
 			]
 		}
 	];
+	const twoFilters = [
+		...filters,
+		{ name: 'visibility', label: 'Visibility', options: [{ value: 'public', label: 'public' }] }
+	];
 </script>
 
 <Story
@@ -161,6 +165,78 @@
 </Story>
 
 <Story
+	name="Several filters behind a button"
+	play={async ({ canvas }) => {
+		const urls = recordNavigation();
+		await expect(canvas.queryByRole('combobox')).toBeNull();
+		await expect(canvas.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+		const button = canvas.getByRole('button', { name: 'Filter' });
+
+		await userEvent.click(button);
+		await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Status' }), 'synced');
+		await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Visibility' }), 'public');
+		await expect(urls.map((url) => url.search)).toContain('?status=synced');
+		await expect(canvas.getByRole('combobox', { name: 'Status' })).toBeVisible();
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Sources"
+			list={{ rows: rows.slice(0, 3), total: 3, page: 1, pageCount: 1 }}
+			{columns}
+			key={(source) => source.id}
+			search="Filter by name"
+			filters={twoFilters}
+		>
+			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
+				></td>{/snippet}
+			{#snippet empty()}<p>No sources.</p>{/snippet}
+		</DataTable>
+	{/snippet}
+</Story>
+
+<Story
+	name="Several filters set, in a narrow list without hits"
+	parameters={{
+		sveltekit_experimental: {
+			state: { page: { url: new URL('http://localhost/?status=gone&visibility=public') } }
+		}
+	}}
+	play={async ({ canvas }) => {
+		const urls = recordNavigation();
+		await expect(canvas.getByRole('button', { name: 'Filter (2)' })).toBeVisible();
+		await expect(canvas.getByRole('status')).toHaveTextContent(/^0 entries$/);
+		// A value the list does not know is applied too, so it is named as it stands.
+		const chosen = canvas.getByText('Status: gone · Visibility: public');
+		await expect(chosen.scrollWidth).toBeGreaterThan(chosen.clientWidth);
+		const clear = canvas.getByRole('button', { name: 'Clear filters' });
+		const line = chosen.parentElement!;
+		await expect(line.scrollWidth).toBeLessThanOrEqual(line.clientWidth);
+		await expect(line.clientHeight).toBeLessThan(clear.clientHeight);
+
+		await userEvent.click(clear);
+		await expect(urls.at(-1)!.search).toBe('');
+		await expect(canvas.getByRole('searchbox', { name: 'Filter by name' })).toHaveFocus();
+	}}
+>
+	{#snippet template()}
+		<div style="width: 22rem">
+			<DataTable
+				label="Sources"
+				list={{ rows: [], total: 0, page: 1, pageCount: 1 }}
+				{columns}
+				key={(source: Source) => source.id}
+				search="Filter by name"
+				filters={twoFilters}
+			>
+				{#snippet row(source)}<td>{source.name}</td>{/snippet}
+				{#snippet empty()}<p>Nothing matches.</p>{/snippet}
+			</DataTable>
+		</div>
+	{/snippet}
+</Story>
+
+<Story
 	name="Filters cleared, the sort kept"
 	parameters={{
 		sveltekit_experimental: {
@@ -219,7 +295,8 @@
 		await expect(pages).toHaveTextContent('1 to 100 of 512');
 		// Says which rows came after paging, too.
 		await expect(canvas.getByRole('status')).toHaveTextContent('1 to 100 of 512');
-		await expect(canvas.getByRole('status')).toHaveClass('sr-only');
+		// Seen beside filters, so setting one that leaves a single page moves nothing.
+		await expect(canvas.getByRole('status').closest('.sr-only')).toBeNull();
 		await expect(canvas.getByRole('button', { name: 'Previous' })).toHaveAttribute(
 			'aria-disabled',
 			'true'
@@ -312,7 +389,7 @@
 		await expect(canvas.queryByRole('table')).toBeNull();
 		await expect(canvas.getByText('Nothing matches.')).toBeVisible();
 		await expect(canvas.getByRole('status')).toHaveTextContent('0 entries');
-		await expect(canvas.getByRole('status')).toHaveClass('sr-only');
+		await expect(canvas.getByRole('status').closest('.sr-only')).not.toBeNull();
 		await expect(canvas.getByRole('searchbox', { name: 'Filter by name' })).toBeVisible();
 	}}
 >

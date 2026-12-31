@@ -16,7 +16,7 @@
 	import { message, say } from '#lib/message.svelte.js';
 	import { NEW_SOURCE_FIELDS, toSourceFields } from '#lib/source-fields.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
-	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
+	import { listAddress, sourceAddress, sourceListAddress } from '#lib/source-address.js';
 	import SyncFailure from '#lib/components/SyncFailure.svelte';
 	import { getRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { sourceState } from '#lib/source-state.js';
@@ -71,7 +71,7 @@
 	});
 
 	const tabHref = (tab?: 'pages' | 'history' | 'settings') =>
-		sourceAddress(page.url, data.source?.id ?? 'new', { tab });
+		sourceAddress(listAddress(), data.source?.id ?? 'new', { tab });
 	const tabs = $derived(
 		(['settings', 'status', 'pages', 'history'] as const).map((tab) => ({
 			href: tabHref(tab === 'status' ? undefined : tab),
@@ -254,13 +254,13 @@
 		step={data.source ? undefined : step}
 		onback={() => (step = 1)}
 		refusal={settingsForm.refusal}
-		cancelHref={sourceListAddress(page.url)}
+		cancelHref={sourceListAddress(listAddress())}
 	/>
 {/snippet}
 
 <Panel
 	title={data.source?.name ?? m.source_new()}
-	closeHref={sourceListAddress(page.url)}
+	closeHref={sourceListAddress(listAddress())}
 	view="{page.url.pathname} {data.preview?.file} {step}"
 	tabs={data.source ? tabs : undefined}
 	tabsLabel={m.source_tabs()}
@@ -270,7 +270,7 @@
 	footer={editing ? footer : undefined}
 	unsaved={() => settings?.unsaved() ?? false}
 	stays={(url) => {
-		const own = new URL(sourceAddress(page.url, id), location.href).pathname;
+		const own = new URL(sourceAddress(listAddress(), id), location.href).pathname;
 		return url.pathname === own || url.pathname.startsWith(`${own}/`);
 	}}
 >

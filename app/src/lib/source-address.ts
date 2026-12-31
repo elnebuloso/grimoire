@@ -1,9 +1,16 @@
 import { resolve } from '$app/paths';
+import { navigating, page } from '$app/state';
 
 type SourceTab = 'pages' | 'history' | 'settings';
 
 /** `page.url`, whose search params are read-only, or a plain URL. */
 type Address = { searchParams: { toString(): string } };
+
+/** Where the list of sources is or is going: a filter just chosen counts before its rows are here. */
+export function listAddress(): Address {
+	const { to } = navigating;
+	return to?.route.id?.startsWith('/manage/sources') ? to.url : page.url;
+}
 
 /** `url`'s query without the previewed page: the search, filters, sort and page of the list. */
 function listQuery(url: Address, preview?: string): string {

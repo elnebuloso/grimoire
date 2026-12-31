@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
-	import { page } from '$app/state';
 	import PageList from '#lib/components/PageList.svelte';
-	import { sourceAddress } from '#lib/source-address.js';
+	import { listAddress, sourceAddress } from '#lib/source-address.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -36,7 +35,7 @@
 <section class="sheet" aria-labelledby="pages">
 	{#if data.preview}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-		<a class="back" href={sourceAddress(page.url, data.source.id, { tab: 'pages' })}
+		<a class="back" href={sourceAddress(listAddress(), data.source.id, { tab: 'pages' })}
 			>{m.source_all_pages()}</a
 		>
 		<h3 id="pages" tabindex="-1" bind:this={heading}>
@@ -72,7 +71,7 @@
 				{#if data.status.error}
 					{m.source_pages_none_failing()}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-					<a href={sourceAddress(page.url, data.source.id)}>{m.source_go_to_status()}</a>
+					<a href={sourceAddress(listAddress(), data.source.id)}>{m.source_go_to_status()}</a>
 				{:else if data.source.paused || data.syncsPaused}
 					{m.source_pages_none_paused()}
 				{:else}

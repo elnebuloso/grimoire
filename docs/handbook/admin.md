@@ -62,7 +62,7 @@ Where the path of one source lies inside that of another, such as `docs` and `do
 the inner pages twice. Exclude the inner directory in the outer source (`docs/api/**`). Save both
 anyway only if the inner part needs a visibility of its own.
 
-The filter **Duplicates** in `Management > Sources` finds both cases. Before you delete a duplicate,
+In `Management > Sources`, **Filter > Duplicates** finds both cases. Before you delete a duplicate,
 move the API keys limited to it to the other source: they lose a source that is deleted.
 
 ### Changing a slug

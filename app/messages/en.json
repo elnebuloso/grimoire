@@ -161,6 +161,8 @@
 	"source_pages_none_paused": "No pages yet: the automatic sync is paused. \"Sync now\" reads them.",
 	"slug_change_source_effects_short": "Changes every snippet ID and agent URL of this source.",
 	"source_status": "Status",
+	"list_filters": "Filter",
+	"list_filters_set": "Filter ({count})",
 	"list_filter_all": "All",
 	"list_pages": "Pages of {label}",
 	"list_page": "Page {page}",

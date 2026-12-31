@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { sourceAddress } from '#lib/source-address.js';
+	import { listAddress, sourceAddress } from '#lib/source-address.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageSummary } from '#lib/server/admin/status.js';
 	import TextField from './TextField.svelte';
@@ -37,7 +36,7 @@
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
 					<a
 						data-file={entry.file}
-						href={sourceAddress(page.url, sourceId, { tab: 'pages', preview: entry.file })}
+						href={sourceAddress(listAddress(), sourceId, { tab: 'pages', preview: entry.file })}
 						>{entry.file}</a
 					>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
