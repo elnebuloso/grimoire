@@ -1,14 +1,16 @@
-import { error, fail, type Cookies } from '@sveltejs/kit';
+import { error, fail, redirect, type Cookies } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { INSTANCE_TITLE } from '$app/env/private';
+import { INSTANCE_TITLE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import { checkCurrentPassword, SESSION_COOKIE } from '#lib/server/auth/auth.js';
 import {
+	invitationRole,
 	inviteUser,
 	listInvitations,
 	resendInvitation,
 	revokeInvitation,
+	type Invitation,
 	type InvitationLink
 } from '#lib/server/admin/invitations.js';
 import {
@@ -16,7 +18,8 @@ import {
 	isAdmin,
 	listUsers,
 	setAdmin,
-	type UserRefusal
+	type UserRefusal,
+	type UserSummary
 } from '#lib/server/admin/users.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { createPasswordLink } from '#lib/server/auth/password-reset.js';
@@ -25,31 +28,53 @@ import { describeLinks } from '#lib/server/oidc/index.js';
 import { removeIdentity } from '#lib/server/oidc/identities.js';
 import { publicOrigin } from '#lib/server/public-origin.js';
 import { m } from '#lib/paraglide/messages.js';
+import { dateIn } from '#lib/time-zone.js';
 import { listPage, readListParams, type ListSpec } from '#lib/list.js';
 
-const USER_LIST: ListSpec<{ email: string; roles: string[] }> = {
-	search: (user) => user.email,
-	filters: { role: (user) => (user.roles.includes('admin') ? 'admin' : 'user') },
-	sorts: { email: (user) => user.email }
+type User = Omit<UserSummary, 'issuers'> & { links: ReturnType<typeof describeLinks> };
+/** A row of the list: an account, or an invitation nobody accepted yet. */
+type Row =
+	| ({ kind: 'user' } & User)
+	| ({ kind: 'invitation'; daysAgo: number; expired: boolean } & Invitation);
+
+const isAdminRow = (row: Row) =>
+	row.kind === 'user' ? row.roles.includes('admin') : row.role === 'admin';
+
+const USER_LIST: ListSpec<Row> = {
+	search: (row) => row.email,
+	filters: { role: (row) => (isAdminRow(row) ? 'admin' : 'user') },
+	sorts: { email: (row) => row.email },
+	first: (row) => row.kind === 'invitation'
 };
 
 export const load: PageServerLoad = ({ locals, url }) => {
 	const db = database();
+	const now = new Date();
 	const users = listUsers(db).map(({ issuers, ...user }) => ({
+		kind: 'user' as const,
 		...user,
 		links: describeLinks(issuers)
 	}));
+	const invitations = listInvitations(db).map((invitation) => ({
+		kind: 'invitation' as const,
+		...invitation,
+		daysAgo: calendarDays(new Date(invitation.sentAt), now),
+		expired: invitation.expiresAt <= now.toISOString()
+	}));
+	const rows: Row[] = [...invitations, ...users];
 	return {
-		users: listPage(users, readListParams(url, USER_LIST), USER_LIST),
-		invitations: listInvitations(db),
+		users: listPage(rows, readListParams(url, USER_LIST), USER_LIST),
 		// The own account offers no delete: an admin cannot delete themselves.
-		tab: url.searchParams.get('tab') === 'invitations' ? 'invitations' : 'users',
 		me: locals.user!.id,
-		now: new Date().toISOString(),
 		// Only whether there is one: the page names its actions after it.
 		mailConfigured: mailer() !== undefined
 	};
 };
+
+/** How many midnights of the instance's time zone lie between two moments. */
+function calendarDays(from: Date, to: Date): number {
+	return (Date.parse(dateIn(TZ, to)) - Date.parse(dateIn(TZ, from))) / 86_400_000;
+}
 
 const REFUSALS: Record<Exclude<UserRefusal['error'], 'unknown-user'>, () => string> = {
 	'last-admin': m.users_error_last_admin,
@@ -109,16 +134,27 @@ function deliverInvitation(link: InvitationLink, url: URL) {
 }
 
 export const actions = {
-	invite: async ({ request, locals, url }) => {
-		const email = String((await request.formData()).get('email') ?? '');
-		const invited = inviteUser(database(), email, locals.user!.id);
-		if ('error' in invited) {
-			return fail(400, { ...authRefusal(invited.error), email });
+	invite: async ({ request, locals, url, cookies, getClientAddress }) => {
+		const data = await request.formData();
+		const email = String(data.get('email') ?? '');
+		const role = data.get('role') === 'admin' ? 'admin' : null;
+		if (role) {
+			const refusal = await passwordRefusal(data, cookies, getClientAddress());
+			if (refusal) return refusal;
 		}
+		const invited = inviteUser(database(), email, locals.user!.id, new Date(), role);
+		if ('error' in invited) return fail(400, authRefusal(invited.error));
 		return { invited: await deliverInvitation(invited, url) };
 	},
-	resend: async ({ request, url }) => {
-		const resent = resendInvitation(database(), await idOf(request));
+	resend: async ({ request, locals, url, cookies, getClientAddress }) => {
+		const data = await request.formData();
+		const id = Number(data.get('id'));
+		// The new link may be shown here, and whoever opens it becomes an admin.
+		if (invitationRole(database(), id) === 'admin') {
+			const refusal = await passwordRefusal(data, cookies, getClientAddress());
+			if (refusal) return refusal;
+		}
+		const resent = resendInvitation(database(), id, locals.user!.id);
 		// Accepted or withdrawn in another window: the list no longer shows it.
 		if (!resent) error(404);
 		// Told apart from a new invitation: its link shows on the list, not in the invite dialog.
@@ -135,9 +171,12 @@ export const actions = {
 		const problem = setAdmin(database(), Number(data.get('id')), true);
 		if (problem) return refused(problem);
 	},
-	demote: async ({ request }) => {
-		const problem = setAdmin(database(), await idOf(request), false);
+	demote: async ({ request, locals }) => {
+		const id = await idOf(request);
+		const problem = setAdmin(database(), id, false);
 		if (problem) return refused(problem);
+		// The own role given up closes this page to its user.
+		if (id === locals.user!.id) redirect(303, '/');
 	},
 	unlink: async ({ request, cookies }) => {
 		const data = await request.formData();

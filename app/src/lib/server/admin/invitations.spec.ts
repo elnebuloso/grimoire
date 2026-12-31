@@ -18,8 +18,8 @@ const NOW = new Date('2026-11-03T09:00:00.000Z');
 const PASSWORD = 'correct horse battery';
 const ADMIN = 1;
 
-function invite(email = 'Writer@Example.com', now = NOW): InvitationLink {
-	const result = inviteUser(db, email, ADMIN, now);
+function invite(email = 'Writer@Example.com', now = NOW, role: 'admin' | null = null) {
+	const result: InvitationLink | { error: string } = inviteUser(db, email, ADMIN, now, role);
 	if ('error' in result) throw new Error(result.error);
 	return result;
 }
@@ -49,6 +49,8 @@ describe('inviteUser', () => {
 			{
 				id: 1,
 				email: 'writer@example.com',
+				role: null,
+				roleLapsed: false,
 				sentAt: '2026-11-03T09:00:00.000Z',
 				expiresAt: '2026-11-10T09:00:00.000Z'
 			}
@@ -103,7 +105,7 @@ describe('acceptInvitation', () => {
 		});
 
 		const first = invite();
-		const second = resendInvitation(db, listInvitations(db)[0].id, NOW)!;
+		const second = resendInvitation(db, listInvitations(db)[0].id, ADMIN, NOW)!;
 		expect(await acceptInvitation(db, first.token, PASSWORD, NOW)).toEqual({
 			error: 'invite-link-invalid'
 		});
@@ -188,7 +190,7 @@ describe('resendInvitation', () => {
 		invite();
 		const [{ id }] = listInvitations(db);
 		const later = new Date(NOW.getTime() + 86_400_000);
-		const resent = resendInvitation(db, id, later)!;
+		const resent = resendInvitation(db, id, ADMIN, later)!;
 
 		expect(resent.to).toBe('writer@example.com');
 		expect(invitedEmail(db, resent.token, later)).toBe('writer@example.com');
@@ -196,6 +198,46 @@ describe('resendInvitation', () => {
 			sentAt: '2026-11-04T09:00:00.000Z',
 			expiresAt: '2026-11-11T09:00:00.000Z'
 		});
-		expect(resendInvitation(db, 99, later)).toBeUndefined();
+		expect(resendInvitation(db, 99, ADMIN, later)).toBeUndefined();
+	});
+});
+
+describe('an invitation with the role admin', () => {
+	const gitlab = { issuer: 'https://gitlab.example.com', subject: 'gitlab-4711' };
+	const ways: [string, (token: string) => unknown][] = [
+		['a password', (token) => acceptInvitation(db, token, PASSWORD, NOW)],
+		['an identity provider', (token) => acceptInvitationWithIdentity(db, token, gitlab, NOW)]
+	];
+	const newcomer = () => users().find((user) => user.email === 'new@example.com');
+
+	it.each(ways)('grants the role on acceptance by %s', async (_, accept) => {
+		await accept(invite('new@example.com', NOW, 'admin').token);
+		expect(newcomer()).toMatchObject({ roles: 1 });
+	});
+
+	it.each(ways)('grants none by %s once whoever invited lost the role', async (_, accept) => {
+		const { token } = invite('new@example.com', NOW, 'admin');
+		db.exec('DELETE FROM user_roles');
+		expect(listInvitations(db)).toMatchObject([{ role: 'admin', roleLapsed: true }]);
+		await accept(token);
+		expect(newcomer()).toMatchObject({ roles: 0 });
+	});
+
+	it('grants none once the account of whoever invited is deleted', async () => {
+		const { token } = invite('new@example.com', NOW, 'admin');
+		db.exec('DELETE FROM users WHERE id = 1');
+		await acceptInvitation(db, token, PASSWORD, NOW);
+		expect(newcomer()).toMatchObject({ roles: 0 });
+	});
+
+	it('is vouched for by the admin who sends it again', async () => {
+		invite('new@example.com', NOW, 'admin');
+		db.exec(`INSERT INTO users (id, email, password_hash) VALUES (2, 'ops@example.com', 'hash');
+			INSERT INTO user_roles VALUES (2, 'admin');
+			DELETE FROM user_roles WHERE user_id = 1`);
+		const { token } = resendInvitation(db, listInvitations(db)[0].id, 2, NOW)!;
+		expect(listInvitations(db)).toMatchObject([{ roleLapsed: false }]);
+		await acceptInvitation(db, token, PASSWORD, NOW);
+		expect(newcomer()).toMatchObject({ roles: 1 });
 	});
 });

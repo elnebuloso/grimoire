@@ -5,7 +5,8 @@ import {
 	endSessions,
 	hasPassword,
 	insertUser,
-	normalizeEmail
+	normalizeEmail,
+	type Role
 } from '../auth/auth.ts';
 
 /** The user `subject` at `issuer` is linked to; undefined for none. */
@@ -35,16 +36,17 @@ export function createLinkedUser(
 }
 
 /**
- * Inserts an account without role and password, linked to the identity. For a caller's own
+ * Inserts an account without password, linked to the identity. For a caller's own
  * transaction, which has checked that neither the address nor the identity is taken.
  */
 export function insertLinkedUser(
 	db: DatabaseSync,
 	email: string,
 	issuer: string,
-	subject: string
+	subject: string,
+	roles: Role[] = []
 ): number {
-	const userId = insertUser(db, email, null, []);
+	const userId = insertUser(db, email, null, roles);
 	db.prepare('INSERT INTO user_identities (user_id, issuer, subject) VALUES (?, ?, ?)').run(
 		userId,
 		issuer,

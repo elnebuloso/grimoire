@@ -99,11 +99,17 @@ async function asAdmin(page: Page) {
 }
 
 /** Invites `email` through the dialog on the users page. */
-async function invite(page: Page, email: string) {
+async function invite(page: Page, email: string, asAdminRole = false) {
 	await page.goto('/manage/users', { waitUntil: 'networkidle' });
 	await page.getByRole('button', { name: 'Invite user' }).click();
 	const dialog = page.getByRole('dialog');
 	await dialog.getByLabel('Email address').fill(email);
+	if (asAdminRole) {
+		await dialog.getByRole('radio', { name: /^Admin/ }).check();
+		await dialog.getByRole('button', { name: 'Send invitation' }).click();
+		await expect(dialog.getByRole('alert')).toHaveText('Enter your current password.');
+		await dialog.getByLabel('Current password').fill(PASSWORD);
+	}
 	await dialog.getByRole('button', { name: 'Send invitation' }).click();
 	await expect(dialog).toBeHidden();
 }
@@ -880,8 +886,10 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await asAdmin(page);
 	await invite(page, writer);
 	await expect(message(page)).toContainText(`Invitation sent to ${writer}.`);
-	await page.getByRole('link', { name: 'Invitations (1)' }).click();
-	await expect(page.getByRole('row', { name: new RegExp(writer) })).toContainText('Send again');
+	// Open invitations stand above the users.
+	const first = page.getByRole('row').nth(1);
+	await expect(first).toContainText(writer);
+	await expect(first).toContainText('invited today, not accepted yet');
 
 	const link = await linkFromMail(writer, '/invite/');
 	await page.context().clearCookies();
@@ -924,9 +932,10 @@ test('invites a user who reads internal sources with their own key, but manages 
 
 	// A refused action answers in its dialog, which stays open.
 	await page.getByRole('button', { name: `Actions for ${EMAIL}` }).click();
-	await page.getByRole('button', { name: `Remove admin role of ${EMAIL}` }).click();
+	await page.getByRole('button', { name: 'Give up admin role' }).click();
 	const dialog = page.getByRole('dialog');
-	await dialog.getByRole('button', { name: 'Remove admin role' }).click();
+	await expect(dialog).toContainText('Management is closed to you at once');
+	await dialog.getByRole('button', { name: 'Give up admin role' }).click();
 	await expect(dialog.getByRole('alert')).toHaveText(
 		'The last admin keeps the role: make another user an admin first.'
 	);
@@ -941,7 +950,7 @@ test('accepts an invitation through an identity provider for the invited address
 	const partner = 'partner@partner.example';
 	await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
 	await asAdmin(page);
-	await invite(page, partner);
+	await invite(page, partner, true);
 	await expect(message(page)).toContainText(`Invitation sent to ${partner}.`);
 
 	const link = await linkFromMail(partner, '/invite/');
@@ -963,6 +972,8 @@ test('accepts an invitation through an identity provider for the invited address
 	await asAdmin(page);
 	await page.goto('/manage/users');
 	const row = page.getByRole('row', { name: new RegExp(partner) });
+	// Invited as an admin, and one from the first login on.
+	await expect(row.getByRole('cell').nth(0)).toHaveText('Admin');
 	// The column "Logs in with": the provider, no password.
 	const signIn = row.getByRole('cell').nth(1);
 	await expect(signIn).toContainText('GitLab');
@@ -975,6 +986,7 @@ test('accepts an invitation through an identity provider for the invited address
 	// Without any way to log in left, the admin sends a link to set a password.
 	await page.getByRole('button', { name: `Actions for ${partner}` }).click();
 	await page.getByRole('button', { name: `Password link for ${partner}` }).click();
+	await page.getByRole('dialog').getByLabel('Current password').fill(PASSWORD);
 	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
 	await expect(message(page)).toContainText(`Link to set the password sent to ${partner}.`);
 	const passwordLink = await linkFromMail(partner, '/login/reset/');
@@ -985,7 +997,8 @@ test('accepts an invitation through an identity provider for the invited address
 	await expect(notice(page)).toContainText('Password set.');
 	await page.context().clearCookies();
 	await logIn(page, 'partner password 2026', partner);
-	await expect(page).toHaveURL('/');
+	// Where admins start.
+	await expect(page).toHaveURL('/manage');
 });
 
 test('links a provider to an existing account with its password, and removes it again', async ({

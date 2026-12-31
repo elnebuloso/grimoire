@@ -17,8 +17,8 @@ What decides which account a provider login reaches:
   address belongs to an unlinked account is refused.
 - A login that reaches no account creates one only for an address the provider marks as verified,
   in a domain you allow for that provider. Such an account is a user without a role and without a
-  password, like an invited one: it reads the public and internal sources and creates its own API
-  keys, nothing more.
+  password, even when an invitation as an admin was waiting for its address: it reads the public and
+  internal sources and creates its own API keys, nothing more.
 - grimoire keeps nothing of the provider's tokens and asks the provider nothing after the login. A
   provider login lasts like a password login: 60 minutes without a request, 12 hours at most.
 - Roles stay in grimoire; groups at the provider grant nothing. Admins make an account admin in

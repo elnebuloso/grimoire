@@ -128,6 +128,18 @@ describe('listPage', () => {
 		});
 	});
 
+	it('keeps the rows that go first on top in either direction', () => {
+		const rows = [{ name: 'b' }, { name: 'open' }, { name: 'a' }];
+		const spec: ListSpec<{ name: string }> = {
+			sorts: { name: (row) => row.name },
+			first: (row) => row.name === 'open'
+		};
+		const names = (query: string) =>
+			listPage(rows, params(query), spec).rows.map((row) => row.name);
+		expect(names('')).toEqual(['open', 'a', 'b']);
+		expect(names('sort=-name')).toEqual(['open', 'b', 'a']);
+	});
+
 	it('reports the sort it applied, also for an unknown one in the URL', () => {
 		expect(listPage(SOURCES, params('sort=-checked'), SPEC).sort).toEqual({
 			key: 'checked',

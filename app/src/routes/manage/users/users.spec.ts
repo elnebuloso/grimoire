@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
-import { isHttpError } from '@sveltejs/kit';
+import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { invitedEmail, inviteUser, listInvitations } from '#lib/server/admin/invitations.js';
 import { listUsers } from '#lib/server/admin/users.js';
@@ -13,7 +13,7 @@ let db: DatabaseSync;
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
 vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
-vi.mock('$app/env/private', () => ({ INSTANCE_TITLE: 'Acme Docs', BASE_URL: '' }));
+vi.mock('$app/env/private', () => ({ INSTANCE_TITLE: 'Acme Docs', BASE_URL: '', TZ: 'UTC' }));
 
 const ADMIN = { id: 1, email: 'admin@example.com', roles: ['admin'] };
 const PASSWORD = 'correct horse battery';
@@ -42,30 +42,62 @@ beforeEach(async () => {
 });
 
 describe('users page', () => {
-	it('lists users with roles and pending invitations with the time sent', () => {
-		inviteUser(db, 'new@example.com', 1, new Date('2026-11-03T09:00:00.000Z'));
+	it('lists open invitations before the users, in either direction and under the role filter', () => {
+		const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000);
+		inviteUser(db, 'new@example.com', 1, twoDaysAgo);
+		inviteUser(db, 'boss@example.com', 1, new Date(), 'admin');
 		const load = (search = '') =>
 			page.load({
 				locals: { user: ADMIN },
 				url: new URL(`https://grimoire.example/manage/users${search}`)
-			} as never);
-		expect(load('?role=user')).toMatchObject({
-			users: { rows: [{ email: 'writer@example.com' }], total: 1 }
-		});
+			} as never) as { users: { rows: { email: string }[] } };
+		const emails = (search?: string) => load(search).users.rows.map((row) => row.email);
+
 		expect(load()).toMatchObject({
 			users: {
 				rows: [
-					{ email: 'admin@example.com', roles: ['admin'], keys: 0 },
-					{ email: 'writer@example.com', roles: [], keys: 0 }
+					{ kind: 'invitation', email: 'boss@example.com', role: 'admin', daysAgo: 0 },
+					{ kind: 'invitation', email: 'new@example.com', role: null, daysAgo: 2, expired: false },
+					{ kind: 'user', email: 'admin@example.com', roles: ['admin'], keys: 0 },
+					{ kind: 'user', email: 'writer@example.com', roles: [], keys: 0 }
 				]
 			},
-			invitations: [{ email: 'new@example.com', sentAt: '2026-11-03T09:00:00.000Z' }],
 			me: 1,
-			tab: 'users',
 			mailConfigured: false
 		});
-		expect(load('?tab=invitations')).toMatchObject({ tab: 'invitations' });
-		expect(load('?tab=other')).toMatchObject({ tab: 'users' });
+		expect(emails('?sort=-email')).toEqual([
+			'new@example.com',
+			'boss@example.com',
+			'writer@example.com',
+			'admin@example.com'
+		]);
+		expect(emails('?role=admin')).toEqual(['boss@example.com', 'admin@example.com']);
+		expect(emails('?search=new')).toEqual(['new@example.com']);
+		// The address of the former tab.
+		expect(emails('?tab=invitations')).toHaveLength(4);
+	});
+
+	it('invites an admin only with the current password, also when sending again', async () => {
+		const invited = { email: 'boss@example.com', role: 'admin' };
+		expect(await action('invite', 0, invited)).toMatchObject({
+			status: 400,
+			data: { error: 'Enter your current password.', field: 'current' }
+		});
+		expect(listInvitations(db)).toEqual([]);
+
+		expect(await action('invite', 0, { ...invited, current: PASSWORD })).toHaveProperty('invited');
+		const [{ id, role }] = listInvitations(db);
+		expect(role).toBe('admin');
+		// Without a mail server the new link shows on the page.
+		expect(await action('resend', id)).toMatchObject({ status: 400, data: { field: 'current' } });
+		expect(await action('resend', id, { current: PASSWORD })).toHaveProperty('invited');
+	});
+
+	it('leads an admin who gives up the own role out of the management area', async () => {
+		db.exec("INSERT INTO user_roles VALUES (2, 'admin')");
+		const left = await action('demote', ADMIN.id).catch((error) => error);
+		expect(isRedirect(left) && left.location).toBe('/');
+		expect(listUsers(db)[0].roles).toEqual([]);
 	});
 
 	it('sends an invitation again with a new link, which voids the old one', async () => {

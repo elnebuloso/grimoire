@@ -314,20 +314,24 @@ changes its sources or expiry. Revoke keys that leaked or have not been used for
 
 ## Users
 
-`Management > Users`. The tab **Users** lists the accounts, the tab **Invitations** the
-invitations not yet accepted. **Make admin**, **Remove admin role**, **Password link** and
+`Management > Users` lists the invitations not yet accepted and below them the accounts; the filters
+cover both. **Make admin**, **Remove admin role**, **Password link** and
 **Delete** sit in the **…** menu at the end of each account's row. **Keys** counts the account's
 API keys and leads to them under **All API keys**.
 
 ### Inviting
 
-**Invite user**, enter the address and **Send invitation**. The invited person chooses a password through the link
-and has an account without the admin role.
+**Invite user**, enter the address, choose the role and **Send invitation**. The invited person chooses a password
+through the link, or logs in through an identity provider, and has an account with that role. Inviting an
+**Admin** asks for your current password, and so does sending that invitation again.
 
 - With mail set up, the link goes out by mail. Without mail, or when the mail server refuses it,
   the dialog shows the link once, to send yourself; grimoire cannot show it again.
-- The link works once and for 7 days. **Invitations** shows when it was sent and marks it
+- The link works once and for 7 days. The list shows when it was sent and marks it
   as expired after that.
+- The role **Admin** is granted only if whoever sent the invitation last is still an admin when it is
+  accepted; otherwise the account has no role. The list says so, and **Send again** makes you the one
+  who invites.
 - **Send again** replaces the link and its 7 days; the link sent before stops working. Without
   mail the action is called **Create new link** and shows the new link once.
   **Withdraw** stops it without a new one.
@@ -359,7 +363,8 @@ change your password under **Account**. Each link is logged with who created it 
 first, so that a browser left logged in cannot create a second admin. `Wrong current password.`
 leaves the dialog open to try again; an account that logs in only through an identity provider
 sets a password under **Account** before it can make admins. **Remove admin role** leaves the
-account and its keys as they are and closes the management area to it.
+account and its keys as they are and closes the management area to it. For your own account it is
+called **Give up admin role**; only another admin can give the role back.
 
 `The last admin keeps the role: make another user an admin first.`: an instance without admin
 offers the setup again to whoever has the server log, so the last one stays.

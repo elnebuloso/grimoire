@@ -9,9 +9,11 @@ import {
 	looksLikeEmail,
 	MIN_PASSWORD_LENGTH,
 	normalizeEmail,
-	type AuthProblem
+	type AuthProblem,
+	type Role
 } from '../auth/auth.ts';
 import { sha256 } from '../sha256.ts';
+import { isAdmin } from './users.ts';
 
 // Long enough to reach someone back from a week away; anyone holding the mail can use the link,
 // so it does not stay valid for good.
@@ -20,6 +22,10 @@ const LINK_DAYS = 7;
 export interface Invitation {
 	id: number;
 	email: string;
+	/** What the account gets on acceptance; null for no role. */
+	role: Role | null;
+	/** The admin who invited is none any more: accepted now, the account gets no role. */
+	roleLapsed: boolean;
 	/** When the current link was sent. */
 	sentAt: string;
 	expiresAt: string;
@@ -42,14 +48,15 @@ function newLink(now: Date) {
 }
 
 /**
- * Invites `email` on behalf of `invitedBy`. Refused for an address that is not one, that already
+ * Invites `email` on behalf of `invitedBy`, to an account with `role`. Refused for an address that is not one, that already
  * has an account, or that has an invitation waiting: that one is sent again instead.
  */
 export function inviteUser(
 	db: DatabaseSync,
 	email: string,
 	invitedBy: number,
-	now = new Date()
+	now = new Date(),
+	role: Role | null = null
 ): InvitationLink | { error: AuthProblem } {
 	const address = normalizeEmail(email);
 	if (!looksLikeEmail(address)) return { error: 'email-invalid' };
@@ -62,26 +69,38 @@ export function inviteUser(
 		}
 		const link = newLink(now);
 		db.prepare(
-			`INSERT INTO invitations (email, token_hash, invited_by, sent_at, expires_at)
-			VALUES (?, ?, ?, ?, ?)`
-		).run(address, link.hash, invitedBy, link.sentAt, link.expiresAt);
+			`INSERT INTO invitations (email, token_hash, invited_by, sent_at, expires_at, role)
+			VALUES (?, ?, ?, ?, ?, ?)`
+		).run(address, link.hash, invitedBy, link.sentAt, link.expiresAt, role);
 		return { to: address, token: link.token };
 	});
 }
 
-/** Replaces the link of an invitation, which voids the one sent before; undefined when it is gone. */
+/**
+ * Replaces the link of an invitation, which voids the one sent before; undefined when it is gone.
+ * `sentBy` is the admin who vouches for its role from now on.
+ */
 export function resendInvitation(
 	db: DatabaseSync,
 	id: number,
+	sentBy: number,
 	now = new Date()
 ): InvitationLink | undefined {
 	const link = newLink(now);
 	const row = db
 		.prepare(
-			'UPDATE invitations SET token_hash = ?, sent_at = ?, expires_at = ? WHERE id = ? RETURNING email'
+			`UPDATE invitations SET token_hash = ?, sent_at = ?, expires_at = ?, invited_by = ?
+			WHERE id = ? RETURNING email`
 		)
-		.get(link.hash, link.sentAt, link.expiresAt, id) as { email: string } | undefined;
+		.get(link.hash, link.sentAt, link.expiresAt, sentBy, id) as { email: string } | undefined;
 	return row && { to: row.email, token: link.token };
+}
+
+/** The role an invitation gives; null for none, also when the invitation is gone. */
+export function invitationRole(db: DatabaseSync, id: number): Role | null {
+	const row = db.prepare('SELECT role FROM invitations WHERE id = ?').get(id) as
+		{ role: Role | null } | undefined;
+	return row?.role ?? null;
 }
 
 export function revokeInvitation(db: DatabaseSync, id: number): boolean {
@@ -90,12 +109,41 @@ export function revokeInvitation(db: DatabaseSync, id: number): boolean {
 
 /** The invitations nobody accepted yet, expired ones included, the latest sent first. */
 export function listInvitations(db: DatabaseSync): Invitation[] {
-	return db
+	const rows = db
 		.prepare(
-			`SELECT id, email, sent_at AS sentAt, expires_at AS expiresAt FROM invitations
-			ORDER BY sent_at DESC, id DESC`
+			`SELECT id, email, role, sent_at AS sentAt, expires_at AS expiresAt, invited_by AS invitedBy
+			FROM invitations ORDER BY sent_at DESC, id DESC`
 		)
-		.all() as unknown as Invitation[];
+		.all() as unknown as (Omit<Invitation, 'roleLapsed'> & { invitedBy: number | null })[];
+	return rows.map(({ invitedBy, ...invitation }) => ({
+		...invitation,
+		roleLapsed:
+			invitation.role !== null && grantedRoles(db, invitation.role, invitedBy).length === 0
+	}));
+}
+
+/**
+ * The roles an accepted invitation gives. An admin who lost the role or the account no longer
+ * vouches for another one.
+ */
+function grantedRoles(db: DatabaseSync, role: Role | null, invitedBy: number | null): Role[] {
+	return role !== null && invitedBy !== null && isAdmin(db, invitedBy) ? [role] : [];
+}
+
+/** Uses up the link, inside the caller's transaction, so two submits of it create one account. */
+function takeInvitation(
+	db: DatabaseSync,
+	token: string,
+	now: Date
+): { email: string; roles: Role[] } | undefined {
+	const used = db
+		.prepare(
+			`DELETE FROM invitations WHERE token_hash = ? AND expires_at > ?
+			RETURNING email, role, invited_by AS invitedBy`
+		)
+		.get(sha256(token), now.toISOString()) as
+		{ email: string; role: Role | null; invitedBy: number | null } | undefined;
+	return used && { email: used.email, roles: grantedRoles(db, used.role, used.invitedBy) };
 }
 
 /** The address a link still invites: issued, not replaced, revoked, used or expired. */
@@ -111,7 +159,7 @@ export function invitedEmail(
 }
 
 /**
- * Creates the account the link invites to, without roles, with `password`, and uses up the link.
+ * Creates the account the link invites to, with its role and `password`, and uses up the link.
  * Returns the address, or why nothing was created.
  */
 export async function acceptInvitation(
@@ -125,18 +173,15 @@ export async function acceptInvitation(
 	// Hashed before the transaction: other requests share the connection while it is awaited.
 	const passwordHash = await hashPassword(password);
 	return inTransaction(db, () => {
-		// Taken inside the transaction, so two submits of the same link create one account.
-		const used = db
-			.prepare('DELETE FROM invitations WHERE token_hash = ? AND expires_at > ? RETURNING email')
-			.get(sha256(token), now.toISOString()) as { email: string } | undefined;
+		const used = takeInvitation(db, token, now);
 		if (!used) return { error: 'invite-link-invalid' as const };
 		if (accountExists(db, used.email)) return { error: 'account-exists' as const };
-		return { userId: insertUser(db, used.email, passwordHash, []) };
+		return { userId: insertUser(db, used.email, passwordHash, used.roles) };
 	});
 }
 
 /**
- * Creates the account the link invites to, without roles and password, linked to the identity a
+ * Creates the account the link invites to, with its role and without password, linked to the identity a
  * provider confirmed, and uses up the link. Holding the link proves the invitation; the invited
  * address is kept, whatever the provider reports.
  */
@@ -150,11 +195,11 @@ export function acceptInvitationWithIdentity(
 		if (linkedUser(db, identity.issuer, identity.subject) !== undefined) {
 			return { error: 'oidc-identity-taken' as const };
 		}
-		const used = db
-			.prepare('DELETE FROM invitations WHERE token_hash = ? AND expires_at > ? RETURNING email')
-			.get(sha256(token), now.toISOString()) as { email: string } | undefined;
+		const used = takeInvitation(db, token, now);
 		if (!used) return { error: 'invite-link-invalid' as const };
 		if (accountExists(db, used.email)) return { error: 'account-exists' as const };
-		return { userId: insertLinkedUser(db, used.email, identity.issuer, identity.subject) };
+		return {
+			userId: insertLinkedUser(db, used.email, identity.issuer, identity.subject, used.roles)
+		};
 	});
 }

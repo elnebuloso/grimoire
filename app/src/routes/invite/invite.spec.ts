@@ -16,6 +16,7 @@ vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
 // The SMTP server is outside the test; whether a mailer exists and accepts is what matters here.
 vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => mail }));
 vi.mock('$app/env/private', () => ({
+	TZ: 'UTC',
 	INSTANCE_TITLE: 'Acme Docs',
 	BASE_URL: '',
 	OIDC_PROVIDERS: ''
@@ -89,7 +90,7 @@ describe('inviting', () => {
 				url: new URL('https://grimoire.example/manage/users')
 			} as never)
 		).toMatchObject({
-			invitations: [{ email: 'writer@example.com' }]
+			users: { rows: [{ kind: 'invitation', email: 'writer@example.com' }, { kind: 'user' }] }
 		});
 	});
 
