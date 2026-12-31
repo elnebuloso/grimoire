@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2026-12-31T18:32:36Z'
+updated_date: '2026-12-31T22:09:29Z'
 field_updated_at:
-  content: '2026-12-31T18:32:36.781Z'
   status: '2026-12-31T18:32:36.781Z'
+  content: '2026-12-31T22:09:29.244Z'
 labels:
   - admin
 dependencies: []
@@ -40,4 +40,7 @@ The owner wants the interface improved step by step with Impeccable: critique an
 Decided by the owner: area by area with rounds of its own, one chat each, as the skill says. One survey of all remaining areas, with the findings sorted by component, was proposed as the cheaper way and put off.
 
 The owner on 2026-12-31: go on by itself through all areas in the order of the skill, without a new call of the skill per area; so they follow in the same chat, against "one area per chat". State after each step goes into the subtask of the area, so that a summary of the chat loses nothing. Questions are decided in the place of the owner and noted; what changes or drops a feature, contradicts a rule or needs a migration is collected for the end. Nothing is pushed.
+
+Images before of all remaining areas, taken at 5bd3a58, German, 1440 px, full page: .playwright-mcp/<name>-before-{dark,light}.png with <name> = start, start-answer, start-none, start-visitor, start-visitor-answer, keys, keys-new, keys-created, keys-all, deadlinks, missed, users, users-invite, users-invited, settings, account, login, forgot, reset, invite, invalid, notfound, setup.
+How to get the states again: scheme by page.emulateMedia; scrollbars hidden by CDP Emulation.setScrollbarsHidden; visitor: clear cookies, then PARAGLIDE_LOCALE=de. Answers: /?q=How+do+I+correct+an+invoice, /?q=Parkplatz+reservieren. missed: GET /query?q=… with the key of the fixture: Urlaubsantrag einreichen, Wireguard Zertifikat erneuern, Parkplatz reservieren, How do I create an invoice. keys-new: name claude-code, only certain sources, the first two; keys-created: submit it. users-invite: neu@example.com, role user; users-invited: send and reload; invite and reset: links from the mails at :5825 (reset for user@example.com); invalid: /invite/not-a-valid-token; notfound: /no-such-page. setup: git archive of HEAD in the scratchpad with linked node_modules, an empty database and GRIMOIRE_AGENT_DIR of its own on port 5199.
 <!-- SECTION:NOTES:END -->
