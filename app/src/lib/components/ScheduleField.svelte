@@ -14,6 +14,7 @@
 		value = '',
 		globalSchedule,
 		timeZone,
+		error,
 		...input
 	}: {
 		label: string;
@@ -39,13 +40,14 @@
 		{label}
 		{value}
 		mono
+		{error}
 		aria-describedby={hintId}
 		oninput={(event: Event) => (typed = (event.currentTarget as HTMLInputElement).value)}
 		{...input}
 	/>
 	<p class="hint" id={hintId} aria-live="polite">
 		{#if !listed}
-			{m.schedule_invalid()}
+			{#if !error}{m.schedule_invalid()}{/if}
 		{:else if own}
 			{m.schedule_next_runs({ zone: timeZone, runs: listed })}
 		{:else}

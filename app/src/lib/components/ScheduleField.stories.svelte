@@ -54,9 +54,10 @@
 		const input = canvas.getByRole('textbox', { name: field });
 		await expect(input).toHaveAttribute('aria-invalid', 'true');
 		await expect(input).toHaveValue('0 0 6 * * *');
-		// The refusal and the field's own explanation, both read.
-		await expect(input).toHaveAccessibleDescription(
-			'Enter five cron fields. Not a valid schedule yet.'
-		);
+		// The refusal says it already; the next runs come back with a valid schedule.
+		await expect(input).toHaveAccessibleDescription(/^Enter five cron fields\.\s*$/);
+		await userEvent.clear(input);
+		await userEvent.type(input, '0 6 * * *');
+		await expect(input).toHaveAccessibleDescription(/Next runs \(Europe\/Berlin\)/);
 	}}
 />

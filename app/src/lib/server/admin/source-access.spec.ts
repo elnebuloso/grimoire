@@ -150,7 +150,10 @@ describe('checkSourceAccess', () => {
 
 	it.each([
 		[{ branch: 'develop' }, 'The repository has no branch develop.', 'branch'],
-		[{ gitUrl: 'https://git.example/nowhere.git' }, 'Access refused, or there is no repository']
+		[
+			{ gitUrl: 'https://git.example/nowhere.git' },
+			'Access refused, or there is no repository at this URL. Check the Git URL.'
+		]
 	])('says why it cannot read %j', async (changes, message, field?: string) => {
 		const result = await checkSourceAccess(db, KEY, undefined, form(changes), LOCAL);
 

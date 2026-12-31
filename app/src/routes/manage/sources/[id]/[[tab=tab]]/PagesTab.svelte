@@ -68,7 +68,17 @@
 	{:else}
 		<h2 id="pages" tabindex="-1" bind:this={heading}>{m.pages()}</h2>
 		{#if data.status.pages.length === 0}
-			<p class="muted">{m.source_pages_none()}</p>
+			<p class="muted">
+				{#if data.status.error}
+					{m.source_pages_none_failing()}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+					<a href={sourceAddress(page.url, data.source.id)}>{m.source_go_to_status()}</a>
+				{:else if data.source.paused || data.syncsPaused}
+					{m.source_pages_none_paused()}
+				{:else}
+					{m.source_pages_none()}
+				{/if}
+			</p>
 		{:else}
 			<PageList pages={data.status.pages} sourceId={data.source.id} />
 		{/if}

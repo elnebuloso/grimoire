@@ -351,7 +351,7 @@ describe('saveSource', () => {
 			error: 'Enter the branch.'
 		});
 		expect(trySave(undefined, sourceForm({ schedule: '* * * * * *' }))).toEqual({
-			error: expect.stringContaining('Schedule: invalid cron expression')
+			error: expect.stringMatching(/^This schedule never runs\. Enter five fields/)
 		});
 	});
 

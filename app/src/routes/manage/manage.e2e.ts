@@ -362,13 +362,13 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	expect(await page.content()).not.toContain(TOKEN);
 
 	await page.getByRole('button', { name: 'Pause' }).click();
-	await expect(message(page)).toContainText('Polling of Auth Service is paused.');
+	await expect(message(page)).toContainText('Automatic sync of Auth Service is paused.');
 	await sourceTab(page, 'Edit');
 	await openSection(page, 'Schedule and visibility');
 	await expect(page.getByRole('checkbox', { name: /^Pause/ })).toBeChecked();
 	await sourceTab(page, 'Status');
 	await page.getByRole('button', { name: 'Resume' }).click();
-	await expect(message(page)).toContainText('Polling of Auth Service goes on.');
+	await expect(message(page)).toContainText('Automatic sync of Auth Service has resumed.');
 	// Neither was a change to the settings that closing would ask about.
 	await page.keyboard.press('Escape');
 	await expect(page).toHaveURL('/manage/sources');
@@ -474,7 +474,13 @@ test('opens a source that fails to sync where it is corrected, and changes its s
 	await expect(failure).toContainText('source path "docs" does not exist');
 	await expect(failure).toBeInViewport();
 	await expect(page.getByLabel('Path in the repository')).toBeInViewport();
-	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeInViewport();
+	const save = page.getByRole('button', { name: 'Save', exact: true });
+	await expect(save).toBeInViewport();
+	// Saving works, whatever becomes of the sync it starts.
+	await save.click();
+	await expect(message(page)).toContainText('Auth Service is saved, but its sync fails.', {
+		timeout: 15_000
+	});
 	await page.keyboard.press('Escape');
 
 	const changeSlug = async (to: string) => {

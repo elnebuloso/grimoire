@@ -62,7 +62,7 @@
 			'Duplicates and overlaps (1)',
 			'Sync warnings (1)',
 			'Dead links (1)',
-			'Polling paused (1)',
+			'Automatic sync paused (1)',
 			'Never synced (1)'
 		]);
 		const errors = within(canvas.getByRole('region', { name: 'Sync errors (1)' }));

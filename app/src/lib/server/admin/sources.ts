@@ -144,9 +144,8 @@ export function sourceProblem(
 	if (schedule) {
 		try {
 			parseSchedule(schedule);
-		} catch (error) {
-			// The detail comes from the cron parser and stays English.
-			return { error: m.error_schedule({ detail: (error as Error).message }), field: 'schedule' };
+		} catch {
+			return { error: m.error_schedule(), field: 'schedule' };
 		}
 	}
 

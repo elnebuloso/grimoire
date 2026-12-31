@@ -62,7 +62,7 @@
 			>{data.status.deadLinks.toLocaleString(getLocale())}</a
 		>
 	{:else}
-		{m.none()}
+		{data.status.deadLinks}
 	{/if}
 {/snippet}
 

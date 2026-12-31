@@ -38,6 +38,7 @@
 		timeZone,
 		nextCheck,
 		syncError,
+		syncsPaused = false,
 		instanceTitle
 	}: {
 		/** Names the form for the buttons outside of it. */
@@ -59,6 +60,8 @@
 		nextCheck?: string;
 		/** What the last sync failed for: the section to correct it in opens. */
 		syncError?: SyncErrorKind | null;
+		/** While all syncs are paused, saving a new source starts none. */
+		syncsPaused?: boolean;
 		instanceTitle: string;
 	} = $props();
 
@@ -392,7 +395,8 @@ scrolled to; saving a new source leads to it. -->
 			atNextPage: 'panel',
 			success: (result) => {
 				if (!saving) return undefined;
-				if (isNew) return m.source_created({ name });
+				if (isNew)
+					return syncsPaused ? m.source_created_syncs_paused({ name }) : m.source_created({ name });
 				const reindexing = result.type === 'success' && result.data?.reindexing === true;
 				return reindexing ? m.source_saved_sync({ name }) : m.source_saved({ name });
 			}

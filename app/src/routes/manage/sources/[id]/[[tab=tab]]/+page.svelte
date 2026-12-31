@@ -45,9 +45,12 @@
 		const name = data.source!.name;
 		// In place of the message that announced the sync, wherever it stands.
 		const at = message.current?.at ?? 'panel';
+		const saved = at === 'save' && !message.current?.failed;
 		if (data.status?.cancelled) say(m.source_sync_cancelled({ name }), { at });
-		else if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
-		else if (data.unmatchedExclusions.length > 0) {
+		else if (data.status?.error) {
+			const text = saved ? m.source_saved_sync_failed({ name }) : m.source_sync_failed({ name });
+			say(text, { at, failed: true });
+		} else if (data.unmatchedExclusions.length > 0) {
 			const exclusions = data.unmatchedExclusions.join(', ');
 			say(m.source_sync_done_unmatched({ name, exclusions }), { at });
 		} else say(m.source_sync_done({ name }), { at });
@@ -172,6 +175,7 @@
 		timeZone: data.timeZone,
 		nextCheck: data.nextCheck,
 		syncError: data.status?.errorKind,
+		syncsPaused: data.syncsPaused,
 		instanceTitle: data.instanceTitle
 	});
 
