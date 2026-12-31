@@ -110,6 +110,39 @@ describe('sourceStatus', () => {
 	});
 });
 
+describe('sourceStatus once the indexed commit is forgotten', () => {
+	/** A source of a changed setting: `last_commit` is dropped, the index is still served. */
+	function forgotten(...runs: [outcome: string, commit: string, minute: number][]) {
+		db.exec(`UPDATE sources SET last_synced_at = '2026-10-30T10:01:30.000Z' WHERE id = 1`);
+		for (const [outcome, commit, minute] of runs) {
+			db.prepare(
+				`INSERT INTO sync_runs (source_id, started_at, finished_at, outcome, commit_hash)
+				VALUES (1, ?, ?, ?, ?)`
+			).run(
+				`2026-10-30T10:0${minute}:00.000Z`,
+				`2026-10-30T10:0${minute}:59.000Z`,
+				outcome,
+				commit
+			);
+		}
+		return sourceStatus(db, 1, { pages: false, history: false, deadLinks: false })!.lastCommit;
+	}
+
+	it('names the commit of the run that built the index, not of a failed or cancelled one', () => {
+		expect(forgotten(['synced', 'c1', 1], ['failed', 'c2', 2], ['cancelled', 'c3', 3])).toBe('c1');
+	});
+
+	it('does not take a check that skipped a cancelled commit for the index', () => {
+		expect(forgotten(['synced', 'c1', 1], ['cancelled', 'c2', 2], ['unchanged', 'c2', 3])).toBe(
+			'c1'
+		);
+	});
+
+	it('names no commit when the run that built the index is not in the history', () => {
+		expect(forgotten(['synced', 'c1', 0], ['failed', 'c2', 2])).toBeNull();
+	});
+});
+
 describe('sourceStatus without pages', () => {
 	it('counts the totals without listing the pages', () => {
 		insertPage(1, 'deploy.md', [

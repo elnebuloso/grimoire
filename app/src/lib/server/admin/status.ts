@@ -94,6 +94,10 @@ export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLink[] {
 export interface SourceStatus {
 	lastCheckedAt: string | null;
 	lastSyncedAt: string | null;
+	/**
+	 * The commit the live index was built from, also while the source waits to be indexed again; null
+	 * without an index, or when the run that built it is no longer in the history.
+	 */
 	lastCommit: string | null;
 	error: string | null;
 	/** What kind of failure `error` is, so the page can name the fix; null without an error. */
@@ -127,9 +131,15 @@ export function sourceStatus(
 	sourceId: number,
 	parts: StatusParts = ALL_PARTS
 ): SourceStatus | undefined {
+	// Only a synced run names it: an unchanged one can stand for a cancelled commit that was skipped.
+	// One finished before the index went live built an earlier index; the server died before it
+	// recorded the later run.
 	const source = db
 		.prepare(
-			`SELECT last_checked_at, last_synced_at, last_commit, error, error_kind, warnings,
+			`SELECT last_checked_at, last_synced_at, error, error_kind, warnings,
+				coalesce(last_commit, (SELECT commit_hash FROM sync_runs
+					WHERE source_id = sources.id AND outcome = 'synced' AND finished_at >= last_synced_at
+					ORDER BY id DESC LIMIT 1)) AS last_commit,
 				(SELECT outcome FROM sync_runs WHERE source_id = sources.id
 					ORDER BY id DESC LIMIT 1) AS last_outcome
 			FROM sources WHERE id = ?`
