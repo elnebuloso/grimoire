@@ -5,26 +5,30 @@
 - **1.16.0 is released, everything since then is local on purpose:** the owner releases it with the new UI (1.17.0
   expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview with
   overlapping sources since 0.14.0.
-- **The milestone "Night blue UI" is finished.** Each of its tasks has notes on what was decided on the way.
+- **Done since the redesign:** the handbook for its readers (TASK-447) and the UX review except TASK-442. What was decided
+  on the way is in the notes of each task.
+- **The handbook has three audiences**, operator, admin and user, set in `.werkbank.yaml`; authors are none on purpose. A
+  change to it goes through `/werkbank:write-documentation`.
 
 ## Next, in the owner's order
 
-1. **TASK-447, the documentation.** The task has the notes. First settle the audiences in `.werkbank.yaml` with the owner:
-   it names one, "Endnutzer, Betreiber", for a handbook with five roles. Then write with `/werkbank:write-documentation`.
-   The UI names in the handbook were checked and are right; it is the length and the detail that has to go.
-2. **TASK-442 … TASK-446, left from the UX review.** Suggested: 446 and 445 first (small), then 443, 444, 442.
-   443 and 444 need a migration each; 444 also a new indexing and `make benchmark`. Handbook changes follow the
-   style TASK-447 sets.
-3. **The release, on the owner's word**, at the end or any time in between:
+1. **TASK-442, cancel a running sync**, the last one left from the UX review. Afterwards the handbook: `sync-errors.md` and
+   "Syncing" in `admin.md`.
+2. **The release, on the owner's word**, at the end or any time in between:
    - The owner clarifies the logo first: nobody searched for similar protected marks (`docs/brand/logo/guidelines.md`).
-   - `make image && make image-smoke`: last run at TASK-433, before migrations 0012 and 0013. Then `make lint`, `make test`,
-     `make e2e`.
-   - The summary has to say: the new menu, sources in the panel and created in two steps, invitations with a role; the
-     migrations (an older version does not start with a migrated database, so back up first); an exclusion that matches no
-     page is now a sync warning, so existing sources may show up under "Housekeeping" after their next indexing.
+   - `make image && make image-smoke`: last run at TASK-433, before migrations 0012 to 0015, and the indexing process
+     loads one more module since TASK-444. Then `make lint`, `make test`, `make e2e`.
+   - The summary has to say: the new menu, sources in the panel and created in two steps, invitations with a role; dead
+     links with their line; admins now see which key and whose asked a question without a result; the migrations (an older
+     version does not start with a migrated database, so back up first); sources with dead links are indexed again once
+     after the update; an exclusion that matches no page is now a sync warning, so existing sources may show up under
+     "Housekeeping" after their next indexing.
 
 ## Open decisions (owner)
 
+- **Not looked at yet by the owner:** the shortened handbook, `admin.md` above all, where most was cut.
+- **An existing overlap** still shows without the line that resolves it on the Status tab; only the form offers it
+  (TASK-445 asked for no more).
 - **Short / long description of a source, on hold.** The goal: help an agent tell whether a documentation fits. No separate
   page in the search index. Favoured: the short description as a textarea with up to 2000 characters (`description` is
   `TEXT`, no migration). Then three places need care: `sources` in `agent/operations.ts` (collapse line breaks), the
@@ -44,6 +48,15 @@
 ## Watch out
 
 - **`make dev` migrates the owner's own database** at its next start; going back to 1.16.0 then needs a backup.
+- **Paused sources keep dead links without a line** until "Sync now" or a new commit: the migration leaves them alone.
+- **Lines on Git hosts:** Bitbucket shows Markdown only rendered, so its links open the blame view on purpose. Tried on
+  public files of GitLab and Bitbucket; for Gitea only that the line anchors are in the page, for GitHub from its
+  documentation; Codeberg blocked the check.
+- **Never seen in a browser:** a dead link from an included file, a question whose key was revoked, more than three keys
+  on one question. Specs cover the data.
+- **Old bookmarks into the handbook:** some sections moved to `configuration.md`, `sync-errors.md` and `agent-api.md`; the
+  pages kept their addresses. The commands for Docker, Kubernetes, backup and import were taken over without running them,
+  the settings for GitLab, Entra and Google without checking them again.
 - **Unproven:** hits on Start link to a documentation site at the address MkDocs and Zensical give by default. Not tried on a
   real site; a site with `use_directory_urls: false` gets dead links (the handbook says so).
 - **Not measured:** a question of a limited key that misses something is searched a second time, for the record only
