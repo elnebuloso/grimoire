@@ -12,7 +12,8 @@
 	import type { Theme } from '#lib/theme.js';
 
 	/**
-	 * The frame of every page: brand, areas, help and user menu above, version and links below.
+	 * The frame of every page: brand, areas, help and user menu above, version, language, theme and
+	 * links below.
 	 * A page of getting in (`auth`) sits in an `AuthLayout` instead of below the header.
 	 */
 	let {
@@ -55,7 +56,7 @@
 		<AreaSwitch current={area} {loggedIn} mayManage={user?.mayManage ?? false} />
 		<a class="help" href={HANDBOOK}>{m.header_help()}</a>
 		{#if loggedIn && user}
-			<UserMenu email={user.name} {theme} />
+			<UserMenu email={user.name} />
 		{:else}
 			<!-- A full request: the login page loads no data, so a client-side navigation would never
 			reach the server hook that sends a first visit on to the setup. -->
@@ -65,7 +66,7 @@
 		{/if}
 	</header>
 
-	<main id="main" tabindex="-1">
+	<main id="main" class={area} tabindex="-1">
 		{@render children()}
 	</main>
 {/if}
@@ -78,7 +79,8 @@
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a page on GitHub -->
 			{#if releaseNotes}<a href={releaseNotes}>{version}</a>{:else}{version}{/if}</span
 		>
-		{#if !loggedIn}<Preferences {theme} />{/if}
+		<!-- Kept by the browser, not by the account: so not in the user menu. -->
+		<Preferences {theme} />
 		<a
 			class="icon"
 			href="https://github.com/elnebuloso/grimoire"
@@ -111,21 +113,29 @@
 		inset-inline-start: var(--s4);
 		z-index: 1;
 	}
-	/* In view on every page, as wide as the window, its content as wide as the page. */
+	/* In view on every page, as wide as the window. */
 	header {
 		position: sticky;
 		top: 0;
 		z-index: 10;
 		height: var(--head);
-		padding-inline: max(var(--s5), calc((100% - 78rem) / 2 + var(--s5)));
+		padding-inline: var(--s5);
 		background: var(--page);
 		border-bottom: 1px solid var(--line);
 	}
-	main,
-	footer {
+	main {
 		max-width: 78rem;
 		margin: 0 auto;
 		padding-inline: var(--s5);
+	}
+	main.start {
+		max-width: 85rem;
+	}
+	/* From the left edge of the window, where its side menu stands. */
+	main.manage {
+		max-width: 107.5rem;
+		margin-inline: 0;
+		padding-inline-start: 0;
 	}
 	header {
 		display: flex;
@@ -162,21 +172,25 @@
 		padding-block: var(--s7);
 	}
 
+	/* At the lower edge of the window under a short page: its switches keep their place. */
 	footer {
-		padding-block: 0 var(--s5);
+		position: sticky;
+		top: 100vh;
+		padding: var(--s3) var(--s5);
+		border-top: 1px solid var(--line);
 	}
-	/* Beside a panel the page keeps its left edge and ends where the panel begins. */
-	main:has(:global([data-panel])),
+	/* Beside a panel the page ends where the panel begins. */
+	main:has(:global([data-panel])) {
+		padding-inline-end: calc(var(--panel-width) + var(--s5) - max(0px, 100% - 107.5rem));
+	}
 	main:has(:global([data-panel])) + footer {
-		padding-inline-end: calc(var(--panel-width) + var(--s5) - max(0px, (100% - 78rem) / 2));
+		padding-inline-end: calc(var(--panel-width) + var(--s5));
 	}
-	/* The rule runs as wide as the sheets, not into the padding of the footer. */
 	.links {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--s2) var(--s4);
-		padding-top: var(--s3);
-		border-top: 1px solid var(--line);
 	}
 	footer .icon {
 		display: inline-grid;

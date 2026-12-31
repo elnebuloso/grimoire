@@ -8,7 +8,7 @@
 
 <Story
 	name="Closed"
-	args={{ email: 'ada@example.com', theme: 'system' }}
+	args={{ email: 'ada@example.com' }}
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('button', { name: 'ada@example.com' })).toBeVisible();
 		await expect(canvas.queryByRole('button', { name: 'Log out' })).toBeNull();
@@ -17,15 +17,11 @@
 
 <Story
 	name="Open"
-	args={{ email: 'ada@example.com', theme: 'dark' }}
+	args={{ email: 'ada@example.com' }}
 	play={async ({ canvas }) => {
 		const button = canvas.getByRole('button', { name: 'ada@example.com' });
 		await userEvent.click(button);
 		await expect(canvas.getByRole('heading', { name: 'ada@example.com' })).toBeVisible();
-		await expect(canvas.getByRole('button', { name: 'Dark' })).toHaveAttribute(
-			'aria-pressed',
-			'true'
-		);
 		await expect(canvas.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
 		const logOut = canvas.getByRole('button', { name: 'Log out' });
 		await expect(logOut.closest('form')).toHaveAttribute('action', '/logout');

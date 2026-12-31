@@ -1,16 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import CircleUserRound from '@lucide/svelte/icons/circle-user-round';
-	import Preferences from './Preferences.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { placeBelow } from '#lib/popover.js';
-	import type { Theme } from '#lib/theme.js';
 
 	/**
-	 * The logged-in user's menu: their address, language, theme and log out. A native popover, so
-	 * Escape and a click beside it close it and focus returns to the button.
+	 * The logged-in user's menu: their address, account and log out. A native popover, so Escape and a click beside it close it and focus returns to the button.
 	 */
-	let { email, theme }: { email: string; theme: Theme | 'system' } = $props();
+	let { email }: { email: string } = $props();
 
 	const menuId = $props.id();
 	let button = $state<HTMLButtonElement>();
@@ -31,7 +28,6 @@
 >
 	<p class="muted">{m.header_logged_in_as()}</p>
 	<h2>{email}</h2>
-	<Preferences {theme} />
 	<!-- A link inside the menu is no click beside it: close the menu for the page it opens. -->
 	<a href={resolve('/account')} onclick={() => menu?.hidePopover()}>{m.account_title()}</a>
 	<!-- Not enhanced: logging out leads to the login page, a plain form page. -->

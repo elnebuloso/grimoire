@@ -73,6 +73,8 @@
 	@media (max-width: 77.5rem) {
 		.area:has(:global([data-panel])) {
 			grid-template-columns: minmax(0, 1fr);
+			/* The side menu brings its own distance to the edge. */
+			padding-inline-start: var(--s5);
 		}
 		.area:has(:global([data-panel])) > nav {
 			display: none;

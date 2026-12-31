@@ -324,8 +324,12 @@ the muted colour do the ordering. Numbers in columns use tabular figures.
 
 A desktop application from 1024 px; nothing is laid out for phones.
 
-- **The top menu** stays in view and is 64 px high.
-- **Management** has a side menu, a plain list without group headings, and the content beside it.
+- **The top menu** stays in view, is 64 px high and runs from edge to edge of the window.
+- **The footer** runs from edge to edge too and stands at the lower edge of the window under a short
+  page. It holds language and theme for everyone: the browser keeps them, not the account, so they are
+  not in the user menu.
+- **Management** starts at the left edge with a side menu, a plain list without group headings. The
+  content beside it uses the width up to 1720 px in all.
 - **The panel** opens on the right, over the full height below the top menu. The list beside it stays
   usable and is not dimmed; it keeps only what fits, and on narrow windows the side menu gives way.
 - **Start** has two columns: the question on the left, staying in view, and the sources or the answer

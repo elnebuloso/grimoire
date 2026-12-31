@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect } from 'storybook/test';
+	import { expect, within } from 'storybook/test';
 	import AppShell from './AppShell.svelte';
 
 	const { Story } = defineMeta({ title: 'AppShell', component: AppShell });
@@ -35,8 +35,9 @@
 		await expect(canvas.queryByRole('link', { name: 'Management' })).toBeNull();
 		await expect(canvas.getByRole('button', { name: 'lin@example.com' })).toBeVisible();
 		await expect(canvas.queryByRole('link', { name: 'Log in' })).toBeNull();
-		// Language and theme sit in the user menu, not in the footer.
-		await expect(canvas.getByRole('contentinfo')).not.toHaveTextContent('Theme');
+		const footer = within(canvas.getByRole('contentinfo'));
+		await expect(footer.getByRole('form', { name: 'Language' })).toBeVisible();
+		await expect(footer.getByRole('form', { name: 'Theme' })).toBeVisible();
 	}}
 >
 	{#snippet template()}
