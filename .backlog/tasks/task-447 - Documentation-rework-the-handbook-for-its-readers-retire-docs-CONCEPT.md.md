@@ -4,6 +4,9 @@ title: 'Documentation: rework the handbook for its readers, retire docs/CONCEPT.
 status: To Do
 assignee: []
 created_date: '2026-12-31T03:02:09Z'
+updated_date: '2026-12-31T03:02:55Z'
+field_updated_at:
+  content: '2026-12-31T03:02:55.567Z'
 labels: []
 dependencies: []
 references:
@@ -39,4 +42,5 @@ The handbook in `docs/handbook/` grew task by task, `admin.md` alone to about 5,
 - [ ] #3 The documentation holds nothing unnecessary: no internal processes, no decisions
 - [ ] #4 The documentation fits its audience
 - [ ] #5 `docs/CONCEPT.md` is deleted; what is of lasting interest in it is in the documentation
+- [ ] #6 The documentation does not describe what the reader sees in the interface anyway
 <!-- AC:END -->
