@@ -66,6 +66,7 @@
 		await expect(canvas.queryByRole('navigation', { name: 'Areas' })).toBeNull();
 		await expect(canvas.queryByRole('link', { name: 'Log in' })).toBeNull();
 		await expect(canvas.getByRole('form', { name: 'Theme' })).toBeVisible();
+		await expect(canvas.getByRole('link', { name: 'Help' })).toBeVisible();
 	}}
 >
 	{#snippet template()}

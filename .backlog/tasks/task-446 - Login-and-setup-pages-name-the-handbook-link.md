@@ -1,9 +1,15 @@
 ---
 id: TASK-446
 title: 'Login and setup pages: name the handbook link'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-31T02:58:13Z'
+updated_date: '2026-12-31T03:15:34Z'
+field_updated_at:
+  status: '2026-12-31T03:15:34.971Z'
+  assignee: '2026-12-31T03:14:09.331Z'
+  content: '2026-12-31T03:15:34.971Z'
 labels:
   - admin
 dependencies: []
@@ -13,6 +19,13 @@ ordinal: 508000
 workflow_history:
   - at: '2026-12-31T02:58:15Z'
     status: To Do
+  - at: '2026-12-31T03:14:09Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-31T03:15:34Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -25,5 +38,11 @@ The footer is in `app/src/lib/components/AppShell.svelte`.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The login and setup pages show the handbook link with a word, the same as in the top menu
+- [x] #1 The login and setup pages show the handbook link with a word, the same as in the top menu
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The footer of the pages without the top menu (login, password reset, invitation, setup) shows the word Help, the same message as in the top menu, instead of a book icon. The message footer_docs is gone. Verified: AppShell stories in light and dark with axe; login page looked at in both schemes.
+<!-- SECTION:FINAL_SUMMARY:END -->

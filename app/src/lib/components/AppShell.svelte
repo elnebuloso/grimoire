@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
-	import BookOpen from '@lucide/svelte/icons/book-open';
 	import AreaSwitch from './AreaSwitch.svelte';
 	import AuthLayout from './AuthLayout.svelte';
 	import Logo from './Logo.svelte';
@@ -93,11 +92,9 @@
 				/>
 			</svg>
 		</a>
-		<!-- Elsewhere it is "Help" in the top menu. -->
+		<!-- Elsewhere it is in the top menu. -->
 		{#if auth}
-			<a class="icon" href={HANDBOOK} aria-label={m.footer_docs()} title={m.footer_docs()}>
-				<BookOpen size={20} aria-hidden="true" />
-			</a>
+			<a class="help" href={HANDBOOK}>{m.header_help()}</a>
 		{/if}
 	</div>
 </footer>
