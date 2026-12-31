@@ -397,7 +397,7 @@ person. Every colour has a role and a value in each scheme.
 - **Error** (dark `#FFB3B0`, light `#8C1826`): something is broken or was refused. It also colours the
   text of a button that leads to something destructive.
 - **Attention** (dark `#F2D489`, light `#5C3F00`): something waits for a person but is not broken, such as
-  a paused source.
+  a paused source, a duplicate or the warnings of a sync.
 - **Destructive** (dark `#FF5C6C`, light `#A51D2B`): the button that deletes, and the number of errors in
   the side menu.
 
@@ -541,7 +541,7 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Style:** the label above, the field cut into the page with an edge, a hint in small muted text below.
 - **Hover and focus:** the edge turns muted, then the link colour, with the focus ring; selects too.
 - **Error:** an error edge of 2 px around the refused field or box alone, and the message right below it in
-  place of the hint.
+  place of the hint. In the form of a source both leave the field with its first change.
 - **Read-only:** no fill, a dashed edge and muted text.
 - **Search:** only the search field of a list carries its name inside, and not where a labelled select
   stands beside it.
@@ -566,7 +566,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 - **Top menu:** muted names at weight 500; the current one in ink, with the bookmark hanging above it.
 - **Side menu:** the same names in a list, 39 px each, the bookmark lying to the left of the current one.
-- **The number in the side menu** counts errors only and disappears when there are none.
+- **The number in the side menu** counts errors only and disappears when there are none. It is a link of
+  its own beside "Sources", as high as the entry, and leads to the sources with a sync error.
 - **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark; the others
   have no line.
 - **Switches** for language and theme: options on a surface ground, the chosen one on the selected ground.
@@ -585,13 +586,29 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - In the list of sources the whole row opens the entry; the menu of the row stays a target of its own.
 - The row under the pointer is tinted; the open one has the selected ground and the bookmark.
 - Rows are equally high with and without their menu.
+- In the list of sources every source takes one line. Its name has the room the other columns leave and
+  ends in an ellipsis where that is too little; the whole name is its tooltip.
+- The status column there has a fixed width, 200 px and from 1440 px on 280 px, so no column moves when a
+  sync starts, counts or ends. What does not fit is left out whole: the number of warnings first, the
+  state never.
+- In windows up to 1240 px the list of sources leaves out the last check. Beside the panel it keeps name
+  and status only.
 - **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
 
 ### State marks and notes
 
 - **State marks:** "! Error" and "Paused" stand on their well, "ok" is plain muted text.
+- **What else needs attention in a source** stands beside its state and in place of "ok": "Duplicate" or
+  "Overlap", then the number of warnings, in the attention colour without a well. A duplicate comes
+  before an overlap. The list and the "Status" tab show these marks beside every state, the head of the
+  panel only in place of "ok", so the tabs keep their place.
+- **A running sync** says how far it is: in percent in the list of sources, elsewhere in pages, such as
+  "syncing, 40 of 120".
 - **Notes:** running text on a well with a line of 4 px on the left, for an error or something that needs
   attention, or on the selected ground for something under way. An error note begins with "!".
+- **A warning before saving a source** stands in the form as an attention note, with a checkbox below it
+  that names the consequence, such as "Save anyway, although no page is left". Nothing is saved until the
+  box is ticked or the cause is gone; saving again without either puts an error at the box.
 
 ### Panel and dialog
 
@@ -599,6 +616,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **The head of the panel** holds the title with the menu and the close button, the facts, a row of
   actions, the tabs, and below them the message of an action. "Sync now" comes first in the row and
   keeps its place on every tab and during a sync. Without tabs a line closes the head.
+- **The tabs of a source** are "Status", "Edit", "Pages" and "History". A source opens on "Status", one
+  whose last sync failed on "Edit", where the error is corrected.
 - **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence.
 
 ### Icons

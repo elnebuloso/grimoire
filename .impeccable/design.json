@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T12:00:00Z",
+  "generatedAt": "2026-12-31T18:00:00Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -826,6 +826,10 @@
       {
         "name": "panel-narrow",
         "value": "77.5rem"
+      },
+      {
+        "name": "status-wide",
+        "value": "90rem"
       }
     ]
   },
@@ -898,17 +902,17 @@
       "name": "Side menu",
       "kind": "nav",
       "refersTo": "label",
-      "description": "The pages of Management; the bookmark lies beside the current one, the number counts errors only.",
-      "html": "<nav class=\"ds-side\" aria-label=\"Management\"><a href=\"#\">Overview</a><a href=\"#\" aria-current=\"page\">Sources <span class=\"ds-count\">2</span></a><a href=\"#\">Dead links</a></nav>",
-      "css": ".ds-side { display: grid; width: 232px; background: var(--page); } .ds-side a { position: relative; display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 12px 0 38px; font: 500 15px/1.5 var(--font); color: var(--muted); text-decoration: none; transition: color var(--t); } .ds-side a:hover, .ds-side a:active, .ds-side a[aria-current] { color: var(--ink); } .ds-side a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-side a[aria-current]::before { content: ''; position: absolute; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-count { min-width: 20px; margin-left: auto; padding: 0 6px; box-sizing: border-box; color: var(--on-destructive); background: var(--destructive); border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; }"
+      "description": "The pages of Management; the bookmark lies beside the current one, the number counts errors only and is a link of its own to them.",
+      "html": "<nav class=\"ds-side\" aria-label=\"Management\"><div><a class=\"ds-entry\" href=\"#\">Overview</a></div><div><a class=\"ds-entry\" href=\"#\" aria-current=\"page\">Sources</a><a class=\"ds-failed\" href=\"#\" aria-label=\"2 sources with a sync error\"><span class=\"ds-count\">2</span></a></div><div><a class=\"ds-entry\" href=\"#\">Dead links</a></div></nav>",
+      "css": ".ds-side { display: grid; width: 232px; background: var(--page); } .ds-side > div { display: flex; } .ds-entry { position: relative; display: flex; flex: 1; align-items: center; min-height: 39px; padding: 0 12px 0 38px; font: 500 15px/1.5 var(--font); color: var(--muted); text-decoration: none; transition: color var(--t); } .ds-entry:hover, .ds-entry:active, .ds-entry[aria-current] { color: var(--ink); } .ds-side a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-entry[aria-current]::before { content: ''; position: absolute; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-failed { display: grid; place-items: center; padding: 0 12px; text-decoration: none; } .ds-failed:hover .ds-count, .ds-failed:active .ds-count { text-decoration: underline; } .ds-count { min-width: 20px; padding: 0 6px; box-sizing: border-box; color: var(--on-destructive); background: var(--destructive); border-radius: 999px; font: 600 13px/20px var(--font); text-align: center; }"
     },
     {
       "name": "State marks",
       "kind": "chip",
       "refersTo": "mark-error-dark",
-      "description": "The state of a source: a word, on a well only when a person is needed.",
-      "html": "<span class=\"ds-mark ds-mark-error\">Error</span> <span class=\"ds-mark ds-mark-paused\">Paused</span> <span class=\"ds-mark\">ok</span>",
-      "css": ".ds-mark { display: inline-block; font: 500 13px/1.5 var(--font); color: var(--muted); border-radius: var(--r-mark); white-space: nowrap; } .ds-mark-error, .ds-mark-paused { padding: 0 8px; font-weight: 600; } .ds-mark-error { color: var(--error); background: var(--error-well); } .ds-mark-error::before { content: '! ' / ''; } .ds-mark-paused { color: var(--attention); background: var(--attention-well); }"
+      "description": "The state of a source: a word, on a well only when it failed or is paused. A duplicate, an overlap and warnings stand beside it, and in place of \"ok\".",
+      "html": "<span class=\"ds-mark ds-mark-error\">Error</span> <span class=\"ds-mark ds-mark-paused\">Paused</span> <span class=\"ds-mark\">ok</span> <span class=\"ds-mark ds-mark-syncing\">syncing, 40%</span> <span class=\"ds-mark ds-mark-attention\">Duplicate</span> <span class=\"ds-mark ds-mark-attention\">2 warnings</span>",
+      "css": ".ds-mark { display: inline-block; font: 500 13px/1.5 var(--font); color: var(--muted); border-radius: var(--r-mark); white-space: nowrap; } .ds-mark-error, .ds-mark-paused { padding: 0 8px; font-weight: 600; } .ds-mark-error { color: var(--error); background: var(--error-well); } .ds-mark-error::before { content: '! ' / ''; } .ds-mark-paused { color: var(--attention); background: var(--attention-well); } .ds-mark-attention { color: var(--attention); } .ds-mark-syncing { color: var(--link); }"
     },
     {
       "name": "Notes",
@@ -922,9 +926,9 @@
       "name": "Table row, open",
       "kind": "custom",
       "refersTo": "row-selected-dark",
-      "description": "The list of sources: a line under each row, the whole row opens the source, the open one on the selected ground with the bookmark.",
-      "html": "<table class=\"ds-table\"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr class=\"ds-current\"><th scope=\"row\"><a href=\"#\">Auth service</a></th><td>ok</td></tr><tr><th scope=\"row\"><a href=\"#\">Gateway</a></th><td>ok</td></tr></tbody></table>",
-      "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-table tr { position: relative; } .ds-table th, .ds-table td { padding: 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); } .ds-table thead th { padding-block: 8px; font-size: 14px; font-weight: 500; color: var(--muted); border-top: 0; } .ds-table th:first-child { padding-left: 34px; } .ds-table tbody tr:not(.ds-current):hover { background: var(--hover); } .ds-table tbody .ds-current { background: var(--selected); } .ds-table td { color: var(--muted); font-size: 13px; font-weight: 500; } .ds-current th::before { content: ''; position: absolute; top: 17px; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-table a { color: var(--ink); font-weight: 500; text-decoration: none; } .ds-table a::after { content: ''; position: absolute; inset: 0; } .ds-table a:hover, .ds-table a:active { text-decoration: underline; } .ds-table a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+      "description": "The list of sources: a line under each row, one line for each name, a status column of fixed width. The whole row opens the source, the open one on the selected ground with the bookmark.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr class=\"ds-current\"><th scope=\"row\"><a href=\"#\" title=\"Auth service\">Auth service</a></th><td><div class=\"ds-state\">ok</div></td></tr><tr><th scope=\"row\"><a href=\"#\" title=\"Gateway\">Gateway</a></th><td><div class=\"ds-state\"><span>Duplicate</span><span>2 warnings</span></div></td></tr></tbody></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-table tr { position: relative; } .ds-table th, .ds-table td { padding: 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); } .ds-table thead th { padding-block: 8px; font-size: 14px; font-weight: 500; color: var(--muted); border-top: 0; } .ds-table th:first-child { padding-left: 34px; } .ds-table tbody tr:not(.ds-current):hover { background: var(--hover); } .ds-table tbody .ds-current { background: var(--selected); } .ds-table td { color: var(--muted); font-size: 13px; font-weight: 500; } .ds-current th::before { content: ''; position: absolute; top: 17px; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-table tbody th { width: 100%; max-width: 0; } .ds-state { display: flex; flex-wrap: wrap; gap: 1lh 12px; width: 200px; height: 1lh; overflow: hidden; } @media (min-width: 90rem) { .ds-state { width: 280px; } } .ds-state span { color: var(--attention); white-space: nowrap; } .ds-table a { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 500; text-decoration: none; } .ds-table a::after { content: ''; position: absolute; inset: 0; } .ds-table a:hover, .ds-table a:active { text-decoration: underline; } .ds-table a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
     }
   ],
   "narrative": {
@@ -998,6 +1002,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "ec5c9a04d2047cc90e7b93e84b7ff74fa89d475bd0c5046c6cb357d12e63457c"
+    "digest": "b1a448abf3bccdce0902abca8b77e7a5344191ce2d631e16706b9d4f2a66d98d"
   }
 }
