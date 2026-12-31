@@ -164,4 +164,6 @@ export async function focusRefusal(form: HTMLFormElement, field?: string) {
 		? document.getElementById(messageId)
 		: form.querySelector('[role="alert"]');
 	message?.scrollIntoView({ block: 'nearest' });
+	// A message far from its field must not push that out of view.
+	target?.scrollIntoView({ block: 'nearest' });
 }

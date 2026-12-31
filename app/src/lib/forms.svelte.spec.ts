@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ActionResult } from '$app/forms';
 import { invalidateAll } from '$app/navigation';
-import { submitWithMessage } from './forms';
+import { focusRefusal, submitWithMessage } from './forms';
 import { clearMessage, message, say } from './message.svelte';
 
 vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(async () => {}) }));
@@ -204,5 +204,21 @@ describe('submitWithMessage', () => {
 		expect(update).toHaveBeenCalledWith({ reset: false, navigate: false });
 		expect(message.current).toBeUndefined();
 		expect(button.disabled).toBe(false);
+	});
+});
+
+describe('focusRefusal', () => {
+	it('keeps the field in view when its message stands far above it', async () => {
+		const { element } = form();
+		element.innerHTML = `<div style="height: 100px; overflow-y: auto">
+			<p id="why">Confirm the overlap.</p><div style="height: 1000px"></div>
+			<input type="checkbox" name="confirm" aria-describedby="why" /></div>`;
+		const view = element.firstElementChild!.getBoundingClientRect();
+
+		await focusRefusal(element, 'confirm');
+
+		const box = element.querySelector('input')!;
+		expect(document.activeElement).toBe(box);
+		expect(box.getBoundingClientRect().bottom).toBeLessThanOrEqual(view.bottom);
 	});
 });

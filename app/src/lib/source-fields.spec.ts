@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isWebUrl, readSourceFields, toSourceFields } from './source-fields';
+import { addExclusions, isWebUrl, readSourceFields, toSourceFields } from './source-fields';
 
 describe('toSourceFields', () => {
 	const stored = {
@@ -33,6 +33,15 @@ describe('toSourceFields', () => {
 		});
 
 		expect(fields).toMatchObject({ docsUrl: '', exclusions: '', schedule: '', username: '' });
+	});
+});
+
+describe('addExclusions', () => {
+	it('adds only what is missing, each on a line of its own', () => {
+		expect(addExclusions('', ['docs/**'])).toBe('docs/**');
+		expect(addExclusions('drafts/**\n docs/** \n\n', ['docs/**', 'runbooks/**'])).toBe(
+			'drafts/**\ndocs/**\nrunbooks/**'
+		);
 	});
 });
 

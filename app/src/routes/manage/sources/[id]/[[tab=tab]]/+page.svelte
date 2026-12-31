@@ -54,6 +54,11 @@
 	}
 
 	let syncButton = $state<HTMLButtonElement>();
+	let pauseButton = $state<HTMLButtonElement>();
+	// Before a sync takes the button away, and the focus with it.
+	$effect.pre(() => {
+		if (syncing && pauseButton && document.activeElement === pauseButton) syncButton?.focus();
+	});
 
 	// Links from before the sub pages pointed at sections of one page.
 	$effect(() => {
@@ -111,6 +116,8 @@
 					kept = { ...kept, form: { ...kept.form, values: { ...kept.form.values, paused } } };
 				await tick();
 				if (!changed) settings?.forget();
+				// Resumed, a sync may have taken the button away while it was disabled.
+				if (!pauseButton && document.activeElement === document.body) syncButton?.focus();
 			}
 		})(input);
 	};
@@ -188,10 +195,13 @@
 			<!-- Only the page data reloads: the settings form keeps what was entered, a tested token
 			included, which following the redirect would drop. -->
 			<div class="buttons">
-				{#if data.tab === 'status'}
+				<!-- Not during a sync: three buttons do not fit one row in every language. -->
+				{#if data.tab === 'status' && !syncing}
 					<form method="post" action="?/pause" use:enhance={submitPause}>
 						{#if !data.source.paused}<input type="hidden" name="paused" value="on" />{/if}
-						<button>{data.source.paused ? m.source_resume() : m.source_pause()}</button>
+						<button bind:this={pauseButton}
+							>{data.source.paused ? m.source_resume() : m.source_pause()}</button
+						>
 					</form>
 				{/if}
 				{#if syncing}
@@ -225,8 +235,9 @@
 	{:else}
 		<p class="muted">{step === 1 ? m.source_step_repository() : m.source_step_name()}</p>
 	{/if}
-	<Message at="panel" />
 {/snippet}
+
+{#snippet outcome()}<Message at="panel" />{/snippet}
 
 {#snippet menu()}
 	{#if data.source}
@@ -252,6 +263,7 @@
 	tabs={data.source ? tabs : undefined}
 	tabsLabel={m.source_tabs()}
 	{facts}
+	{outcome}
 	menu={data.source ? menu : undefined}
 	footer={editing ? footer : undefined}
 	unsaved={() => settings?.unsaved() ?? false}
@@ -299,8 +311,9 @@
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;
+		/* A row of its own on every tab and during a sync: the tabs below stay where they are. */
+		flex-basis: 100%;
 		gap: var(--s2);
-		margin-inline-start: auto;
 	}
 	.notice {
 		display: grid;

@@ -21,6 +21,7 @@
 {#snippet facts()}<code>billing-docs</code>{/snippet}
 {#snippet menu()}<ActionMenu label="Actions for Billing docs"><button>Delete</button></ActionMenu
 	>{/snippet}
+{#snippet outcome()}<p>Sync started.</p>{/snippet}
 {#snippet footer()}<button class="primary">Save</button>{/snippet}
 
 <Story
@@ -33,6 +34,10 @@
 			'aria-current',
 			'page'
 		);
+		// An outcome that appears leaves the tabs where they are.
+		await expect(canvas.getByText('Sync started.').getBoundingClientRect().top).toBeGreaterThan(
+			canvas.getByRole('navigation').getBoundingClientRect().bottom
+		);
 		await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
 		await expect(urls).toEqual(['/manage/sources?page=2']);
 		await userEvent.keyboard('{Escape}');
@@ -43,6 +48,7 @@
 		<Panel
 			{...args}
 			{facts}
+			{outcome}
 			{menu}
 			tabsLabel="Source"
 			tabs={[

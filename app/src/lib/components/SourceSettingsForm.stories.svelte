@@ -40,6 +40,19 @@
 	}
 </script>
 
+<script lang="ts">
+	const overlapping = {
+		error: 'This source overlaps with "Billing API". Confirm to save it anyway.',
+		field: 'confirmOverlap',
+		overlapFixes: [{ source: 'Billing API', exclusions: ['docs/**'] }]
+	};
+	const taken = { error: 'This name is taken.', field: 'name' };
+	let answer = $state.raw<{
+		refusal: ComponentProps<typeof SourceSettingsForm>['refusal'];
+		path?: string;
+	}>({ refusal: overlapping });
+</script>
+
 {#snippet withButtons(args: ComponentProps<typeof SourceSettingsForm>)}
 	<SourceSettingsForm {...args} />
 	<SourceSettingsFooter
@@ -177,6 +190,87 @@
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="Takes the exclusions over, with nothing left to confirm"
+	args={{
+		source: undefined,
+		step: 2,
+		found: { pages: 42, wholeRepository: false, name: 'Billing docs' },
+		values: { ...values, exclusions: 'docs/drafts/**' },
+		refusal: {
+			error: 'This source overlaps with "Billing API". Confirm to save it anyway.',
+			field: 'confirmOverlap',
+			overlapFixes: [{ exclusions: ['docs/api/**', 'docs/drafts/**'] }]
+		}
+	}}
+	play={async ({ canvas, canvasElement }) => {
+		await userEvent.click(canvas.getByRole('button', { name: 'Add these exclusions' }));
+		const form = canvasElement.querySelector('form')!;
+		await expect(new FormData(form).get('exclusions')).toBe('docs/drafts/**\ndocs/api/**');
+		await waitFor(() =>
+			expect(canvas.getByText('Added to the exclusions of this source.')).toHaveFocus()
+		);
+		await expect(canvas.queryByText(/overlaps with/)).toBeNull();
+		await expect(canvas.queryByRole('checkbox', { name: /indexed twice/ })).toBeNull();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="Takes the exclusions over, another source still overlaps"
+	args={{
+		refusal: {
+			error: 'This source overlaps with "Billing API". Confirm to save it anyway.',
+			field: 'confirmOverlap',
+			overlapFixes: [
+				{ exclusions: ['docs/api/**'] },
+				{ source: 'Billing API', exclusions: ['docs/**'] }
+			]
+		}
+	}}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByRole('button', { name: 'Add these exclusions' }));
+		await expect(canvas.getByLabelText(/^Exclusions/)).toHaveValue('docs/api/**');
+		await expect(canvas.getByText('Added to the exclusions of this source.')).toBeVisible();
+		await expect(canvas.getByRole('button', { name: 'Copy exclusions' })).toBeVisible();
+		await expect(canvas.getByRole('checkbox', { name: /indexed twice/ })).toBeVisible();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="Keeps the confirmed overlap until the location changes"
+	play={async ({ canvas }) => {
+		const box = () => canvas.queryByRole('checkbox', { name: /indexed twice/ });
+		await userEvent.click(box()!);
+		await userEvent.click(canvas.getByRole('button', { name: 'Refuse the name' }));
+		await expect(canvas.getByText('This name is taken.')).toBeVisible();
+		await expect(box()).toBeChecked();
+		await userEvent.click(canvas.getByRole('button', { name: 'Refuse the name at another path' }));
+		await expect(box()).toBeNull();
+		await userEvent.click(canvas.getByRole('button', { name: 'Refuse the overlap' }));
+		await expect(box()).not.toBeChecked();
+		await userEvent.click(canvas.getByRole('button', { name: 'Accept' }));
+		await expect(box()).toBeNull();
+	}}
+>
+	{#snippet template(args)}
+		{@render withButtons({
+			...args,
+			refusal: answer.refusal,
+			values: { ...values, path: answer.path ?? values.path }
+		})}
+		<button onclick={() => (answer = { refusal: taken })}>Refuse the name</button>
+		<button onclick={() => (answer = { refusal: taken, path: 'other' })}
+			>Refuse the name at another path</button
+		>
+		<button onclick={() => (answer = { refusal: overlapping })}>Refuse the overlap</button>
+		<button onclick={() => (answer = { refusal: undefined })}>Accept</button>
+	{/snippet}
 </Story>
 
 <Story

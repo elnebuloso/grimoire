@@ -189,8 +189,6 @@
 	"source_polling_paused": "Only \"Sync now\" syncs this source.",
 	"source_last_check": "Last check",
 	"source_last_sync": "Last sync",
-	"source_commit": "Commit",
-	"source_error": "Error",
 	"source_warnings": "Warnings",
 	"source_page_line": [
 		{
@@ -362,8 +360,6 @@
 	"missed_last_asked": "Last asked",
 	"source_history": "Sync history",
 	"source_history_none": "No sync has run yet.",
-	"source_history_when": "When",
-	"source_history_outcome": "Outcome",
 	"source_history_runs": "{runs} runs",
 	"source_history_synced": "synced",
 	"source_history_unchanged": "unchanged",
@@ -488,6 +484,8 @@
 	"field_confirm_overlap": "Save anyway, although pages are indexed twice",
 	"overlap_fix_here": "To avoid this, add to the exclusions of this source:",
 	"overlap_fix_other": "To avoid this, add to the exclusions of \"{name}\":",
+	"overlap_fix_add": "Add these exclusions",
+	"overlap_fix_added": "Added to the exclusions of this source.",
 	"overlap_fix_copy": "Copy exclusions",
 	"setup_import_title": "Move an instance here",
 	"setup_import_lead": "Choose this when you have an export file from another instance and its passphrase. It brings in the sources, users, API keys and settings; this instance must have no users and no sources. Its admins then log in with their own accounts.",

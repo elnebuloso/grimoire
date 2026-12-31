@@ -19,6 +19,7 @@
 		tabs,
 		tabsLabel = title,
 		facts,
+		outcome,
 		menu,
 		footer,
 		unsaved = () => false,
@@ -34,6 +35,8 @@
 		tabsLabel?: string;
 		/** A line below the title. */
 		facts?: Snippet;
+		/** What an action of the header reports: below the tabs, which stay where they are. */
+		outcome?: Snippet;
 		/** The `ActionMenu` of the entry. */
 		menu?: Snippet;
 		/** The main action, in view however long the body is. */
@@ -131,6 +134,7 @@
 		</div>
 		{@render facts?.()}
 		{#if tabs}<TabNav label={tabsLabel} {tabs} />{/if}
+		{@render outcome?.()}
 	</header>
 	<!-- Scrolled by key too, whatever it holds. -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -178,12 +182,14 @@
 	header {
 		display: grid;
 		gap: var(--s3);
-		padding: var(--s4) var(--s4) 0 var(--s5);
+		padding: var(--s4) var(--s5) 0;
 	}
 	.title {
 		display: flex;
 		align-items: flex-start;
 		gap: var(--s1);
+		/* The icon of the close button stands on the edge, not its box. */
+		margin-inline-end: calc(-1 * var(--s2));
 	}
 	h2 {
 		flex: 1;

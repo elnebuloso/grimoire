@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import ChoiceField from './ChoiceField.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
+	import CopyButton from './CopyButton.svelte';
 	import DateTime from './DateTime.svelte';
 	import DescriptionList from './DescriptionList.svelte';
 	import FormSection from './FormSection.svelte';
@@ -16,7 +17,7 @@
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 	import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
-	import type { OverlapFix, SourceFields } from '#lib/source-fields.js';
+	import { addExclusions, type OverlapFix, type SourceFields } from '#lib/source-fields.js';
 
 	/**
 	 * The settings of a source. A saved one posts to `?/save`, with a connection test posting to
@@ -126,6 +127,7 @@
 		branch: 'repository',
 		path: 'repository',
 		exclusions: 'repository',
+		confirmOverlap: 'repository',
 		token: 'access',
 		schedule: 'schedule'
 	};
@@ -157,6 +159,44 @@
 		const section = refusal?.field && SECTION_OF_FIELD[refusal.field];
 		if (section) opened[section] = true;
 	});
+
+	// The overlap to confirm, with the tick, outlasts a save refused for another reason: that answer
+	// does not name it again.
+	let overlap = $state.raw<{
+		error: string;
+		fixes: OverlapFix[];
+		/** Whether the fix of this source is among what is entered now. */
+		added?: boolean;
+		location: string;
+	}>();
+	const locationWith = (exclusions: string) =>
+		JSON.stringify([values.gitUrl, values.path, exclusions]);
+	function followOverlap() {
+		const location = locationWith(values.exclusions);
+		if (refusal?.overlapFixes) {
+			if (refusal.overlapFixes !== overlap?.fixes)
+				overlap = { error: refusal.error, fixes: refusal.overlapFixes, location };
+		} else if (!(refusal || access) || overlap?.location !== location) overlap = undefined;
+	}
+	// Once at the start too: without JavaScript the answer comes as a new page.
+	followOverlap();
+	$effect(() => {
+		void [refusal, access, values];
+		untrack(followOverlap);
+	});
+	const overlapOpen = $derived(overlap?.fixes.some(({ source }) => source || !overlap?.added));
+
+	let addedText = $state<HTMLElement>();
+	async function addFix(exclusions: string[]) {
+		const field = formElement?.elements.namedItem('exclusions');
+		if (!overlap || !(field instanceof HTMLTextAreaElement)) return;
+		field.value = addExclusions(field.value, exclusions);
+		field.dispatchEvent(new Event('input', { bubbles: true }));
+		overlap = { ...overlap, added: true, location: locationWith(field.value) };
+		await tick();
+		// Its button is gone.
+		addedText?.focus();
+	}
 
 	// What a closed section names: as entered, not only as stored.
 	let entered = $state.raw<Record<string, string>>();
@@ -275,6 +315,45 @@
 	</FormSection>
 {/snippet}
 
+{#snippet overlapNotice()}
+	{#if overlap}
+		<!-- Another overlap is confirmed anew. -->
+		{#key overlap.fixes}
+			<div class="overlap">
+				<div class="notice" class:warn={overlapOpen} role="alert">
+					{#if overlapOpen}<p id="overlap-warning">{overlap.error}</p>{/if}
+					{#each overlap.fixes as { source: other, exclusions }, index (index)}
+						{#if !other && overlap.added}
+							<p tabindex="-1" bind:this={addedText}>{m.overlap_fix_added()}</p>
+						{:else}
+							<p>{other ? m.overlap_fix_other({ name: other }) : m.overlap_fix_here()}</p>
+							<div class="fix">
+								<code>{exclusions.join('\n')}</code>
+								<!-- Together, so that they wrap as one. -->
+								<div class="fix">
+									{#if !other}
+										<button type="button" onclick={() => addFix(exclusions)}
+											>{m.overlap_fix_add()}</button
+										>
+									{/if}
+									<CopyButton value={exclusions.join('\n')} label={m.overlap_fix_copy()} />
+								</div>
+							</div>
+						{/if}
+					{/each}
+				</div>
+				{#if overlapOpen}
+					<ChoiceField
+						name="confirmOverlap"
+						label={m.field_confirm_overlap()}
+						aria-describedby="overlap-warning"
+					/>
+				{/if}
+			</div>
+		{/key}
+	{/if}
+{/snippet}
+
 {#snippet path()}
 	<div class="stacked">
 		<TextField
@@ -337,10 +416,11 @@ scrolled to; saving a new source leads to it. -->
 	<p class="hint" aria-hidden="true">{m.source_required_legend()}</p>
 	<!-- Hidden, not removed: every post carries both steps. -->
 	<div hidden={!source && !checking}>
+		<!-- After a failed sync the notice above says what to correct: the field for it stays in view. -->
 		<FormSection
 			title={m.source_section_repository()}
 			value={shown.path || m.source_whole_repository()}
-			lead={m.source_section_repository_lead()}
+			lead={syncError ? undefined : m.source_section_repository_lead()}
 			bind:open={opened.repository}
 		>
 			{#if source}{@render path()}{/if}
@@ -373,6 +453,7 @@ scrolled to; saving a new source leads to it. -->
 				value={values.exclusions}
 				error={errorAt('exclusions')}
 			/>
+			{#if source}{@render overlapNotice()}{/if}
 		</FormSection>
 		<FormSection
 			title={m.source_section_access()}
@@ -450,6 +531,7 @@ scrolled to; saving a new source leads to it. -->
 			{/if}
 		</div>
 		<div hidden={checking}>
+			{@render overlapNotice()}
 			<input type="hidden" name="suggestedName" value={found?.name ?? ''} />
 			{@render general()}
 			{@render schedule()}
@@ -488,9 +570,24 @@ scrolled to; saving a new source leads to it. -->
 		gap: var(--s2);
 	}
 	.found,
-	.found .warn {
+	.found .warn,
+	.overlap .notice {
 		display: grid;
 		gap: var(--s2);
+	}
+	.overlap {
+		display: grid;
+		gap: var(--s3);
+	}
+	.fix {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s2) var(--s3);
+	}
+	.fix code {
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
 	}
 	.found {
 		padding-block: var(--s3);

@@ -1,10 +1,8 @@
 <script lang="ts">
-	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import SyncError from '#lib/components/SyncError.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { wholeList } from '#lib/list.js';
 	import type { PageData } from './$types';
 
 	/** The sync runs of a saved source, the latest first. */
@@ -13,52 +11,54 @@
 
 <section class="sheet" aria-labelledby="history">
 	<h2 id="history">{m.source_history()}</h2>
-	<DataTable
-		label={m.source_history()}
-		list={wholeList(data.status.history)}
-		key={(run) => run.finishedAt}
-		columns={[
-			{ label: m.source_history_when() },
-			{ label: m.source_history_outcome() },
-			{ label: m.source_commit() },
-			{ label: m.source_error() }
-		]}
-	>
-		{#snippet row(run)}
-			<td class="when">
-				{#if run.runs > 1}
-					<span><DateTime value={run.startedAt} timeZone={data.timeZone} /> –</span>
-					<span><DateTime value={run.finishedAt} timeZone={data.timeZone} /></span>
-					<span class="runs">({m.source_history_runs({ runs: run.runs })})</span>
-				{:else}
-					<DateTime value={run.finishedAt} timeZone={data.timeZone} />
-				{/if}
-			</td>
-			<td><StatusBadge outcome={run.outcome} /></td>
-			<td
-				>{#if run.commit}<code title={run.commit}>{run.commit.slice(0, 12)}</code>{/if}</td
-			>
-			<td
-				>{#if run.error}<SyncError error={run.error} kind={run.errorKind} />{/if}</td
-			>
-		{/snippet}
-		{#snippet empty()}<p class="muted">{m.source_history_none()}</p>{/snippet}
-	</DataTable>
+	{#if data.status.history.length === 0}
+		<p class="muted">{m.source_history_none()}</p>
+	{:else}
+		<ul>
+			{#each data.status.history as run (run.finishedAt)}
+				<li>
+					<div class="run">
+						<span>
+							{#if run.runs > 1}
+								<DateTime value={run.startedAt} timeZone={data.timeZone} /> –
+								<DateTime value={run.finishedAt} timeZone={data.timeZone} />
+								<span class="muted">({m.source_history_runs({ runs: run.runs })})</span>
+							{:else}
+								<DateTime value={run.finishedAt} timeZone={data.timeZone} />
+							{/if}
+						</span>
+						<StatusBadge outcome={run.outcome} />
+						{#if run.commit}<code title={run.commit}>{run.commit.slice(0, 12)}</code>{/if}
+					</div>
+					{#if run.error}<p><SyncError error={run.error} kind={run.errorKind} /></p>{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </section>
 
 <style>
-	/* A date breaks between its parts, never inside them: a run range is start, end and count on
-	lines of their own instead of one word per line in a narrow column. */
-	.when {
-		white-space: nowrap;
+	ul {
+		list-style: none;
 	}
-	.when span {
-		display: block;
+	li {
+		display: grid;
+		gap: var(--s1);
+		padding: var(--s2) 0;
+		border-top: 1px solid var(--line);
 	}
-	.runs {
-		color: var(--muted);
+	li:first-child {
+		border-top: 0;
 	}
-	td:has(code[title]) {
+	.run {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--s1) var(--s3);
+	}
+	/* A range of runs breaks between its parts. */
+	.run :global(time),
+	.muted {
 		white-space: nowrap;
 	}
 </style>

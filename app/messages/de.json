@@ -189,8 +189,6 @@
 	"source_polling_paused": "Nur „Jetzt synchronisieren“ synchronisiert diese Quelle.",
 	"source_last_check": "Letzte Prüfung",
 	"source_last_sync": "Letzter Sync",
-	"source_commit": "Commit",
-	"source_error": "Fehler",
 	"source_warnings": "Warnungen",
 	"source_page_line": [
 		{
@@ -362,8 +360,6 @@
 	"missed_last_asked": "Zuletzt gefragt",
 	"source_history": "Sync-Verlauf",
 	"source_history_none": "Es lief noch kein Sync.",
-	"source_history_when": "Wann",
-	"source_history_outcome": "Ergebnis",
 	"source_history_runs": "{runs} Läufe",
 	"source_history_synced": "synchronisiert",
 	"source_history_unchanged": "unverändert",
@@ -488,6 +484,8 @@
 	"field_confirm_overlap": "Trotzdem speichern, obwohl Seiten doppelt indexiert werden",
 	"overlap_fix_here": "Um das zu vermeiden, ergänze in den Ausschlüssen dieser Quelle:",
 	"overlap_fix_other": "Um das zu vermeiden, ergänze in den Ausschlüssen von „{name}“:",
+	"overlap_fix_add": "Ausschlüsse ergänzen",
+	"overlap_fix_added": "In den Ausschlüssen dieser Quelle ergänzt.",
 	"overlap_fix_copy": "Ausschlüsse kopieren",
 	"setup_import_title": "Instanz hierher umziehen",
 	"setup_import_lead": "Wähle das, wenn du eine Exportdatei aus einer anderen Instanz und ihre Passphrase hast. Übernommen werden Quellen, Nutzer, API-Keys und Einstellungen; diese Instanz darf keine Nutzer und keine Quellen haben. Ihre Admins melden sich danach mit ihren eigenen Accounts an.",

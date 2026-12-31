@@ -109,3 +109,9 @@ export interface OverlapFix {
 	source?: string;
 	exclusions: string[];
 }
+
+/** The exclusions `text`, one per line, with those of `exclusions` it does not hold yet. */
+export function addExclusions(text: string, exclusions: string[]): string {
+	const lines = text.split('\n').map((line) => line.trim());
+	return [...new Set([...lines.filter(Boolean), ...exclusions])].join('\n');
+}
