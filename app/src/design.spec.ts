@@ -4,24 +4,21 @@ import { expect, test } from 'vitest';
 const css = readFileSync(new URL('./app.css', import.meta.url), 'utf8');
 const design = readFileSync(new URL('../../docs/DESIGN.md', import.meta.url), 'utf8');
 
-/** The colours of one scheme in the front matter, by name. */
-function designColors(scheme: 'light' | 'dark') {
-	const group = design.match(new RegExp(`^  ${scheme}:\\n((?:    .+\\n)+)`, 'm'))![1];
-	return Object.fromEntries(
-		[...group.matchAll(/^ {4}([\w-]+): "(.+)"$/gm)].map(([, name, value]) => [
-			name,
-			value.toLowerCase()
-		])
-	);
-}
-
 test('app.css and docs/DESIGN.md name the same colours with the same values', () => {
 	const tokens = [...css.matchAll(/^\t--([\w-]+): light-dark\((#\w+), (#\w+)\);$/gm)];
 	expect(tokens).not.toHaveLength(0);
-	expect(Object.fromEntries(tokens.map(([, name, light]) => [name, light]))).toEqual(
-		designColors('light')
+	const shipped = tokens.flatMap(([, name, light, dark]) =>
+		// A colour that is the same in both schemes stands there once, without a suffix.
+		light === dark
+			? [[name, light]]
+			: [
+					[`${name}-light`, light],
+					[`${name}-dark`, dark]
+				]
 	);
-	expect(Object.fromEntries(tokens.map(([, name, , dark]) => [name, dark]))).toEqual(
-		designColors('dark')
-	);
+	const documented = [...design.matchAll(/^ {2}([\w-]+): "(#\w+)"$/gm)].map(([, name, value]) => [
+		name,
+		value.toLowerCase()
+	]);
+	expect(Object.fromEntries(shipped)).toEqual(Object.fromEntries(documented));
 });
