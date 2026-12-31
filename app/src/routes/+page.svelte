@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CopyButton from '#lib/components/CopyButton.svelte';
@@ -20,10 +21,24 @@
 		`${resolve('/login')}?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
 	);
 	const command = $derived(connectCommand(data.origin, data.mcpName, null));
+
+	let askHeight = $state(0);
+
+	// The link back to the sources goes with the answer, and the focus with it.
+	let sourcesHeading = $state<HTMLHeadingElement>();
+	afterNavigate(({ from, to }) => {
+		if (from?.url.pathname !== to?.url.pathname) return;
+		if (from?.url.searchParams.has('q') && !to?.url.searchParams.has('q'))
+			sourcesHeading?.focus({ preventScroll: true });
+	});
 </script>
 
 <div class="start">
-	<div class="ask">
+	<div
+		class="ask"
+		bind:offsetHeight={askHeight}
+		style:--ask-height={askHeight ? `${askHeight}px` : undefined}
+	>
 		<PageHead title={m.start_question()} documentTitle={data.instanceTitle} namesInstance />
 		{#if data.query}
 			<QuestionForm
@@ -75,7 +90,7 @@
 			/>
 		{:else}
 			<div class="sheet-head">
-				<h2>{m.sources()}</h2>
+				<h2 tabindex="-1" bind:this={sourcesHeading}>{m.sources()}</h2>
 				<span class="muted">{data.total.toLocaleString(getLocale())}</span>
 			</div>
 			<DataTable
@@ -129,6 +144,9 @@
 		line-height: 1.1;
 		letter-spacing: -0.025em;
 	}
+	.found h2:focus {
+		outline: none;
+	}
 	.connect {
 		gap: var(--s3);
 		margin-top: var(--s7);
@@ -150,10 +168,11 @@
 			align-items: start;
 			padding-top: var(--s6);
 		}
-		/* The question stays in view while one reads. */
+		/* The question stays in view while one reads. A column higher than the window scrolls until its
+		lower end is in view. */
 		.ask {
 			position: sticky;
-			top: calc(var(--head) + 2 * var(--s6));
+			top: min(calc(var(--head) + 2 * var(--s6)), calc(100vh - var(--ask-height, 0px) - var(--s5)));
 		}
 	}
 </style>

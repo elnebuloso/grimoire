@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { afterNavigate, beforeNavigate, goto, preloadData } from '$app/navigation';
+	import { page } from '$app/state';
 	import { errorAttributes, type Refusal, fieldError } from '#lib/forms.js';
+	import { clearMessage, say } from '#lib/message.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 
@@ -18,8 +21,13 @@
 		publicOnly: boolean;
 	} = $props();
 
+	// The search reads no more.
+	const MAX_LENGTH = 500;
+
 	const errorId = $props.id();
-	const error = $derived(fieldError(refusal, 'q'));
+	// Goes with the first letter typed.
+	let shown = $derived(refusal);
+	const error = $derived(fieldError(shown, 'q'));
 	const scope = $derived(
 		publicOnly
 			? sources === 1
@@ -32,11 +40,59 @@
 
 	let field = $state<HTMLInputElement>();
 	$effect(() => {
-		if (refusal) field?.focus();
+		if (!refusal) return;
+		field?.focus();
+		// For a page without JavaScript. Left there, it draws the focus after every later navigation.
+		field?.removeAttribute('autofocus');
 	});
+
+	// The field keeps what was typed into it, whatever question the page goes to. One's own question
+	// and the list beside it leave the field alone: more may have been typed meanwhile.
+	afterNavigate(({ type }) => {
+		if (type !== 'link' && type !== 'popstate') return;
+		clearMessage();
+		if (field) field.value = question;
+	});
+
+	/** The question under way. */
+	let asking = $state<string>();
+	// Who moves on meanwhile is not called back by the answer; the list beside it is no moving on.
+	beforeNavigate(({ type }) => {
+		if (type !== 'goto') asking = undefined;
+	});
+
+	async function ask(event: SubmitEvent) {
+		event.preventDefault();
+		if (!field || asking === field.value) return;
+		const asked = field.value;
+		const url = new URL(page.url.pathname, page.url.href);
+		url.searchParams.set('q', asked);
+		clearMessage();
+		asking = asked;
+		try {
+			// Loaded first: a navigation that fails gives way to the browser's error page.
+			const result = await preloadData(url.href);
+			if (asking !== asked) return;
+			if (result.type === 'error' || (result.type === 'loaded' && result.status >= 500)) {
+				say(m.error_server_failed(), { failed: true });
+				return;
+			}
+			const again = url.href === page.url.href;
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
+			await goto(url, { replace: again, reset: !again });
+			// Asked again, the refusal is the same one as before.
+			if (asking === asked && refusal) {
+				shown = refusal;
+				field?.focus();
+			}
+		} finally {
+			if (asking === asked) asking = undefined;
+		}
+	}
 </script>
 
-<form method="get" role="search" novalidate>
+<!-- The method is for a question asked before the page is ready, or without JavaScript. -->
+<form method="get" role="search" aria-label={m.query_submit()} novalidate onsubmit={ask}>
 	<input
 		bind:this={field}
 		name="q"
@@ -45,12 +101,14 @@
 		placeholder={m.query_placeholder()}
 		autocomplete="off"
 		defaultValue={question}
+		maxlength={MAX_LENGTH}
+		oninput={() => (shown = undefined)}
 		{...errorAttributes(error, errorId)}
 	/>
 	<FieldError message={error} id={errorId} />
 	<div class="bar">
 		<span>{scope}</span>
-		<button class="primary">{m.query_submit()}</button>
+		<button class="primary" aria-busy={asking !== undefined}>{m.query_submit()}</button>
 	</div>
 </form>
 
@@ -69,8 +127,18 @@
 		font-size: var(--fs-question-field);
 	}
 	form input[type='search']:focus {
+		padding-bottom: 9px;
 		border-color: var(--bookmark);
+		border-bottom-width: 3px;
 		outline: none;
+	}
+	form input[type='search'][aria-invalid='true'] {
+		border-color: var(--error);
+	}
+	@media (forced-colors: active) {
+		form input[type='search']:focus {
+			outline: 2px solid;
+		}
 	}
 	.bar {
 		display: flex;

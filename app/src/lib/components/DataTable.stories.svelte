@@ -92,6 +92,7 @@
 		const urls = recordNavigation();
 		const read = () => readListParams(urls.at(-1)!, SPEC);
 		await expect(canvas.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+		await expect(canvas.getByRole('search', { name: 'Filter by name' })).toBeVisible();
 
 		await userEvent.type(canvas.getByRole('searchbox', { name: 'Filter by name' }), 'Source 4');
 		await waitFor(() => expect(urls).toHaveLength(1));

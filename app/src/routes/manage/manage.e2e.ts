@@ -791,12 +791,14 @@ test('links the documentation of a source only once its URL is set', async ({ pa
 	expect(await page.content()).not.toContain('docs.e2e.example');
 });
 
+const OPEN_DOCS = `INSERT INTO sources (slug, name, git_url, branch, path, visibility, paused)
+	VALUES ('open-docs', 'Open Docs', 'https://github.com/acme/open.git', 'main', '', 'public', 1)`;
+
 test('answers a visitor from the public sources and leads through the login back to the question', async ({
 	page
 }) => {
 	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
-	db.exec(`INSERT INTO sources (slug, name, git_url, branch, path, visibility, paused)
-		VALUES ('open-docs', 'Open Docs', 'https://github.com/acme/open.git', 'main', '', 'public', 1)`);
+	db.exec(OPEN_DOCS);
 	try {
 		await page.setViewportSize({ width: 1024, height: 700 });
 		await page.goto('/', { waitUntil: 'networkidle' });
@@ -827,6 +829,81 @@ test('answers a visitor from the public sources and leads through the login back
 			'href',
 			'https://github.com/acme/open'
 		);
+	} finally {
+		db.exec("DELETE FROM sources WHERE slug = 'open-docs'");
+		db.close();
+	}
+});
+
+test('keeps the question and its answer together, however slow or broken the server is', async ({
+	page
+}) => {
+	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
+	db.exec(OPEN_DOCS);
+	try {
+		await page.setViewportSize({ width: 1024, height: 700 });
+		await page.goto('/', { waitUntil: 'networkidle' });
+		const ask = page.getByRole('searchbox', { name: 'Question to the documentation' });
+		const submit = page.getByRole('button', { name: 'Search', exact: true });
+		const answer = page.getByRole('heading', { name: 'Answer' });
+
+		await ask.fill('kubernetes');
+		await ask.press('Enter');
+		await expect(answer).toBeFocused();
+		await ask.fill('terraform');
+		await ask.press('Enter');
+		await expect(page).toHaveURL('/?q=terraform');
+		await page.goBack();
+		await expect(page).toHaveURL('/?q=kubernetes');
+		await expect(ask).toHaveValue('kubernetes');
+
+		// Beside a long answer, the end of the question's column stays in view.
+		await page.addStyleTag({ content: '.found { min-height: 3000px; }' });
+		await page.mouse.wheel(0, 1200);
+		await expect(page.getByRole('link', { name: 'Connecting agents' })).toBeInViewport({
+			ratio: 1
+		});
+
+		await page.getByRole('link', { name: 'Show all sources' }).click();
+		await expect(page.getByRole('heading', { name: 'Sources' })).toBeFocused();
+		await expect(ask).toHaveValue('');
+
+		// Refused twice: the second time nothing is loaded anew.
+		for (let time = 0; time < 2; time++) {
+			await submit.click();
+			await expect(ask).toHaveAccessibleDescription('Enter search terms.');
+			await expect(ask).toBeFocused();
+			await ask.fill('helm');
+			await expect(ask).not.toHaveAttribute('aria-invalid');
+			await ask.fill('');
+		}
+
+		await page.route('**/__data.json*', (route) => route.abort());
+		await ask.fill('helm');
+		await submit.click();
+		await expect(page.getByText('The server did not answer or reported an error.')).toBeVisible();
+		await expect(page).toHaveURL('/?q=');
+		await expect(ask).toHaveValue('helm');
+		await page.unroute('**/__data.json*');
+
+		let requests = 0;
+		let respond = () => {};
+		const held = new Promise<void>((resolve) => (respond = resolve));
+		await page.route('**/__data.json*', async (route) => {
+			requests++;
+			await held;
+			await route.continue();
+		});
+		await submit.click();
+		await expect(submit).toHaveAttribute('aria-busy', 'true');
+		await submit.click();
+		await ask.fill('helm charts');
+		respond();
+		await expect(page).toHaveURL('/?q=helm');
+		await expect(answer).toBeFocused();
+		await expect(submit).toHaveAttribute('aria-busy', 'false');
+		await expect(ask).toHaveValue('helm charts');
+		expect(requests).toBe(1);
 	} finally {
 		db.exec("DELETE FROM sources WHERE slug = 'open-docs'");
 		db.close();

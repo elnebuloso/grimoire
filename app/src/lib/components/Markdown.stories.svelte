@@ -39,6 +39,19 @@
 			}))
 		}
 	] as RootContent[];
+
+	const wideTable = [
+		{
+			type: 'table',
+			children: [1, 2].map(() => ({
+				type: 'tableRow',
+				children: Array.from({ length: 12 }, () => ({
+					type: 'tableCell',
+					children: [text('configuration.value')]
+				}))
+			}))
+		}
+	] as RootContent[];
 </script>
 
 <Story
@@ -53,5 +66,17 @@
 		await expect(canvas.getByRole('link', { name: 'the site' })).toBeVisible();
 		await expect(canvasElement.querySelector('img')).toBeNull();
 		await expect(canvas.getByText(/onerror/)).toBeVisible();
+	}}
+/>
+
+<Story
+	name="A table wider than the text"
+	args={{ nodes: wideTable }}
+	play={async ({ canvas }) => {
+		const table = canvas.getByRole('group', { name: 'Table' });
+		await expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+		await expect(table).toHaveAttribute('tabindex', '0');
+		const { scrollWidth, clientWidth } = document.documentElement;
+		await expect(scrollWidth).toBe(clientWidth);
 	}}
 />

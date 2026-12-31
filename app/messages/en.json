@@ -44,6 +44,7 @@
 	"query_raw": "Raw answer, as an agent gets it",
 	"sources": "Sources",
 	"sources_table": "Table of sources",
+	"markdown_table": "Table",
 	"source": "Source",
 	"pages": "Pages",
 	"snippets": "Snippets",

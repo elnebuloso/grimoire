@@ -59,6 +59,9 @@
 		await expect(
 			canvas.getByRole('link', { name: 'Open the file in the repository' })
 		).toHaveAttribute('href', 'https://github.com/acme/shop/blob/main/refunds.md');
+		await expect(
+			canvas.getByRole('link', { name: 'Open the file in the repository' })
+		).toHaveAccessibleDescription('Refunds');
 		await expect(canvas.getByText(/Not in any source:/)).toHaveTextContent('kubernetes');
 		await expect(canvas.getByText('2 more hits did not fit into the answer.')).toBeVisible();
 
@@ -103,6 +106,19 @@
 			canvas.getByText('Nothing found for "kubernetes". Try other words.')
 		).toBeVisible();
 		await expect(canvas.queryByText('Raw answer, as an agent gets it')).toBeNull();
+	}}
+/>
+
+<Story
+	name="A word wider than the page"
+	args={{
+		question: 'w'.repeat(300),
+		answer: { hits: [], skipped: 0, unknown: ['w'.repeat(300)], raw: '' }
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText(/Not in any source:/)).toBeVisible();
+		const { scrollWidth, clientWidth } = document.documentElement;
+		await expect(scrollWidth).toBe(clientWidth);
 	}}
 />
 

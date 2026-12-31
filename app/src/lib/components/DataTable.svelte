@@ -193,7 +193,13 @@
 {/snippet}
 
 {#if search || filters.length > 0}
-	<form class="tools" class:gathered role="search" onsubmit={(event) => event.preventDefault()}>
+	<form
+		class="tools"
+		class:gathered
+		role="search"
+		aria-label={search ?? m.list_filters()}
+		onsubmit={(event) => event.preventDefault()}
+	>
 		{#if search}
 			<div class="field search">
 				{#if labelled}<label for={searchId}>{search}</label>{/if}

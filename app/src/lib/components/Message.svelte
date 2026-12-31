@@ -44,6 +44,10 @@
 		padding: var(--s2) var(--s3);
 		background: var(--selected);
 	}
+	/* What takes the focus on the way up stops below the message, too. */
+	:global(:root:has([data-message='page']:not(.sr-only))) {
+		scroll-padding-top: calc(var(--head) + var(--s3) + 3.5rem);
+	}
 	.failed {
 		color: var(--error);
 		font-weight: 500;

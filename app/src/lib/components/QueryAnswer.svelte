@@ -18,6 +18,7 @@
 		publicOnly?: { sources: number; loginHref: string };
 	} = $props();
 
+	const id = $props.id();
 	let heading = $state<HTMLHeadingElement>();
 	// The answer takes the place of the sources: the focus leads there, and a screen reader says so.
 	$effect(() => {
@@ -59,11 +60,11 @@
 	<!-- By index: the parts of a split section share one address. -->
 	{#each answer.hits as hit, index (index)}
 		<article>
-			<h3>{hit.titlePath.join(' › ')}</h3>
+			<h3 id="{id}-{index}">{hit.titlePath.join(' › ')}</h3>
 			<p class="from">{hit.source}</p>
 			<Markdown nodes={hit.content} />
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside this site -->
-			<a href={hit.href} rel="external"
+			<a href={hit.href} rel="external" aria-describedby="{id}-{index}"
 				>{hit.onSite ? m.query_read_on_site() : m.query_open_file()}</a
 			>
 		</article>
@@ -89,6 +90,9 @@
 	h2:focus {
 		outline: none;
 	}
+	p {
+		overflow-wrap: anywhere;
+	}
 	article {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -104,7 +108,6 @@
 	.from {
 		color: var(--muted);
 		font-size: var(--fs-5);
-		overflow-wrap: anywhere;
 	}
 	details pre {
 		margin-top: var(--s2);

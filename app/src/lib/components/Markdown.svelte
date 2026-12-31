@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { RootContent } from 'mdast';
+	import { m } from '#lib/paraglide/messages.js';
 	import { isWebUrl } from '#lib/source-fields.js';
 
 	/**
@@ -31,7 +32,9 @@
 		</svelte:element>
 	{:else if node.type === 'blockquote'}<blockquote>{@render children(node.children)}</blockquote>
 	{:else if node.type === 'table'}
-		<div class="table">
+		<!-- Focusable, so a keyboard can scroll it. A group: a region each would crowd the landmarks. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table" role="group" aria-label={m.markdown_table()} tabindex="0">
 			<table>
 				<tbody>
 					{#each node.children as row, rowIndex (rowIndex)}
@@ -81,6 +84,8 @@
 	}
 	.table {
 		overflow-x: auto;
+		/* Else a cell shrinks to single letters before the table scrolls. */
+		overflow-wrap: break-word;
 	}
 	hr {
 		width: 100%;
