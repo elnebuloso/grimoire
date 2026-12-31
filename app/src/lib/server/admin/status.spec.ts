@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '../db/schema';
+import { recordSyncRun } from '../db/sources';
 import { readById } from '../agent/operations';
 import { parseGrimoireId } from '../grimoire-id';
 import { listPage, readListParams } from '#lib/list.js';
@@ -382,7 +383,7 @@ describe('dashboard', () => {
 		});
 	});
 
-	it('groups one item per problem by kind, the most pressing first, each by name', () => {
+	it('groups one item per problem by kind, the most pressing first, each by name, sources that serve nothing before the other errors', () => {
 		db.exec(`
 			INSERT INTO sources (id, slug, name, git_url, branch, path, last_synced_at)
 			VALUES (8, 'auth-copy', 'Auth copy', 'https://git.example.com/auth.git', 'main', 'docs',
@@ -394,20 +395,24 @@ describe('dashboard', () => {
 				total: 2,
 				shown: [
 					{
-						sourceId: 3,
-						source: 'broken',
-						name: 'Broken',
-						kind: 'error',
-						error: 'git ls-remote failed',
-						errorKind: 'unknown'
-					},
-					{
 						sourceId: 6,
 						source: 'failing',
 						name: 'Failing',
 						kind: 'error',
 						error: 'source path "docs" does not exist in the repository',
-						errorKind: 'path'
+						errorKind: 'path',
+						neverSynced: true,
+						failingSince: null
+					},
+					{
+						sourceId: 3,
+						source: 'broken',
+						name: 'Broken',
+						kind: 'error',
+						error: 'git ls-remote failed',
+						errorKind: 'unknown',
+						neverSynced: false,
+						failingSince: null
 					}
 				]
 			},
@@ -434,6 +439,7 @@ describe('dashboard', () => {
 						source: 'noisy',
 						name: 'Noisy',
 						kind: 'warnings',
+						count: 1,
 						warnings: ['docs/a.md: skipped, bad front matter']
 					}
 				]
@@ -503,6 +509,39 @@ describe('dashboard', () => {
 			'Epsilon',
 			'Eta'
 		]);
+	});
+
+	it('says since when a source fails: from the first failed run after the last good one', () => {
+		const since = () => sourceHealth(db).find(({ source }) => source === 'broken')!.failingSince;
+		const run = (hour: number, outcome: 'synced' | 'unchanged' | 'failed', error?: string) => {
+			const at = new Date(Date.UTC(2026, 9, 30, hour));
+			recordSyncRun(db, 3, {
+				startedAt: at,
+				finishedAt: at,
+				outcome,
+				commit: null,
+				error: error ?? null,
+				errorKind: error ? 'unknown' : null
+			});
+		};
+		expect(since()).toBeNull();
+		run(1, 'failed', 'no answer');
+		run(2, 'synced');
+		expect(since()).toBeNull();
+		run(3, 'failed', 'no answer');
+		run(4, 'failed', 'no answer');
+		expect(since()).toBe('2026-10-30T03:00:00.000Z');
+		run(5, 'failed', 'access denied');
+		expect(since()).toBe('2026-10-30T03:00:00.000Z');
+		run(6, 'unchanged');
+		run(7, 'failed', 'access denied');
+		expect(since()).toBe('2026-10-30T07:00:00.000Z');
+	});
+
+	it('shows the first three warnings of a source and counts them all', () => {
+		db.exec(`UPDATE sources SET warnings = '["a", "b", "c", "d"]' WHERE slug = 'noisy'`);
+		const group = dashboard(db).attention.find(({ kind }) => kind === 'warnings')!;
+		expect(group.shown).toEqual([expect.objectContaining({ count: 4, warnings: ['a', 'b', 'c'] })]);
 	});
 
 	it('names the other source of each pair a source belongs to', () => {

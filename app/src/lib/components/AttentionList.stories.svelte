@@ -5,18 +5,24 @@
 	import AttentionList from './AttentionList.svelte';
 	import type { Problem } from '#lib/server/admin/status.js';
 
-	const { Story } = defineMeta({ title: 'AttentionList', component: AttentionList });
+	const { Story } = defineMeta({
+		title: 'AttentionList',
+		component: AttentionList,
+		args: { timeZone: 'UTC' }
+	});
 
 	const auth = { sourceId: 1, source: 'auth-service', name: 'Auth Service' };
 	const billing = { sourceId: 2, source: 'billing-docs', name: 'Billing' };
 	const platform = { sourceId: 3, source: 'platform-docs', name: 'Platform' };
 
-	const error: Problem = {
+	const error = {
 		...auth,
 		kind: 'error',
 		error: 'source path "docs" does not exist in the repository',
-		errorKind: 'path'
-	};
+		errorKind: 'path',
+		neverSynced: false,
+		failingSince: '2026-10-30T10:00:00.000Z'
+	} satisfies Problem;
 	const duplicate: Problem = {
 		...platform,
 		kind: 'duplicate',
@@ -53,11 +59,11 @@
 		await canvas.findByRole('link', { name: 'Correct the path: Archive' });
 		await expect(fix).toHaveFocus();
 		await expect(fix).toHaveAccessibleName('Correct the path: Auth Service');
-		await expect(fix).toHaveAttribute('href', '/manage/sources/1/settings');
+		await expect(fix).toHaveAttribute('href', '/manage/sources/1/settings?status=error');
 	}}
 >
 	{#snippet template()}
-		<AttentionList groups={[{ kind: 'error', total: shown.length, shown }]} />
+		<AttentionList timeZone="UTC" groups={[{ kind: 'error', total: shown.length, shown }]} />
 		<button onclick={() => (shown = [archive, error])}>Refresh</button>
 	{/snippet}
 </Story>
@@ -72,41 +78,62 @@
 				kind: 'warnings',
 				total: 1,
 				shown: [
-					{ ...billing, kind: 'warnings', warnings: ['index.md: include "fees.md" not found'] }
+					{
+						...billing,
+						kind: 'warnings',
+						count: 1,
+						warnings: ['index.md: include "fees.md" not found']
+					}
 				]
 			},
 			{ kind: 'deadLinks', total: 1, shown: [{ ...platform, kind: 'deadLinks', count: 3 }] },
-			{ kind: 'paused', total: 1, shown: [{ ...auth, kind: 'paused', neverSynced: false }] },
+			{
+				kind: 'paused',
+				total: 2,
+				shown: [
+					{ ...auth, kind: 'paused', neverSynced: false },
+					{ ...billing, kind: 'paused', neverSynced: true }
+				]
+			},
 			{ kind: 'neverSynced', total: 1, shown: [neverSynced[0]] }
 		]
 	}}
 	play={async ({ canvas }) => {
 		await expect(canvas.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
-			'Sync errors (1)',
-			'Duplicates and overlaps (1)',
-			'Sync warnings (1)',
-			'Dead links (1)',
-			'Automatic sync paused (1)',
-			'Never synced (1)'
+			'Sync errors in 1 source',
+			'Duplicates and overlaps: 1 pair',
+			'Sync warnings in 1 source',
+			'Dead links in 1 source',
+			'Automatic sync paused for 2 sources',
+			'1 source never synced'
 		]);
-		const errors = within(canvas.getByRole('region', { name: 'Sync errors (1)' }));
+		const errors = within(canvas.getByRole('region', { name: 'Sync errors in 1 source' }));
 		await expect(errors.getByText(/Correct "Path in the repository"/)).toBeVisible();
+		await expect(
+			errors.getByText(
+				/Agents keep getting the pages of the last successful sync\. The sync has been failing since Oct 30, 2026/
+			)
+		).toBeVisible();
 		await expect(errors.getByRole('link', { name: 'Auth Service' })).toHaveAttribute(
 			'href',
-			'/manage/sources/1/settings'
+			'/manage/sources/1/settings?status=error'
 		);
 		await expect(
 			errors.getByRole('link', { name: 'Correct the path: Auth Service' })
-		).toHaveAttribute('href', '/manage/sources/1/settings');
+		).toHaveAttribute('href', '/manage/sources/1/settings?status=error');
 		await expect(canvas.getByRole('link', { name: '3 dead links' })).toHaveAttribute(
 			'href',
 			'/manage/dead-links?source=3'
 		);
-		const paused = within(canvas.getByRole('region', { name: 'Automatic sync paused (1)' }));
+		const paused = within(
+			canvas.getByRole('region', { name: 'Automatic sync paused for 2 sources' })
+		);
 		await expect(paused.getByRole('link', { name: 'Auth Service' })).toHaveAttribute(
 			'href',
-			'/manage/sources/1'
+			'/manage/sources/1?status=paused'
 		);
+		await expect(paused.getAllByText(/Only "Sync now"/)).toHaveLength(1);
+		await expect(paused.getAllByText('never synced')).toHaveLength(1);
 		// Nothing more to show in any group.
 		await expect(canvas.queryByRole('link', { name: /^Show all/ })).toBeNull();
 	}}
@@ -121,11 +148,11 @@
 		await expect(items[1]).toHaveTextContent(/Platform.*duplicate of.*Platform next/s);
 		await expect(canvas.getByRole('link', { name: 'Platform' })).toHaveAttribute(
 			'href',
-			'/manage/sources/3'
+			'/manage/sources/3?overlaps=yes'
 		);
 		await expect(canvas.getByRole('link', { name: 'Platform next' })).toHaveAttribute(
 			'href',
-			'/manage/sources/4'
+			'/manage/sources/4?overlaps=yes'
 		);
 	}}
 />
@@ -136,24 +163,72 @@
 		groups: [
 			{ kind: 'neverSynced', total: 12, shown: neverSynced },
 			{ kind: 'duplicate', total: 7, shown: [overlap] },
-			{ kind: 'warnings', total: 6, shown: [] }
+			{ kind: 'warnings', total: 6, shown: [] },
+			{ kind: 'deadLinks', total: 1234, shown: [] }
 		]
 	}}
 	play={async ({ canvas }) => {
-		const never = within(canvas.getByRole('region', { name: 'Never synced (12)' }));
+		const never = within(canvas.getByRole('region', { name: '12 sources never synced' }));
 		await expect(never.getAllByRole('listitem')).toHaveLength(5);
-		await expect(never.getByRole('link', { name: 'Show all 12' })).toHaveAttribute(
+		await expect(never.getByRole('link', { name: 'Show all 12 sources' })).toHaveAttribute(
 			'href',
 			`/manage/sources${sourceFilterQuery('status', 'never')}`
 		);
-		await expect(canvas.getByRole('link', { name: 'Show all 6' })).toHaveAttribute(
+		await expect(canvas.getByRole('link', { name: 'Show all 6 sources' })).toHaveAttribute(
 			'href',
 			`/manage/sources${sourceFilterQuery('warnings', 'yes')}`
+		);
+		await expect(
+			canvas.getByRole('heading', { name: 'Dead links in 1,234 sources' })
+		).toBeVisible();
+		await expect(canvas.getByRole('link', { name: 'Show all dead links' })).toHaveAttribute(
+			'href',
+			'/manage/dead-links'
 		);
 		await expect(canvas.getByRole('link', { name: 'Show all sources concerned' })).toHaveAttribute(
 			'href',
 			`/manage/sources${sourceFilterQuery('overlaps', 'yes')}`
 		);
+	}}
+/>
+
+<Story
+	name="An error that leaves agents without pages"
+	args={{
+		groups: [
+			{ kind: 'error', total: 1, shown: [{ ...error, neverSynced: true, failingSince: null }] }
+		]
+	}}
+	play={async ({ canvas }) => {
+		await expect(
+			canvas.getByText('Agents get nothing from this source until a sync succeeds.')
+		).toBeVisible();
+		await expect(canvas.queryByText(/failing since/)).toBeNull();
+	}}
+/>
+
+<Story
+	name="More warnings than shown"
+	args={{
+		groups: [
+			{
+				kind: 'warnings',
+				total: 1,
+				shown: [
+					{
+						...billing,
+						kind: 'warnings',
+						count: 40,
+						warnings: ['fees.md: skipped', 'index.md: skipped', 'terms.md: skipped']
+					}
+				]
+			}
+		]
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText('40 sync warnings:')).toBeVisible();
+		const more = canvas.getByRole('link', { name: 'and 37 more: Billing' });
+		await expect(more).toHaveAttribute('href', '/manage/sources/2?warnings=yes');
 	}}
 />
 

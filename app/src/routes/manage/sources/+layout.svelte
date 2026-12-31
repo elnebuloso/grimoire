@@ -60,7 +60,7 @@
 {#if data.syncsPaused}
 	<p class="notice warn" role="status">
 		{m.syncs_paused_notice()}
-		<a href={resolve('/manage/settings')}>{m.settings_title()}</a>
+		<a href={resolve('/manage/settings')}>{m.syncs_resume_in_settings()}</a>
 	</p>
 {/if}
 

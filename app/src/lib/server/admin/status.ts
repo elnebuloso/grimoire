@@ -256,15 +256,24 @@ export interface SourceHealth {
 	error: string | null;
 	/** As recorded with `error`; null for an error stored before kinds were recorded. */
 	errorKind: SyncErrorKind | null;
+	/** The first failed run since the last good one; null when none was recorded. */
+	failingSince: string | null;
 	warnings: string[];
 }
 
 /** The sync state of every source, by slug. */
 export function sourceHealth(db: DatabaseSync): SourceHealth[] {
+	// shortcut: only SYNC_RUNS_KEPT runs are kept, so errors that alternate for long show a later
+	// start; store the start with the source if that ever misleads.
 	const rows = db
 		.prepare(
 			`SELECT id AS sourceId, slug AS source, name, last_synced_at AS lastSyncedAt, paused, error,
-				error_kind AS errorKind, warnings
+				error_kind AS errorKind, warnings,
+				(SELECT started_at FROM sync_runs
+					WHERE source_id = sources.id AND outcome = 'failed' AND id > coalesce(
+						(SELECT max(id) FROM sync_runs
+							WHERE source_id = sources.id AND outcome IN ('synced', 'unchanged')), 0)
+					ORDER BY id LIMIT 1) AS failingSince
 			FROM sources
 			ORDER BY slug`
 		)
@@ -290,9 +299,15 @@ export interface SourceRef {
 /** One problem of one source, as the dashboard lists it under "needs attention". */
 export type Problem = SourceRef &
 	(
-		| { kind: 'error'; error: string; errorKind: SyncErrorKind }
+		| {
+				kind: 'error';
+				error: string;
+				errorKind: SyncErrorKind;
+				neverSynced: boolean;
+				failingSince: string | null;
+		  }
 		| { kind: 'duplicate'; overlap: Overlap; other: SourceRef }
-		| { kind: 'warnings'; warnings: string[] }
+		| { kind: 'warnings'; count: number; warnings: string[] }
 		| { kind: 'deadLinks'; count: number }
 		| { kind: 'paused'; neverSynced: boolean }
 		| { kind: 'neverSynced' }
@@ -311,7 +326,10 @@ export const PROBLEM_KINDS: Problem['kind'][] = [
 /** How many problems of a kind the dashboard shows; the rest is behind "show all". */
 export const SHOWN_PER_GROUP = 5;
 
-/** The problems of one kind: how many there are, and the first of them by name. */
+/** How many warnings of a source the dashboard shows; its status lists them all. */
+const WARNINGS_PER_SOURCE = 3;
+
+/** The problems of one kind: how many there are, and the first of them. */
 export interface ProblemGroup {
 	kind: Problem['kind'];
 	total: number;
@@ -337,11 +355,18 @@ export function problems(
 				...of,
 				kind: 'error',
 				error: health.error,
-				errorKind: errorKind(health.error, health.errorKind)!
+				errorKind: errorKind(health.error, health.errorKind)!,
+				neverSynced: health.neverSynced,
+				failingSince: health.failingSince
 			});
 		}
 		if (health.warnings.length > 0) {
-			found.push({ ...of, kind: 'warnings', warnings: health.warnings });
+			found.push({
+				...of,
+				kind: 'warnings',
+				count: health.warnings.length,
+				warnings: health.warnings.slice(0, WARNINGS_PER_SOURCE)
+			});
 		}
 		if (health.deadLinks > 0) found.push({ ...of, kind: 'deadLinks', count: health.deadLinks });
 		// As the source list sorts it into its state filter, so a group counts what "show all" lists.
@@ -359,12 +384,22 @@ export function problems(
 	return found;
 }
 
-/** `found` by kind in the order of `PROBLEM_KINDS`, each by source name; empty kinds left out. */
+/** Its sync fails and never succeeded, so agents get nothing from it. */
+const servesNothing = (problem: Problem) => problem.kind === 'error' && problem.neverSynced;
+
+/**
+ * `found` by kind in the order of `PROBLEM_KINDS`, each by source name, errors of sources that serve
+ * nothing first; empty kinds left out.
+ */
 export function groupProblems(found: Problem[]): ProblemGroup[] {
 	return PROBLEM_KINDS.flatMap((kind) => {
 		const ofKind = found
 			.filter((problem) => problem.kind === kind)
-			.toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+			.toSorted(
+				(a, b) =>
+					Number(servesNothing(b)) - Number(servesNothing(a)) ||
+					a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+			);
 		return ofKind.length === 0
 			? []
 			: [

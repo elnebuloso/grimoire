@@ -107,12 +107,26 @@
 	"admin_attention": "Braucht Aufmerksamkeit",
 	"admin_all_fine": "Alle Quellen sind ohne Fehler und Warnungen synchronisiert.",
 	"admin_never_synced": "nie synchronisiert",
-	"admin_sync_warning": "1 Sync-Warnung:",
-	"admin_sync_warnings": "{count} Sync-Warnungen:",
-	"admin_polling_paused": "Automatischer Sync pausiert; nur „Jetzt synchronisieren“ synchronisiert diese Quelle",
-	"admin_polling_paused_never_synced": "Automatischer Sync pausiert, nie synchronisiert; nur „Jetzt synchronisieren“ synchronisiert diese Quelle",
-	"admin_dead_link": "1 toter Link",
-	"admin_dead_links": "{count} tote Links",
+	"admin_sync_warnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Sync-Warnung:",
+				"countPlural=other": "{count: number} Sync-Warnungen:"
+			}
+		}
+	],
+	"admin_dead_links": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} toter Link",
+				"countPlural=other": "{count: number} tote Links"
+			}
+		}
+	],
 	"admin_fix_path": "Korrigiere „Pfad im Repository“: Er nennt den Ordner mit der Dokumentation, zum Beispiel docs.",
 	"admin_fix_branch": "Prüf „Branch“: Der Branch wurde vielleicht umbenannt oder gelöscht.",
 	"admin_fix_access": "Erneuere das Zugriffstoken oder gib ihm Zugriff auf dieses Repository; „Verbindung testen“ prüft es.",
@@ -134,13 +148,67 @@
 	"sync_error_redirect": "Der Git-Server leitet diese URL woandershin um.",
 	"sync_error_forbidden": "grimoire darf sich nicht mit diesem Git-Server verbinden.",
 	"sync_error_no_address": "Der Hostname des Git-Servers lässt sich nicht auflösen.",
-	"attention_group_error": "Sync-Fehler ({count})",
-	"attention_group_duplicate": "Duplikate und Überschneidungen ({count})",
-	"attention_group_warnings": "Sync-Warnungen ({count})",
-	"attention_group_dead_links": "Tote Links ({count})",
-	"attention_group_paused": "Automatischer Sync pausiert ({count})",
-	"attention_group_never_synced": "Nie synchronisiert ({count})",
-	"attention_show_all": "Alle {count} anzeigen",
+	"attention_group_error": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Sync-Fehler in {count: number} Quelle",
+				"countPlural=other": "Sync-Fehler in {count: number} Quellen"
+			}
+		}
+	],
+	"attention_group_duplicate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Duplikate und Überschneidungen: {count: number} Paar",
+				"countPlural=other": "Duplikate und Überschneidungen: {count: number} Paare"
+			}
+		}
+	],
+	"attention_group_warnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Sync-Warnungen in {count: number} Quelle",
+				"countPlural=other": "Sync-Warnungen in {count: number} Quellen"
+			}
+		}
+	],
+	"attention_group_dead_links": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Tote Links in {count: number} Quelle",
+				"countPlural=other": "Tote Links in {count: number} Quellen"
+			}
+		}
+	],
+	"attention_group_paused": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Automatischer Sync für {count: number} Quelle pausiert",
+				"countPlural=other": "Automatischer Sync für {count: number} Quellen pausiert"
+			}
+		}
+	],
+	"attention_group_never_synced": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Quelle nie synchronisiert",
+				"countPlural=other": "{count: number} Quellen nie synchronisiert"
+			}
+		}
+	],
+	"attention_show_all": "Alle {count} Quellen anzeigen",
 	"attention_duplicate_of": "Duplikat von",
 	"attention_overlaps_with": "überschneidet sich mit",
 	"source_duplicate_of": "Duplikat von",
@@ -291,7 +359,7 @@
 	"export_passphrase_mismatch": "Die beiden Passphrasen sind verschieden.",
 	"export_unreadable_tokens": "Das Zugriffstoken von {sources} lässt sich mit dem Verschlüsselungsschlüssel dieser Instanz nicht lesen. Gib es auf der Seite der Quelle neu ein oder entferne es und exportiere dann erneut.",
 	"export_failed": "Der Export ist fehlgeschlagen. Versuch es noch einmal; schlägt er wieder fehl, nennt das Server-Log den Grund.",
-	"syncs_paused_notice": "Alle Syncs sind pausiert; der automatische Sync prüft keine Quelle.",
+	"syncs_paused_notice": "Alle Syncs sind pausiert; der automatische Sync prüft keine Quelle. Agents bekommen weiter die Seiten der letzten erfolgreichen Syncs.",
 	"source_polling_all_paused": "Der automatische Sync ist in den Einstellungen für alle Quellen pausiert: Nur „Jetzt synchronisieren“ synchronisiert diese Quelle.",
 	"field_docs_url": "Dokumentations-Website",
 	"source_docs_link": "Dokumentation",
@@ -759,5 +827,11 @@
 	"account_as_user": "{email}, Nutzer: Du liest die Quellen und verwaltest deine eigenen API-Keys.",
 	"apikeys_name_and_owner": "Name und Besitzer",
 	"missed_all_sources": "alle Quellen",
-	"missed_question": "Frage"
+	"missed_question": "Frage",
+	"attention_failing_since": "Der Sync schlägt seit {time} fehl.",
+	"attention_paused_hint": "Nur „Jetzt synchronisieren“ im Tab „Status“ einer Quelle synchronisiert sie.",
+	"attention_show_all_dead_links": "Alle toten Links anzeigen",
+	"overview_sync_errors": "Sync-Fehler",
+	"overview_no_sources": "Noch keine Quellen. Eine Quelle ist ein Ordner mit Markdown-Dateien in einem Git-Repository; Agents durchsuchen ihre Seiten.",
+	"syncs_resume_in_settings": "In den Einstellungen fortsetzen"
 }

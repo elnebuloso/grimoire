@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import AttentionList from '#lib/components/AttentionList.svelte';
 	import { followSyncs } from '#lib/running-syncs.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -23,8 +24,6 @@
 			time: formatDateTime(data.lastCheck, getLocale(), data.timeZone)
 		});
 	});
-
-	const count = (value: number) => value.toLocaleString(getLocale());
 </script>
 
 <PageHead title={m.admin_overview()}>
@@ -35,7 +34,7 @@
 {#if data.syncsPaused}
 	<p class="notice warn" role="status">
 		{m.syncs_paused_notice()}
-		<a href={resolve('/manage/settings')}>{m.settings_title()}</a>
+		<a href={resolve('/manage/settings')}>{m.syncs_resume_in_settings()}</a>
 	</p>
 {/if}
 
@@ -46,55 +45,52 @@
 		: m.admin_nothing_broken()}
 </p>
 
-{#snippet deadLinks()}
-	<a
-		href={resolve('/manage/dead-links')}
-		aria-label={data.totals.deadLinks === 1
-			? m.admin_dead_link()
-			: m.admin_dead_links({ count: count(data.totals.deadLinks) })}
-		>{count(data.totals.deadLinks)}</a
-	>
-{/snippet}
-
-<div class="split">
-	<div class="problems">
-		<section class="sheet" aria-labelledby="attention">
-			<h2 id="attention">{m.admin_attention()}</h2>
-			{#if data.totals.sources === 0}
-				<p class="muted">
-					{m.no_sources_yet()}
-					<a href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: 'new' })}>{m.source_new()}</a>
-				</p>
-			{:else if data.attention.length === 0}
-				<p class="muted">{m.admin_all_fine()}</p>
-			{:else if broken.length === 0}
-				<p class="muted">{m.admin_nothing_broken()}</p>
-			{:else}
-				<AttentionList groups={broken} />
-			{/if}
-		</section>
-		{#if housekeeping.length > 0}
-			<section class="sheet" aria-labelledby="housekeeping">
-				<h2 id="housekeeping">{m.admin_housekeeping()}</h2>
-				<AttentionList groups={housekeeping} />
+{#if data.totals.sources === 0}
+	<EmptyState
+		text={m.overview_no_sources()}
+		action={{
+			href: resolve('/manage/sources/[id]/[[tab=tab]]', { id: 'new' }),
+			label: m.source_new()
+		}}
+	/>
+{:else}
+	<div class="split">
+		<div class="problems">
+			<section class="sheet" aria-labelledby="attention">
+				<h2 id="attention">
+					{broken.length > 0 ? m.admin_attention() : m.overview_sync_errors()}
+				</h2>
+				{#if data.attention.length === 0}
+					<p class="muted">{m.admin_all_fine()}</p>
+				{:else if broken.length === 0}
+					<p class="muted">{m.admin_nothing_broken()}</p>
+				{:else}
+					<AttentionList groups={broken} timeZone={data.timeZone} />
+				{/if}
 			</section>
-		{/if}
+			{#if housekeeping.length > 0}
+				<section class="sheet" aria-labelledby="housekeeping">
+					<h2 id="housekeeping">{m.admin_housekeeping()}</h2>
+					<AttentionList groups={housekeeping} timeZone={data.timeZone} />
+				</section>
+			{/if}
+		</div>
+		<section class="sheet" aria-labelledby="overview">
+			<h2 id="overview">{m.admin_totals()}</h2>
+			<DescriptionList
+				numbers
+				items={[
+					[m.sources(), data.totals.sources, resolve('/manage/sources')],
+					[m.pages(), data.totals.pages],
+					[m.snippets(), data.totals.snippets],
+					[m.tokens(), data.totals.tokens],
+					[m.dead_links(), data.totals.deadLinks, resolve('/manage/dead-links')],
+					[m.api_keys(), data.totals.apiKeys, resolve('/manage/api-keys')]
+				]}
+			/>
+		</section>
 	</div>
-	<section class="sheet" aria-labelledby="overview">
-		<h2 id="overview">{m.admin_totals()}</h2>
-		<DescriptionList
-			numbers
-			items={[
-				[m.sources(), data.totals.sources],
-				[m.pages(), data.totals.pages],
-				[m.snippets(), data.totals.snippets],
-				[m.tokens(), data.totals.tokens],
-				[m.dead_links(), deadLinks],
-				[m.api_keys(), data.totals.apiKeys]
-			]}
-		/>
-	</section>
-</div>
+{/if}
 
 <style>
 	.problems {

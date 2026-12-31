@@ -55,3 +55,23 @@
 		await expect(getComputedStyle(values[1]).textAlign).toBe('end');
 	}}
 />
+
+<Story
+	name="Numbers that lead somewhere"
+	args={{
+		numbers: true,
+		items: [
+			['Sources', 1234, '/manage/sources'],
+			['Pages', 12]
+		]
+	}}
+	play={async ({ canvas }) => {
+		const link = canvas.getByRole('link', { name: 'Sources: 1,234' });
+		await expect(link).toHaveAttribute('href', '/manage/sources');
+		await expect(canvas.getAllByRole('link')).toHaveLength(1);
+		// The cell with its padding, not the figure alone.
+		const cell = canvas.getAllByRole('definition')[0];
+		await expect(link.getBoundingClientRect().width).toBe(cell.getBoundingClientRect().width);
+		await expect(link.getBoundingClientRect().height).toBeGreaterThan(36);
+	}}
+/>

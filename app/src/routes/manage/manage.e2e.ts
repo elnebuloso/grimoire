@@ -150,9 +150,12 @@ test('sets up the admin account with the token from the server log', async ({ pa
 	await expect(page).toHaveURL('/manage');
 	await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
 	// Nothing to sync yet: the first step, not "every source is synced".
-	const attention = page.getByRole('region', { name: 'Needs attention' });
-	await expect(attention).toContainText('No sources yet.');
-	await expect(attention.getByRole('link', { name: 'New source' })).toBeVisible();
+	await expect(page.getByText('No sources yet.')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'New source' })).toHaveAttribute(
+		'href',
+		/\/manage\/sources\/new$/
+	);
+	await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0);
 });
 
 test('logs out and back in, and rejects a wrong password', async ({ page }) => {
@@ -408,6 +411,8 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await attention.getByRole('link', { name: 'Correct the path: Auth Service' }).click();
 	await expect(page.getByLabel('Path in the repository')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
+	// The list behind it holds what is left to do.
+	await expect(page).toHaveURL(/\/settings\?status=error$/);
 });
 
 test('opens a source beside the list, which keeps its place, and asks before changes are lost', async ({

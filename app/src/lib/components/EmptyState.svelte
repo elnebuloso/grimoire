@@ -30,4 +30,7 @@
 		justify-items: start;
 		gap: var(--s3);
 	}
+	p {
+		max-width: 60ch;
+	}
 </style>

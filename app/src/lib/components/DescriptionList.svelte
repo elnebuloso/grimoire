@@ -6,19 +6,25 @@
 		items,
 		numbers = false
 	}: {
-		items: [term: string, description: string | number | Snippet][];
+		/** With `href` a text or number leads to the page of what it counts. */
+		items: [term: string, description: string | number | Snippet, href?: string][];
 		/** Right-aligns the values as figures, for a ledger of counts. */
 		numbers?: boolean;
 	} = $props();
+
+	const text = (value: string | number) =>
+		typeof value === 'number' ? value.toLocaleString(getLocale()) : value;
 </script>
 
 <dl class:numbers>
-	{#each items as [term, description] (term)}
+	{#each items as [term, description, href] (term)}
 		<dt>{term}</dt>
 		<dd>
-			{#if typeof description === 'function'}{@render description()}{:else if typeof description === 'number'}{description.toLocaleString(
-					getLocale()
-				)}{:else}{description}{/if}
+			{#if typeof description === 'function'}{@render description()}{:else if href}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+				<a {href} aria-label="{term}: {text(description)}">{text(description)}</a>{:else}{text(
+					description
+				)}{/if}
 		</dd>
 	{/each}
 </dl>
@@ -49,5 +55,11 @@
 		text-align: end;
 		font-variant-numeric: tabular-nums;
 		font-weight: 500;
+	}
+	/* The whole cell is the target: a figure alone is hard to hit. */
+	.numbers a {
+		display: block;
+		margin-block: calc(-1 * var(--s2));
+		padding-block: var(--s2);
 	}
 </style>

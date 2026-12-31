@@ -19,6 +19,22 @@
 />
 
 <Story
+	name="Inline"
+	args={{
+		name: 'Platform docs',
+		slug: 'platform-docs',
+		href: '/manage/sources/1',
+		inline: true
+	}}
+	play={async ({ canvas }) => {
+		const name = canvas.getByRole('link', { name: 'Platform docs' }).getBoundingClientRect();
+		const slug = canvas.getByText('platform-docs').getBoundingClientRect();
+		await expect(slug.left).toBeGreaterThan(name.right);
+		await expect(slug.top).toBeLessThan(name.bottom);
+	}}
+/>
+
+<Story
 	name="Plain"
 	args={{ name: 'Billing docs', slug: 'billing-docs' }}
 	play={async ({ canvas }) => {

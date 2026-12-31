@@ -107,12 +107,26 @@
 	"admin_attention": "Needs attention",
 	"admin_all_fine": "Every source is synced without errors or warnings.",
 	"admin_never_synced": "never synced",
-	"admin_sync_warning": "1 sync warning:",
-	"admin_sync_warnings": "{count} sync warnings:",
-	"admin_polling_paused": "automatic sync paused; only \"Sync now\" syncs this source",
-	"admin_polling_paused_never_synced": "automatic sync paused, never synced; only \"Sync now\" syncs this source",
-	"admin_dead_link": "1 dead link",
-	"admin_dead_links": "{count} dead links",
+	"admin_sync_warnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} sync warning:",
+				"countPlural=other": "{count: number} sync warnings:"
+			}
+		}
+	],
+	"admin_dead_links": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} dead link",
+				"countPlural=other": "{count: number} dead links"
+			}
+		}
+	],
 	"admin_fix_path": "Correct \"Path in the repository\": it names the folder that holds the documentation, such as docs.",
 	"admin_fix_branch": "Check \"Branch\": the branch may have been renamed or deleted.",
 	"admin_fix_access": "Renew the access token, or give it access to this repository; \"Test connection\" checks it.",
@@ -134,13 +148,67 @@
 	"sync_error_redirect": "The Git server redirects this URL elsewhere.",
 	"sync_error_forbidden": "grimoire may not connect to this Git server.",
 	"sync_error_no_address": "The host name of the Git server does not resolve.",
-	"attention_group_error": "Sync errors ({count})",
-	"attention_group_duplicate": "Duplicates and overlaps ({count})",
-	"attention_group_warnings": "Sync warnings ({count})",
-	"attention_group_dead_links": "Dead links ({count})",
-	"attention_group_paused": "Automatic sync paused ({count})",
-	"attention_group_never_synced": "Never synced ({count})",
-	"attention_show_all": "Show all {count}",
+	"attention_group_error": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Sync errors in {count: number} source",
+				"countPlural=other": "Sync errors in {count: number} sources"
+			}
+		}
+	],
+	"attention_group_duplicate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Duplicates and overlaps: {count: number} pair",
+				"countPlural=other": "Duplicates and overlaps: {count: number} pairs"
+			}
+		}
+	],
+	"attention_group_warnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Sync warnings in {count: number} source",
+				"countPlural=other": "Sync warnings in {count: number} sources"
+			}
+		}
+	],
+	"attention_group_dead_links": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Dead links in {count: number} source",
+				"countPlural=other": "Dead links in {count: number} sources"
+			}
+		}
+	],
+	"attention_group_paused": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Automatic sync paused for {count: number} source",
+				"countPlural=other": "Automatic sync paused for {count: number} sources"
+			}
+		}
+	],
+	"attention_group_never_synced": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} source never synced",
+				"countPlural=other": "{count: number} sources never synced"
+			}
+		}
+	],
+	"attention_show_all": "Show all {count} sources",
 	"attention_duplicate_of": "duplicate of",
 	"attention_overlaps_with": "overlaps with",
 	"source_duplicate_of": "Duplicate of",
@@ -291,7 +359,7 @@
 	"export_passphrase_mismatch": "The two passphrases differ.",
 	"export_unreadable_tokens": "The access token of {sources} cannot be read with the encryption key of this instance. Enter it again or remove it on the page of the source, then export again.",
 	"export_failed": "The export failed. Try again; if it fails again, the server log names the reason.",
-	"syncs_paused_notice": "All syncs are paused; the automatic sync checks no source.",
+	"syncs_paused_notice": "All syncs are paused; the automatic sync checks no source. Agents keep getting the pages of the last successful syncs.",
 	"source_polling_all_paused": "Automatic sync is paused for all sources in the settings: only \"Sync now\" syncs this source.",
 	"field_docs_url": "Documentation site",
 	"source_docs_link": "Documentation",
@@ -759,5 +827,11 @@
 	"account_as_user": "{email}, user: you read the sources and manage your own API keys.",
 	"apikeys_name_and_owner": "Name and owner",
 	"missed_all_sources": "all sources",
-	"missed_question": "Question"
+	"missed_question": "Question",
+	"attention_failing_since": "The sync has been failing since {time}.",
+	"attention_paused_hint": "Only \"Sync now\" on the Status tab of a source syncs it.",
+	"attention_show_all_dead_links": "Show all dead links",
+	"overview_sync_errors": "Sync errors",
+	"overview_no_sources": "No sources yet. A source is a folder of Markdown files in a Git repository; agents search its pages.",
+	"syncs_resume_in_settings": "Resume in Settings"
 }
