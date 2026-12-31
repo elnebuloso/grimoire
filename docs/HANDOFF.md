@@ -5,24 +5,25 @@
 - **1.16.0 is released, everything since then is local on purpose:** the owner releases it with the new UI (1.17.0
   expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview with
   overlapping sources since 0.14.0.
-- **Done since the redesign:** the handbook for its readers (TASK-447) and the UX review except TASK-442. What was decided
-  on the way is in the notes of each task.
-- **The handbook has three audiences**, operator, admin and user, set in `.werkbank.yaml`; authors are none on purpose. A
-  change to it goes through `/werkbank:write-documentation`.
+- **Done:** cancelling a sync (TASK-442), the wide frame, Start and the list pages (TASK-448 to TASK-450), Impeccable
+  enabled for the repository with `docs/PRODUCT.md` and `docs/DESIGN.md` written by it (TASK-451, TASK-452).
+- **The logo is settled:** it stays, for recognising an open source project; registers were not searched.
 
 ## Next, in the owner's order
 
-1. **TASK-442, cancel a running sync**, the last one left from the UX review. Afterwards the handbook: `sync-errors.md` and
-   "Syncing" in `admin.md`.
-2. **The release, on the owner's word**, at the end or any time in between:
-   - The owner clarifies the logo first: nobody searched for similar protected marks (`docs/brand/logo/guidelines.md`).
-   - `make image && make image-smoke`: last run at TASK-433, before migrations 0012 to 0015, and the indexing process
-     loads one more module since TASK-444. Then `make lint`, `make test`, `make e2e`.
-   - The summary has to say: the new menu, sources in the panel and created in two steps, invitations with a role; dead
-     links with their line; admins now see which key and whose asked a question without a result; the migrations (an older
-     version does not start with a migrated database, so back up first); sources with dead links are indexed again once
-     after the update; an exclusion that matches no page is now a sync warning, so existing sources may show up under
-     "Housekeeping" after their next indexing.
+1. **`/impeccable-rounds`, pilot "Sources"** (TASK-454.1). Nothing is assessed or changed yet; the images "before" are there.
+   - The owner lets a round run through and sees before and after. You stand in for them: call Impeccable, answer its
+     questions, decide. Agents do the work, visible in the chat, each with a fresh context.
+   - The skill was never run. The pilot corrects it, then the other areas follow, one chat each (TASK-454).
+   - Not tried: a subagent that calls `impeccable:impeccable` itself. It has the skill in its list.
+2. **TASK-453** (three places that break `docs/DESIGN.md`) waits for the rounds: whether the agents find them unaided is the
+   test of the procedure. Do not tell them. The three choices put to the owner there are unanswered.
+3. **The release, on the owner's word:** `make image && make image-smoke` again (last run before the design changes), then
+   `make lint`, `make test`, `make e2e`. The summary has to say: the new menu and wide layout, language and theme in the
+   footer, sources in the panel and created in two steps, cancelling a sync, invitations with a role; dead links with their
+   line; admins now see which key and whose asked a question without a result; the migrations 0012 to 0016 (an older version
+   does not start with a migrated database, so back up first); sources with dead links are indexed again once after the
+   update; an exclusion that matches no page is now a sync warning, so existing sources may show up under "Housekeeping".
 
 ## Open decisions (owner)
 
@@ -38,12 +39,17 @@
 - **Spikes TASK-374 … TASK-377 and TASK-393 … TASK-396**, **measuring wrong source picks** (needs production
   `missed_queries`: read-only script or DB copy), **major upgrades** (`croner` 11 first, then TypeScript 7 spike, `vitest` 5
   no longer has to wait, `@inlang/paraglide-js` 3 last; `@types/node` stays 24): all only on the owner's word.
+- **The GitLab token in the marketplace address of `thoemo`** in the owner's `~/.claude/settings.json` was printed into a
+  session log: they were asked to renew it.
 
 ## Decided, don't reopen
 
 - **No page is skipped after an indexing crash**; the 1 MB skip (`MAX_PAGE_BYTES`) stays and counts a page with its includes.
 - **No own heap limit for the indexing child**: Node 24 sizes the heap to about half the cgroup limit; any future limit may
   only lower it.
+
+- **A cancelled commit is not synced again by the schedule**, only by a new commit, "Sync now" or changed settings.
+- **Language and theme are cookies of the browser**, not saved with the account.
 
 ## Watch out
 
@@ -72,6 +78,8 @@
 - **Skill `.claude/skills/ponytail-audit-to-backlog-tasks/`** is generic on purpose; the owner moves it to
   `~/.claude/skills/` later. Not yet run for real.
 - **`backlog cleanup` is interactive**: the owner runs it.
+- **`doctor` of Impeccable keeps two remarks that are no drift:** the length of `docs/DESIGN.md`, and `projectRoots` in
+  `.impeccable/config.json`, which has to stay.
 
 ## Proposed rules (not written yet, ask the owner)
 
