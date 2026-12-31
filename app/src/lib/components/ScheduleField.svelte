@@ -3,7 +3,7 @@
 	import TextField from './TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { upcomingRuns } from '#lib/schedule.js';
+	import { describeRuns } from '#lib/schedule.js';
 
 	/**
 	 * A cron schedule with its next runs below it while it is typed, or those of the global default
@@ -31,18 +31,7 @@
 	const hintId = $props.id();
 
 	const own = $derived(typed.trim() !== '');
-	const runs = $derived(upcomingRuns(own ? typed : globalSchedule, timeZone, now));
-	const format = $derived(
-		new Intl.DateTimeFormat(getLocale(), {
-			timeZone,
-			weekday: 'short',
-			day: 'numeric',
-			month: 'short',
-			hour: '2-digit',
-			minute: '2-digit'
-		})
-	);
-	const listed = $derived(runs?.map((run) => format.format(run)).join(' · '));
+	const listed = $derived(describeRuns(own ? typed : globalSchedule, getLocale(), timeZone, now));
 </script>
 
 <div class="schedule">

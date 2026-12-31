@@ -15,7 +15,13 @@
 	let { data }: PageProps = $props();
 </script>
 
-<PageHead title={m.api_keys_all()}><p>{m.apikeys_admin_lead()}</p></PageHead>
+<PageHead title={m.api_keys_all()}>
+	<p>
+		{m.apikeys_admin_lead()}
+		<a href={resolve('/account/api-keys')}>{m.apikeys_admin_own()}</a>
+	</p>
+	<p>{m.apikeys_admin_machines()}</p>
+</PageHead>
 
 {#if data.owner}
 	<p class="notice" role="status">
@@ -71,7 +77,7 @@
 				<ConfirmAction
 					action="?/revoke"
 					title={m.apikeys_revoke_title({ name: key.name })}
-					consequence={revokeConsequence(key, data.timeZone)}
+					consequence={`${key.owner ? m.apikeys_revoke_owner({ owner: key.owner }) : m.apikeys_revoke_no_owner()} ${revokeConsequence(key, data.timeZone)}`}
 					danger
 					label={m.apikeys_revoke()}
 					buttonLabel={m.apikeys_revoke_named({ name: key.name })}

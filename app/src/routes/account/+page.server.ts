@@ -10,6 +10,7 @@ import {
 	MIN_PASSWORD_LENGTH,
 	SESSION_COOKIE
 } from '#lib/server/auth/auth.js';
+import { hasRoles } from '#lib/server/auth/access.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { authMessage, authRefusal, isAuthProblem } from '#lib/server/auth/auth-messages.js';
 import { describeLinks, oidcProviders, providerByKey } from '#lib/server/oidc/index.js';
@@ -25,6 +26,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	const linked = providerByKey(url.searchParams.get('linked'));
 	return {
 		email: user.email,
+		admin: hasRoles(user, ['admin']),
 		hasPassword: hasPassword(db, user.id),
 		minPasswordLength: MIN_PASSWORD_LENGTH,
 		resetByMail: mailer() !== undefined,

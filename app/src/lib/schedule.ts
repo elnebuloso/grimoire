@@ -21,3 +21,23 @@ export function upcomingRuns(
 		return undefined;
 	}
 }
+
+/** The next runs of a schedule as text in the time zone of the instance; undefined as above. */
+export function describeRuns(
+	expression: string,
+	locale: string,
+	timeZone: string,
+	after: Date
+): string | undefined {
+	const format = new Intl.DateTimeFormat(locale, {
+		timeZone,
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		hour: '2-digit',
+		minute: '2-digit'
+	});
+	return upcomingRuns(expression, timeZone, after)
+		?.map((run) => format.format(run))
+		.join(' · ');
+}

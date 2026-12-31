@@ -31,7 +31,13 @@
 	});
 </script>
 
-<PageHead title={m.account_title()} />
+<PageHead title={m.account_title()}>
+	<p>
+		{data.admin
+			? m.account_as_admin({ email: data.email })
+			: m.account_as_user({ email: data.email })}
+	</p>
+</PageHead>
 
 {#if !data.hasPassword}
 	{#if data.resetByMail}

@@ -4,15 +4,22 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
+	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import FormError from '#lib/components/FormError.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { fieldError, focusRefusal, submitWithMessage } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { describeRuns } from '#lib/schedule.js';
 	import { clearMessage, say } from '#lib/message.svelte.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const runs = $derived(
+		describeRuns(data.operator.schedule, getLocale(), data.timeZone, new Date(data.operator.now))
+	);
 
 	let exporting = $state(false);
 	let exportFailed = $state(false);
@@ -81,6 +88,33 @@
 	</form>
 </section>
 
+{#snippet schedule()}
+	<code>{data.operator.schedule}</code>
+	<p class="hint">{m.schedule_next_runs({ zone: data.timeZone, runs: runs ?? '' })}</p>
+	<p class="hint">{m.settings_set_with()} <code>SYNC_SCHEDULE</code></p>
+{/snippet}
+{#snippet mail()}
+	{data.operator.mail ? m.settings_mail_on() : m.settings_mail_off()}
+	<p class="hint">{m.settings_set_with()} <code>SMTP_HOST</code></p>
+{/snippet}
+{#snippet signOn()}
+	{data.operator.providers.length > 0
+		? data.operator.providers.join(', ')
+		: m.settings_sign_on_off()}
+	<p class="hint">{m.settings_set_with()} <code>OIDC_PROVIDERS</code></p>
+{/snippet}
+<section class="sheet" aria-labelledby="operator">
+	<h2 id="operator">{m.settings_operator()}</h2>
+	<p class="muted">{m.settings_operator_lead()}</p>
+	<DescriptionList
+		items={[
+			[m.settings_schedule(), schedule],
+			[m.settings_mail(), mail],
+			[m.settings_sign_on(), signOn]
+		]}
+	/>
+</section>
+
 <section class="sheet" aria-labelledby="export">
 	<h2 id="export">{m.export_title()}</h2>
 	<p class="muted">{m.export_lead()}</p>
@@ -133,9 +167,11 @@
 		max-width: 40rem;
 	}
 	/* Under the label, past the 18px checkbox and its gap. */
-	.hint {
+	form .hint {
 		margin-top: calc(var(--s2) * -1);
 		padding-inline-start: calc(18px + var(--s3));
+	}
+	.hint {
 		color: var(--muted);
 		font-size: var(--fs-3);
 		text-wrap: pretty;

@@ -488,6 +488,10 @@ test('exports the instance, the stored token readable only with the passphrase',
 	const passphrase = EXPORT_PASSPHRASE;
 	await asAdmin(page);
 	await page.goto('/manage/settings');
+	const operator = page.getByRole('region', { name: 'Set by the operator' });
+	await expect(operator).toContainText('SYNC_SCHEDULE');
+	await expect(operator).toContainText('Next runs');
+	await expect(operator).toContainText('GitLab');
 	await page.getByLabel('Current password').fill(PASSWORD);
 	await page.getByLabel('Passphrase (at least 12 characters)').fill(passphrase);
 	await page.getByLabel('Passphrase again').fill(`${passphrase}!`);

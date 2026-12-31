@@ -1,5 +1,8 @@
 import type { Actions, PageServerLoad } from './$types';
+import { SYNC_SCHEDULE } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
+import { mailer } from '#lib/server/mail/index.js';
+import { oidcProviders } from '#lib/server/oidc/index.js';
 import { MIN_PASSPHRASE_LENGTH } from '#lib/server/instance-export.js';
 import { readSettings, saveSettings } from '#lib/server/settings.js';
 import { isSlug } from '#lib/slug.js';
@@ -9,6 +12,14 @@ import { authMessage } from '#lib/server/auth/auth-messages.js';
 
 export const load: PageServerLoad = ({ url }) => ({
 	settings: readSettings(database()),
+	// What the operator set in the environment: shown here, changed there. Of secrets and addresses
+	// only whether there are any.
+	operator: {
+		schedule: SYNC_SCHEDULE,
+		now: new Date().toISOString(),
+		mail: mailer() !== undefined,
+		providers: oidcProviders().map(({ label }) => label)
+	},
 	minPassphraseLength: MIN_PASSPHRASE_LENGTH,
 	// Set by the export when it refuses; it leads back here.
 	exportProblem: exportMessage(

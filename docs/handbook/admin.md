@@ -322,7 +322,15 @@ Your own keys: **API keys** at the top, as for every user (see
 `Management > All API keys` lists every key with its owner, sources, expiry, last use and
 requests per day for the last 90 days. The owner's address leads to that account under **Users**;
 **Keys** there lists only that account's keys. **Revoke** stops a key with the next request, whoever owns it; only the owner
-changes its sources or expiry. Revoke keys that leaked or have not been used for a long time.
+changes its sources or expiry. Revoke keys that leaked or have not been used for a long time. A key ends
+with the account it belongs to, so create keys for machines in an account that stays.
+
+## Settings
+
+`Management > Settings` pauses all syncs and exports the instance. **Set by the operator** shows, to read
+only, what the environment variables of grimoire decide: the global schedule with its next runs
+(`SYNC_SCHEDULE`), and whether mail (`SMTP_HOST`) and single sign-on (`OIDC_PROVIDERS`) are set up. The
+variables are described under [Environment variables](docker.md#environment-variables).
 
 ## Users
 
