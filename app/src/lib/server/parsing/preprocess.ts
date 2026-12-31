@@ -1,6 +1,6 @@
 import { parse as parseYaml } from 'yaml';
 import { visit, SKIP } from 'unist-util-visit';
-import type { Root, RootContent } from 'mdast';
+import type { Definition, Link, Root, RootContent } from 'mdast';
 import { parseMarkdown, stringifyMarkdown } from './markdown.ts';
 
 export interface PreprocessedPage {
@@ -8,6 +8,24 @@ export interface PreprocessedPage {
 	description?: string;
 	tags: string[];
 	markdown: string;
+	/** Every relative link and link definition of `markdown`, in its order. */
+	links: WrittenLink[];
+}
+
+/** A link as its author wrote it. */
+export interface WrittenLink {
+	/** The address as Markdown reads it. */
+	url: string;
+	/** The address as it stands in the file, escapes and entities included. */
+	written: string;
+	/** The line it stands on, counted from 1, in the Markdown given to `preprocessPage`. */
+	line: number;
+}
+
+/** A line of text, and the line of the page it comes from. */
+interface Line {
+	text: string;
+	from: number;
 }
 
 // As MkDocs reads it: spaces may follow the opening dashes, and `...` may close it as in YAML.
@@ -31,16 +49,66 @@ const HTML_PICTURE_SOURCE = /<source\b[^<>]*>/gi;
  */
 export function preprocessPage(source: string): PreprocessedPage {
 	// MkDocs reads pages as `utf-8-sig`: a byte order mark would hide the frontmatter.
-	const { metadata, body } = splitFrontmatter(source.replace(/^\uFEFF/, ''));
-	const tree = parseMarkdown(convertBlocks(body));
+	const { metadata, body, bodyLine } = splitFrontmatter(source.replace(/^\uFEFF/, ''));
+	const lines = convertBlocks(
+		body.split('\n').map((text, index) => ({ text, from: bodyLine + index }))
+	);
+	const text = joined(lines);
+	const tree = parseMarkdown(text);
+	// Before images go: a link around one loses the positions that tell how it was written.
+	const written = new Map<Link | Definition, WrittenLink>();
+	visitLinks(tree, (node) => {
+		// A page must not be lost for the line of a link.
+		if (!node.position) return;
+		written.set(node, {
+			url: node.url,
+			written: writtenAddress(node, text) ?? node.url,
+			line: lines[node.position.start.line - 1].from
+		});
+	});
 	dropImagesInHeadings(tree);
 	dropImageUrlsAndComments(tree);
-	return { ...metadata, markdown: stringifyMarkdown(tree) };
+	const links: WrittenLink[] = [];
+	visitLinks(tree, (node) => {
+		const link = written.get(node);
+		if (link) links.push(link);
+	});
+	return { ...metadata, markdown: stringifyMarkdown(tree), links };
+}
+
+const SCHEME_OR_ABSOLUTE = /^([a-z][a-z\d+.-]*:|\/)/i;
+
+/** Calls `found` for every node that holds a relative address, in document order. */
+export function visitLinks(tree: Root | RootContent, found: (node: Link | Definition) => void) {
+	visit(tree, (node) => {
+		if (node.type !== 'link' && node.type !== 'definition') return;
+		if (!SCHEME_OR_ABSOLUTE.test(node.url)) found(node);
+	});
+}
+
+const LINK_ADDRESS = /^\]\(\s*(?:<([^>\n]*)>|([^\s<][^\s]*?)(?=\s|\)$))/;
+const DEFINITION_ADDRESS = /^\[(?:\\.|[^\]\\])*\]:\s*(?:<([^>\n]*)>|(\S+))/;
+
+// mdast has the address only with its escapes and entities resolved.
+function writtenAddress(node: Link | Definition, text: string): string | undefined {
+	const end = node.position!.end.offset!;
+	const start = node.position!.start.offset!;
+	if (node.type === 'definition') {
+		const match = DEFINITION_ADDRESS.exec(text.slice(start, end));
+		return match?.[1] ?? match?.[2];
+	}
+	const textEnd = node.children.at(-1)?.position?.end.offset ?? start + 1;
+	const match = LINK_ADDRESS.exec(text.slice(textEnd, end));
+	return match?.[1] ?? match?.[2];
+}
+
+function joined(lines: Line[]): string {
+	return lines.map((line) => line.text).join('\n');
 }
 
 function splitFrontmatter(source: string) {
 	const match = FRONTMATTER.exec(source);
-	if (!match || match.index !== 0) return { metadata: { tags: [] }, body: source };
+	if (!match || match.index !== 0) return { metadata: { tags: [] }, body: source, bodyLine: 1 };
 
 	// MkDocs (PyYAML) and Hugo keep the last value of a repeated key instead of rejecting the page
 	const data: unknown = parseYaml(match[1], { uniqueKeys: false }) ?? {};
@@ -51,23 +119,23 @@ function splitFrontmatter(source: string) {
 			description: typeof fields.description === 'string' ? fields.description : undefined,
 			tags: Array.isArray(fields.tags) ? fields.tags.map(String) : []
 		},
-		body: source.slice(match[0].length)
+		body: source.slice(match[0].length),
+		bodyLine: match[0].split('\n').length
 	};
 }
 
 // Runs on text, not on the syntax tree: the 4-space indented body of an admonition or tab
 // would otherwise be parsed as an indented code block.
-function convertBlocks(markdown: string): string {
-	const lines = markdown.split('\n');
-	const output: string[] = [];
+function convertBlocks(lines: Line[]): Line[] {
+	const output: Line[] = [];
 	let openFence: string | undefined;
 
 	for (let i = 0; i < lines.length; i++) {
-		const line = lines[i];
+		const { text: line, from } = lines[i];
 		const fence = FENCE.exec(line)?.[1];
 
 		if (openFence) {
-			output.push(line);
+			output.push(lines[i]);
 			if (
 				fence &&
 				fence[0] === openFence[0] &&
@@ -80,36 +148,41 @@ function convertBlocks(markdown: string): string {
 		}
 		if (fence) {
 			openFence = fence;
-			output.push(line);
+			output.push(lines[i]);
 			continue;
 		}
 
 		const admonition = ADMONITION.exec(line);
 		const tab = CONTENT_TAB.exec(line);
 		if (!admonition && !tab) {
-			output.push(line);
+			output.push(lines[i]);
 			continue;
 		}
 
 		const { body, nextIndex } = readIndentedBody(lines, i + 1);
 		i = nextIndex - 1;
 		const content = convertBlocks(body);
+		const blank = { text: '', from };
 
 		if (admonition) {
-			output.push('', ...quote(admonitionLabel(admonition[1], admonition[2]), content), '');
+			const label = admonitionLabel(admonition[1], admonition[2]);
+			output.push(blank, ...quote(label, content, from), blank);
 		} else {
-			output.push('', `**${tab![1]}:**`, '', content, '');
+			output.push(blank, { text: `**${tab![1]}:**`, from }, blank, ...content, blank);
 		}
 	}
-	return output.join('\n');
+	return output;
 }
 
-function readIndentedBody(lines: string[], start: number) {
+function readIndentedBody(lines: Line[], start: number) {
 	let end = start;
-	while (end < lines.length && (lines[end].trim() === '' || INDENT.test(lines[end]))) end++;
-	while (end > start && lines[end - 1].trim() === '') end--;
-	const body = lines.slice(start, end).map((line) => line.replace(INDENT, ''));
-	return { body: body.join('\n'), nextIndex: end };
+	while (end < lines.length && (lines[end].text.trim() === '' || INDENT.test(lines[end].text)))
+		end++;
+	while (end > start && lines[end - 1].text.trim() === '') end--;
+	const body = lines
+		.slice(start, end)
+		.map(({ text, from }) => ({ text: text.replace(INDENT, ''), from }));
+	return { body, nextIndex: end };
 }
 
 // Like MkDocs: no title shows the capitalized type, an empty title "" shows none.
@@ -118,14 +191,15 @@ function admonitionLabel(type: string, title: string | undefined): string | unde
 	return title || undefined;
 }
 
-function quote(label: string | undefined, content: string): string[] {
-	const lines = content === '' ? [] : content.split('\n');
+function quote(label: string | undefined, content: Line[], from: number): Line[] {
+	const lines = [...content];
 	if (label) {
 		const tag = `**${label}:**`;
-		if (lines.length > 0 && !NOT_A_PARAGRAPH.test(lines[0])) lines[0] = `${tag} ${lines[0]}`;
-		else lines.unshift(tag, '');
+		if (lines.length > 0 && !NOT_A_PARAGRAPH.test(lines[0].text))
+			lines[0] = { ...lines[0], text: `${tag} ${lines[0].text}` };
+		else lines.unshift({ text: tag, from }, { text: '', from });
 	}
-	return lines.map((line) => (line === '' ? '>' : `> ${line}`));
+	return lines.map((line) => ({ ...line, text: line.text === '' ? '>' : `> ${line.text}` }));
 }
 
 // Python-Markdown's toc builds the anchor from a heading's text, and an image's alt text is no

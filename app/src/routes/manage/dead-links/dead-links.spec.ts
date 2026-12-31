@@ -81,6 +81,22 @@ describe('dead links page', () => {
 		expect(lines).toContain('- page-7.md → gone-7 (file missing)');
 	});
 
+	it('names the link as written, its line and the file that includes it', () => {
+		addDeadLink(1, 'a.md', 'gone');
+		addDeadLink(1, 'b.md', 'lost');
+		db.exec(`UPDATE links SET written = './gone.md', line = 7 WHERE target = 'gone';
+			UPDATE links SET written = 'lost.md', line = 2, included_file = 'shared/note.md'
+			WHERE target = 'lost'`);
+
+		const { sources } = load() as Loaded;
+		expect(sources[1].text.split('\n').slice(1)).toEqual([
+			'- a.md:7 → ./gone.md (file missing)',
+			'- shared/note.md:2, included in b.md → lost.md (file missing)'
+		]);
+		expect((load('?search=./gone') as Loaded).links.total).toBe(1);
+		expect((load('?search=shared/note') as Loaded).links.total).toBe(1);
+	});
+
 	it('copies the address of a file on a known Git host, without credentials', () => {
 		db.exec("UPDATE sources SET git_url = 'https://bot:secret@gitlab.com/a/b.git' WHERE id = 1");
 		addDeadLink(1, 'a.md', 'gone');

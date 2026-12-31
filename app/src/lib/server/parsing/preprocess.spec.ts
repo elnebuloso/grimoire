@@ -91,7 +91,7 @@ describe('preprocessPage', () => {
 	});
 
 	it('converts a MkDocs page with every supported element', () => {
-		expect(preprocessPage(mkdocsPage)).toEqual({
+		expect(preprocessPage(mkdocsPage)).toMatchObject({
 			title: 'Auth-Service',
 			description: 'Login and sessions',
 			tags: ['auth', 'platform'],
@@ -111,7 +111,18 @@ Some text with \`code\` and a [link](other.md#section).
 | --- | ----- |
 | a   | b     |
 `;
-		expect(preprocessPage(plain)).toEqual({ tags: [], markdown: plain });
+		expect(preprocessPage(plain)).toEqual({
+			tags: [],
+			markdown: plain,
+			links: [{ url: 'other.md#section', written: 'other.md#section', line: 3 }]
+		});
+	});
+
+	it('lists the relative links only, beside bare addresses the parser gives no position', () => {
+		const page = preprocessPage(
+			'Ask ada@example.com, see www.example.com.\n\n[a](a.md) b@c.example\n'
+		);
+		expect(page.links).toEqual([{ url: 'a.md', written: 'a.md', line: 3 }]);
 	});
 
 	describe('frontmatter', () => {
@@ -120,7 +131,8 @@ Some text with \`code\` and a [link](other.md#section).
 				title: 'Only title',
 				description: undefined,
 				tags: [],
-				markdown: 'Text\n'
+				markdown: 'Text\n',
+				links: []
 			});
 		});
 

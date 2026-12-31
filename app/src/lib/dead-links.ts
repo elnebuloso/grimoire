@@ -8,14 +8,24 @@ export const MISSING: Record<DeadLink['missing'], () => string> = {
 	outside: m.dead_link_outside
 };
 
+/** The file a dead link stands in, with its line where that is known. */
+export function linkFile(link: DeadLink): string {
+	const file = link.includedFile ?? link.file;
+	return link.line ? `${file}:${link.line}` : file;
+}
+
+function place(link: DeadLink): string {
+	if (link.includedFile) return `${linkFile(link)}, ${m.dead_link_included({ file: link.file })}`;
+	return link.line || !link.anchor ? linkFile(link) : `${link.file}#${link.anchor}`;
+}
+
 /** The dead links of one source as text, for the people who own its documentation. */
 export function linkListText(links: DeadLink[]): string {
 	return [
 		m.dead_links_of({ name: links[0].name, count: links.length }),
 		...links.map((link) => {
-			const file = link.anchor ? `${link.file}#${link.anchor}` : link.file;
 			const at = link.href ? `\n  ${link.href}` : '';
-			return `- ${file} → ${link.target} (${MISSING[link.missing]()})${at}`;
+			return `- ${place(link)} → ${link.written ?? link.target} (${MISSING[link.missing]()})${at}`;
 		})
 	].join('\n');
 }

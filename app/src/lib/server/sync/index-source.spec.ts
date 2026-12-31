@@ -391,3 +391,78 @@ describe('indexCheckout with a site config at the repository root', () => {
 		]);
 	});
 });
+
+describe('dead links of a checkout', () => {
+	/** `file:line written`, the file only where the page includes it. */
+	function places(index: Awaited<ReturnType<typeof indexCheckout>>) {
+		return index.links
+			.filter((link) => link.dead)
+			.map(({ includedFile, line, written }) => `${includedFile ?? ''}:${line} ${written}`);
+	}
+
+	it('says how each is written and on which line, whatever stands around it', async () => {
+		write({
+			'docs/index.md': [
+				'---',
+				'title: Start',
+				'---',
+				'# Start',
+				'',
+				'A [link](gone.md#part), [again](gone.md#part), [other](<two words.md> "Title").',
+				'',
+				'!!! warning "Care"',
+				'    Read [this](in-admonition.md).',
+				'',
+				'    === "Linux"',
+				'        And [that](in\\_tab.md) too.',
+				'',
+				'```',
+				'[no link](in-code.md)',
+				'```',
+				'[![Badge](badge.svg)](around-image.md) and [by name][ref] and',
+				'[one (more)](with-(parens).md).',
+				'',
+				'[ref]: defined.md'
+			].join('\n')
+		});
+
+		expect(places(await indexCheckout(async () => ({ problem: 'none' })))).toEqual([
+			':6 gone.md#part',
+			':6 two words.md',
+			':9 in-admonition.md',
+			':12 in\\_tab.md',
+			':17 around-image.md',
+			':18 with-(parens).md',
+			':20 defined.md'
+		]);
+	});
+
+	it('finds one in an included file there, also in a part of it or behind a URL', async () => {
+		write({
+			'mkdocs.yml': 'markdown_extensions:\n  - pymdownx.snippets:\n      url_download: true\n',
+			'docs/index.md': `# Start\n\n--8<-- "shared/note.md:3:4"\n--8<-- "${URL}"\n\n[own](own.md)\n`,
+			'shared/note.md': 'Not included.\n\nThe [first](first.md).\n--8<-- "shared/part.md:steps"\n',
+			'shared/part.md': 'Intro\n<!-- --8<-- [start:steps] -->\n\n[step](step.md)\n'
+		});
+
+		expect(
+			places(await indexCheckout(async () => ({ content: 'Far\n\n[far](far.md)\n' })))
+		).toEqual([
+			'shared/note.md:3 first.md',
+			'shared/part.md:4 step.md',
+			`${URL}:3 far.md`,
+			':6 own.md'
+		]);
+	});
+
+	it('takes the place of a link in the section that holds it', async () => {
+		const words = 'word '.repeat(100);
+		write({
+			'docs/index.md': `# Start\n\n## One\n\n${words}[a](gone.md)\n\n## Two\n\n${words}[a](gone.md)\n`
+		});
+		expect(places(await indexCheckout(async () => ({ problem: 'none' })))).toEqual([
+			':5 gone.md',
+			':9 gone.md'
+		]);
+	});
+});

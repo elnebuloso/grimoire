@@ -5,6 +5,7 @@ import { knownFileUrl } from '../reading-links';
 import { readSnippets, renderSnippet } from '../search/query';
 import { sourceStats } from '../stats';
 import { errorKind, type SyncErrorKind } from '../sync/error-kind';
+import { isWebUrl } from '#lib/source-fields.js';
 import { sourceState } from '#lib/source-state.js';
 import { findOverlaps, type Overlap } from './duplicates';
 import { listSources } from './sources';
@@ -40,7 +41,13 @@ export interface DeadLink {
 	file: string;
 	/** Section of that page; null for the part before the first heading. */
 	anchor: string | null;
-	/** The file on its Git host; undefined where the host's addresses are not known. */
+	/** The file the link stands in, when the page includes it: a path in the repository or a URL. */
+	includedFile: string | null;
+	/** The line in that file, else in the page; null for a link indexed before lines were kept. */
+	line: number | null;
+	/** The link as it stands in the file; null like `line`. */
+	written: string | null;
+	/** The file with the link on its Git host, at its line; undefined where the host's addresses are not known. */
 	href?: string;
 	target: string;
 	/** `outside`: the link leaves the path of the source, whether or not there is a file. */
@@ -53,6 +60,7 @@ export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLink[] {
 		.prepare(
 			`SELECT links.id, sources.id AS sourceId, sources.slug AS source, sources.name, sources.path,
 				sources.git_url AS gitUrl, sources.branch, pages.file, links.anchor, links.target,
+				links.written, links.included_file AS includedFile, links.line,
 				EXISTS (SELECT 1 FROM live_pages AS targets WHERE targets.source_id = sources.id
 					AND targets.file = substr(links.target, 1, instr(links.target || '#', '#') - 1) || '.md'
 				) AS pageExists
@@ -60,7 +68,7 @@ export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLink[] {
 			JOIN live_pages AS pages ON pages.id = links.page_id
 			JOIN sources ON sources.id = pages.source_id
 			WHERE links.dead = 1 AND (:source IS NULL OR sources.id = :source)
-			ORDER BY sources.slug, pages.file, links.anchor, links.target`
+			ORDER BY sources.slug, pages.file, links.line, links.anchor, links.target`
 		)
 		.all({ source: sourceId ?? null }) as unknown as (Omit<DeadLink, 'href' | 'missing'> & {
 		path: string;
@@ -75,7 +83,9 @@ export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLink[] {
 		return {
 			...link,
 			file,
-			href: knownFileUrl(gitUrl, branch, file),
+			href: isWebUrl(link.includedFile)
+				? link.includedFile
+				: knownFileUrl(gitUrl, branch, link.includedFile ?? file, link.line),
 			missing: outside ? 'outside' : pageExists ? 'section' : 'page'
 		};
 	});

@@ -1,8 +1,8 @@
 import { posix } from 'node:path';
-import { visit } from 'unist-util-visit';
 import { estimateTokens, type ChunkedPage } from './chunk.ts';
 import { parseMarkdown, stringifyMarkdown } from './markdown.ts';
 import { pageId, storedLink } from '../grimoire-id.ts';
+import { visitLinks, type WrittenLink } from './preprocess.ts';
 
 export interface Link {
 	/** Page holding the link, relative to the source path. */
@@ -12,14 +12,14 @@ export interface Link {
 	/** ID of the target within the source, or the link as written when it leaves the source path. */
 	target: string;
 	dead: boolean;
+	/** How and where a dead link was written, the line in the page with its includes resolved. */
+	written?: WrittenLink;
 }
 
 export interface LinkedSource {
 	pages: Map<string, ChunkedPage>;
 	links: Link[];
 }
-
-const SCHEME_OR_ABSOLUTE = /^([a-z][a-z\d+.-]*:|\/)/i;
 
 /**
  * Rewrites relative links to Markdown pages of the same source into stored links, which reading
@@ -33,7 +33,6 @@ export function resolveLinks(pages: Map<string, ChunkedPage>): LinkedSource {
 	const linkedPages = new Map<string, ChunkedPage>();
 
 	function resolve(url: string, file: string): { target: string; dead: boolean } | undefined {
-		if (SCHEME_OR_ABSOLUTE.test(url)) return undefined;
 		const hash = url.indexOf('#');
 		const path = hash === -1 ? url : url.slice(0, hash);
 		const anchor = hash === -1 ? '' : url.slice(hash + 1);
@@ -55,15 +54,21 @@ export function resolveLinks(pages: Map<string, ChunkedPage>): LinkedSource {
 			const tree = parseMarkdown(snippet.content);
 			let changed = false;
 
-			visit(tree, (node) => {
-				if (node.type !== 'link' && node.type !== 'definition') return;
+			// The first of several links to one address: the entry stands for all of the section.
+			const written = new Map(snippet.links.toReversed().map((link) => [link.url, link]));
+
+			visitLinks(tree, (node) => {
 				const link = resolve(node.url, file);
 				if (!link) return;
-				links.set(`${file}#${snippet.anchor ?? ''} ${link.target}`, {
-					file,
-					anchor: snippet.anchor,
-					...link
-				});
+				const key = `${file}#${snippet.anchor ?? ''} ${link.target}`;
+				if (!links.has(key)) {
+					links.set(key, {
+						file,
+						anchor: snippet.anchor,
+						...link,
+						written: link.dead ? written.get(node.url) : undefined
+					});
+				}
 				if (link.dead) return;
 				node.url = storedLink(link.target);
 				changed = true;

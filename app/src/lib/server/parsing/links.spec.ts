@@ -9,7 +9,10 @@ function text(tokens: number): string {
 
 function resolve(files: Record<string, string>) {
 	const pages = new Map(
-		Object.entries(files).map(([file, markdown]) => [file, chunkPage({ tags: [], markdown }, file)])
+		Object.entries(files).map(([file, markdown]) => [
+			file,
+			chunkPage({ tags: [], markdown, links: [] }, file)
+		])
 	);
 	return resolveLinks(pages);
 }

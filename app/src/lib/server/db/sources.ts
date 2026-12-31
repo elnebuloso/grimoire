@@ -36,10 +36,20 @@ export interface IndexedPage {
 	searchTexts: { text: string; code: string }[];
 }
 
+/** A link of the index; a dead one says where to repair it. */
+export interface IndexedLink extends Omit<Link, 'written'> {
+	/** The address as it stands in the file. */
+	written?: string;
+	/** The file it stands in, when the page includes it: a path in the repository or a URL. */
+	includedFile?: string;
+	/** The line in that file, else in the page. */
+	line?: number;
+}
+
 export interface SourceIndex {
 	commit: string;
 	pages: IndexedPage[];
-	links: Link[];
+	links: IndexedLink[];
 	warnings: string[];
 }
 
@@ -173,7 +183,8 @@ export function replaceSourceIndex(
 		'INSERT INTO snippets_fts (rowid, title_path, text, code) VALUES (?, ?, ?, ?)'
 	);
 	const insertLink = db.prepare(
-		'INSERT INTO links (page_id, anchor, target, dead) VALUES (?, ?, ?, ?)'
+		`INSERT INTO links (page_id, anchor, target, dead, written, included_file, line)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`
 	);
 	// What an interrupted sync left behind would collide with the pages written now.
 	deleteStalePages(db, sourceId, snippetsPerBatch);
@@ -224,7 +235,15 @@ export function replaceSourceIndex(
 			for (const link of batch) {
 				const pageId = pageIds.get(link.file);
 				if (pageId === undefined) throw new Error(`link from unknown page ${link.file}`);
-				insertLink.run(pageId, link.anchor ?? null, link.target, link.dead ? 1 : 0);
+				insertLink.run(
+					pageId,
+					link.anchor ?? null,
+					link.target,
+					link.dead ? 1 : 0,
+					link.written ?? null,
+					link.includedFile ?? null,
+					link.line ?? null
+				);
 			}
 		});
 	}

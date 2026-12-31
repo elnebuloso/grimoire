@@ -162,13 +162,13 @@ export async function prepareCheckout(
 	if (config) navOrder(config, sourcePath)?.forEach((file, index) => navPositions.set(file, index));
 	const pages = [];
 	for (const file of files) {
-		const { markdown, warnings: includeWarnings } = included.get(file)!;
+		const { markdown, origins, warnings: includeWarnings } = included.get(file)!;
 		// Its includes count too: parsing costs memory by what the page holds once they are in.
 		if (Buffer.byteLength(markdown) > MAX_PAGE_BYTES) {
 			warnings.push(tooLarge(posix.join(sourcePath, file)));
 			continue;
 		}
-		pages.push({ file, markdown, navPosition: navPositions.get(file), includeWarnings });
+		pages.push({ file, markdown, origins, navPosition: navPositions.get(file), includeWarnings });
 	}
 	if (pages.length === 0) {
 		throw new SyncFailure('noPage', `no page could be indexed, ${warnings.at(-1)}`);

@@ -4,7 +4,7 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import SourceLabel from '#lib/components/SourceLabel.svelte';
-	import { MISSING } from '#lib/dead-links.js';
+	import { linkFile, MISSING } from '#lib/dead-links.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -50,12 +50,14 @@
 	>
 		{#snippet row(link)}
 			<th scope="row">
-				{#if link.href}<a href={link.href} rel="external"><code>{link.file}</code></a>{:else}<code
-						>{link.file}</code
-					>{/if}
+				{#if link.href}<a href={link.href} rel="external"><code>{linkFile(link)}</code></a
+					>{:else}<code>{linkFile(link)}</code>{/if}
+				{#if link.includedFile}<div class="included">
+						{m.dead_link_included({ file: link.file })}
+					</div>{/if}
 				{#if link.anchor}<code class="section">#{link.anchor}</code>{/if}
 			</th>
-			<td><code>{link.target}</code></td>
+			<td><code>{link.written ?? link.target}</code></td>
 			<td>{MISSING[link.missing]()}</td>
 		{/snippet}
 		{#snippet empty()}
@@ -88,6 +90,11 @@
 		font-weight: 400;
 	}
 	code {
+		font-size: var(--fs-3);
+		overflow-wrap: anywhere;
+	}
+	.included {
+		color: var(--muted);
 		font-size: var(--fs-3);
 		overflow-wrap: anywhere;
 	}

@@ -38,6 +38,18 @@ describe('knownFileUrl', () => {
 		);
 	});
 
+	it.each([
+		['https://github.com/a/b', 'https://github.com/a/b/blob/main/docs/a.md?plain=1#L7'],
+		['https://gitlab.com/a/b', 'https://gitlab.com/a/b/-/blob/main/docs/a.md?plain=1#L7'],
+		[
+			'https://gitea.example.com/a/b',
+			'https://gitea.example.com/a/b/src/branch/main/docs/a.md?display=source#L7'
+		],
+		['https://bitbucket.org/a/b', 'https://bitbucket.org/a/b/annotate/main/docs/a.md#lines-7']
+	])('leads to a line of the text at %s', (gitUrl, expected) => {
+		expect(knownFileUrl(gitUrl, 'main', 'docs/a.md', 7)).toBe(expected);
+	});
+
 	it.each(['https://git.acme.example/a/b.git', 'javascript://github/%0aalert(1)', 'no address'])(
 		'knows no address of a file at %s',
 		(gitUrl) => {

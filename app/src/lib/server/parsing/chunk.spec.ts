@@ -10,7 +10,7 @@ function text(tokens: number): string {
 }
 
 function chunk(markdown: string, metadata: Partial<PreprocessedPage> = {}) {
-	return chunkPage({ tags: [], markdown, ...metadata }, 'deploy.md');
+	return chunkPage({ tags: [], markdown, links: [], ...metadata }, 'deploy.md');
 }
 
 describe('chunkPage', () => {

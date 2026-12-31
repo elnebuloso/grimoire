@@ -6,7 +6,7 @@ import { MISSING, linkListText } from '#lib/dead-links.js';
 
 const LINK_LIST: ListSpec<DeadLink> = {
 	search: (link) =>
-		`${link.name} ${link.source} ${link.file}#${link.anchor ?? ''} ${link.target} ${MISSING[link.missing]()}`,
+		`${link.name} ${link.source} ${link.file}#${link.anchor ?? ''} ${link.target} ${link.written ?? ''} ${link.includedFile ?? ''} ${MISSING[link.missing]()}`,
 	// Reached from the overview and from the status of a source.
 	filters: { source: (link) => String(link.sourceId) },
 	// Links of one source keep their order, by page and section.

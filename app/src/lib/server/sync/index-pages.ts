@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
-import type { IndexedPage, SourceIndex } from '../db/sources.ts';
+import type { IndexedLink, IndexedPage, SourceIndex } from '../db/sources.ts';
 import { chunkPage } from '../parsing/chunk.ts';
+import { originOf, type LineRun } from '../parsing/include.ts';
 import { resolveLinks } from '../parsing/links.ts';
 import { splitCode } from '../parsing/markdown.ts';
 import { preprocessPage } from '../parsing/preprocess.ts';
@@ -13,6 +14,8 @@ export interface PreparedPage {
 	/** Path relative to the source path, e.g. `deploy.md`. */
 	file: string;
 	markdown: string;
+	/** Where the lines of `markdown` come from; undefined when it is the file as it stands. */
+	origins?: LineRun[];
 	/** Index of the page in the site's `nav`; undefined when it is not listed there. */
 	navPosition?: number;
 	includeWarnings: string[];
@@ -72,5 +75,16 @@ export function indexPages(
 		const searchTexts = chunked.snippets.map((snippet) => splitCode(snippet.content));
 		return { ...page, chunked, searchTexts };
 	});
-	return { pages, links: linked.links, warnings };
+	const originsOf = new Map(job.pages.map(({ file, origins }) => [file, origins]));
+	const links = linked.links.map(({ written, ...link }): IndexedLink => {
+		if (!written) return link;
+		const page = posix.join(job.sourcePath, link.file);
+		const origins = originsOf.get(link.file);
+		const { path, line } = origins
+			? originOf(origins, written.line)
+			: { path: page, line: written.line };
+		const includedFile = path === page ? undefined : path;
+		return { ...link, written: written.written, includedFile, line };
+	});
+	return { pages, links, warnings };
 }

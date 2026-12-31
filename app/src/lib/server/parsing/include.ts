@@ -7,8 +7,27 @@ export interface IncludePage {
 	sourcePath: string;
 }
 
+/** Consecutive lines of the resolved Markdown that stand one after the other in one file, too. */
+export interface LineRun {
+	/** The first of them in the resolved Markdown, counted from 1. */
+	from: number;
+	/** The file relative to the repository root, or the URL, they come from. */
+	path: string;
+	/** The line of the first one there, counted from 1. */
+	line: number;
+}
+
+/** A line of text and where it comes from. */
+interface Line {
+	text: string;
+	path: string;
+	line: number;
+}
+
 export interface IncludeResult {
 	markdown: string;
+	/** Where each line of `markdown` comes from, in order. */
+	origins: LineRun[];
 	warnings: string[];
 	/** Include targets outside the source path, found or not, relative to the repository root. */
 	outsideSourcePath: string[];
@@ -75,19 +94,17 @@ export function resolveIncludes(
 	let includedCharacters = 0;
 	const sourcePath = posix.normalize(page.sourcePath).replace(/\/$/, '');
 
-	function expand(text: string, chain: string[], isSection = false): string[] {
-		// Line endings go, as pymdownx strips them: a marker line ending in `\r` must still match.
-		const lines = text.split(LINE_BREAK);
-		const output: string[] = [];
+	function expand(lines: Line[], chain: string[], isSection = false): Line[] {
+		const output: Line[] = [];
 
 		for (let i = 0; i < lines.length; i++) {
-			const line = lines[i];
+			const line = lines[i].text;
 			const single = SINGLE_LINE.exec(line);
 			const block = single ? undefined : BLOCK_MARKER.exec(line);
 			const escape = single?.[2] || block?.[2];
 
 			if (escape) {
-				output.push(line.replace(';', ''));
+				output.push({ ...lines[i], text: line.replace(';', '') });
 				continue;
 			}
 			if (single) {
@@ -98,13 +115,13 @@ export function resolveIncludes(
 			const end = block ? findBlockEnd(lines, i + 1) : -1;
 			if (!block || end === -1) {
 				const marker = isSection ? null : SECTION_MARKER.exec(line);
-				if (!marker) output.push(line);
-				else if (marker[1]) output.push(unescapeMarker(marker));
+				if (!marker) output.push(lines[i]);
+				else if (marker[1]) output.push({ ...lines[i], text: unescapeMarker(marker) });
 				continue;
 			}
 			for (const entry of lines.slice(i + 1, end)) {
-				const name = entry.trim();
-				if (name === '') output.push('');
+				const name = entry.text.trim();
+				if (name === '') output.push({ ...entry, text: '' });
 				else if (!name.startsWith(';')) output.push(...include(name, block[1], chain));
 			}
 			i = end;
@@ -112,7 +129,7 @@ export function resolveIncludes(
 		return output;
 	}
 
-	function include(name: string, indent: string, chain: string[]): string[] {
+	function include(name: string, indent: string, chain: string[]): Line[] {
 		const { file, ranges, section } = splitSelection(name);
 		const isUrl = URL_TARGET.test(file.trim());
 		const parent = chain.at(-1)!;
@@ -139,25 +156,27 @@ export function resolveIncludes(
 
 		const content = isUrl ? fetched(target) : readLocal(target);
 		if (content === undefined) return [];
-		let lines = content.replace(/\r?\n$/, '').split(LINE_BREAK);
+		let lines = linesOf(content.replace(/\r?\n$/, ''), target);
 		// Counted like pymdownx.snippets, where a final newline makes a last, empty line.
-		if (ranges) lines = selectLines(content.split(LINE_BREAK), ranges);
+		if (ranges) lines = selectLines(linesOf(content, target), ranges);
 		if (section) {
-			const selected = extractSection(content.split(LINE_BREAK), section);
+			const selected = extractSection(linesOf(content, target), section);
 			if (!selected) {
 				warnings.push(`${page.path}: include "${target}" has no section "${section}"`);
 				return [];
 			}
 			lines = selected;
 		}
-		includedCharacters += lines.reduce((sum, line) => sum + line.length + 1, 0);
+		includedCharacters += lines.reduce((sum, line) => sum + line.text.length + 1, 0);
 		if (includedCharacters > MAX_INCLUDED_CHARACTERS) return overBudget(target);
-		return expand(lines.join('\n'), [...chain, target], section !== undefined).map((line) =>
-			line === '' ? line : indent + line
+		// A selection without a line leaves an empty one.
+		if (lines.length === 0) lines = linesOf('', target);
+		return expand(lines, [...chain, target], section !== undefined).map((line) =>
+			line.text === '' ? line : { ...line, text: indent + line.text }
 		);
 	}
 
-	function overBudget(target: string): string[] {
+	function overBudget(target: string): Line[] {
 		includedCharacters = MAX_INCLUDED_CHARACTERS + 1;
 		warnings.push(
 			`${page.path}: includes exceed ${MAX_INCLUDED_CHARACTERS} characters, "${target}" and every later include not inserted`
@@ -191,13 +210,42 @@ export function resolveIncludes(
 		return result.content;
 	}
 
-	const markdown = expand(source, [posix.normalize(page.path)]).join('\n');
-	return { markdown, warnings, outsideSourcePath: [...outside], pendingUrls: [...pending] };
+	const path = posix.normalize(page.path);
+	const lines = expand(linesOf(source, path), [path]);
+	const markdown = lines.map((line) => line.text).join('\n');
+	return {
+		markdown,
+		origins: lineRuns(lines),
+		warnings,
+		outsideSourcePath: [...outside],
+		pendingUrls: [...pending]
+	};
 }
 
-function findBlockEnd(lines: string[], start: number): number {
+// Line endings go, as pymdownx strips them: a marker line ending in `\r` must still match.
+function linesOf(text: string, path: string): Line[] {
+	return text.split(LINE_BREAK).map((line, index) => ({ text: line, path, line: index + 1 }));
+}
+
+function lineRuns(lines: Line[]): LineRun[] {
+	const runs: LineRun[] = [];
+	lines.forEach(({ path, line }, index) => {
+		const run = runs.at(-1);
+		const continues = run?.path === path && line - run.line === index + 1 - run.from;
+		if (!continues) runs.push({ from: index + 1, path, line });
+	});
+	return runs;
+}
+
+/** Where line `line` of the resolved Markdown comes from. */
+export function originOf(origins: LineRun[], line: number): { path: string; line: number } {
+	const run = origins.findLast(({ from }) => from <= line)!;
+	return { path: run.path, line: run.line + line - run.from };
+}
+
+function findBlockEnd(lines: Line[], start: number): number {
 	for (let i = start; i < lines.length; i++) {
-		const marker = BLOCK_MARKER.exec(lines[i]);
+		const marker = BLOCK_MARKER.exec(lines[i].text);
 		if (marker && !marker[2]) return i;
 	}
 	return -1;
@@ -233,7 +281,7 @@ function splitSelection(name: string): { file: string; ranges?: string; section?
 }
 
 /** Ranges like `:4:6,-2:` – 1-based and inclusive, negative counts from the end, `0` means 1. */
-function selectLines(lines: string[], ranges: string): string[] {
+function selectLines(lines: Line[], ranges: string): Line[] {
 	const total = lines.length;
 	return ranges
 		.slice(1)
@@ -252,14 +300,14 @@ function clamp(value: number, max: number): number {
 }
 
 /** The lines between `[start:name]` and `[end:name]`, or undefined if there is no such start. */
-function extractSection(lines: string[], name: string): string[] | undefined {
-	const result: string[] = [];
+function extractSection(lines: Line[], name: string): Line[] | undefined {
+	const result: Line[] = [];
 	let inside = false;
 	let found = false;
 	for (const line of lines) {
-		const marker = SECTION_MARKER.exec(line);
+		const marker = SECTION_MARKER.exec(line.text);
 		if (marker && inside && marker[1]) {
-			result.push(unescapeMarker(marker));
+			result.push({ ...line, text: unescapeMarker(marker) });
 			continue;
 		}
 		if (marker && marker[5] === name) {

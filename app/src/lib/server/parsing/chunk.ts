@@ -1,8 +1,8 @@
-import type { Definition, FootnoteDefinition, Heading, Root, RootContent } from 'mdast';
+import type { Definition, FootnoteDefinition, Heading, Nodes, Root, RootContent } from 'mdast';
 import { toString } from 'mdast-util-to-string';
 import { visit, SKIP } from 'unist-util-visit';
 import { parseMarkdown, stringifyMarkdown } from './markdown.ts';
-import type { PreprocessedPage } from './preprocess';
+import { visitLinks, type PreprocessedPage, type WrittenLink } from './preprocess.ts';
 import { pythonMarkdownSlugify, type Slugify } from './slugs.ts';
 
 export interface Snippet {
@@ -18,6 +18,8 @@ export interface Snippet {
 	/** Markdown of the section without its own heading line. */
 	content: string;
 	tokens: number;
+	/** The links of `content` as their author wrote them. */
+	links: WrittenLink[];
 }
 
 export interface ChunkedPage {
@@ -56,6 +58,7 @@ export function chunkPage(
 	slugify: Slugify = pythonMarkdownSlugify
 ): ChunkedPage {
 	const tree = parseMarkdown(page.markdown);
+	const written = matchLinks(tree, page.links);
 	const definitions = takeDefinitions(tree);
 	const nodes = tree.children;
 	// Every heading in document order, those inside an admonition or a list too: MkDocs anchors
@@ -107,8 +110,24 @@ export function chunkPage(
 
 	mergeSmallSections(root);
 	const snippets: Snippet[] = [];
-	collectSnippets(root, [title], file, definitions, snippets);
+	collectSnippets(root, [title], file, { definitions, written }, snippets);
 	return { title, titleAnchor, description: description || undefined, snippets };
+}
+
+// Written and parsed again, a page has the same links in the same order. Should one be missing, the
+// next few are tried: searching all of them for each link took quadratic time on a page of links.
+const LINKS_AHEAD = 20;
+
+function matchLinks(tree: Root, links: WrittenLink[]): Map<Nodes, WrittenLink> {
+	const matched = new Map<Nodes, WrittenLink>();
+	let next = 0;
+	visitLinks(tree, (node) => {
+		const ahead = links.slice(next, next + LINKS_AHEAD).findIndex((link) => link.url === node.url);
+		if (ahead === -1) return;
+		matched.set(node, links[next + ahead]);
+		next += ahead + 1;
+	});
+	return matched;
 }
 
 /**
@@ -220,7 +239,7 @@ function collectSnippets(
 	section: Section,
 	titlePath: string[],
 	file: string,
-	definitions: Definitions,
+	page: { definitions: Definitions; written: Map<Nodes, WrittenLink> },
 	out: Snippet[],
 	anchorsAbove: string[] = []
 ) {
@@ -229,9 +248,15 @@ function collectSnippets(
 	const aliases = [...anchorsAbove, ...section.aliases];
 
 	parts.forEach((part, index) => {
-		const content = stringifyMarkdown({
+		const root: Root = {
 			type: 'root',
-			children: [...part, ...definitionsUsedBy(part, definitions)]
+			children: [...part, ...definitionsUsedBy(part, page.definitions)]
+		};
+		const content = stringifyMarkdown(root);
+		const links: WrittenLink[] = [];
+		visitLinks(root, (node) => {
+			const link = page.written.get(node);
+			if (link) links.push(link);
 		});
 		out.push({
 			anchor: section.anchor,
@@ -241,7 +266,8 @@ function collectSnippets(
 			parts: parts.length,
 			file,
 			content,
-			tokens: estimateTokens(content)
+			tokens: estimateTokens(content),
+			links
 		});
 	});
 
@@ -250,7 +276,7 @@ function collectSnippets(
 	const passedOn = parts.length === 0 && section.anchor ? [...aliases, section.anchor] : [];
 	section.children.forEach((child, index) => {
 		const childPath = section.heading ? path : titlePath;
-		collectSnippets(child, childPath, file, definitions, out, index === 0 ? passedOn : []);
+		collectSnippets(child, childPath, file, page, out, index === 0 ? passedOn : []);
 	});
 }
 

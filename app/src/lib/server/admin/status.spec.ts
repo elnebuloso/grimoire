@@ -141,6 +141,9 @@ describe('deadLinks', () => {
 				file: 'docs/deploy.md',
 				anchor: 'rollback',
 				href: undefined,
+				includedFile: null,
+				line: null,
+				written: null,
 				target: 'auth/gone',
 				missing: 'page'
 			},
@@ -152,6 +155,9 @@ describe('deadLinks', () => {
 				file: 'docs/index.md',
 				anchor: null,
 				href: undefined,
+				includedFile: null,
+				line: null,
+				written: null,
 				target: 'billing/old',
 				missing: 'page'
 			}
@@ -179,6 +185,29 @@ describe('deadLinks', () => {
 		]);
 		expect(found[0].href).toBe('https://github.com/acme/auth/blob/main/docs/guides/deploy.md');
 		expect(JSON.stringify(found)).not.toContain('secret');
+	});
+});
+
+describe('deadLinks with their place', () => {
+	it('leads to the line of the page, of the file it includes, or to the included address', () => {
+		db.exec("UPDATE sources SET git_url = 'https://github.com/acme/auth.git' WHERE id = 1");
+		const page = insertPage(1, 'deploy.md', [{ anchor: null, tokens: 1 }]);
+		const insert = db.prepare(
+			`INSERT INTO links (page_id, target, dead, written, included_file, line)
+			VALUES (?, ?, 1, ?, ?, ?)`
+		);
+		insert.run(page, 'a', 'a.md', null, 2);
+		insert.run(page, 'b', 'b.md', 'shared/note.md', 3);
+		insert.run(page, 'c', 'c.md', 'https://docs.example.com/note.md', 4);
+
+		expect(deadLinks(db)).toMatchObject([
+			{
+				written: 'a.md',
+				href: 'https://github.com/acme/auth/blob/main/docs/deploy.md?plain=1#L2'
+			},
+			{ written: 'b.md', href: 'https://github.com/acme/auth/blob/main/shared/note.md?plain=1#L3' },
+			{ written: 'c.md', href: 'https://docs.example.com/note.md' }
+		]);
 	});
 });
 

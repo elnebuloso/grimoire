@@ -30,14 +30,31 @@ export function repositoryFileUrl(gitUrl: string, branch: string, file: string):
 	return knownFileUrl(gitUrl, branch, file) ?? repositoryUrl(gitUrl);
 }
 
-/** A file on its Git host; undefined where the host's addresses are not known. */
-export function knownFileUrl(gitUrl: string, branch: string, file: string): string | undefined {
+/**
+ * What leads to a line: every host shows Markdown rendered, without lines, unless it is asked for
+ * the text. Bitbucket shows the text of a Markdown file only beside who wrote each line.
+ */
+function atLine(address: string, prefix: string, line: number): string {
+	if (prefix === 'src/') return `${address}#lines-${line}`;
+	return `${address}?${prefix === 'src/branch/' ? 'display=source' : 'plain=1'}#L${line}`;
+}
+
+/** A file on its Git host, at `line` if given; undefined where the host's addresses are not known. */
+export function knownFileUrl(
+	gitUrl: string,
+	branch: string,
+	file: string,
+	line?: number | null
+): string | undefined {
 	const repository = repositoryUrl(gitUrl);
 	// An imported source may hold any text here, and a `javascript:` link would run on a click.
 	if (!isWebUrl(repository)) return undefined;
 	const prefix = filePrefix(new URL(repository).hostname);
 	if (!prefix) return undefined;
-	return `${repository}/${prefix}${encodePath(branch)}/${encodePath(posix.normalize(file).replace(/^\/+/, ''))}`;
+	const path = `${encodePath(branch)}/${encodePath(posix.normalize(file).replace(/^\/+/, ''))}`;
+	if (!line) return `${repository}/${prefix}${path}`;
+	const view = prefix === 'src/' ? 'annotate/' : prefix;
+	return atLine(`${repository}/${view}${path}`, prefix, line);
 }
 
 /**
