@@ -81,9 +81,10 @@ make dev     # or: make build, then in app/: node --env-file=.env build
 Open `/manage`, set up the admin account with the setup token from the log, add a source and
 create an API key under **API keys**.
 
-The container, its environment variables and the reverse proxy are described in
-[docs/handbook/docker.md](docs/handbook/docker.md); the volume for the SQLite file, the encryption
-key and backups in [docs/handbook/database.md](docs/handbook/database.md).
+The container and the reverse proxy are described in
+[docs/handbook/docker.md](docs/handbook/docker.md), the environment variables in
+[docs/handbook/configuration.md](docs/handbook/configuration.md); the volume for the SQLite file, the
+encryption key and backups in [docs/handbook/database.md](docs/handbook/database.md).
 
 ## Development
 

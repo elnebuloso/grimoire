@@ -4,9 +4,22 @@ skills:
   write-documentation:
     user:
       path: docs/handbook
-      audience: Endnutzer, Betreiber
+      audience: |
+        Betreiber: betreibt den Container. Kennt Docker, Reverse Proxy und Backups, aber nicht grimoire.
+        Admin: verwaltet Quellen, Nutzer und Einstellungen in der Oberfläche. Kennt Git und Zugriffstokens, hat aber
+        keinen Zugang zum Server.
+        Nutzer: meldet sich an, legt API-Keys an und bindet seinen KI-Agenten an. Kennt seinen Agenten, aber nicht grimoire.
       language: EN
       instructions: |
+        Jede Seite dient genau einer Zielgruppe; nur index.md ist der Einstieg für alle.
+        Autoren der Dokumentation in Git sind keine Zielgruppe: keine Ratschläge, wie man Dokumentation schreibt. Was
+        grimoire aus vorhandenem Markdown macht, steht als Referenz für den Admin da.
+        Beschreibe nicht, was der Leser in der Oberfläche ohnehin sieht: keine Aufzählung von Feldern, Knöpfen und
+        Hinweistexten. Schreibe auf, was sie nicht sagt: Voraussetzungen, Folgen, Grenzen, Fehlerbehebung.
+        Keine internen Abläufe von grimoire und keine Begründungen von Entscheidungen; die stehen in docs/decisions.
+        Behalte die Adressen von Seiten und Überschriften. Die Anwendung verlinkt sie; ändert sich eine doch, passe die
+        Links im selben Schritt an.
+        Eine neue oder entfernte Seite braucht ihren Eintrag unter nav in zensical.toml.
         Die Seiten rendert Zensical mit der Konfiguration zensical.toml.
         Nutze nur Markdown-Erweiterungen, die dort unter markdown_extensions aktiviert sind.
         Prüfe die geänderte Dokumentation mit `make handbook`; der Build muss ohne Befund durchlaufen.

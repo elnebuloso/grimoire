@@ -1,56 +1,36 @@
-# Writing documentation
+# How grimoire reads Markdown
 
 !!! info "Prerequisites"
-    - Reader: author, a person or an agent.
-    - Required access: write access to a Git repository that is a source of grimoire. The admin
-      sees which repositories, branches and paths those are.
+    - Reader: admin, to judge whether a repository suits as a source and what its owners have to fix.
 
-    New to grimoire? Read [Concepts](index.md) first.
+    How to add a source is under [Management area](admin.md#sources).
 
-A search returns the matching snippets, each without the rest of its page. Write so that every
-section makes sense on its own. Which words a search matches and what ranks higher is under
-[Search and index](search.md).
-
-## One topic per file
-
-One page covers one service, tool or process. Two topics in one file mix their sections in search
-results and share one `Edit:` file; split them into two pages that link to each other. Search for
-an existing page before writing a new one, and extend it instead of adding a second.
-
-## Every section stands on its own
-
-An agent may see nothing but one section. Give each:
-
-1. a heading that names the topic: `Rolling back a deploy`, not `Rollback` or `Notes`;
-2. one sentence on what it covers and when it applies;
-3. then the specifics: commands, values, steps.
-
-Never point at earlier sections ("as above", "this service"). Source and parent headings are in
-the snippet's title path, such as `auth-service › Deployment › Rollback`; do not repeat them in
-the text.
+grimoire reads every `.md` file under the path of a source. Documentation needs no changes for it:
+plain Markdown works, and so does most of what MkDocs and Zensical add.
 
 ## How a page is split
+
+A search returns snippets, each without the rest of its page but with its title path, such as
+`auth-service › Deployment › Rollback`.
 
 | Part of the page | Becomes |
 |---|---|
 | Text under `#` before the first `##` | The snippet `Overview`. |
 | A heading with its section | One snippet. |
-| A section under about 50 tokens, without subsections | Merged into its parent section; `read` with its anchor returns the parent section. |
-| A section over about 800 tokens | Cut between paragraphs, lists, code blocks and tables into `Rollback (1/2)`, `Rollback (2/2)`, never inside one; a single block over 800 tokens stays whole. |
+| A section under about 50 tokens, without subsections | Part of its parent section. |
+| A section over about 800 tokens | Several snippets, `Rollback (1/2)` and `Rollback (2/2)`, cut between paragraphs, lists, code blocks and tables. A single block over 800 tokens stays whole. |
 
-A token is about four characters. Sections of a few paragraphs work best: short ones lose their
-own heading, long ones lose their context in the second part.
+A token is about four characters.
 
 ## IDs and links
 
-A snippet's ID is `<source>/<file without .md>#<anchor>`; the anchor is built from the
-heading as MkDocs and Zensical build it. Renaming a heading or moving a file changes the ID, and
-links to the old one become dead links. Give a heading a fixed anchor with `{#rollback}` after its
-text, as `attr_list` does in MkDocs: `## Rolling back a deploy {#rollback}` keeps the ID
-`auth-service/deploy#rollback` when the heading is renamed.
+A snippet's ID is `<source>/<file without .md>#<anchor>`, the anchor built from the heading as MkDocs
+and Zensical build it. It changes when the file is moved or the heading renamed; links to the old ID
+become dead links. A heading with a fixed anchor, `## Rolling back a deploy {#rollback}`, keeps its ID
+when it is renamed.
 
-Link with relative links, as MkDocs expects them: `deploy.md#rollback`. Agents can follow them
-with `read`. A link that leaves the source's path is dead, in MkDocs as well.
+Relative links between pages, such as `deploy.md#rollback`, become IDs an agent can follow. A link that
+leaves the path of the source is a dead link.
 
 ## MkDocs and Zensical syntax
 
@@ -66,14 +46,15 @@ with `read`. A link that leaves the source's path is dead, in MkDocs as well.
 | URL includes `--8<-- "https://docs.example.com/shared/footer.md"` | The fetched file, when the site config sets `url_download: true` under `pymdownx.snippets` and the operator allowed the origin. It is fetched at every sync. A file included by URL may include further URLs only. |
 | Symlinks | Followed while they point inside the repository. |
 | Mermaid diagrams | Kept as a code block. |
-| Images | Only the alt text: write one that says what the image shows. |
+| Images | Only the alt text. |
 | HTML comments | Dropped. |
+
+Anything else, such as Hugo shortcodes `{{< note >}}`, stays in the snippet as text.
 
 ## Sync warnings
 
-A warning skips one page or one include, or a setting of the site config; the rest of the source
-syncs. When every page is skipped, the sync fails and agents keep getting the previous index. Admins see the warnings on the source
-page. Fix them in the repository; the next sync clears them.
+A warning skips one page, one include or one setting of the site config; the rest of the source is
+indexed. The fix belongs in the repository, and the next sync clears the warning.
 
 | Warning | Fix |
 |---|---|
@@ -91,4 +72,4 @@ page. Fix them in the repository; the next sync clears them.
 | `docs/run#1.md: "#" in the file name, skipped` | Rename the file: in an ID, `#` starts the anchor. |
 | `docs/link.md: not readable inside the repository, skipped` | The file is a symlink that points outside the repository, or to a file the branch does not have; replace it with the file or correct its target. |
 | `site config ignored, …` | Fix `mkdocs.yml` or `zensical.toml` as the message says; until then its `nav` and `toc` settings do not apply. |
-| `mkdocs.yml: toc slugify "…" is not supported, heading IDs use the default` | Use one of the slugify functions listed under [MkDocs and Zensical syntax](#mkdocs-and-zensical-syntax), or accept the default anchors. |
+| `mkdocs.yml: toc slugify "…" is not supported, heading IDs use the default` | Use one of the functions listed under [MkDocs and Zensical syntax](#mkdocs-and-zensical-syntax), or accept the default anchors. |
