@@ -1,15 +1,15 @@
 ---
 id: TASK-454.2
 title: 'Impeccable round: Overview'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:36Z'
-updated_date: '2026-12-31T21:58:54Z'
+updated_date: '2026-12-31T22:03:53Z'
 field_updated_at:
-  status: '2026-12-31T19:52:04.460Z'
+  status: '2026-12-31T22:03:53.276Z'
   assignee: '2026-12-31T19:52:04.460Z'
-  content: '2026-12-31T21:58:54.557Z'
+  content: '2026-12-31T22:03:53.277Z'
 labels:
   - admin
 dependencies: []
@@ -25,6 +25,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T21:58:54Z'
     checked: {ac: [1, 2]}
+  - at: '2026-12-31T22:03:53Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -74,4 +77,6 @@ Round 1, closing step: fixed F1, F2 with F12, F5, F8, F16. Next: B measures, ima
 document refreshed docs/DESIGN.md, no rule lost. Seen on the way, small: "Check the settings" names the tab Edit, although Settings is another page (en.json attention/fix texts); "No pages indexed yet." gives no reason.
 
 Round 1, second critique, B: detector clean, no P0, no P1, 4 P2, 4 P3. Taken along into the round of Start, small and in shared parts: the message about a silent server covers focused links in low windows (M1), the link below the title is twice as wide as its text (M3), the sr-only status speaks on an empty instance (M6). Decided against M4: starts and good ends of scheduled syncs are not announced. Images: .playwright-mcp/compare-overview{,-paused}-{dark,light}.png.
+
+make lint, make test (1696) and make e2e (35) green. Done.
 <!-- SECTION:NOTES:END -->
