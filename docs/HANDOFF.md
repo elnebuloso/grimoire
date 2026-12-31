@@ -54,7 +54,6 @@
 - **The agent instructions are at 995 of 999 characters** (`operations.spec.ts`).
 - **Skill `.claude/skills/ponytail-audit-to-backlog-tasks/`** is generic on purpose; the owner moves it to
   `~/.claude/skills/` later. Not yet run for real.
-- **`.werkbank.yaml` is untracked** and not the agent's: the owner decides whether it is committed.
 - **`backlog cleanup` is interactive**: the owner runs it.
 
 ## Proposed rules (not written yet, ask the owner)

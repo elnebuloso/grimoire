@@ -1,0 +1,12 @@
+version: 0
+
+skills:
+  write-documentation:
+    user:
+      path: docs/handbook
+      audience: Endnutzer, Betreiber
+      language: EN
+      instructions: |
+        Die Seiten rendert Zensical mit der Konfiguration zensical.toml.
+        Nutze nur Markdown-Erweiterungen, die dort unter markdown_extensions aktiviert sind.
+        Prüfe die geänderte Dokumentation mit `make handbook`; der Build muss ohne Befund durchlaufen.
