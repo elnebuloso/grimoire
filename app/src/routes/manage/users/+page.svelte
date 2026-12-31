@@ -223,15 +223,15 @@
 	</td>
 {/snippet}
 
-<PageHead title={m.users_title()} />
-
-<section class="sheet" aria-labelledby="users">
-	<div class="sheet-head">
-		<h2 id="users">{m.users_list()}</h2>
+<PageHead title={m.users_title()}>
+	{#snippet action()}
 		<button type="button" class="primary" aria-haspopup="dialog" onclick={openInvite}
 			>{m.invite_open()}</button
 		>
-	</div>
+	{/snippet}
+</PageHead>
+
+<section class="sheet only" aria-label={m.users_title()}>
 	{#if form?.passwordLink && !('sent' in form.passwordLink)}
 		<div class="shown-link" bind:this={shownLink}>
 			<p class="notice warn">

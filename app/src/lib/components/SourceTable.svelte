@@ -139,10 +139,6 @@
 	.actions {
 		width: 1%;
 	}
-	/* The menu button is taller than a line of text; the row is not to grow by it. */
-	.actions :global(> button) {
-		margin-block: -6px;
-	}
 	.when {
 		color: var(--muted);
 		white-space: nowrap;

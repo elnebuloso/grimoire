@@ -35,7 +35,7 @@
 	</div>
 {/snippet}
 
-<section class="sheet" aria-label={m.dead_links()}>
+<section class="sheet only" aria-label={m.dead_links()}>
 	<DataTable
 		label={m.dead_links()}
 		list={data.links}

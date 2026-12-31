@@ -164,6 +164,13 @@
 {/snippet}
 
 <PageHead title={m.api_keys()}>
+	{#snippet action()}
+		{#if data.keys.length > 0}
+			<button type="button" class="primary" aria-haspopup="dialog" onclick={openNew}
+				>{m.apikeys_new()}</button
+			>
+		{/if}
+	{/snippet}
 	<p>
 		{m.apikeys_lead_before()} <code>Authorization: Bearer &lt;key&gt;</code>{m.apikeys_lead_after()}
 		<a href="https://elnebuloso.github.io/grimoire/agents/">{m.start_connect_handbook_link()}</a>.
@@ -180,15 +187,7 @@
 	</p>
 {/if}
 
-<section class="sheet" aria-labelledby="keys">
-	<div class="sheet-head">
-		<h2 id="keys">{m.apikeys_list()}</h2>
-		{#if data.keys.length > 0}
-			<button type="button" class="primary" aria-haspopup="dialog" onclick={openNew}
-				>{m.apikeys_new()}</button
-			>
-		{/if}
-	</div>
+<section class="sheet only" aria-label={m.api_keys()}>
 	{#if data.keys.length === 0}
 		<EmptyState text={m.apikeys_none()} action={{ label: m.apikeys_new(), onclick: openNew }} />
 	{:else}
@@ -363,7 +362,7 @@
 		gap: var(--s4);
 	}
 	.action {
-		text-align: end;
+		width: 1%;
 	}
 	.expired {
 		color: var(--error);

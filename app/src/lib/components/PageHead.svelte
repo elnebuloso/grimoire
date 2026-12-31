@@ -5,14 +5,15 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	/**
-	 * The head of a page: its title, a way back above it and a lead below, then what the
-	 * last action did. Every page renders one, so it also gives the browser tab its title.
+	 * The head of a page: its title, its primary action beside it, a way back above and a lead below,
+	 * then what the last action did. Every page renders one, so it also gives the browser tab its title.
 	 */
 	let {
 		title,
 		documentTitle = title,
 		namesInstance = false,
 		back,
+		action,
 		children
 	}: {
 		title: string;
@@ -22,6 +23,8 @@
 		namesInstance?: boolean;
 		/** A link back to where the page belongs, e.g. the list it is part of. */
 		back?: { href: string; label: string };
+		/** The primary action of a page that is one list, such as a button that adds to it. */
+		action?: Snippet;
 		/** The lead: what the page is for, or links that belong to its subject. */
 		children?: Snippet;
 	} = $props();
@@ -38,7 +41,10 @@
 <div>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
 	{#if back}<a class="back" href={back.href}>{back.label}</a>{/if}
-	<h1>{title}</h1>
+	<div class="title">
+		<h1>{title}</h1>
+		{@render action?.()}
+	</div>
 	{#if children}<div class="lead">{@render children()}</div>{/if}
 </div>
 <Message />
@@ -47,6 +53,14 @@
 	div {
 		display: grid;
 		gap: var(--s2);
+	}
+	/* The title and the action in one row. */
+	.title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s3);
 	}
 	.back {
 		justify-self: start;

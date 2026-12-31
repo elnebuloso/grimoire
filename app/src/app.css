@@ -443,6 +443,11 @@ td.num {
 	padding-top: var(--s5);
 	border-top: 1px solid var(--line);
 }
+/* The only section of its page, whose title and action stand in the head of the page. */
+.sheet.only {
+	padding-top: 0;
+	border-top: 0;
+}
 .sheet-head {
 	display: flex;
 	flex-wrap: wrap;

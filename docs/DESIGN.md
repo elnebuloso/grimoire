@@ -334,6 +334,8 @@ A desktop application from 1024 px; nothing is laid out for phones.
   usable and is not dimmed; it keeps only what fits, and on narrow windows the side menu gives way.
 - **Start** has two columns, up to 1360 px in all: the question on the left, staying in view, and the
   sources or the answer on the right.
+- **A page that is one list** has one heading, its title, with the primary button in the same row, then
+  the lead, the filters and the table. Only a page with several sections has headings below it.
 - **Long lists have pages**, with the range, previous, numbers and next.
 
 Distances come from the scale `s1` to `s7`. Sections are set apart by space and a line, not by boxes.
@@ -392,6 +394,7 @@ Nothing loops except the spinner of a running action, and `prefers-reduced-motio
 - **Tables:** muted headings, a line under each row, no stripes and no frame. A heading may explain its
   column in small muted text below it. Rows that belong together stand under a head of their own, across
   all columns.
+- **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
 - **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark.
 - **State marks:** "! Error" and "Paused" stand on their well, "ok" is plain muted text.
 - **Notes:** running text on a well with a thick line on the left, for an error or something that

@@ -39,6 +39,16 @@ the button above. The clicks, by key too, are those of the actions inside. -->
 		align-items: center;
 		min-height: 34px;
 		padding-inline: var(--s2);
+		border-color: transparent;
+	}
+	/* Taller than a line of text: neither the row grows by it, nor do the dots leave its line. */
+	:global(td) > .trigger {
+		margin-block: -6px;
+	}
+	/* No frame in every row of a table; the ground says that it can be clicked. */
+	.trigger:hover {
+		background: var(--hover);
+		border-color: transparent;
 	}
 	.menu {
 		position: absolute;

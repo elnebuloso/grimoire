@@ -31,7 +31,7 @@
 	</p>
 {/if}
 
-<section class="sheet" aria-label={m.api_keys_all()}>
+<section class="sheet only" aria-label={m.api_keys_all()}>
 	<DataTable
 		label={m.api_keys_all()}
 		list={data.keys}
@@ -100,7 +100,7 @@
 
 <style>
 	.action {
-		text-align: end;
+		width: 1%;
 	}
 	.owner {
 		font-size: var(--fs-3);

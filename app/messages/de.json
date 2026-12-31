@@ -392,7 +392,6 @@
 	"mail_reset_subject": "Neues Passwort für {name} setzen",
 	"mail_reset_text": "Jemand hat ein neues Passwort für den Account {email} bei {name} angefordert. Setze es innerhalb einer Stunde mit diesem Link:\n\n{url}\n\nWarst du es nicht, ignoriere diese Mail; das Passwort bleibt, wie es ist.",
 	"no_sources_yet": "Noch keine Quellen.",
-	"all_sources_link": "Alle Quellen",
 	"source_new": "Neue Quelle",
 	"apikeys_all_sources": "alle Quellen",
 	"apikeys_no_sources": "keine Quellen",

@@ -31,7 +31,7 @@
 
 <PageHead title={m.missed_title()}><p>{m.missed_intro()}</p></PageHead>
 
-<section class="sheet" aria-label={m.missed_title()}>
+<section class="sheet only" aria-label={m.missed_title()}>
 	<DataTable
 		label={m.missed_title()}
 		list={data.queries}

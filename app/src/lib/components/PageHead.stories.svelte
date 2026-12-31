@@ -62,6 +62,25 @@
 </Story>
 
 <Story
+	name="With its primary action"
+	args={{ title: 'API keys' }}
+	play={async ({ canvas }) => {
+		const title = canvas.getByRole('heading', { level: 1 }).getBoundingClientRect();
+		const button = canvas.getByRole('button', { name: 'New key' }).getBoundingClientRect();
+		// In one row, whatever the lead below is.
+		await expect(button.top).toBeLessThan(title.bottom);
+		await expect(button.left).toBeGreaterThan(title.right);
+	}}
+>
+	{#snippet template(args)}
+		<PageHead {...args}>
+			{#snippet action()}<button class="primary">New key</button>{/snippet}
+			<p>An agent sends its key in a header.</p>
+		</PageHead>
+	{/snippet}
+</Story>
+
+<Story
 	name="With a way back"
 	args={{ title: 'Source Platform docs', back: { href: '/manage', label: 'All sources' } }}
 	play={async ({ canvas }) => {

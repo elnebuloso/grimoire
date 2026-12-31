@@ -40,18 +40,8 @@
 	});
 </script>
 
-<PageHead title={m.sources()} {documentTitle} />
-
-{#if data.syncsPaused}
-	<p class="notice warn" role="status">
-		{m.syncs_paused_notice()}
-		<a href={resolve('/manage/settings')}>{m.settings_title()}</a>
-	</p>
-{/if}
-
-<section class="sheet" aria-labelledby="sources">
-	<div class="sheet-head">
-		<h2 id="sources">{m.all_sources_link()}</h2>
+<PageHead title={m.sources()} {documentTitle}>
+	{#snippet action()}
 		<!-- An empty instance offers it in the empty list instead. -->
 		{#if data.sources.total > 0 || data.filtered}
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
@@ -64,7 +54,17 @@
 			>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/if}
-	</div>
+	{/snippet}
+</PageHead>
+
+{#if data.syncsPaused}
+	<p class="notice warn" role="status">
+		{m.syncs_paused_notice()}
+		<a href={resolve('/manage/settings')}>{m.settings_title()}</a>
+	</p>
+{/if}
+
+<section class="sheet only" aria-label={m.sources()}>
 	<SourceTable list={data.sources} syncs={syncs()} timeZone={data.timeZone} beside={open ?? ''}>
 		{#snippet name(source)}
 			<!-- The list keeps its place, and one step back closes the panel, whatever was open last. -->
