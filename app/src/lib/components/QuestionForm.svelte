@@ -38,13 +38,7 @@
 					total,
 					rest: total - sources
 				})
-			: publicOnly
-				? sources === 1
-					? m.query_scope_public_one()
-					: m.query_scope_public({ count: sources })
-				: sources === 1
-					? m.query_scope_all_one()
-					: m.query_scope_all({ count: sources })
+			: (publicOnly ? m.query_scope_public : m.query_scope_all)({ count: sources })
 	);
 
 	let field = $state<HTMLInputElement>();

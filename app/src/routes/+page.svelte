@@ -66,7 +66,7 @@
 			</p>
 		{/if}
 
-		{#if data.total > 0}
+		{#if data.query || (data.user && data.total > 0)}
 			<section class="connect" aria-labelledby="connect">
 				<h2 id="connect">{m.start_connect_heading()}</h2>
 				{#if data.user}
@@ -76,7 +76,7 @@
 							>{m.apikeys_welcome_action()}</a
 						>
 					</p>
-				{:else if data.query}
+				{:else}
 					<!-- The public sources need no key, so the command works as it stands. -->
 					<p>{m.start_connect_visitor()}</p>
 					<pre><code>{command}</code></pre>
@@ -164,6 +164,7 @@
 		font-weight: 500;
 		line-height: 1.1;
 		letter-spacing: -0.025em;
+		text-wrap: balance;
 	}
 	.found h2:focus {
 		outline: none;

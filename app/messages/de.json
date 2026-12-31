@@ -20,7 +20,7 @@
 	"start_connect_copy": "Befehl kopieren",
 	"start_connect_other": "Andere Clients und wie es funktioniert:",
 	"start_connect_handbook_link": "Agents verbinden",
-	"query_nothing_found": "Kein Abschnitt passt zu „{question}“. Die Suche findet Wörter, nicht ähnliche Bedeutungen: Versuche andere Wörter oder die Sprache der Dokumentation.",
+	"query_nothing_found": "Kein Abschnitt passt zu „{question}“. Die Suche vergleicht Wörter, nicht ihre Bedeutung: Versuch es mit anderen Wörtern oder in der Sprache der Dokumentation.",
 	"query_none_fit": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -386,10 +386,26 @@
 	"start_internal_hint": "Intern: nach der Anmeldung",
 	"start_connect_user": "Leg einen API-Key an und kopiere den fertigen Befehl für Claude Code.",
 	"start_connect_visitor": "Die öffentlichen Quellen brauchen keinen API-Key. Dieser Befehl verbindet Claude Code:",
-	"query_scope_all": "Sucht in allen {count} Quellen",
-	"query_scope_all_one": "Sucht in der einen Quelle",
-	"query_scope_public": "Sucht in {count} öffentlichen Quellen",
-	"query_scope_public_one": "Sucht in der einen öffentlichen Quelle",
+	"query_scope_all": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Sucht in der einen Quelle",
+				"countPlural=other": "Sucht in allen {count: number} Quellen"
+			}
+		}
+	],
+	"query_scope_public": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Sucht in der einen öffentlichen Quelle",
+				"countPlural=other": "Sucht in {count: number} öffentlichen Quellen"
+			}
+		}
+	],
 	"query_scope_some": [
 		{
 			"declarations": [

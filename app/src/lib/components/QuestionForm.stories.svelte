@@ -8,13 +8,13 @@
 
 <Story
 	name="Not asked yet"
-	args={{ question: '', sources: 38, total: 38, publicOnly: false }}
+	args={{ question: '', sources: 1038, total: 1038, publicOnly: false }}
 	play={async ({ canvas }) => {
 		const field = canvas.getByRole('searchbox', { name: 'Question to the documentation' });
 		await expect(field).toHaveAttribute('placeholder', 'A question or a few words');
 		await expect(field).toHaveAttribute('maxlength', '500');
 		await expect(canvas.getByRole('search', { name: 'Search' })).toHaveAttribute('method', 'get');
-		await expect(canvas.getByText('Searches all 38 sources')).toBeVisible();
+		await expect(canvas.getByText('Searches all 1,038 sources')).toBeVisible();
 	}}
 />
 

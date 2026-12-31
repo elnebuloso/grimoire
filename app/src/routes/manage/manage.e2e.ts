@@ -918,6 +918,11 @@ test('shows how to connect Claude Code to this instance', async ({ page }) => {
 	const publish = (visibility: string) =>
 		db.prepare("UPDATE sources SET visibility = ? WHERE slug = 'auth-service'").run(visibility);
 	try {
+		// Nothing public to search: there is nothing an agent could do without a login either.
+		await page.goto('/');
+		await expect(page.getByText('No source is public')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Your agent can do this too' })).toHaveCount(0);
+
 		publish('public');
 		await page.goto('/');
 		// The server derives the origin from `x-forwarded-proto`, as it would behind a proxy. A visitor

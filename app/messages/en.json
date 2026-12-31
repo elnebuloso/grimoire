@@ -386,10 +386,26 @@
 	"start_internal_hint": "Internal: after logging in",
 	"start_connect_user": "Create an API key and copy the ready-made command for Claude Code.",
 	"start_connect_visitor": "The public sources need no API key. This command connects Claude Code:",
-	"query_scope_all": "Searches all {count} sources",
-	"query_scope_all_one": "Searches the one source",
-	"query_scope_public": "Searches {count} public sources",
-	"query_scope_public_one": "Searches the one public source",
+	"query_scope_all": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Searches the one source",
+				"countPlural=other": "Searches all {count: number} sources"
+			}
+		}
+	],
+	"query_scope_public": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Searches the one public source",
+				"countPlural=other": "Searches {count: number} public sources"
+			}
+		}
+	],
 	"query_scope_some": [
 		{
 			"declarations": [
