@@ -30,9 +30,16 @@
 		list: ListPage<Row>;
 		/**
 		 * `sort` names the sort key of a sortable column; `numeric` aligns it to the end; `hint`
-		 * explains it below its label.
+		 * explains it below its label; `roomy` leaves it out in narrow windows, where the row
+		 * has to hide its cell too.
 		 */
-		columns: { label: string; sort?: string; numeric?: boolean; hint?: string }[];
+		columns: {
+			label: string;
+			sort?: string;
+			numeric?: boolean;
+			hint?: string;
+			roomy?: boolean;
+		}[];
 		key: (row: Row) => string | number;
 		/** The cells of one row. */
 		row: Snippet<[Row]>;
@@ -253,6 +260,7 @@
 						<th
 							scope="col"
 							class:num={column.numeric}
+							class:roomy={column.roomy}
 							aria-sort={column.sort ? sortState(column) : undefined}
 						>
 							{#if column.sort}
@@ -397,6 +405,11 @@
 		font-size: var(--fs-3);
 		font-weight: 400;
 		white-space: normal;
+	}
+	@media (max-width: 77.5rem) {
+		.roomy {
+			display: none;
+		}
 	}
 	.arrow {
 		min-width: 1ch;

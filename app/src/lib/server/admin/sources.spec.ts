@@ -11,6 +11,7 @@ import {
 	parseIdParam,
 	saveSource,
 	savingChanges,
+	setSourcePaused,
 	sourceProblem,
 	suggestedName,
 	storedSource,
@@ -31,7 +32,6 @@ function sourceForm(changes: Partial<SourceForm> = {}): SourceForm {
 		path: 'docs/',
 		exclusions: '',
 		schedule: '',
-		paused: false,
 		visibility: 'internal',
 		username: '',
 		token: '',
@@ -169,17 +169,18 @@ describe('saveSource', () => {
 		const checkedAt = new Date('2026-10-28T02:00:30Z');
 		recordCheck(db, id, checkedAt);
 
-		trySave(id, sourceForm({ schedule: '0 2 * * *', paused: true }));
+		setSourcePaused(db, id, true);
 		expect(findSource(db, id)).toMatchObject({ paused: true, schedule: '0 2 * * *' });
 		expect(listSchedules(db)).toEqual([]);
 
-		trySave(id, sourceForm({ schedule: '0 2 * * *', paused: false }));
+		setSourcePaused(db, id, false);
 		expect(listSchedules(db)).toEqual([{ id, schedule: '0 2 * * *', lastCheckedAt: checkedAt }]);
 	});
 
 	it('leaves every source out of polling while all syncs are paused, without changing them', () => {
 		const scheduled = created(trySave(undefined, sourceForm({ schedule: '0 2 * * *' })));
-		const paused = created(trySave(undefined, sourceForm({ name: 'Billing', paused: true })));
+		const paused = created(trySave(undefined, sourceForm({ name: 'Billing' })));
+		setSourcePaused(db, paused, true);
 		const before = [findSource(db, scheduled), findSource(db, paused)];
 
 		saveSettings(db, { syncsPaused: true });
@@ -281,7 +282,6 @@ describe('saveSource', () => {
 			path: 'site',
 			exclusions: 'drafts/**',
 			schedule: '0 2 * * *',
-			paused: true,
 			visibility: 'public' as const,
 			username: 'ci'
 		};
@@ -293,6 +293,7 @@ describe('saveSource', () => {
 			id,
 			slug: 'auth-service',
 			exclusions: ['drafts/**'],
+			paused: false,
 			hasToken: false
 		});
 	});
@@ -401,7 +402,7 @@ describe('savingChanges', () => {
 		});
 	});
 
-	it('ignores name, schedule, pause, visibility and description', () => {
+	it('ignores name, schedule, visibility and description', () => {
 		const id = created(trySave(undefined, sourceForm({ token: 'secret' })));
 
 		expect(
@@ -411,7 +412,6 @@ describe('savingChanges', () => {
 					name: 'Other',
 					description: 'Login',
 					schedule: '0 2 * * *',
-					paused: true,
 					visibility: 'public'
 				})
 			)

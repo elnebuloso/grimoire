@@ -24,10 +24,7 @@
 		<SourceLabel
 			name={link.name}
 			slug={link.source}
-			href={resolve('/manage/sources/[id]/[[tab=tab]]', {
-				id: String(link.sourceId),
-				tab: 'settings'
-			})}
+			href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(link.sourceId) })}
 		/>
 		<div class="copy">
 			<CopyButton value={text} label={m.dead_links_copy({ count: total })} />

@@ -73,7 +73,7 @@
 	const tabHref = (tab?: 'pages' | 'history' | 'settings') =>
 		sourceAddress(listAddress(), data.source?.id ?? 'new', { tab });
 	const tabs = $derived(
-		(['settings', 'status', 'pages', 'history'] as const).map((tab) => ({
+		(['status', 'settings', 'pages', 'history'] as const).map((tab) => ({
 			href: tabHref(tab === 'status' ? undefined : tab),
 			label: SOURCE_TABS[tab](),
 			current: data.tab === tab
@@ -104,20 +104,14 @@
 		settingsAnswer ?? (kept?.id === data.source?.id ? kept?.form : undefined)
 	);
 
-	// The settings form stays in the page behind the other tabs: it takes the new value over, and
-	// that alone is no change of its own to ask about.
 	const submitPause: SubmitFunction = (input) => {
-		const changed = settings?.unsaved();
 		const paused = input.formData.get('paused') === 'on';
 		const name = data.source!.name;
 		return submitWithMessage({
 			at: 'panel',
 			success: () => (paused ? m.source_paused_done({ name }) : m.source_resumed_done({ name })),
 			onsuccess: async () => {
-				if (kept?.form.values)
-					kept = { ...kept, form: { ...kept.form, values: { ...kept.form.values, paused } } };
 				await tick();
-				if (!changed) settings?.forget();
 				// Resumed, a sync may have taken the button away while it was disabled.
 				if (!pauseButton && document.activeElement === document.body) syncButton?.focus();
 			}

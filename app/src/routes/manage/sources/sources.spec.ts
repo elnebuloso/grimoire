@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
+import { setSourcePaused } from '#lib/server/admin/sources.js';
 import { saveSettings } from '#lib/server/settings.js';
 import type { RunningSyncs } from '#lib/source-state.js';
 import * as sourceList from './+layout.server';
@@ -211,9 +212,10 @@ describe('source page', () => {
 		});
 	});
 
-	it('creates a paused source without syncing it, and syncs it now while it stays paused', async () => {
-		await thrown(() => saveSource('new', { ...SOURCE, paused: 'on' }));
-		expect(requestSyncInBackground).not.toHaveBeenCalled();
+	it('syncs a paused source now while it stays paused', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		setSourcePaused(db, 1, true);
+		requestSyncInBackground.mockClear();
 		expect(loadSource('1')).toMatchObject({ source: { paused: true }, nextCheck: undefined });
 
 		await thrown(() => syncNow('1'));
@@ -258,18 +260,51 @@ describe('source page', () => {
 		expect(requestSyncInBackground).toHaveBeenCalledExactlyOnceWith(1, { force: true });
 	});
 
-	it('resumes a paused source when saved without the checkbox and checks it for a new commit', async () => {
-		await thrown(() => saveSource('new', { ...SOURCE, paused: 'on' }));
+	it('checks a saved source for a new commit when nothing the index depends on changed', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		requestSyncInBackground.mockClear();
 
 		// Saved settings stay in view; only a check for a new commit started, no sync to announce.
 		expect(await saveSource('1', SOURCE)).toEqual({ saved: true, reindexing: false });
 
-		expect(loadSource('1')).toMatchObject({ source: { paused: false } });
 		// The form sends the token again, which counts as changed access.
 		expect(requestSyncInBackground).toHaveBeenCalledExactlyOnceWith(1, {
 			force: false,
 			fresh: true
 		});
+	});
+
+	it.each([true, false])(
+		'keeps paused at %s when saved, whatever the form says',
+		async (paused) => {
+			await thrown(() => saveSource('new', SOURCE));
+			setSourcePaused(db, 1, paused);
+			requestSyncInBackground.mockClear();
+
+			// A page loaded before an update may still send the former checkbox.
+			for (const sent of [{}, { paused: 'on' }] as Record<string, string>[]) {
+				const answer = await saveSource('1', { ...SOURCE, path: 'guides', ...sent });
+				expect(answer).toMatchObject({ saved: true });
+				expect(loadSource('1')).toMatchObject({ source: { paused } });
+			}
+
+			expect(requestSyncInBackground).toHaveBeenCalledTimes(paused ? 0 : 2);
+		}
+	);
+
+	it('starts no sync for a source paused while the Git server was asked', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		requestSyncInBackground.mockClear();
+		checkAccess.mockImplementationOnce(async () => {
+			setSourcePaused(db, 1, true);
+			return { message: 'Reachable: branch main is at commit abc.' };
+		});
+
+		const answer = await saveSource('1', { ...SOURCE, branch: 'release' });
+
+		expect(answer).toEqual({ saved: true, reindexing: false });
+		expect(loadSource('1')).toMatchObject({ source: { paused: true } });
+		expect(requestSyncInBackground).not.toHaveBeenCalled();
 	});
 
 	it('pauses a source and resumes it with a check for a new commit', async () => {
@@ -326,7 +361,9 @@ describe('source page', () => {
 	});
 
 	it('changes the slug of a source, even a paused one, without syncing it again', async () => {
-		await thrown(() => saveSource('new', { ...SOURCE, paused: 'on' }));
+		await thrown(() => saveSource('new', SOURCE));
+		setSourcePaused(db, 1, true);
+		requestSyncInBackground.mockClear();
 		requestSyncInBackground.mockClear();
 		const result = await sourcePage.actions.slug({
 			request: formRequest({ slug: 'login', confirmation: 'auth-service' }),
@@ -784,14 +821,24 @@ describe('duplicate sources', () => {
 			saveSource('new', { ...SOURCE, name: 'Auth API', path: 'docs/api', confirmOverlap: 'on' })
 		);
 		await thrown(() => saveSource('new', { ...SOURCE, name: 'Runbooks', path: 'runbooks' }));
+		db.exec(`INSERT INTO sources (slug, name, git_url, branch, path)
+			VALUES ('auth-copy', 'Auth Copy', '${SOURCE.gitUrl}', 'main', 'docs/api')`);
 		saveSettings(db, { syncsPaused: true });
 		const load = (search: string) =>
 			sourceList.load({
 				url: new URL(`https://grimoire.example/manage/sources${search}`)
-			} as never) as { sources: { rows: { name: string }[] }; syncsPaused: boolean };
+			} as never) as {
+				sources: { rows: { name: string; overlap?: string }[] };
+				syncsPaused: boolean;
+			};
 		const names = (search: string) => load(search).sources.rows.map(({ name }) => name);
 
-		expect(names('?overlaps=yes')).toEqual(['Auth API', 'Auth Service']);
+		// A duplicate is named before an overlap.
+		expect(load('?overlaps=yes').sources.rows).toMatchObject([
+			{ name: 'Auth API', overlap: 'duplicate' },
+			{ name: 'Auth Copy', overlap: 'duplicate' },
+			{ name: 'Auth Service', overlap: 'overlap' }
+		]);
 		expect(names('?overlaps=no')).toEqual(['Runbooks']);
 		expect(load('').syncsPaused).toBe(true);
 	});

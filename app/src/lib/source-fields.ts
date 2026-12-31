@@ -18,7 +18,6 @@ export interface SourceFields {
 	/** One glob pattern per line. */
 	exclusions: string;
 	schedule: string;
-	paused: boolean;
 	visibility: Visibility;
 	username: string;
 }
@@ -32,7 +31,6 @@ export const NEW_SOURCE_FIELDS: SourceFields = {
 	path: '',
 	exclusions: '',
 	schedule: '',
-	paused: false,
 	visibility: 'internal',
 	username: ''
 };
@@ -64,7 +62,6 @@ export function toSourceFields(source: StoredSourceFields): SourceFields {
 		path: source.path,
 		exclusions: source.exclusions.join('\n'),
 		schedule: source.schedule ?? '',
-		paused: source.paused,
 		visibility: source.visibility,
 		username: source.username ?? ''
 	};
@@ -82,7 +79,6 @@ export function readSourceFields(data: FormData): SourceFields {
 		path: field('path'),
 		exclusions: field('exclusions'),
 		schedule: field('schedule'),
-		paused: data.get('paused') === 'on',
 		// Anything but a known level is the safest one.
 		visibility: isVisibility(visibility) ? visibility : 'internal',
 		username: field('username')

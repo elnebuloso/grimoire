@@ -29,9 +29,12 @@
 		neverSynced: `${sources}${sourceFilterQuery('status', 'never')}`
 	};
 
-	// A name opens the source where the list of sources does.
-	const open = (sourceId: number) =>
-		resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(sourceId), tab: 'settings' });
+	// A sync error opens the source where it is corrected, everything else on its status.
+	const open = (sourceId: number, kind?: Problem['kind']) =>
+		resolve('/manage/sources/[id]/[[tab=tab]]', {
+			id: String(sourceId),
+			tab: kind === 'error' ? 'settings' : undefined
+		});
 </script>
 
 <div class="groups">
@@ -42,14 +45,20 @@
 				<!-- By index: a source that overlaps several others is listed once for each. -->
 				{#each group.shown as item, index (index)}
 					<li class:error={item.kind === 'error'}>
-						<SourceLabel name={item.name} slug={item.source} href={open(item.sourceId)} />
+						<SourceLabel
+							name={item.name}
+							slug={item.source}
+							href={open(item.sourceId, item.kind)}
+						/>
 						{#if item.kind === 'error'}
 							<p class="error"><SyncError error={item.error} kind={item.errorKind} /></p>
 							<p class="fix">{SYNC_FIX[item.errorKind]()}</p>
 							{@const action = SYNC_FIX_ACTION[item.errorKind]()}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in open() -->
-							<a class="button" href={open(item.sourceId)} aria-label="{action}: {item.name}"
-								>{action}</a
+							<a
+								class="button"
+								href={open(item.sourceId, item.kind)}
+								aria-label="{action}: {item.name}">{action}</a
 							>
 						{:else if item.kind === 'duplicate'}
 							– {item.overlap === 'duplicate'

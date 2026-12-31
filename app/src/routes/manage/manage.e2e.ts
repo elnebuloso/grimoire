@@ -77,7 +77,11 @@ async function openSources(page: Page) {
 }
 
 /** The sync state in the head of a source page while a sync runs. */
-const syncing = (page: Page) => page.locator('[data-panel]').getByText(/^syncing/);
+const syncing = (page: Page) =>
+	page
+		.locator('[data-panel]')
+		.getByText(/^syncing/)
+		.first();
 
 async function sourceTab(page: Page, name: string) {
 	await page.getByRole('navigation', { name: 'Source' }).getByRole('link', { name }).click();
@@ -335,8 +339,13 @@ test('creates a source and never shows its token', async ({ page }) => {
 	await expect(page.getByText('stored; leave empty to keep it')).toBeVisible();
 	expect(await page.content()).not.toContain(TOKEN);
 
+	// Nothing to correct: it opens on its status.
 	await openSources(page);
-	await expect(page.getByRole('link', { name: 'Auth Service', exact: true })).toBeVisible();
+	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
+	await expect(page).toHaveURL(/\/manage\/sources\/\d+$/);
+	await expect(
+		page.getByRole('navigation', { name: 'Source' }).getByRole('link').first()
+	).toHaveAttribute('aria-current', 'page');
 });
 
 test('syncs a source now and shows why it failed', async ({ page }) => {
@@ -370,14 +379,26 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 
 	await page.getByRole('button', { name: 'Pause' }).click();
 	await expect(message(page)).toContainText('Automatic sync of Auth Service is paused.');
+	// The settings were in the page before the pause: saving them does not end it.
 	await sourceTab(page, 'Edit');
-	await openSection(page, 'Schedule and visibility');
-	await expect(page.getByRole('checkbox', { name: /^Pause/ })).toBeChecked();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(message(page)).toContainText('Source Auth Service saved.');
 	await sourceTab(page, 'Status');
+	await expect(page.getByText('Only "Sync now" syncs this source.')).toBeVisible();
 	await page.getByRole('button', { name: 'Resume' }).click();
 	await expect(message(page)).toContainText('Automatic sync of Auth Service has resumed.');
 	// Neither was a change to the settings that closing would ask about.
 	await page.keyboard.press('Escape');
+	await expect(page).toHaveURL('/manage/sources');
+
+	// The number beside "Sources" leads to what it counts, the entry to every source.
+	const failing = sidebar(page).getByRole('link', { name: '1 source with a sync error' });
+	await failing.click();
+	await expect(page).toHaveURL('/manage/sources?status=error');
+	const entry = sidebar(page).getByRole('link', { name: 'Sources', exact: true });
+	await expect(entry).toHaveAttribute('aria-current', 'page');
+	await expect(failing).not.toHaveAttribute('aria-current');
+	await entry.click();
 	await expect(page).toHaveURL('/manage/sources');
 
 	await page.goto('/manage');
@@ -713,6 +734,7 @@ test('imports the export on the setup page of an empty instance with another key
 	// The overview links the source too, to another tab.
 	await expect(page).toHaveURL(`${other}/manage/sources`);
 	await page.getByRole('link', { name: 'Auth Service', exact: true }).click();
+	await sourceTab(page, 'Edit');
 	await openSection(page, 'Access');
 	await expect(page.getByText('stored; leave empty to keep it')).toBeVisible();
 	// The stored token decrypts under this instance's key: the connection test sends it, and only
@@ -893,7 +915,7 @@ test('leads through the management area with one navigation that marks the curre
 
 	// The server already marks it, so the link is right before the page hydrates.
 	const html = await (await page.request.get('/manage/settings')).text();
-	expect(html).toMatch(/<a href="[^"]*settings"[^>]*aria-current="page"/);
+	expect(html).toMatch(/<a [^>]*href="[^"]*settings"[^>]*aria-current="page"/);
 });
 
 /** Opens a page and checks that the server already names it and keeps it out of search indexes. */

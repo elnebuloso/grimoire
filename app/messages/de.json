@@ -69,7 +69,6 @@
 	"schedule_next_runs": "Nächste Läufe ({zone}): {runs}",
 	"schedule_global": "Globaler Standard {schedule}, nächste Läufe ({zone}): {runs}",
 	"schedule_invalid": "Noch kein gültiger Zeitplan.",
-	"field_paused": "Pausiert: Der automatische Sync überspringt diese Quelle, nur „Jetzt synchronisieren“ synchronisiert sie",
 	"field_token_stored": "Zugriffstoken (gespeichert; leer lassen, um es zu behalten)",
 	"field_token_none_stored": "Zugriffstoken (keines gespeichert)",
 	"field_token_entered": "Zugriffstoken (eingegeben; leer lassen, um es zu behalten)",
@@ -278,7 +277,7 @@
 	"error_git_host_refused": "Der Server darf sich nicht mit {host} verbinden. Ist es der Git-Server deiner Organisation, bitte den Betreiber von grimoire, ihn in GIT_ALLOWED_HOSTS aufzunehmen.",
 	"settings_title": "Einstellungen",
 	"settings_syncs_paused": "Alle Syncs pausieren",
-	"settings_syncs_paused_hint": "Keine Quelle wird auf neue Commits geprüft, bis du fortsetzt. „Jetzt synchronisieren“ auf der Seite einer Quelle synchronisiert sie weiterhin. Quellen können zusätzlich einzeln in ihren Einstellungen pausiert sein; Fortsetzen hier lässt sie pausiert.",
+	"settings_syncs_paused_hint": "Keine Quelle wird auf neue Commits geprüft, bis du fortsetzt. „Jetzt synchronisieren“ auf der Seite einer Quelle synchronisiert sie weiterhin. Quellen können zusätzlich einzeln in ihrem Tab „Status“ pausiert sein; Fortsetzen hier lässt sie pausiert.",
 	"settings_syncs": "Syncs",
 	"settings_submit": "Einstellungen speichern",
 	"settings_saved": "Einstellungen gespeichert.",
@@ -299,7 +298,16 @@
 	"error_docs_url": "Gib unter Dokumentations-Website eine Webadresse mit https:// oder http:// ein, z. B. https://docs.example.com/platform/.",
 	"error_docs_url_credentials": "Die Adresse unter Dokumentations-Website darf keinen Benutzernamen und kein Passwort enthalten.",
 	"manage_nav": "Management",
-	"manage_count_failed": "{count} mit Sync-Fehler",
+	"manage_count_failed": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Quelle mit Sync-Fehler",
+				"countPlural=other": "{count: number} Quellen mit Sync-Fehler"
+			}
+		}
+	],
 	"query_question": "Frage an die Dokumentation",
 	"query_placeholder": "z. B. Deployment zurückrollen",
 	"start_question": "Was willst du wissen?",
@@ -642,6 +650,19 @@
 	"dead_links_none_here": "Diese Quelle hat keinen toten Link.",
 	"dead_links_all_sources": "Tote Links aller Quellen",
 	"source_syncing_pages": "synchronisiert, {done} von {total}",
+	"source_syncing_share": "synchronisiert, {percent}",
+	"source_mark_duplicate": "Duplikat",
+	"source_mark_overlap": "Überschneidung",
+	"source_mark_warnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Warnung",
+				"countPlural=other": "{count: number} Warnungen"
+			}
+		}
+	],
 	"overview_syncing": "Wird gerade synchronisiert",
 	"apikeys_scope_public_hint": "Öffentliche Quellen stehen hier nicht: Die liest jeder Key sowieso.",
 	"apikeys_reads": "Liest",

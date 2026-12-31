@@ -228,7 +228,6 @@
 		name: entered?.name ?? values.name,
 		schedule: (entered?.schedule ?? values.schedule).trim(),
 		visibility: (entered?.visibility ?? values.visibility) as typeof values.visibility,
-		paused: entered ? 'paused' in entered : values.paused,
 		token:
 			entered?.token ||
 			(values.encryptedToken && !(entered && 'discardToken' in entered)) ||
@@ -261,9 +260,7 @@
 {#snippet schedule()}
 	<FormSection
 		title={m.source_section_schedule()}
-		value={[VISIBILITY_LABEL[shown.visibility](), shown.paused ? m.state_paused() : shown.schedule]
-			.filter(Boolean)
-			.join(', ')}
+		value={[VISIBILITY_LABEL[shown.visibility](), shown.schedule].filter(Boolean).join(', ')}
 		bind:open={opened.schedule}
 	>
 		<ScheduleField
@@ -275,14 +272,11 @@
 			{timeZone}
 		/>
 		<!-- Only what is stored has a next check. -->
-		{#if source && nextCheck && !shown.paused && shown.schedule === (source.schedule ?? '')}
+		{#if source && nextCheck && shown.schedule === (source.schedule ?? '')}
 			<p class="hint">
 				{m.source_next_check()}
 				<DateTime value={nextCheck} {timeZone} />
 			</p>
-		{/if}
-		{#if source}
-			<ChoiceField name="paused" checked={values.paused} label={m.field_paused()} />
 		{/if}
 		<fieldset>
 			<legend>{m.visibility()}</legend>

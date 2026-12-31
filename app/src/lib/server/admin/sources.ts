@@ -360,7 +360,7 @@ export function remoteProblem(
  * Creates a source when `sourceId` is undefined, otherwise updates it; `'not-found'` when the
  * source to update no longer exists. Saves `form` as it is: `sourceProblem` checks it first.
  * A new token is stored encrypted with `key`; an empty one keeps the stored token unless
- * `removeToken` is set.
+ * `removeToken` is set. Whether the source is paused stays as it is: `setSourcePaused` changes that.
  */
 export function saveSource(
 	db: DatabaseSync,
@@ -384,7 +384,6 @@ export function saveSource(
 		path,
 		exclusions: exclusionsJson(form.exclusions),
 		sync_schedule: schedule,
-		paused: form.paused ? 1 : 0,
 		visibility: form.visibility,
 		username: form.username.trim() || null
 	};

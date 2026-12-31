@@ -4,7 +4,13 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
-import { saveSource, savingChanges, storedSource, type SourceForm } from '../admin/sources';
+import {
+	saveSource,
+	savingChanges,
+	setSourcePaused,
+	storedSource,
+	type SourceForm
+} from '../admin/sources';
 import { openDatabase } from '../db/schema';
 import { createLimiter } from '../limiter';
 import { saveSettings } from '../settings';
@@ -446,7 +452,6 @@ describe('syncSource', () => {
 				path: 'docs/',
 				exclusions: '',
 				schedule: '',
-				paused: false,
 				visibility: 'internal',
 				username: 'deploy',
 				token: '',
@@ -468,8 +473,9 @@ describe('syncSource', () => {
 
 		it('are indexed by the next sync, without a new commit', async () => {
 			await sync();
-			save({ paused: true, path: 'guides/' });
-			save({ paused: false, path: 'guides/' });
+			setSourcePaused(db, source, true);
+			save({ path: 'guides/' });
+			setSourcePaused(db, source, false);
 
 			expect(await sync()).toMatchObject({ status: 'synced', commit: 'c1' });
 			expect(fork).toHaveBeenCalledTimes(2);
@@ -488,15 +494,17 @@ describe('syncSource', () => {
 			indexing.run = () => ({ error: 'indexing took longer than 10 minutes' });
 			await sync();
 			indexing.run = indexOnePage;
-			save({ paused: true, exclusions: 'docs/huge/**' });
+			setSourcePaused(db, source, true);
 			save({ exclusions: 'docs/huge/**' });
+			setSourcePaused(db, source, false);
 
 			expect(await sync()).toMatchObject({ status: 'synced', commit: 'c1' });
 		});
 
 		it('saved while a sync runs are indexed by the next one, not dropped by its result', async () => {
 			indexing.run = (job) => {
-				save({ paused: true, exclusions: 'docs/internal/**' });
+				setSourcePaused(db, source, true);
+				save({ exclusions: 'docs/internal/**' });
 				return indexOnePage(job);
 			};
 			expect(await sync()).toMatchObject({ status: 'synced', commit: 'c1' });
@@ -508,7 +516,8 @@ describe('syncSource', () => {
 
 		it('saved while a failing sync runs retry the commit', async () => {
 			indexing.run = () => {
-				save({ paused: true, exclusions: 'docs/huge/**' });
+				setSourcePaused(db, source, true);
+				save({ exclusions: 'docs/huge/**' });
 				return { error: 'indexing took longer than 10 minutes' };
 			};
 			expect(await sync()).toMatchObject({ status: 'failed', kind: 'deadline' });
@@ -519,7 +528,6 @@ describe('syncSource', () => {
 
 		it('leave the index alone when nothing the index depends on changed', async () => {
 			await sync();
-			save({ paused: true, name: 'Auth docs', description: 'How auth works' });
 			save({ name: 'Auth docs', description: 'How auth works' });
 
 			expect(await sync()).toMatchObject({ status: 'unchanged', commit: 'c1' });

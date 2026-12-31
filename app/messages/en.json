@@ -69,7 +69,6 @@
 	"schedule_next_runs": "Next runs ({zone}): {runs}",
 	"schedule_global": "Global default {schedule}, next runs ({zone}): {runs}",
 	"schedule_invalid": "Not a valid schedule yet.",
-	"field_paused": "Paused: the automatic sync skips this source, only \"Sync now\" syncs it",
 	"field_token_stored": "Access token (stored; leave empty to keep it)",
 	"field_token_none_stored": "Access token (none stored)",
 	"field_token_entered": "Access token (entered; leave empty to keep it)",
@@ -278,7 +277,7 @@
 	"error_git_host_refused": "The server may not connect to {host}. If it is your organisation's Git server, ask the person running grimoire to add it to GIT_ALLOWED_HOSTS.",
 	"settings_title": "Settings",
 	"settings_syncs_paused": "Pause all syncs",
-	"settings_syncs_paused_hint": "No source is checked for new commits until you resume. “Sync now” on a source’s page still syncs that source. Sources can also be paused one by one in their settings; resuming here leaves those paused.",
+	"settings_syncs_paused_hint": "No source is checked for new commits until you resume. “Sync now” on a source’s page still syncs that source. Sources can also be paused one by one on their Status tab; resuming here leaves those paused.",
 	"settings_syncs": "Syncs",
 	"settings_submit": "Save settings",
 	"settings_saved": "Settings saved.",
@@ -299,7 +298,16 @@
 	"error_docs_url": "Enter a web address starting with https:// or http:// under Documentation site, e.g. https://docs.example.com/platform/.",
 	"error_docs_url_credentials": "The address under Documentation site must not contain a username or password.",
 	"manage_nav": "Management",
-	"manage_count_failed": "{count} with a sync error",
+	"manage_count_failed": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} source with a sync error",
+				"countPlural=other": "{count: number} sources with a sync error"
+			}
+		}
+	],
 	"query_question": "Question to the documentation",
 	"query_placeholder": "e.g. roll back a deployment",
 	"start_question": "What do you want to know?",
@@ -642,6 +650,19 @@
 	"dead_links_none_here": "This source has no dead link.",
 	"dead_links_all_sources": "Dead links of all sources",
 	"source_syncing_pages": "syncing, {done} of {total}",
+	"source_syncing_share": "syncing, {percent}",
+	"source_mark_duplicate": "Duplicate",
+	"source_mark_overlap": "Overlap",
+	"source_mark_warnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} warning",
+				"countPlural=other": "{count: number} warnings"
+			}
+		}
+	],
 	"overview_syncing": "Syncing now",
 	"apikeys_scope_public_hint": "Public sources are not listed here: every key reads them anyway.",
 	"apikeys_reads": "Reads",

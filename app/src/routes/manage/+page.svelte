@@ -39,7 +39,7 @@
 					<a
 						href={resolve('/manage/sources/[id]/[[tab=tab]]', {
 							id: String(source.id),
-							tab: 'settings'
+							tab: source.failed ? 'settings' : undefined
 						})}>{source.name}</a
 					>
 					<StatusBadge state="syncing" progress={syncs()[source.id]} />

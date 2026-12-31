@@ -78,6 +78,11 @@
 			'href',
 			'/manage/dead-links?source=3'
 		);
+		const paused = within(canvas.getByRole('region', { name: 'Automatic sync paused (1)' }));
+		await expect(paused.getByRole('link', { name: 'Auth Service' })).toHaveAttribute(
+			'href',
+			'/manage/sources/1'
+		);
 		// Nothing more to show in any group.
 		await expect(canvas.queryByRole('link', { name: /^Show all/ })).toBeNull();
 	}}
@@ -92,11 +97,11 @@
 		await expect(items[1]).toHaveTextContent(/Platform.*duplicate of.*Platform next/s);
 		await expect(canvas.getByRole('link', { name: 'Platform' })).toHaveAttribute(
 			'href',
-			'/manage/sources/3/settings'
+			'/manage/sources/3'
 		);
 		await expect(canvas.getByRole('link', { name: 'Platform next' })).toHaveAttribute(
 			'href',
-			'/manage/sources/4/settings'
+			'/manage/sources/4'
 		);
 	}}
 />

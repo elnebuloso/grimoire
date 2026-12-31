@@ -11,13 +11,12 @@ describe('toSourceFields', () => {
 		path: 'handbook/',
 		exclusions: ['drafts/**', 'old/*.md'],
 		schedule: '0 * * * *',
-		paused: true,
 		visibility: 'internal' as const,
 		username: 'deploy'
 	};
 
 	it('shows every stored setting, exclusions one per line', () => {
-		expect(toSourceFields(stored)).toEqual({
+		expect(toSourceFields({ ...stored, paused: true })).toEqual({
 			...stored,
 			exclusions: 'drafts/**\nold/*.md'
 		});
@@ -26,6 +25,7 @@ describe('toSourceFields', () => {
 	it('shows optional settings that are not stored as empty fields', () => {
 		const fields = toSourceFields({
 			...stored,
+			paused: false,
 			docsUrl: null,
 			exclusions: [],
 			schedule: null,

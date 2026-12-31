@@ -63,7 +63,6 @@ function form(changes: Partial<SourceForm> = {}): SourceForm {
 		path: 'docs/',
 		exclusions: '',
 		schedule: '',
-		paused: false,
 		visibility: 'internal',
 		username: 'deploy',
 		token: '',

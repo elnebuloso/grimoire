@@ -73,7 +73,10 @@
 				<a
 					class="name"
 					aria-current={open === String(source.id) ? 'true' : undefined}
-					href={sourceAddress(listAddress(), source.id, { tab: 'settings' })}>{source.name}</a
+					title={source.name}
+					href={sourceAddress(listAddress(), source.id, {
+						tab: source.error ? 'settings' : undefined
+					})}>{source.name}</a
 				>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</span>

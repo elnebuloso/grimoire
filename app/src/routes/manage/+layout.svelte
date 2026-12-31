@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { sourceFilterQuery } from '#lib/source-state.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
@@ -44,14 +45,16 @@
 			{#each entries as entry (entry.route)}
 				<li>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in `entries` -->
-					<a href={entry.href} aria-current={current(entry)}>
-						{entry.label}
-						<!-- The only number: something is broken, seen from every page. -->
-						{#if entry.route === '/manage/sources' && data.failedSources > 0}
-							<span class="count" aria-hidden="true">{data.failedSources}</span>
-							<span class="sr-only">{m.manage_count_failed({ count: data.failedSources })}</span>
-						{/if}
-					</a>
+					<a class="entry" href={entry.href} aria-current={current(entry)}>{entry.label}</a>
+					<!-- The only number: something is broken, seen from every page. -->
+					{#if entry.route === '/manage/sources' && data.failedSources > 0}
+						<a
+							class="failed"
+							href="{resolve('/manage/sources')}{sourceFilterQuery('status', 'error')}"
+							aria-label={m.manage_count_failed({ count: data.failedSources })}
+							><span class="count">{data.failedSources}</span></a
+						>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -88,11 +91,14 @@
 		display: grid;
 		list-style: none;
 	}
-	a {
+	li {
+		display: flex;
+	}
+	.entry {
 		position: relative;
 		display: flex;
+		flex: 1;
 		align-items: center;
-		gap: var(--s2);
 		min-height: 39px;
 		padding: 0 var(--s3) 0 38px;
 		color: var(--muted);
@@ -100,12 +106,12 @@
 		text-decoration: none;
 		transition: color var(--t);
 	}
-	a:hover,
-	a[aria-current] {
+	.entry:hover,
+	.entry[aria-current] {
 		color: var(--ink);
 	}
 	/* The bookmark lies beside the current item, as it does in a list. */
-	a[aria-current]::before {
+	.entry[aria-current]::before {
 		content: '';
 		position: absolute;
 		inset-inline-start: 0;
@@ -114,9 +120,15 @@
 		background: var(--bookmark);
 		clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%);
 	}
+	/* As high as the entry, and wide enough to hit. */
+	.failed {
+		display: grid;
+		place-items: center;
+		padding-inline: var(--s3);
+		text-decoration: none;
+	}
 	.count {
 		min-width: 20px;
-		margin-inline-start: auto;
 		padding: 0 6px;
 		color: var(--on-destructive);
 		background: var(--destructive);

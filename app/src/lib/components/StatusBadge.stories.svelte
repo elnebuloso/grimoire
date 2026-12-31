@@ -46,6 +46,14 @@
 />
 
 <Story
+	name="A sync in a list, in percent"
+	args={{ state: 'syncing', progress: { done: 1200, total: 4755 }, short: true }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText('syncing, 25%')).toBeVisible();
+	}}
+/>
+
+<Story
 	name="Every outcome of a sync"
 	play={async ({ canvas }) => {
 		for (const word of Object.values(RUN)) {

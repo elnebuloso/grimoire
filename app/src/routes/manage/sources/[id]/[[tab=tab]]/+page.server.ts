@@ -245,7 +245,8 @@ export const actions = {
 		// Forced only when the index changes, so a changed path or exclusions take effect without
 		// waiting for a new commit; a forced sync of a large source holds every other one for minutes.
 		// Changed access gets a run of its own: one already running still uses the old token.
-		const syncs = syncsAutomatically(db, form);
+		// Read anew: it may have been paused while the Git server was asked.
+		const syncs = syncsAutomatically(db, findSource(db, result.id)!);
 		if (syncs) {
 			requestSyncInBackground(result.id, { force: changes.reindex, fresh: changes.access });
 		}

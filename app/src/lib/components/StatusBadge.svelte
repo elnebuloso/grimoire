@@ -22,20 +22,27 @@
 </script>
 
 <script lang="ts">
-	/** The state of a source, with the pages done while it syncs, or the outcome of one of its syncs. */
-	let props: { state: SourceState; progress?: SyncProgress | null } | { outcome: RunOutcome } =
-		$props();
+	/**
+	 * The state of a source, with the pages done while it syncs, or the outcome of one of its syncs.
+	 * `short` says the progress in percent, for a list.
+	 */
+	let props:
+		| { state: SourceState; progress?: SyncProgress | null; short?: boolean }
+		| { outcome: RunOutcome } = $props();
 
 	const count = (value: number) => value.toLocaleString(getLocale());
+	const syncing = ({ done, total }: SyncProgress, short = false) =>
+		short
+			? m.source_syncing_share({
+					percent: (done / total).toLocaleString(getLocale(), { style: 'percent' })
+				})
+			: m.source_syncing_pages({ done: count(done), total: count(total) });
 </script>
 
 {#if 'state' in props}
 	<span class="badge {props.state}"
 		>{props.state === 'syncing' && props.progress
-			? m.source_syncing_pages({
-					done: count(props.progress.done),
-					total: count(props.progress.total)
-				})
+			? syncing(props.progress, props.short)
 			: WORDS[props.state]()}</span
 	>
 {:else}
