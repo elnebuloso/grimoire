@@ -5,17 +5,19 @@
 - **1.16.0 is released.** Everything since then is local on purpose: the owner releases it together with the new UI
   (1.17.0 expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview
   with overlapping sources since 0.14.0.
-- **Milestone "Night blue UI" is built:** TASK-421 … TASK-440 are done, each with notes on what was decided on the way.
-- **TASK-441 is open for one step:** the owner looks at what is left of the UX review (list in the notes of TASK-441), then
-  `docs/ux/` is deleted together with its lines in `.gitignore` and here. It is not in Git, so it is gone for good.
+- **Milestone "Night blue UI" is finished**, up to TASK-441. Each task has notes on what was decided on the way.
+- What the UX review left open is TASK-442 … TASK-446; none of it blocks the release.
 
-## Before the release
+## Next: the release, on the owner's word
 
-- **Two migrations** (0012 role of an invitation, 0013 scope of a query without results): an older version does not start
-  with a database that has them.
-- **The release notes need** the changed menu, the steps for a new source, and what is under "Watch out" below.
-- **The mark was not searched for similar protected logos** (`docs/brand/logo/guidelines.md`): remind the owner.
-- `make lint`, `make test`, `make e2e`, and `make image && make image-smoke`, after the last change.
+1. **The owner clarifies the logo:** nobody searched for similar protected marks (`docs/brand/logo/guidelines.md`).
+2. **`make image && make image-smoke`:** last run at TASK-433, before both migrations. `make lint`, `make test` and
+   `make e2e` were green after the last change to the app; repeat them if the app changes again.
+3. **Push, then the release summary.** It has to say:
+   - the new menu, a source in the panel, a new source in two steps, invitations with a role;
+   - two migrations (0012, 0013): an older version does not start with a database that has them, so back up first;
+   - an exclusion that matches no page is now a sync warning: existing sources may show up under "Housekeeping" after their
+     next indexing.
 
 ## Open decisions (owner)
 
@@ -37,20 +39,22 @@
 
 ## Watch out
 
+- **`make dev` migrates the owner's own database** at its next start; going back to 1.16.0 then needs a backup.
 - **Unproven:** hits on Start link to a documentation site at the address MkDocs and Zensical give by default. Not tried on a
   real site; a site with `use_directory_urls: false` gets dead links (the handbook says so).
-- **For the release notes:** an exclusion that matches no page is now a sync warning, so existing sources may show up under
-  "Needs attention" after their next indexing.
-- **Not tried by hand:** setup, password reset and invitation pages after the change of the form errors (specs and e2e only),
-  and nothing with a screen reader.
+- **Not measured:** a question of a limited key that misses something is searched a second time, for the record only
+  (`agentQuery`).
+- **Not tested:** nothing with a screen reader; changing a key that already has a public source chosen.
 - **Not bugs, decided on purpose:** visitors see internal source names and page counts on Start (ADR 0016); "Did not fit" /
   "Not in any searched source" / "Found in other sources" come on top of the token budget; OIDC-only accounts need a password
-  before linking, exporting or making admins; exclusions do not apply to includes; API keys need no password to create.
+  before linking, exporting or inviting and making admins; exclusions do not apply to includes; API keys need no password to
+  create; a sign-up through an allowed domain gives no role, even with an admin invitation waiting; a sync the schedule
+  starts while a page is open shows there only after the next page load; the page count of a new source leaves out
+  directories linked by a symlink.
 - **The agent instructions are at 995 of 999 characters** (`operations.spec.ts`).
-- **Entries of queries without results from before 0013** do not know what their key could read.
-- **A sync the schedule starts while a page is open** shows there only after the next page load.
 - **Skill `.claude/skills/ponytail-audit-to-backlog-tasks/`** is generic on purpose; the owner moves it to
   `~/.claude/skills/` later. Not yet run for real.
+- **`.werkbank.yaml` is untracked** and not the agent's: the owner decides whether it is committed.
 - **`backlog cleanup` is interactive**: the owner runs it.
 
 ## Proposed rules (not written yet, ask the owner)
@@ -59,6 +63,16 @@
   "After `make agent-start` the dev server compiles a page on its first visit, for several seconds. A click before that does
   nothing, and `networkidle` may time out: open each page once and wait about 3 s before scripting clicks, or a working
   feature looks broken."
+- For the same place:
+  "`make lint`, `make test`, `make format` after a message change and a build rewrite the Paraglide files, and the running
+  dev server reloads once per file: it hangs for a minute and drops running syncs (`ENOENT … grimoire-sync-…`). Restart the
+  agent environment afterwards instead of looking for a bug."
+- For `.claude/memory/testing.md`, under "What a run costs":
+  "Nothing beside `make benchmark`: its time and memory checks fail under load. Rerun a failed one alone before believing
+  it. The same goes for `make e2e`, whose server has 60 s to start."
+- For `.claude/memory/testing.md`, under "E2E files":
+  "`getByLabel(/^Text/)` finds no checkbox or radio of `ChoiceField`, whose label starts with white space: use
+  `getByRole('radio', { name: /^Text/ })`."
 
 ## Working with the owner
 

@@ -9,6 +9,3 @@
 
 # The user's private notes, kept from the agent
 /docs/private/
-
-# The UX review, kept locally until the redesign is done
-/docs/ux/

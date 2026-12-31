@@ -24,7 +24,7 @@
 | `platform-docs` | `zensical/docs` | internal | synced within about 15 s of a reset, pages, snippets and 3 dead links |
 | `billing-docs` | `mkdocs/docs` | public | synced within about 15 s of a reset, pages, snippets and 3 dead links |
 | `billing-archive` | `archive/docs` (does not exist) | internal | sync fails with an error |
-| `platform-next` | `zensical/docs` | internal | paused and never synced; only "sync now" syncs it; duplicates `platform-docs` on purpose, written past the duplicate check, so `/manage/duplicates` has a pair to show |
+| `platform-next` | `zensical/docs` | internal | paused and never synced; only "sync now" syncs it; duplicates `platform-docs` on purpose, written past the duplicate check, so the overview has a pair to show |
 
 ## Mail
 
