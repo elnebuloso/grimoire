@@ -133,7 +133,7 @@
 			'/manage/sources/1?status=paused'
 		);
 		await expect(paused.getAllByText(/Only "Sync now"/)).toHaveLength(1);
-		await expect(paused.getAllByText('never synced')).toHaveLength(1);
+		await expect(paused.getAllByText('Never synced')).toHaveLength(1);
 		// Nothing more to show in any group.
 		await expect(canvas.queryByRole('link', { name: /^Show all/ })).toBeNull();
 	}}
@@ -144,8 +144,8 @@
 	args={{ groups: [{ kind: 'duplicate', total: 2, shown: [overlap, duplicate] }] }}
 	play={async ({ canvas }) => {
 		const items = canvas.getAllByRole('listitem');
-		await expect(items[0]).toHaveTextContent(/Billing.*overlaps with.*Billing API/s);
-		await expect(items[1]).toHaveTextContent(/Platform.*duplicate of.*Platform next/s);
+		await expect(items[0]).toHaveTextContent(/Billing.*Overlaps with.*Billing API/s);
+		await expect(items[1]).toHaveTextContent(/Platform.*Duplicate of.*Platform next/s);
 		await expect(canvas.getByRole('link', { name: 'Platform' })).toHaveAttribute(
 			'href',
 			'/manage/sources/3?overlaps=yes'

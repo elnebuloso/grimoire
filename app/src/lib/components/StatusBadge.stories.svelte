@@ -9,7 +9,7 @@
 		syncing: 'syncing…',
 		error: 'Error',
 		paused: 'Paused',
-		never: 'not synced',
+		never: 'never synced',
 		synced: 'ok'
 	} as const;
 	const RUN = {

@@ -181,6 +181,8 @@
 	}
 	header {
 		display: grid;
+		/* No wider than the panel: a long slug would push the close button out of view. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s3);
 		padding: var(--s4) var(--s5) 0;
 	}

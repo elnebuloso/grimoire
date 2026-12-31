@@ -175,6 +175,10 @@
 	.attention p {
 		margin-top: var(--s1);
 	}
+	/* Why, what agents get and the fix are three things, not lines of one text. */
+	.error p + p {
+		margin-top: var(--s2);
+	}
 	/* So that an error is not told by its colour alone. */
 	.reason::before {
 		content: '! ' / '';

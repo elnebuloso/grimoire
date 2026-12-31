@@ -98,16 +98,14 @@
 		align-content: start;
 		gap: var(--s6);
 	}
-	/* The problems lead; the totals sit beside them, and both sheets end on one line. */
+	/* The problems lead; the totals sit beside them. */
 	.split {
 		display: grid;
 		gap: var(--s5);
-		align-items: start;
 	}
 	@media (min-width: 64rem) {
 		.split {
 			grid-template-columns: minmax(0, 1fr) 19rem;
-			align-items: stretch;
 		}
 	}
 </style>

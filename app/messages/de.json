@@ -50,7 +50,7 @@
 	"tokens": "Tokens",
 	"dead_links": "Tote Links",
 	"api_keys": "API-Keys",
-	"not_synced": "nicht synchronisiert",
+	"not_synced": "nie synchronisiert",
 	"never": "nie",
 	"none": "keiner",
 	"save": "Speichern",
@@ -106,7 +106,7 @@
 	"admin_overview": "Übersicht",
 	"admin_attention": "Braucht Aufmerksamkeit",
 	"admin_all_fine": "Alle Quellen sind ohne Fehler und Warnungen synchronisiert.",
-	"admin_never_synced": "nie synchronisiert",
+	"admin_never_synced": "Nie synchronisiert",
 	"admin_sync_warnings": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -210,7 +210,7 @@
 	],
 	"attention_show_all": "Alle {count} Quellen anzeigen",
 	"attention_duplicate_of": "Duplikat von",
-	"attention_overlaps_with": "überschneidet sich mit",
+	"attention_overlaps_with": "Überschneidet sich mit",
 	"source_duplicate_of": "Duplikat von",
 	"source_overlaps_with": "Überschneidet sich mit",
 	"source_fix_in_settings": "Zum Bearbeiten",

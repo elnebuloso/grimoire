@@ -19,6 +19,9 @@
 </script>
 
 {#snippet facts()}<code>billing-docs</code>{/snippet}
+{#snippet longFacts()}<div style="display: flex; white-space: nowrap">
+		<code style="min-width: 0; overflow: hidden">{'long-slug-'.repeat(12)}</code>
+	</div>{/snippet}
 {#snippet menu()}<ActionMenu label="Actions for Billing docs"><button>Delete</button></ActionMenu
 	>{/snippet}
 {#snippet outcome()}<p>Sync started.</p>{/snippet}
@@ -56,6 +59,21 @@
 				{ href: '/manage/sources/1/pages', label: 'Pages', current: true }
 			]}><p>Three pages.</p></Panel
 		>
+	{/snippet}
+</Story>
+
+<Story
+	name="Facts too long for one line"
+	play={async ({ canvas }) => {
+		const panel = canvas.getByRole('region', { name: 'Billing docs' });
+		const close = canvas.getByRole('button', { name: 'Close' });
+		await expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(
+			panel.getBoundingClientRect().right
+		);
+	}}
+>
+	{#snippet template()}
+		<Panel {...args} facts={longFacts}><p>Three pages.</p></Panel>
 	{/snippet}
 </Story>
 
