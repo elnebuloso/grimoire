@@ -68,7 +68,7 @@ describe('sourceStatus', () => {
 			warnings: [],
 			pages: [],
 			totals: { pages: 0, snippets: 0, tokens: 0 },
-			deadLinks: [],
+			deadLinks: 0,
 			history: []
 		});
 	});
@@ -78,7 +78,7 @@ describe('sourceStatus', () => {
 		expect(sourceStatus(db, 1)!).toMatchObject({ errorKind: 'branch' });
 	});
 
-	it('counts pages, snippets and tokens of this source only, and lists its dead links', () => {
+	it('counts pages, snippets and tokens of this source only, and its dead links', () => {
 		const deploy = insertPage(1, 'deploy.md', [
 			{ anchor: null, tokens: 10 },
 			{ anchor: 'rollback', tokens: 25 }
@@ -104,10 +104,7 @@ describe('sourceStatus', () => {
 				{ file: 'index.md', title: 'Title of index.md', snippets: 1, tokens: 5 }
 			],
 			totals: { pages: 2, snippets: 3, tokens: 40 },
-			deadLinks: [
-				{ file: 'deploy.md', anchor: 'rollback', target: 'auth/missing' },
-				{ file: 'index.md', anchor: null, target: 'auth/deploy#nope' }
-			]
+			deadLinks: 2
 		});
 	});
 });
@@ -156,9 +153,7 @@ describe('deadLinks', () => {
 			}
 		]);
 		expect(deadLinks(db, 2).map((link) => link.target)).toEqual(['billing/old']);
-		expect(sourceStatus(db, 1)!.deadLinks).toEqual([
-			{ file: 'deploy.md', anchor: 'rollback', target: 'auth/gone' }
-		]);
+		expect(sourceStatus(db, 1)!.deadLinks).toBe(1);
 	});
 });
 

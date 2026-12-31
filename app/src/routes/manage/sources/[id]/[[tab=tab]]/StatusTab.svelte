@@ -1,23 +1,27 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import DeadLinkList from '#lib/components/DeadLinkList.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
-	import SourceLabel from '#lib/components/SourceLabel.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import SyncError from '#lib/components/SyncError.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import type { SourceState } from '#lib/source-state.js';
 	import { sourceAddress } from '#lib/source-address.js';
 	import { SYNC_FIX } from '#lib/sync-fix.js';
 	import type { PageData } from './$types';
 
-	/** The state of a saved source: its sync, problems, overlaps, warnings and dead links. */
+	/** How a saved source is doing: what is wrong first, then the facts. */
 	let {
-		data
+		data,
+		state
 	}: {
 		data: PageData & {
 			source: NonNullable<PageData['source']>;
 			status: NonNullable<PageData['status']>;
 		};
+		state: SourceState;
 	} = $props();
 </script>
 
@@ -36,38 +40,36 @@
 	{/if}
 {/snippet}
 {#snippet commit()}
-	{#if data.status.lastCommit}<code>{data.status.lastCommit}</code>{:else}{m.none()}{/if}
+	{#if data.status.lastCommit}<code title={data.status.lastCommit}
+			>{data.status.lastCommit.slice(0, 12)}</code
+		>{:else}{m.none()}{/if}
 {/snippet}
 
-<section class="sheet" aria-labelledby="status">
-	<h2 id="status">{m.source_status()}</h2>
-	<DescriptionList
-		items={[
-			[
-				m.source_polling(),
-				data.source.paused
-					? m.source_polling_paused()
-					: data.syncsPaused
-						? m.source_polling_all_paused()
-						: m.active()
-			],
-			[m.source_last_check(), lastCheck],
-			[m.source_last_sync(), lastSync],
-			[m.source_indexed_commit(), commit],
-			[
-				m.source_totals(),
-				`${data.status.totals.pages}, ${data.status.totals.snippets}, ${data.status.totals.tokens}`
-			]
-		]}
-	/>
+{#snippet stateOf()}
+	<StatusBadge {state} />
+	{#if data.source.paused}
+		<p class="muted">{m.source_polling_paused()}</p>
+	{:else if data.syncsPaused}
+		<p class="muted">{m.source_polling_all_paused()}</p>
+	{/if}
+{/snippet}
+{#snippet deadLinks()}
+	{#if data.status.deadLinks > 0}
+		<a href="{resolve('/manage/dead-links')}?source={data.source.id}"
+			>{data.status.deadLinks.toLocaleString(getLocale())}</a
+		>
+	{:else}
+		{m.none()}
+	{/if}
+{/snippet}
+
+<section class="sheet" aria-label={m.source_status()}>
 	{#if data.status.error}
-		<div class="part">
-			<h3>{m.source_error()}</h3>
-			<p class="notice alert" role="alert">
-				<SyncError error={data.status.error} kind={data.status.errorKind} />
-			</p>
+		<div class="notice alert" role="alert">
+			<p><strong>{m.source_sync_fails()}</strong></p>
+			<p><SyncError error={data.status.error} kind={data.status.errorKind} /></p>
 			{#if data.status.errorKind}
-				<p class="fix">
+				<p>
 					{SYNC_FIX[data.status.errorKind]()}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
 					<a href={sourceAddress(page.url, data.source.id, { tab: 'settings' })}
@@ -77,23 +79,26 @@
 			{/if}
 		</div>
 	{/if}
-	{#if data.overlaps.length > 0}
-		<div class="part">
-			<h3>{m.duplicates_title()}</h3>
-			<ul class="flagged">
-				{#each data.overlaps as { overlap, other } (other.sourceId)}
-					<li>
-						{overlap === 'duplicate' ? m.source_duplicate_of() : m.source_overlaps_with()}
-						<SourceLabel
-							name={other.name}
-							slug={other.source}
-							href={sourceAddress(page.url, other.sourceId)}
-						/>
-					</li>
-				{/each}
-			</ul>
-		</div>
-	{/if}
+	{#each data.overlaps as { overlap, other } (other.sourceId)}
+		<p class="notice warn">
+			{overlap === 'duplicate' ? m.source_duplicate_of() : m.source_overlaps_with()}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+			<a href={sourceAddress(page.url, other.sourceId)}>{other.name}</a>.
+			{m.source_found_twice()}
+		</p>
+	{/each}
+	<DescriptionList
+		items={[
+			[m.source_status(), stateOf],
+			[m.source_last_check(), lastCheck],
+			[m.source_last_sync(), lastSync],
+			[m.pages(), data.status.totals.pages],
+			[m.snippets(), data.status.totals.snippets],
+			[m.tokens(), data.status.totals.tokens],
+			[m.source_indexed_commit(), commit],
+			[m.dead_links(), deadLinks]
+		]}
+	/>
 	{#if data.status.warnings.length > 0}
 		<div class="part">
 			<h3>{m.source_warnings()}</h3>
@@ -102,15 +107,6 @@
 					<li><code>{warning}</code></li>
 				{/each}
 			</ul>
-		</div>
-	{/if}
-	{#if data.status.deadLinks.length > 0}
-		<div class="part">
-			<h3>{m.dead_links()}</h3>
-			<DeadLinkList
-				links={data.status.deadLinks}
-				source={{ id: data.source.id, path: data.source.path }}
-			/>
 		</div>
 	{/if}
 </section>
@@ -127,8 +123,9 @@
 		padding-top: var(--s4);
 		border-top: 1px solid var(--line);
 	}
-	.fix {
-		color: var(--muted);
+	.notice.alert {
+		display: grid;
+		gap: var(--s2);
 	}
 	.flagged {
 		display: grid;

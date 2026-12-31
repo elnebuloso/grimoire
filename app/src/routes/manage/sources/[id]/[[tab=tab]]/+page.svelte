@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { tick } from 'svelte';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Message from '#lib/components/Message.svelte';
@@ -88,6 +89,24 @@
 		settingsAnswer ?? (kept?.id === data.source?.id ? kept?.form : undefined)
 	);
 
+	// The settings form stays in the page behind the other tabs: it takes the new value over, and
+	// that alone is no change of its own to ask about.
+	const submitPause: SubmitFunction = (input) => {
+		const changed = settings?.unsaved();
+		const paused = input.formData.get('paused') === 'on';
+		const name = data.source!.name;
+		return submitWithMessage({
+			at: 'panel',
+			success: () => (paused ? m.source_paused_done({ name }) : m.source_resumed_done({ name })),
+			onsuccess: async () => {
+				if (kept?.form.values)
+					kept = { ...kept, form: { ...kept.form, values: { ...kept.form.values, paused } } };
+				await tick();
+				if (!changed) settings?.forget();
+			}
+		})(input);
+	};
+
 	// A new source is entered in two steps. The second follows a check that found the repository, and
 	// a refusal at a field of the first leads back there.
 	const FIRST_STEP_FIELDS = ['gitUrl', 'branch', 'path', 'exclusions', 'token'];
@@ -155,18 +174,26 @@
 			{/if}
 			<!-- Only the page data reloads: the settings form keeps what was entered, a tested token
 			included, which following the redirect would drop. -->
-			<form
-				method="post"
-				action="?/sync"
-				use:enhance={submitWithMessage({
-					at: 'panel',
-					success: () => m.source_sync_started({ name: data.source!.name })
-				})}
-			>
-				<button disabled={data.syncPending} aria-busy={data.syncPending}
-					>{m.source_sync_now()}</button
+			<div class="buttons">
+				{#if data.tab === 'status'}
+					<form method="post" action="?/pause" use:enhance={submitPause}>
+						{#if !data.source.paused}<input type="hidden" name="paused" value="on" />{/if}
+						<button>{data.source.paused ? m.source_resume() : m.source_pause()}</button>
+					</form>
+				{/if}
+				<form
+					method="post"
+					action="?/sync"
+					use:enhance={submitWithMessage({
+						at: 'panel',
+						success: () => m.source_sync_started({ name: data.source!.name })
+					})}
 				>
-			</form>
+					<button disabled={data.syncPending} aria-busy={data.syncPending}
+						>{m.source_sync_now()}</button
+					>
+				</form>
+			</div>
 		</div>
 	{:else}
 		<p class="muted">{step === 1 ? m.source_step_repository() : m.source_step_name()}</p>
@@ -211,7 +238,7 @@
 			{@const source = data.source}
 			{@const status = data.status}
 			{#if data.tab === 'status'}
-				<StatusTab data={{ ...data, source, status }} />
+				<StatusTab data={{ ...data, source, status }} state={headState} />
 			{:else if data.tab === 'pages'}
 				<PagesTab data={{ ...data, source, status }} />
 			{:else if data.tab === 'history'}
@@ -242,7 +269,9 @@
 		gap: var(--s2) var(--s4);
 		color: var(--muted);
 	}
-	.facts form {
+	.buttons {
+		display: flex;
+		gap: var(--s2);
 		margin-inline-start: auto;
 	}
 	.notice {

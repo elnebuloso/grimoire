@@ -303,6 +303,13 @@ test('creates a source and never shows its token', async ({ page }) => {
 	const row = page.getByRole('row', { name: /Auth Service/ });
 	await expect(row).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
+	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
+	// A page opens in the panel and leads back to the list of pages.
+	await sourceTab(page, 'Pages');
+	await page.getByRole('link', { name: 'index.md' }).click();
+	await expect(page.getByRole('heading', { name: 'Preview of index.md' })).toBeVisible();
+	await page.getByRole('link', { name: 'Back to all pages' }).click();
+	await expect(page.getByRole('link', { name: 'index.md' })).toBeVisible();
 	await sourceTab(page, 'Edit');
 	for (const section of ['Repository', 'Access', 'Name and description']) {
 		await openSection(page, section);
@@ -341,6 +348,18 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await sourceTab(page, 'Status');
 	await expect(page.getByRole('alert')).toContainText('source path "docs" does not exist');
 	expect(await page.content()).not.toContain(TOKEN);
+
+	await page.getByRole('button', { name: 'Pause' }).click();
+	await expect(message(page)).toContainText('Polling of Auth Service is paused.');
+	await sourceTab(page, 'Edit');
+	await openSection(page, 'Schedule and visibility');
+	await expect(page.getByRole('checkbox', { name: /^Pause/ })).toBeChecked();
+	await sourceTab(page, 'Status');
+	await page.getByRole('button', { name: 'Resume' }).click();
+	await expect(message(page)).toContainText('Polling of Auth Service goes on.');
+	// Neither was a change to the settings that closing would ask about.
+	await page.keyboard.press('Escape');
+	await expect(page).toHaveURL('/manage/sources');
 
 	await page.goto('/manage');
 	const attention = page.getByRole('listitem').filter({ hasText: 'auth-service' });

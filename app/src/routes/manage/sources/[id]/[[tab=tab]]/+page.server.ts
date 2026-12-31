@@ -21,6 +21,7 @@ import {
 	parseIdParam,
 	saveSource,
 	savingChanges,
+	setSourcePaused,
 	sourceConflict,
 	sourceProblem,
 	storedSource,
@@ -244,6 +245,17 @@ export const actions = {
 		requestSyncInBackground(source.id, { force: true });
 		// Back to the page by GET, so reloading it for the outcome does not queue another sync.
 		redirect(303, url.pathname);
+	},
+	pause: async ({ request, params }) => {
+		const source = sourceFor(params);
+		if (!source) error(404);
+		const paused = (await request.formData()).get('paused') === 'on';
+		setSourcePaused(database(), source.id, paused);
+		// As saving does: a source back in polling is checked now, not at its next time.
+		if (source.paused && syncsAutomatically(database(), { paused })) {
+			requestSyncInBackground(source.id, { force: false });
+		}
+		return { paused };
 	},
 	/** Whether the slug may be changed to this, asked before the change is confirmed. */
 	checkSlug: async ({ request, params }) => {

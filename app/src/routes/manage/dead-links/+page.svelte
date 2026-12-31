@@ -11,10 +11,13 @@
 
 <PageHead title={m.dead_links()}>{m.dead_links_lead()}</PageHead>
 
+{#if data.filtered}
+	<p><a href={resolve('/manage/dead-links')}>{m.dead_links_all_sources()}</a></p>
+{/if}
 {#if data.groups.length === 0}
-	<p class="muted">{m.dead_links_none()}</p>
+	<p class="muted">{data.filtered ? m.dead_links_none_here() : m.dead_links_none()}</p>
 {:else}
-	<div class="pair">
+	<div class:pair={!data.filtered}>
 		{#each data.groups as group (group.sourceId)}
 			<section class="sheet" aria-labelledby="source-{group.sourceId}">
 				<h2 id="source-{group.sourceId}">
@@ -27,7 +30,7 @@
 				<DeadLinkList links={group.links} source={{ id: group.sourceId, path: group.path }} />
 				{#if group.total > group.links.length}
 					<p>
-						<a href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(group.sourceId) })}
+						<a href="{resolve('/manage/dead-links')}?source={group.sourceId}"
 							>{m.dead_links_more({ count: group.total - group.links.length })}</a
 						>
 					</p>

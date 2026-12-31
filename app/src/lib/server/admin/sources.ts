@@ -402,6 +402,11 @@ export function saveSource(
 	return { id: sourceId };
 }
 
+/** Takes a source out of polling, or back into it. */
+export function setSourcePaused(db: DatabaseSync, sourceId: number, paused: boolean) {
+	db.prepare('UPDATE sources SET paused = ? WHERE id = ?').run(paused ? 1 : 0, sourceId);
+}
+
 /** Why the slug of `source` cannot become `slug`; undefined when it can. */
 export function newSlugProblem(
 	db: DatabaseSync,

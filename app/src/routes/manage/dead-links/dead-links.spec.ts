@@ -19,6 +19,11 @@ function addDeadLink(sourceId: number, file: string, target: string) {
 	);
 }
 
+function load(query = '') {
+	const url = new URL(`https://grimoire.example/manage/dead-links${query}`);
+	return page.load({ url, locals: { user: ADMIN } } as never);
+}
+
 beforeEach(() => {
 	db = openDatabase(':memory:');
 	db.exec(`
@@ -30,7 +35,7 @@ beforeEach(() => {
 
 describe('dead links page', () => {
 	it('has nothing to list without dead links', () => {
-		expect(page.load({ locals: { user: ADMIN } } as never)).toEqual({ groups: [] });
+		expect(load()).toEqual({ groups: [], filtered: false });
 	});
 
 	it('groups the dead links by source', () => {
@@ -38,7 +43,7 @@ describe('dead links page', () => {
 		addDeadLink(1, 'b.md', 'platform-auth/y');
 		addDeadLink(2, 'index.md', 'billing-docs/z');
 
-		const { groups } = page.load({ locals: { user: ADMIN } } as never) as {
+		const { groups } = load() as {
 			groups: { source: string; sourceId: number; links: { target: string }[] }[];
 		};
 		expect(groups.map((group) => [group.source, group.links.map((link) => link.target)])).toEqual([
@@ -59,10 +64,23 @@ describe('dead links page', () => {
 		for (let link = 0; link < 25; link++)
 			addDeadLink(1, `page-${link}.md`, `platform-auth/gone-${link}`);
 
-		const { groups } = page.load({ locals: { user: ADMIN } } as never) as {
+		const { groups } = load() as {
 			groups: { links: unknown[]; total: number }[];
 		};
 		expect(groups[0].links).toHaveLength(20);
 		expect(groups[0].total).toBe(25);
+	});
+	it('lists all dead links of the source the query names, and only those', () => {
+		for (let link = 0; link < 25; link++)
+			addDeadLink(1, `page-${link}.md`, `platform-auth/gone-${link}`);
+		addDeadLink(2, 'index.md', 'billing-docs/z');
+
+		const { groups } = load('?source=1') as {
+			groups: { source: string; links: unknown[] }[];
+		};
+		expect(groups.map(({ source, links }) => [source, links.length])).toEqual([
+			['platform-auth', 25]
+		]);
+		expect(load('?source=nonsense')).toMatchObject({ filtered: false });
 	});
 });

@@ -69,7 +69,8 @@ export interface SourceStatus {
 	warnings: string[];
 	pages: PageSummary[];
 	totals: { pages: number; snippets: number; tokens: number };
-	deadLinks: DeadLink[];
+	/** How many; `deadLinks()` lists them. */
+	deadLinks: number;
 	/** Newest first. */
 	history: SyncHistoryEntry[];
 }
@@ -84,7 +85,7 @@ export interface StatusParts {
 const ALL_PARTS: StatusParts = { pages: true, history: true, deadLinks: true };
 
 /**
- * The sync state of a source, with the `parts` asked for (empty lists for the others); undefined
+ * The sync state of a source, with the `parts` asked for (empty lists and no dead links for the others); undefined
  * when there is no such source.
  */
 export function sourceStatus(
@@ -145,11 +146,7 @@ export function sourceStatus(
 				WHERE pages.source_id = ?`
 			)
 			.get(sourceId) as unknown as SourceStatus['totals'],
-		deadLinks: (parts.deadLinks ? deadLinks(db, sourceId) : []).map(({ file, anchor, target }) => ({
-			file,
-			anchor,
-			target
-		})),
+		deadLinks: parts.deadLinks ? deadLinks(db, sourceId).length : 0,
 		history: history.map((run) => ({
 			...run,
 			errorKind: errorKind(run.error, run.errorKind)

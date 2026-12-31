@@ -245,6 +245,21 @@ describe('source page', () => {
 		});
 	});
 
+	it('pauses a source and resumes it with a check for a new commit', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		requestSyncInBackground.mockClear();
+		const pause = (fields: Record<string, string>) =>
+			sourcePage.actions.pause({ request: formRequest(fields), params: { id: '1' } } as never);
+
+		expect(await pause({ paused: 'on' })).toEqual({ paused: true });
+		expect(loadSource('1')).toMatchObject({ source: { paused: true } });
+		expect(requestSyncInBackground).not.toHaveBeenCalled();
+
+		expect(await pause({ other: '' })).toEqual({ paused: false });
+		expect(loadSource('1')).toMatchObject({ source: { paused: false } });
+		expect(requestSyncInBackground).toHaveBeenCalledExactlyOnceWith(1, { force: false });
+	});
+
 	it('forces a sync on save only when the index changes or the last sync failed', async () => {
 		await thrown(() => saveSource('new', SOURCE));
 		let fields: Record<string, string> = { ...SOURCE, token: '' };

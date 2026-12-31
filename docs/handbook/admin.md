@@ -82,6 +82,9 @@ sections of **Edit** open and close, and closed they name what is set. The **…
 and in the panel, holds **Change the slug** and **Delete**. The red number beside
 **Sources** counts the sources with a sync error.
 
+**Status** names a sync error and any duplicate first, then the facts. **Pause** there takes the source out
+of polling and **Resume** back into it, with a check for a new commit at once.
+
 To serve two paths of one repository, add it twice, as two sources, and name each for what it
 holds, such as `Billing API` and `Billing runbooks`. The same repository and path cannot be added a
 second time, not even on another branch; what counts as the same and the messages are under
@@ -261,7 +264,8 @@ It keeps the newest 100 lines.
 
 ## Checking what agents get
 
-- `Management > Dead links` lists links that lead nowhere, by source; authors fix them in Git.
+- `Management > Dead links` lists links that lead nowhere, by source, the first 20 of each; authors fix them in
+  Git. The number on the **Status** tab of a source leads to all of its dead links.
 - On the **Pages** tab of a source, every page links to a preview: the page exactly as `read` returns it, split into
   snippets with ID and estimated tokens. Use it to find sections that came out too large, too small
   or under a misleading title.
