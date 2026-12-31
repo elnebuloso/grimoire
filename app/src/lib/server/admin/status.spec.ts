@@ -65,6 +65,7 @@ describe('sourceStatus', () => {
 			lastCommit: null,
 			error: null,
 			errorKind: null,
+			cancelled: false,
 			warnings: [],
 			pages: [],
 			totals: { pages: 0, snippets: 0, tokens: 0 },

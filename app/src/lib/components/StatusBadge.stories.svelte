@@ -12,7 +12,12 @@
 		never: 'not synced',
 		synced: 'ok'
 	} as const;
-	const RUN = { synced: 'synced', unchanged: 'unchanged', failed: 'failed' } as const;
+	const RUN = {
+		synced: 'synced',
+		unchanged: 'unchanged',
+		failed: 'failed',
+		cancelled: 'cancelled'
+	} as const;
 </script>
 
 <Story

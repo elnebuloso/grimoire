@@ -414,6 +414,7 @@ export function saveSource(
 			`UPDATE sources SET
 			last_commit = CASE WHEN :index_changed THEN NULL ELSE last_commit END,
 			failed_commit = CASE WHEN :index_changed THEN NULL ELSE failed_commit END,
+			cancelled_commit = CASE WHEN :index_changed THEN NULL ELSE cancelled_commit END,
 			${columns.map((column) => `${column} = :${column}`).join(', ')}
 		WHERE id = :id`
 		)

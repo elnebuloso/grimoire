@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
@@ -62,13 +62,13 @@ describe('redact', () => {
 });
 
 /** Runs `run` against a server that accepts connections and never answers. */
-async function withSilentServer(run: (url: string) => Promise<void>) {
+async function withSilentServer(run: (url: string, sockets: Socket[]) => Promise<void>) {
 	const sockets: Socket[] = [];
-	const server = createServer((socket) => sockets.push(socket));
+	const server = createServer((socket) => sockets.push(socket.resume()));
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 	const { port } = server.address() as { port: number };
 	try {
-		await run(`http://127.0.0.1:${port}/auth.git`);
+		await run(`http://127.0.0.1:${port}/auth.git`, sockets);
 	} finally {
 		sockets.forEach((socket) => socket.destroy());
 		server.close();
@@ -95,6 +95,18 @@ describe('checkRemote', () => {
 	});
 
 	afterAll(() => rmSync(directory, { recursive: true, force: true }));
+
+	it('stops git and its download helper when aborted, long before the time limit', async () => {
+		await withSilentServer(async (silent, sockets) => {
+			const controller = new AbortController();
+			const check = checkRemote({ url: silent, policy: LOCAL }, 'main', 60_000, controller.signal);
+			await vi.waitFor(() => expect(sockets).toHaveLength(1), { timeout: 4000 });
+			controller.abort();
+			expect(await check).toMatchObject({ status: 'unreachable' });
+			// The helper holds the connection.
+			await vi.waitFor(() => expect(sockets[0].destroyed).toBe(true));
+		});
+	});
 
 	it('reports the commit of the branch', async () => {
 		expect(await checkRemote({ url, policy: LOCAL }, 'main')).toEqual({ status: 'ok', commit });

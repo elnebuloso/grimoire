@@ -392,6 +392,48 @@ describe('syncSource', () => {
 		}
 	});
 
+	it('stops the indexing process and what it started when cancelled, and frees the sync slot', async () => {
+		const script = join(root, 'hanging-worker.mjs');
+		const pidFile = join(root, 'child.pid');
+		writeFileSync(
+			script,
+			`import { spawn } from 'node:child_process';
+			import { writeFileSync } from 'node:fs';
+			process.once('message', () => {
+				const child = spawn('sleep', ['60'], { stdio: 'ignore' });
+				writeFileSync(${JSON.stringify(pidFile)}, String(child.pid));
+			});`
+		);
+		const lanes: SyncLanes = { check: createLimiter(1), sync: createLimiter(1) };
+		const controller = new AbortController();
+		const syncing = syncSource(db, source, {
+			key,
+			policy: LOCAL,
+			workDirectory: work,
+			lanes,
+			signal: controller.signal,
+			indexingScript: script
+		});
+		await vi.waitFor(() => expect(readFileSync(pidFile, 'utf8')).not.toBe(''), { timeout: 20_000 });
+		const pid = Number(readFileSync(pidFile, 'utf8'));
+		const next = syncSource(db, addSource(`file://${bare}`, []), {
+			key,
+			policy: LOCAL,
+			workDirectory: work,
+			lanes
+		});
+
+		controller.abort();
+
+		expect(await syncing).toEqual({
+			status: 'cancelled',
+			commit: git(bare, 'rev-parse', 'main').trim()
+		});
+		await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), { timeout: 5000 });
+		expect(await next).toMatchObject({ status: 'synced' });
+		expect(readdirSync(work)).toEqual([]);
+	});
+
 	it('reports how many pages are parsed of how many', async () => {
 		const progress: SyncProgress[] = [];
 		const result = await syncSource(db, source, {

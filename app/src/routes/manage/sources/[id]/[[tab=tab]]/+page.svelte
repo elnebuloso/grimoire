@@ -45,12 +45,15 @@
 		const name = data.source!.name;
 		// In place of the message that announced the sync, wherever it stands.
 		const at = message.current?.at ?? 'panel';
-		if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
+		if (data.status?.cancelled) say(m.source_sync_cancelled({ name }), { at });
+		else if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
 		else if (data.unmatchedExclusions.length > 0) {
 			const exclusions = data.unmatchedExclusions.join(', ');
 			say(m.source_sync_done_unmatched({ name, exclusions }), { at });
 		} else say(m.source_sync_done({ name }), { at });
 	}
+
+	let syncButton = $state<HTMLButtonElement>();
 
 	// Links from before the sub pages pointed at sections of one page.
 	$effect(() => {
@@ -189,6 +192,19 @@
 						<button>{data.source.paused ? m.source_resume() : m.source_pause()}</button>
 					</form>
 				{/if}
+				{#if syncing}
+					<!-- What to say comes with the end of the sync, as for one that ends by itself. The button
+					is gone then and leaves the focus to its neighbour. -->
+					<form
+						method="post"
+						action="?/cancel"
+						use:enhance={submitWithMessage({
+							onsuccess: () => void tick().then(() => syncButton?.focus())
+						})}
+					>
+						<button>{m.source_sync_cancel()}</button>
+					</form>
+				{/if}
 				<form
 					method="post"
 					action="?/sync"
@@ -197,7 +213,9 @@
 						success: () => m.source_sync_started({ name: data.source!.name })
 					})}
 				>
-					<button disabled={syncing} aria-busy={syncing}>{m.source_sync_now()}</button>
+					<button bind:this={syncButton} disabled={syncing} aria-busy={syncing}
+						>{m.source_sync_now()}</button
+					>
 				</form>
 			</div>
 		</div>
@@ -277,6 +295,7 @@
 	}
 	.buttons {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--s2);
 		margin-inline-start: auto;
 	}

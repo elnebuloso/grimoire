@@ -51,3 +51,5 @@ Messages of **Test connection**, and of saving a source.
 |---|---|
 | The path is missing, no page could be indexed, indexing took too long or stopped, or cloning took longer than 5 minutes | When the branch has a new commit, on **Sync now**, and when the source is saved. |
 | Any other | At the next scheduled check. |
+
+A cancelled sync is no error; when it runs again is under [Syncing](admin.md#syncing).

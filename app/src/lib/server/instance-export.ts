@@ -66,6 +66,7 @@ export const RUNTIME_COLUMNS: Record<string, string[]> = {
 		'error',
 		'error_kind',
 		'failed_commit',
+		'cancelled_commit',
 		'warnings'
 	],
 	api_keys: ['last_used_at']

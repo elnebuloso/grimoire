@@ -7,7 +7,7 @@ export type SourceState = 'syncing' | 'error' | 'paused' | 'never' | 'synced';
 export type RunningSyncs = Record<number, SyncProgress | null>;
 
 /** How one sync run ended. */
-export type RunOutcome = 'synced' | 'unchanged' | 'failed';
+export type RunOutcome = 'synced' | 'unchanged' | 'failed' | 'cancelled';
 
 export function sourceState(
 	source: { error: boolean; paused: boolean; lastSync: string | null },

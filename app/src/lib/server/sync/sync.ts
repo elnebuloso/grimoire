@@ -10,6 +10,8 @@ import {
 	deleteStaleIndex,
 	forgetIndexedCommit,
 	indexSettingsChanged,
+	liveIndex,
+	recordCancelledCommit,
 	recordCheck,
 	recordSyncError,
 	recordSyncRun,
@@ -22,6 +24,7 @@ import { syncErrorKind } from './error-kind';
 import { SyncFailure, TIMED_OUT, type SyncErrorKind } from './failure';
 import { headCommit, redact, remoteCommit, sparseClone, type GitRemote } from './git';
 import type { IndexJob, IndexMessage, SyncProgress } from './index-worker';
+import { killGroup } from './kill-group';
 import { pageBeingIndexed } from './page-log';
 import type { SyncLanes } from './queue';
 
@@ -38,6 +41,8 @@ export interface SyncOptions {
 	workDirectory?: string;
 	/** Where the check and the sync stage run; by default both start right away. */
 	lanes?: SyncLanes;
+	/** Cancels the sync: the index and the stored error of the source stay as they are. */
+	signal?: AbortSignal;
 	/** Value of `INCLUDE_URL_ALLOW`: the origins URL includes may be fetched from. */
 	allowedIncludeOrigins?: string[];
 	/** How long indexing may take before the sync fails; defaults to `INDEXING_DEADLINE_MS`. */
@@ -65,7 +70,9 @@ export type SyncResult =
 			peakMemoryKb?: number;
 	  }
 	/** `commit` is the one that failed to index; undefined when the sync failed before one was known. */
-	| { status: 'failed'; error: string; kind: SyncErrorKind; commit?: string };
+	| { status: 'failed'; error: string; kind: SyncErrorKind; commit?: string }
+	/** `commit` is undefined when the sync was cancelled before one was known. */
+	| { status: 'cancelled'; commit?: string };
 
 /**
  * Brings one source into the index: checks the branch with `ls-remote`, and when it moved, clones
@@ -98,6 +105,7 @@ async function checkAndSync(
 ): Promise<SyncResult> {
 	const source = sourceForSync(db, sourceId);
 	const lanes = options.lanes ?? IMMEDIATELY;
+	const { signal } = options;
 	let remote: GitRemote = {
 		url: source.gitUrl,
 		username: source.username,
@@ -117,8 +125,8 @@ async function checkAndSync(
 			// Recorded now, not only at the end: a process that dies in the sync stage (out of memory,
 			// say) would otherwise find the source due again on restart and die again, every start.
 			recordCheck(db, sourceId, checkedAt);
-			return remoteCommit(remote, source.branch);
-		});
+			return remoteCommit(remote, source.branch, undefined, signal);
+		}, signal);
 		if (latest === source.lastCommit && !options.force) {
 			clearSyncError(db, sourceId);
 			// An indexing process stopped after its index went live leaves the one before behind.
@@ -138,12 +146,19 @@ async function checkAndSync(
 			return { status: 'failed', error: source.error!, kind: storedKind, commit: latest };
 		}
 
+		// The branch has not moved since an administrator cancelled its sync.
+		if (latest === source.cancelledCommit && !options.force) {
+			clearSyncError(db, sourceId);
+			await deleteStaleIndex(db, sourceId);
+			return { status: 'unchanged', commit: latest };
+		}
+
 		cloningCommit = latest;
 		const synced = await lanes.sync(async () => {
 			const checkout = await mkdtemp(join(options.workDirectory ?? tmpdir(), 'grimoire-sync-'));
 			const pageLog = `${checkout}.pages`;
 			try {
-				await sparseClone(remote, source.branch, source.path, checkout);
+				await sparseClone(remote, source.branch, source.path, checkout, signal);
 				const commit = await headCommit(checkout);
 				indexingCommit = commit;
 				const indexed = await indexInProcess(
@@ -162,17 +177,30 @@ async function checkAndSync(
 					options.indexingDeadlineMs ?? INDEXING_DEADLINE_MS,
 					options.indexingHeapMb,
 					options.onProgress,
+					signal,
 					options.indexingScript
-				);
+				).catch((error: Error) => {
+					// Cancelled after the new index went live, while the old one was being deleted.
+					const live = signal?.aborted ? liveIndex(db, sourceId) : undefined;
+					if (!live || live.generation === source.indexGeneration) throw error;
+					return { pages: live.pages, warnings: live.warnings };
+				});
 				return { status: 'synced' as const, commit, ...indexed };
 			} finally {
 				await rm(checkout, { recursive: true, force: true });
 				await rm(pageLog, { force: true });
 			}
-		});
+		}, signal);
 		if (indexSettingsChanged(db, source)) forgetIndexedCommit(db, sourceId);
 		return synced;
 	} catch (error) {
+		if (signal?.aborted) {
+			const commit = indexingCommit ?? cloningCommit;
+			if (commit && !indexSettingsChanged(db, source)) {
+				recordCancelledCommit(db, sourceId, commit);
+			}
+			return { status: 'cancelled', commit };
+		}
 		const message = redact((error as Error).message, remote);
 		const kind = failureKind(error as Error);
 		// Once indexing started, the commit is remembered as failed when the failure repeats, and
@@ -241,9 +269,11 @@ function indexInProcess(
 	deadlineMs: number,
 	heapMb: number | undefined,
 	onProgress: SyncOptions['onProgress'],
+	signal: AbortSignal | undefined,
 	// The script runs from source; `#lib` points at it from the dev server, tests and the build.
 	script = fileURLToPath(import.meta.resolve('#lib/server/sync/index-worker.ts'))
 ): Promise<{ pages: number; warnings: string[]; peakMemoryKb?: number }> {
+	signal?.throwIfAborted();
 	// Not the server's flags, such as a test runner's loader or an inspector port.
 	const execArgv = heapMb === undefined ? [] : [`--max-old-space-size=${heapMb}`];
 	// In a process group of its own, so the deadline also stops the git it started: killing the
@@ -252,8 +282,9 @@ function indexInProcess(
 	child.send(job);
 	// Its own group no longer gets the signals of the server's, such as Ctrl+C in a terminal: when
 	// the server exits, the group is stopped with it instead of writing on as an orphan.
-	const stopWithServer = () => killGroup(child.pid);
-	process.once('exit', stopWithServer);
+	const stopGroup = () => killGroup(child.pid);
+	process.once('exit', stopGroup);
+	signal?.addEventListener('abort', stopGroup, { once: true });
 	return new Promise((resolve, reject) => {
 		// A killed process holds no lock: SQLite rolls its open transaction back, and the rows it
 		// already committed belong to a generation that never went live and go with the next sync.
@@ -273,10 +304,11 @@ function indexInProcess(
 			else reject(new Error(message.error));
 		});
 		child.once('error', reject);
-		child.once('close', (code, signal) => {
+		child.once('close', (code, endedBy) => {
 			clearTimeout(deadline);
-			process.off('exit', stopWithServer);
-			const ending = signal ?? `exit code ${code}`;
+			process.off('exit', stopGroup);
+			signal?.removeEventListener('abort', stopGroup);
+			const ending = endedBy ?? `exit code ${code}`;
 			reject(
 				new SyncFailure(
 					'aborted',
@@ -290,15 +322,6 @@ function indexInProcess(
 function whileIndexing(pageLog: string): string {
 	const page = pageBeingIndexed(pageLog);
 	return page === undefined ? '' : `, while indexing ${page}`;
-}
-
-function killGroup(pid: number | undefined) {
-	if (pid === undefined) return;
-	try {
-		process.kill(-pid, 'SIGKILL');
-	} catch {
-		// Gone already: it ended between the deadline and the kill.
-	}
 }
 
 function formatDuration(ms: number): string {

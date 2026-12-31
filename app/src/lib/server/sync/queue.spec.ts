@@ -163,6 +163,52 @@ describe('createSyncQueue', () => {
 		expect(queue.pendingSources()).toEqual([]);
 	});
 
+	it('cancels the running sync of a source with the one waiting behind it, and no other', async () => {
+		const signals: [number, AbortSignal][] = [];
+		const queue = createSyncQueue((sourceId, _force, lanes, signal) => {
+			signals.push([sourceId, signal]);
+			return lanes.sync(
+				() =>
+					new Promise<SyncResult>((resolve) => {
+						if (signal.aborted) resolve({ status: 'cancelled' });
+						signal.addEventListener('abort', () => resolve({ status: 'cancelled' }));
+						if (sourceId === 2) resolve({ status: 'unchanged', commit: 'c' });
+					}),
+				signal
+			);
+		});
+		void queue.request(1, { force: true });
+		await flush();
+		queue.request(1, { force: true }).catch(() => undefined);
+		const other = queue.request(2);
+
+		await queue.cancel(1);
+
+		expect(queue.pendingSources()).not.toContain(1);
+		expect(await other).toEqual({ status: 'unchanged', commit: 'c' });
+		expect(signals.map(([id, signal]) => [id, signal.aborted])).toEqual([
+			[1, true],
+			[2, false],
+			[1, true]
+		]);
+	});
+
+	it('starts a new run for a sync asked for while a cancelled one ends', async () => {
+		const fake = fakeSync();
+		const queue = createSyncQueue(fake.run);
+		void queue.request(1, { force: true });
+		await flush();
+		const cancelled = queue.cancel(1);
+		const again = queue.request(1, { force: true });
+
+		await fake.finishAll();
+		await Promise.all([cancelled, again]);
+		expect(fake.run.mock.calls.map((call) => (call as unknown[])[3])).toMatchObject([
+			{ aborted: true },
+			{ aborted: false }
+		]);
+	});
+
 	it('keeps going after a sync throws', async () => {
 		const run = vi.fn(async (sourceId: number): Promise<SyncResult> => {
 			if (sourceId === 1) throw new Error('source 1 does not exist');

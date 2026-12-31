@@ -1,11 +1,10 @@
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
-import { promisify } from 'node:util';
 import {
 	checkConnection,
 	ConnectionRefused,
@@ -13,9 +12,8 @@ import {
 	type ConnectionPolicy
 } from './connection-policy.ts';
 import { SyncFailure, UNRESOLVABLE, type SyncErrorKind } from './failure.ts';
+import { killGroup } from './kill-group.ts';
 import { redactUrl } from '../redact-url.ts';
-
-const run = promisify(execFile);
 
 // A clone of a large repository over a slow link takes long; a hung server must not block forever.
 const GIT_TIMEOUT_MS = 5 * 60 * 1000;
@@ -61,7 +59,8 @@ const REDIRECT_REASON = /redirects this URL elsewhere \(HTTP (\d{3})\)/;
 export async function checkRemote(
 	remote: GitRemote,
 	branch: string,
-	timeoutMs = CHECK_TIMEOUT_MS
+	timeoutMs = CHECK_TIMEOUT_MS,
+	signal?: AbortSignal
 ): Promise<RemoteCheck> {
 	let output: string;
 	try {
@@ -70,7 +69,8 @@ export async function checkRemote(
 		output = await git(
 			['ls-remote', '--', connection.url, `refs/heads/${branch}`],
 			connection,
-			timeoutMs
+			timeoutMs,
+			signal
 		);
 	} catch (error) {
 		const detail = (error as Error).message;
@@ -91,9 +91,10 @@ export async function checkRemote(
 export async function remoteCommit(
 	remote: GitRemote,
 	branch: string,
-	timeoutMs = CHECK_TIMEOUT_MS
+	timeoutMs = CHECK_TIMEOUT_MS,
+	signal?: AbortSignal
 ): Promise<string> {
-	const check = await checkRemote(remote, branch, timeoutMs);
+	const check = await checkRemote(remote, branch, timeoutMs, signal);
 	if (check.status === 'ok') return check.commit;
 	if (check.status === 'no-branch') {
 		throw new SyncFailure('branch', `branch "${branch}" not found in ${redactUrl(remote.url)}`);
@@ -199,7 +200,13 @@ async function withTree<Result>(
  * Shallow, blob-less clone of `branch` into `dir` with only `path` checked out.
  * A path of `.` or empty checks out the whole repository.
  */
-export async function sparseClone(remote: GitRemote, branch: string, path: string, dir: string) {
+export async function sparseClone(
+	remote: GitRemote,
+	branch: string,
+	path: string,
+	dir: string,
+	signal?: AbortSignal
+) {
 	const wholeRepository = path === '' || path === '.';
 	const sparse = wholeRepository ? [] : ['--sparse'];
 	const connection = await connect(remote);
@@ -216,14 +223,18 @@ export async function sparseClone(remote: GitRemote, branch: string, path: strin
 			connection.url,
 			dir
 		],
-		connection
+		connection,
+		GIT_TIMEOUT_MS,
+		signal
 	);
 	// Fetches the blobs of `path` lazily, from the URL the clone stored. `--skip-checks` here and
 	// below: cone mode refuses a directory named with `*?[]\` otherwise, and escapes them itself.
 	if (!wholeRepository) {
 		await git(
 			['-C', dir, 'sparse-checkout', 'set', '--skip-checks', '--', path],
-			await connect(remote)
+			await connect(remote),
+			GIT_TIMEOUT_MS,
+			signal
 		);
 	}
 }
@@ -255,43 +266,108 @@ async function connect(remote: GitRemote): Promise<Connection> {
 async function git(
 	args: string[],
 	connection?: Connection,
-	timeoutMs = GIT_TIMEOUT_MS
+	timeoutMs = GIT_TIMEOUT_MS,
+	signal?: AbortSignal
 ): Promise<string> {
+	signal?.throwIfAborted();
 	const command = args[0] === '-C' ? args[2] : args[0];
 	const remote = connection?.remote;
-	try {
-		const { stdout } = await run('git', args, {
-			env: { ...process.env, ...(connection?.environment ?? gitEnvironment()) },
-			timeout: timeoutMs,
-			// The file list of a repository with hundreds of thousands of files has to fit.
-			maxBuffer: 64 * 1024 * 1024
-		});
-		return stdout;
-	} catch (error) {
-		const { stderr, message, killed } = error as {
-			stderr?: string;
-			message: string;
-			killed?: boolean;
-		};
-		const output = stderr?.trim() || message;
-		let kind: SyncErrorKind = 'unreachable';
-		let reason = output;
-		if (killed) {
-			reason = `no answer within ${timeoutMs / 1000} s`;
-		} else if (CREDENTIALS_ASKED.test(output)) {
-			kind = 'access';
-			reason = credentialsProblem(remote);
-		} else if (REDIRECT_REFUSED.test(output)) {
-			kind = 'redirect';
-			reason = redirectProblem(Number(REDIRECT_REFUSED.exec(output)![1]));
-		} else if (UNRESOLVABLE.test(output)) {
-			kind = 'noAddress';
-		} else if (saysRefused(output)) {
-			kind = 'access';
-		}
-		// No `cause`: the original error carries the unredacted command line and output.
-		throw new SyncFailure(kind, redact(`git ${command} failed: ${reason}`, remote));
+	const { stdout, stderr, problem, timedOut } = await runGit(
+		args,
+		{ ...process.env, ...(connection?.environment ?? gitEnvironment()) },
+		timeoutMs,
+		signal
+	);
+	if (problem === undefined) return stdout;
+	const output = stderr.trim() || problem;
+	let kind: SyncErrorKind = 'unreachable';
+	let reason = output;
+	if (timedOut) {
+		reason = `no answer within ${timeoutMs / 1000} s`;
+	} else if (CREDENTIALS_ASKED.test(output)) {
+		kind = 'access';
+		reason = credentialsProblem(remote);
+	} else if (REDIRECT_REFUSED.test(output)) {
+		kind = 'redirect';
+		reason = redirectProblem(Number(REDIRECT_REFUSED.exec(output)![1]));
+	} else if (UNRESOLVABLE.test(output)) {
+		kind = 'noAddress';
+	} else if (saysRefused(output)) {
+		kind = 'access';
 	}
+	throw new SyncFailure(kind, redact(`git ${command} failed: ${reason}`, remote));
+}
+
+/** What a Git call printed, and why it failed; `problem` is undefined when it did not. */
+interface GitRun {
+	stdout: string;
+	stderr: string;
+	problem?: string;
+	timedOut: boolean;
+}
+
+// The file list of a repository with hundreds of thousands of files has to fit.
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
+/**
+ * Runs Git until it ends, `timeoutMs` pass or `signal` aborts. With a signal it gets a process
+ * group of its own: killing Git alone leaves the helper that downloads running.
+ */
+function runGit(
+	args: string[],
+	env: NodeJS.ProcessEnv,
+	timeoutMs: number,
+	signal?: AbortSignal
+): Promise<GitRun> {
+	return new Promise((resolve) => {
+		const ownGroup = signal !== undefined;
+		const child = spawn('git', args, {
+			env,
+			stdio: ['ignore', 'pipe', 'pipe'],
+			detached: ownGroup
+		});
+		const printed: Record<'stdout' | 'stderr', Buffer[]> = { stdout: [], stderr: [] };
+		let bytes = 0;
+		let timedOut = false;
+		let stopped: string | undefined;
+		const stop = () => {
+			if (ownGroup) return killGroup(child.pid);
+			// Its helper may live on and would hold these open.
+			child.stdout.destroy();
+			child.stderr.destroy();
+			child.kill();
+		};
+		const timer = setTimeout(() => {
+			timedOut = true;
+			stop();
+		}, timeoutMs);
+		const finish = (problem?: string) => {
+			clearTimeout(timer);
+			signal?.removeEventListener('abort', stop);
+			if (ownGroup) process.off('exit', stop);
+			resolve({
+				stdout: Buffer.concat(printed.stdout).toString(),
+				stderr: Buffer.concat(printed.stderr).toString(),
+				problem,
+				timedOut
+			});
+		};
+		signal?.addEventListener('abort', stop, { once: true });
+		// Its own group no longer gets the signals of the server's.
+		if (ownGroup) process.once('exit', stop);
+		for (const stream of ['stdout', 'stderr'] as const) {
+			child[stream].on('data', (chunk: Buffer) => {
+				bytes += chunk.length;
+				if (bytes <= MAX_OUTPUT_BYTES) return printed[stream].push(chunk);
+				stopped = `more than ${MAX_OUTPUT_BYTES} bytes of output`;
+				stop();
+			});
+		}
+		child.once('error', (error) => finish(error.message));
+		child.once('close', (code, endedBy) =>
+			finish(stopped ?? (code === 0 ? undefined : (endedBy ?? `exit code ${code}`)))
+		);
+	});
 }
 
 function redirectProblem(httpStatus: number): string {

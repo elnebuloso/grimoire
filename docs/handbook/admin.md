@@ -79,6 +79,10 @@ another, and indexes it when the branch has a new commit. Agents get the previou
 done. Sources are indexed one after the other, so a large one delays the others.
 
 - **To take over a change at once**, use **Sync now**. It also works on a paused source.
+- **To stop a sync that runs or waits**, use **Cancel sync** on the source. Agents keep the previous
+  state, and the next waiting source starts. The schedule does not start that sync again: the source
+  waits for a new commit, **Sync now** or a change of its URL, branch, path or exclusions. Only a sync
+  cancelled before the Git server named the latest commit starts again at the next check.
 - **While a repository moves or its token is replaced**, pause the source. Agents keep reading its
   last state.
 - **To stop all syncs**, use **Pause all syncs** in `Management > Settings`. Sources paused on their

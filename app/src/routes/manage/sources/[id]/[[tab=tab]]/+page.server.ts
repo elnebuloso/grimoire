@@ -4,7 +4,7 @@ import type { Refusal } from '#lib/forms.js';
 import { ENCRYPTION_KEY, GIT_ALLOWED_HOSTS, SYNC_SCHEDULE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { deleteSource } from '#lib/server/db/sources.js';
-import { requestSyncInBackground, runningSyncs } from '#lib/server/sync/index.js';
+import { cancelSync, requestSyncInBackground, runningSyncs } from '#lib/server/sync/index.js';
 import { redactUrl } from '#lib/server/redact-url.js';
 import { connectionPolicy } from '#lib/server/sync/connection-policy.js';
 import { nextRun } from '#lib/server/sync/schedule.js';
@@ -244,6 +244,12 @@ export const actions = {
 		// keeps a request open. The page shows that it is pending, and its outcome once it ends.
 		requestSyncInBackground(source.id, { force: true });
 		// Back to the page by GET, so reloading it for the outcome does not queue another sync.
+		redirect(303, url.pathname);
+	},
+	cancel: async ({ params, url }) => {
+		const source = sourceFor(params);
+		if (!source) error(404);
+		await cancelSync(source.id);
 		redirect(303, url.pathname);
 	},
 	pause: async ({ request, params }) => {

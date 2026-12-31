@@ -298,3 +298,23 @@ describe('0007-identities-and-optional-passwords', () => {
 		expect(rows(db, 'SELECT * FROM user_identities')).toEqual([]);
 	});
 });
+
+describe('0016-sync-cancelled', () => {
+	it('keeps the history of a source and allows a cancelled run', () => {
+		const db = new DatabaseSync(':memory:');
+		migrate(db, shippedMigrations.slice(0, 15));
+		db.exec(`INSERT INTO sources (id, slug, name, git_url, branch, path)
+				VALUES (1, 'docs', 'Docs', 'https://git.example.com/docs.git', 'main', 'docs');
+			INSERT INTO sync_runs VALUES
+				(4, 1, '2026-11-04T13:00:00.000Z', '2026-11-04T14:00:00.000Z', 'failed', 'c1', 'denied', 3, 'access');`);
+		const before = rows(db, 'SELECT * FROM sync_runs');
+
+		migrate(db, shippedMigrations.slice(0, 16));
+
+		expect(rows(db, 'SELECT * FROM sync_runs')).toEqual(before);
+		db.exec(`INSERT INTO sync_runs (source_id, started_at, finished_at, outcome)
+			VALUES (1, '2026-11-05T13:00:00.000Z', '2026-11-05T13:00:00.000Z', 'cancelled')`);
+		db.exec('PRAGMA foreign_keys = ON; DELETE FROM sources');
+		expect(rows(db, 'SELECT * FROM sync_runs')).toEqual([]);
+	});
+});

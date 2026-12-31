@@ -13,12 +13,19 @@ export interface SyncLanes {
 	sync: Limiter;
 }
 
-export type RunSync = (sourceId: number, force: boolean, lanes: SyncLanes) => Promise<SyncResult>;
+export type RunSync = (
+	sourceId: number,
+	force: boolean,
+	lanes: SyncLanes,
+	signal: AbortSignal
+) => Promise<SyncResult>;
 
 interface Job {
 	promise: Promise<SyncResult>;
 	force: boolean;
 	started: () => boolean;
+	/** Shared by the runs of a source that wait for each other, so a cancel ends all of them. */
+	controller: AbortController;
 }
 
 // Enough to check 200 sources well within a polling interval without flooding a Git server.
@@ -39,23 +46,25 @@ export function createSyncQueue(run: RunSync, { parallelChecks = PARALLEL_CHECKS
 	 * one may have checked the branch before the commit the admin wants. `fresh` does the same
 	 * without forcing a full index: the running sync read the settings before a save, such as a new
 	 * access token. The new run starts after the one before it, so no source has more than one run
-	 * waiting.
+	 * waiting. A forced or fresh request never joins a cancelled run.
 	 */
 	function request(sourceId: number, { force = false, fresh = false } = {}): Promise<SyncResult> {
 		const pendingJob = pending.get(sourceId);
 		// A run that has not started reads the settings when it does.
-		if (pendingJob && !pendingJob.started() && (!force || pendingJob.force)) {
+		const cancelled = pendingJob?.controller.signal.aborted;
+		if (pendingJob && !cancelled && !pendingJob.started() && (!force || pendingJob.force)) {
 			return pendingJob.promise;
 		}
 		if (pendingJob && !force && !fresh) return pendingJob.promise;
 
 		const previous = pendingJob ? pendingJob.promise.catch(() => undefined) : Promise.resolve();
+		const controller = pendingJob && !cancelled ? pendingJob.controller : new AbortController();
 		let started = false;
 		const promise = previous.then(() => {
 			started = true;
-			return run(sourceId, force, lanes);
+			return run(sourceId, force, lanes, controller.signal);
 		});
-		const job: Job = { promise, force, started: () => started };
+		const job: Job = { promise, force, started: () => started, controller };
 		pending.set(sourceId, job);
 		promise
 			.finally(() => {
@@ -75,12 +84,20 @@ export function createSyncQueue(run: RunSync, { parallelChecks = PARALLEL_CHECKS
 		});
 	}
 
+	/** Cancels the syncs of a source, queued and running, and waits until they have ended. */
+	async function cancel(sourceId: number): Promise<void> {
+		const job = pending.get(sourceId);
+		if (!job) return;
+		job.controller.abort();
+		await job.promise.catch(() => undefined);
+	}
+
 	/** The sources with a sync queued or running. */
 	function pendingSources(): number[] {
 		return [...pending.keys()];
 	}
 
-	return { request, requestInBackground, pendingSources };
+	return { request, requestInBackground, cancel, pendingSources };
 }
 
 export type SyncQueue = ReturnType<typeof createSyncQueue>;

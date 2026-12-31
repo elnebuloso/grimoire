@@ -17,6 +17,10 @@ export interface SyncSource {
 	lastCommit: string | null;
 	/** The commit whose indexing failed with `error`; null once a sync succeeds or is unchanged. */
 	failedCommit: string | null;
+	/** The commit whose sync was cancelled last; null once a sync succeeds. */
+	cancelledCommit: string | null;
+	/** Goes up with every index that goes live. */
+	indexGeneration: number;
 	error: string | null;
 	/** Recorded with the error; null for one stored before kinds were recorded. */
 	errorKind: SyncErrorKind | null;
@@ -63,6 +67,8 @@ interface SourceRow {
 	encrypted_token: string | null;
 	last_commit: string | null;
 	failed_commit: string | null;
+	cancelled_commit: string | null;
+	index_generation: number;
 	error: string | null;
 	error_kind: SyncErrorKind | null;
 }
@@ -102,7 +108,7 @@ export function sourceForSync(db: DatabaseSync, sourceId: number): SyncSource {
 	const row = db
 		.prepare(
 			`SELECT id, git_url, branch, path, exclusions, username, encrypted_token, last_commit,
-				failed_commit, error, error_kind
+				failed_commit, cancelled_commit, index_generation, error, error_kind
 			FROM sources WHERE id = ?`
 		)
 		.get(sourceId) as SourceRow | undefined;
@@ -117,6 +123,8 @@ export function sourceForSync(db: DatabaseSync, sourceId: number): SyncSource {
 		encryptedToken: row.encrypted_token,
 		lastCommit: row.last_commit,
 		failedCommit: row.failed_commit,
+		cancelledCommit: row.cancelled_commit,
+		indexGeneration: row.index_generation,
 		error: row.error,
 		errorKind: row.error_kind
 	};
@@ -143,6 +151,26 @@ export function indexSettingsChanged(db: DatabaseSync, started: SyncSource): boo
 /** Drops the commit the index was built from, so the next sync indexes again. */
 export function forgetIndexedCommit(db: DatabaseSync, sourceId: number) {
 	db.prepare('UPDATE sources SET last_commit = NULL WHERE id = ?').run(sourceId);
+}
+
+/** Remembers a commit whose sync was cancelled: it is not indexed again unless forced. */
+export function recordCancelledCommit(db: DatabaseSync, sourceId: number, commit: string) {
+	db.prepare('UPDATE sources SET cancelled_commit = ? WHERE id = ?').run(commit, sourceId);
+}
+
+/** The live index of a source; undefined for a source deleted meanwhile. */
+export function liveIndex(
+	db: DatabaseSync,
+	sourceId: number
+): { generation: number; pages: number; warnings: string[] } | undefined {
+	const row = db
+		.prepare(
+			`SELECT index_generation AS generation, warnings,
+				(SELECT count(*) FROM live_pages WHERE source_id = sources.id) AS pages
+			FROM sources WHERE id = ?`
+		)
+		.get(sourceId) as { generation: number; pages: number; warnings: string } | undefined;
+	return row && { ...row, warnings: JSON.parse(row.warnings) as string[] };
 }
 
 // About 0.15 ms of write lock per snippet: a batch keeps every other writer, the server's
@@ -262,7 +290,7 @@ export function replaceSourceIndex(
 	const { changes } = db
 		.prepare(
 			`UPDATE sources SET index_generation = ?, last_commit = ?, last_synced_at = ?, error = NULL,
-				error_kind = NULL, failed_commit = NULL, warnings = ?
+				error_kind = NULL, failed_commit = NULL, cancelled_commit = NULL, warnings = ?
 			WHERE id = ? ${settingsMatch}`
 		)
 		.run(
@@ -394,7 +422,7 @@ export function clearSyncError(db: DatabaseSync, sourceId: number) {
 const SYNC_RUNS_KEPT = 100;
 
 export interface SyncRun {
-	outcome: 'unchanged' | 'synced' | 'failed';
+	outcome: 'unchanged' | 'synced' | 'failed' | 'cancelled';
 	/** Null for a run that failed before it learned the commit. */
 	commit: string | null;
 	error: string | null;

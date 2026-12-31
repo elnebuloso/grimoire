@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { saveSource, savingChanges, storedSource, type SourceForm } from '../admin/sources';
 import { openDatabase } from '../db/schema';
+import { createLimiter } from '../limiter';
 import { saveSettings } from '../settings';
 import { listSchedules, replaceSourceIndex } from '../db/sources';
 import { encryptSecret } from '../secret-encryption';
@@ -95,8 +96,10 @@ function indexOnePage(job: IndexJob): IndexOutcome {
 	return { pages: index.pages.length, warnings: [] };
 }
 
-const sync = (id = source, options: { force?: boolean; lanes?: SyncLanes } = {}) =>
-	syncSource(db, id, { key, policy: LOCAL, workDirectory: work, ...options });
+const sync = (
+	id = source,
+	options: { force?: boolean; lanes?: SyncLanes; signal?: AbortSignal } = {}
+) => syncSource(db, id, { key, policy: LOCAL, workDirectory: work, ...options });
 
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), 'grimoire-sync-logic-'));
@@ -202,6 +205,82 @@ describe('syncSource', () => {
 			{ outcome: 'unchanged', commit_hash: 'c1', error: null, runs: 2 },
 			{ outcome: 'failed', commit_hash: null, error: 'git ls-remote failed', runs: 1 }
 		]);
+	});
+
+	describe('cancelled', () => {
+		/** Runs a sync that is cancelled while it clones. */
+		function cancelWhileCloning(options: { force?: boolean } = {}) {
+			const controller = new AbortController();
+			vi.mocked(sparseClone).mockImplementationOnce(async () => {
+				controller.abort();
+				throw new SyncFailure('unreachable', 'git clone failed: no answer within 300 s');
+			});
+			return sync(source, { ...options, signal: controller.signal });
+		}
+		const outcomes = () =>
+			rows('SELECT outcome, commit_hash, error FROM sync_runs WHERE source_id = ?', source);
+
+		it('keeps the index and stores no error', async () => {
+			await sync();
+			branchAt('c2');
+
+			expect(await cancelWhileCloning()).toEqual({ status: 'cancelled', commit: 'c2' });
+
+			expect(rows('SELECT last_commit, error FROM sources WHERE id = ?', source)).toEqual([
+				{ last_commit: 'c1', error: null }
+			]);
+			expect(rows('SELECT count(*) AS n FROM live_pages')).toEqual([{ n: 1 }]);
+			expect(outcomes().at(-1)).toEqual({ outcome: 'cancelled', commit_hash: 'c2', error: null });
+			expect(readdirSync(work)).toEqual([]);
+		});
+
+		it('is not started again by the schedule, but by a forced run or a new commit', async () => {
+			await cancelWhileCloning();
+			// A failed check in between does not bring it back either.
+			vi.mocked(remoteCommit).mockRejectedValueOnce(new Error('git ls-remote failed: timeout'));
+			await sync();
+			expect(await sync()).toEqual({ status: 'unchanged', commit: 'c1' });
+			expect(rows('SELECT error FROM sources WHERE id = ?', source)).toEqual([{ error: null }]);
+			expect(fork).not.toHaveBeenCalled();
+
+			expect(await sync(source, { force: true })).toMatchObject({ status: 'synced' });
+			branchAt('c2');
+			await cancelWhileCloning();
+			branchAt('c3');
+			expect(await sync()).toMatchObject({ status: 'synced', commit: 'c3' });
+		});
+
+		it('ends while it waits for the sync slot, without cloning', async () => {
+			const controller = new AbortController();
+			const limit = createLimiter(1);
+			let release!: () => void;
+			void limit(() => new Promise<void>((resolve) => (release = resolve)));
+			const waiting = sync(source, {
+				lanes: { check: (work) => work(), sync: limit },
+				signal: controller.signal
+			});
+			await vi.waitFor(() => expect(remoteCommit).toHaveBeenCalled());
+			controller.abort();
+
+			expect(await waiting).toMatchObject({ status: 'cancelled' });
+			expect(sparseClone).not.toHaveBeenCalled();
+			release();
+		});
+
+		it('counts as synced when the new index was live already', async () => {
+			const controller = new AbortController();
+			indexing.run = (job) => {
+				indexOnePage(job);
+				controller.abort();
+				return { error: 'indexing ended with SIGKILL before it finished', kind: 'aborted' };
+			};
+
+			expect(await sync(source, { signal: controller.signal })).toMatchObject({
+				status: 'synced',
+				commit: 'c1',
+				pages: 1
+			});
+		});
 	});
 
 	it('never stores the access token, not even in an error', async () => {

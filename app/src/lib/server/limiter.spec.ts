@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createLimiter } from './limiter';
 
 /** Lets pending promise callbacks run. */
@@ -30,5 +30,23 @@ describe('createLimiter', () => {
 		}
 		await Promise.all(done);
 		expect(started).toEqual([0, 1, 2, 3, 4]);
+	});
+
+	it('drops a waiting piece on abort without using up a slot', async () => {
+		const limit = createLimiter(1);
+		let release!: () => void;
+		const first = limit(() => new Promise<void>((resolve) => (release = resolve)));
+		const controller = new AbortController();
+		const work = vi.fn(async () => {});
+		const dropped = limit(work, controller.signal);
+		const next = limit(async () => 'next');
+
+		controller.abort();
+		await expect(dropped).rejects.toThrow();
+		release();
+		await first;
+		expect(await next).toBe('next');
+		expect(await limit(async () => 'later')).toBe('later');
+		expect(work).not.toHaveBeenCalled();
 	});
 });

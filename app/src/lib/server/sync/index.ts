@@ -24,13 +24,14 @@ let workDirectory: string | undefined;
 
 const progress = new Map<number, SyncProgress>();
 
-const queue = createSyncQueue((sourceId, force, lanes) =>
+const queue = createSyncQueue((sourceId, force, lanes, signal) =>
 	syncSource(database(), sourceId, {
 		workDirectory,
 		key: ENCRYPTION_KEY.sourceTokens,
 		policy: connectionPolicy(GIT_ALLOWED_HOSTS),
 		force,
 		lanes,
+		signal,
 		allowedIncludeOrigins: INCLUDE_URL_ALLOW,
 		indexingDeadlineMs: INDEXING_DEADLINE_MINUTES * 60_000,
 		onProgress: (pages) => progress.set(sourceId, pages)
@@ -39,6 +40,8 @@ const queue = createSyncQueue((sourceId, force, lanes) =>
 
 /** Queues a sync of one source without waiting for it, e.g. after saving it or "sync now". */
 export const requestSyncInBackground = queue.requestInBackground;
+
+export const cancelSync = queue.cancel;
 
 /** The syncs queued or running by source, each with its progress once it parses pages. */
 export function runningSyncs(): RunningSyncs {

@@ -16,7 +16,8 @@
 	const OUTCOME_WORDS: Record<RunOutcome, () => string> = {
 		synced: m.source_history_synced,
 		unchanged: m.source_history_unchanged,
-		failed: m.source_history_failed
+		failed: m.source_history_failed,
+		cancelled: m.source_history_cancelled
 	};
 </script>
 

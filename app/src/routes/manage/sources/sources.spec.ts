@@ -12,9 +12,14 @@ let db: DatabaseSync;
 // vi.mock is hoisted above the imports; the mock it returns has to be hoisted with it.
 const runningSyncs = vi.hoisted(() => vi.fn((): RunningSyncs => ({})));
 const requestSyncInBackground = vi.hoisted(() => vi.fn());
+const cancelSync = vi.hoisted(() => vi.fn());
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
-vi.mock('#lib/server/sync/index.js', () => ({ requestSyncInBackground, runningSyncs }));
+vi.mock('#lib/server/sync/index.js', () => ({
+	cancelSync,
+	requestSyncInBackground,
+	runningSyncs
+}));
 // The Git server cannot be asked from a test; the check itself is tested against a local repository.
 const { checkAccess, checkSourceAccess } = vi.hoisted(() => {
 	const reachable = async (): Promise<AccessResult> => ({
@@ -215,6 +220,27 @@ describe('source page', () => {
 
 		expect(requestSyncInBackground).toHaveBeenCalledExactlyOnceWith(1, { force: true });
 		expect(loadSource('1')).toMatchObject({ source: { paused: true } });
+	});
+
+	it('cancels the sync of a source, and says so once it is the latest run', async () => {
+		await thrown(() => saveSource('new', SOURCE));
+		expect(loadSource('1')).toMatchObject({ status: { cancelled: false } });
+		cancelSync.mockImplementationOnce(async () =>
+			db.exec(`INSERT INTO sync_runs (source_id, started_at, finished_at, outcome)
+				VALUES (1, '2026-11-05T13:00:00.000Z', '2026-11-05T13:00:00.000Z', 'cancelled')`)
+		);
+
+		const answer = await thrown(() =>
+			sourcePage.actions.cancel({
+				params: { id: '1' },
+				locals: { user: ADMIN },
+				url: new URL('https://grimoire.example/manage/sources/1?/cancel')
+			} as never)
+		);
+
+		expect(answer).toMatchObject({ status: 303, location: '/manage/sources/1' });
+		expect(cancelSync).toHaveBeenCalledExactlyOnceWith(1);
+		expect(loadSource('1')).toMatchObject({ status: { cancelled: true, error: null } });
 	});
 
 	it('saves a source without syncing it while all syncs are paused, and syncs it now', async () => {

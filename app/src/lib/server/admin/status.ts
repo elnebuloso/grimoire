@@ -23,7 +23,7 @@ export interface SyncHistoryEntry {
 	startedAt: string;
 	/** When the last of the counted runs finished. */
 	finishedAt: string;
-	outcome: 'unchanged' | 'synced' | 'failed';
+	outcome: 'unchanged' | 'synced' | 'failed' | 'cancelled';
 	commit: string | null;
 	error: string | null;
 	/** What kind of failure `error` is; null without an error. */
@@ -98,6 +98,8 @@ export interface SourceStatus {
 	error: string | null;
 	/** What kind of failure `error` is, so the page can name the fix; null without an error. */
 	errorKind: SyncErrorKind | null;
+	/** Whether the latest sync was cancelled. */
+	cancelled: boolean;
 	warnings: string[];
 	pages: PageSummary[];
 	totals: { pages: number; snippets: number; tokens: number };
@@ -127,7 +129,9 @@ export function sourceStatus(
 ): SourceStatus | undefined {
 	const source = db
 		.prepare(
-			`SELECT last_checked_at, last_synced_at, last_commit, error, error_kind, warnings
+			`SELECT last_checked_at, last_synced_at, last_commit, error, error_kind, warnings,
+				(SELECT outcome FROM sync_runs WHERE source_id = sources.id
+					ORDER BY id DESC LIMIT 1) AS last_outcome
 			FROM sources WHERE id = ?`
 		)
 		.get(sourceId) as
@@ -138,6 +142,7 @@ export function sourceStatus(
 				error: string | null;
 				error_kind: SyncErrorKind | null;
 				warnings: string;
+				last_outcome: string | null;
 		  }
 		| undefined;
 	if (!source) return undefined;
@@ -168,6 +173,7 @@ export function sourceStatus(
 		lastCommit: source.last_commit,
 		error: source.error,
 		errorKind: errorKind(source.error, source.error_kind),
+		cancelled: source.last_outcome === 'cancelled',
 		warnings: JSON.parse(source.warnings) as string[],
 		pages,
 		totals: db
