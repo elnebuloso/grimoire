@@ -10,8 +10,6 @@
 		lastCheck: string | null;
 		error: boolean;
 		paused: boolean;
-		/** Whether a sync is queued or running. */
-		syncing?: boolean;
 	}
 </script>
 
@@ -24,12 +22,13 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { ListPage } from '#lib/list.js';
 	import { VISIBILITIES } from '#lib/source-fields.js';
-	import { SOURCE_FILTERS, sourceState } from '#lib/source-state.js';
+	import { SOURCE_FILTERS, sourceState, type RunningSyncs } from '#lib/source-state.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 
 	/** The sources as a table, one line each, filtered and sorted by the server. */
 	let {
 		list,
+		syncs = {},
 		timeZone,
 		beside,
 		name,
@@ -37,6 +36,7 @@
 		empty
 	}: {
 		list: ListPage<Row>;
+		syncs?: RunningSyncs;
 		timeZone: string;
 		/**
 		 * The ID of the source open in the panel beside the table, which then shows the least; empty
@@ -113,7 +113,12 @@
 				{/if}
 			</td>
 		{/if}
-		<td><StatusBadge state={sourceState(source, source.syncing)} /></td>
+		<td
+			><StatusBadge
+				state={sourceState(source, source.id in syncs)}
+				progress={syncs[source.id]}
+			/></td
+		>
 		{#if !beside}<td class="actions">{@render actions(source)}</td>{/if}
 	{/snippet}
 </DataTable>

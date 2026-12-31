@@ -1,5 +1,7 @@
 <script lang="ts" module>
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import type { SyncProgress } from '#lib/server/sync/index-worker.js';
 	import type { RunOutcome, SourceState } from '#lib/source-state.js';
 
 	/** The word for the state of a source, the only place that names them. */
@@ -19,12 +21,22 @@
 </script>
 
 <script lang="ts">
-	/** The state of a source, or the outcome of one of its syncs. */
-	let props: { state: SourceState } | { outcome: RunOutcome } = $props();
+	/** The state of a source, with the pages done while it syncs, or the outcome of one of its syncs. */
+	let props: { state: SourceState; progress?: SyncProgress | null } | { outcome: RunOutcome } =
+		$props();
+
+	const count = (value: number) => value.toLocaleString(getLocale());
 </script>
 
 {#if 'state' in props}
-	<span class="badge {props.state}">{WORDS[props.state]()}</span>
+	<span class="badge {props.state}"
+		>{props.state === 'syncing' && props.progress
+			? m.source_syncing_pages({
+					done: count(props.progress.done),
+					total: count(props.progress.total)
+				})
+			: WORDS[props.state]()}</span
+	>
 {:else}
 	<span class="badge {props.outcome}">{OUTCOME_WORDS[props.outcome]()}</span>
 {/if}

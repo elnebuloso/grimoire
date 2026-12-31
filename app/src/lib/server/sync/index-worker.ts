@@ -38,6 +38,30 @@ export type IndexOutcome =
 	  }
 	| { error: string; kind?: SyncErrorKind };
 
+/** How many of a source's pages are parsed. */
+export interface SyncProgress {
+	done: number;
+	total: number;
+}
+
+/** What the process sends: its progress while it parses, then the outcome, once. */
+export type IndexMessage = { progress: SyncProgress } | IndexOutcome;
+
+const PROGRESS_INTERVAL_MS = 1000;
+
+/** Reports each page, but sends no more than one message per interval. */
+function progressReporter(total: number): () => void {
+	let done = 0;
+	let sentAt = -Infinity;
+	return () => {
+		if (performance.now() - sentAt >= PROGRESS_INTERVAL_MS) {
+			sentAt = performance.now();
+			process.send!({ progress: { done, total } } satisfies IndexMessage);
+		}
+		done += 1;
+	};
+}
+
 async function index(job: IndexJob): Promise<IndexOutcome> {
 	const prepared = await prepareCheckout(
 		job.checkout,
@@ -45,7 +69,11 @@ async function index(job: IndexJob): Promise<IndexOutcome> {
 		(directories) => addSparseDirectories(job.remote, job.checkout, directories),
 		(url) => fetchInclude(url, job.allowedIncludeOrigins)
 	);
-	const index = indexPages(prepared, (path) => notePage(job.pageLog, path));
+	const reportPage = progressReporter(prepared.pages.length);
+	const index = indexPages(prepared, (path) => {
+		notePage(job.pageLog, path);
+		reportPage();
+	});
 	clearPageLog(job.pageLog);
 	// A server that died of a signal, such as Ctrl+C, never disconnects in time: indexing runs
 	// without giving the event loop a turn, and an orphan would write while the next server starts.

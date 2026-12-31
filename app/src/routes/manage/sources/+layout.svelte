@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { afterNavigate, invalidate } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import SourceActions from '#lib/components/SourceActions.svelte';
 	import SourceTable from '#lib/components/SourceTable.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { followSyncs, setRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { sourceAddress } from '#lib/source-address.js';
-	import { pollSyncEnd } from './[id]/[[tab=tab]]/sync-poll';
 	import type { LayoutProps } from './$types';
 
 	/** The list of sources, with the open one beside it in a `Panel`. */
@@ -26,13 +26,9 @@
 		return `${shown} · ${source.name}`;
 	});
 
-	// Only the list reloads: the open source follows its own sync and says how it ended.
-	$effect(() => {
-		const stops = data.sources.rows
-			.filter((source) => source.syncing)
-			.map((source) => pollSyncEnd(source.id, () => void invalidate('app:sources')));
-		return () => stops.forEach((stop) => stop());
-	});
+	// Followed here once for the list and the open source, so both show the same.
+	const syncs = followSyncs(() => page.data.syncs ?? {});
+	setRunningSyncs(syncs);
 
 	// Closed, the panel gives the focus back to what opened it.
 	afterNavigate(({ from, to }) => {
@@ -61,7 +57,7 @@
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/if}
 	</div>
-	<SourceTable list={data.sources} timeZone={data.timeZone} beside={open ?? ''}>
+	<SourceTable list={data.sources} syncs={syncs()} timeZone={data.timeZone} beside={open ?? ''}>
 		{#snippet name(source)}
 			<!-- The list keeps its place, and one step back closes the panel, whatever was open last. -->
 			<span data-sveltekit-reset="false" data-sveltekit-replacestate={open ? 'true' : 'false'}>

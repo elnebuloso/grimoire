@@ -4,7 +4,7 @@ import type { Refusal } from '#lib/forms.js';
 import { ENCRYPTION_KEY, GIT_ALLOWED_HOSTS, SYNC_SCHEDULE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { deleteSource } from '#lib/server/db/sources.js';
-import { requestSyncInBackground, syncPending } from '#lib/server/sync/index.js';
+import { requestSyncInBackground, runningSyncs } from '#lib/server/sync/index.js';
 import { redactUrl } from '#lib/server/redact-url.js';
 import { connectionPolicy } from '#lib/server/sync/connection-policy.js';
 import { nextRun } from '#lib/server/sync/schedule.js';
@@ -68,7 +68,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 		status,
 		unmatchedExclusions: unmatchedExclusions(status?.warnings ?? []),
 		overlaps: source && tab === 'status' ? overlapsOf(database(), source.id) : [],
-		syncPending: source !== undefined && syncPending(source.id),
+		syncs: runningSyncs(),
 		preview:
 			source && previewFile
 				? {

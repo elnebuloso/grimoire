@@ -21,7 +21,7 @@ import { ConnectionRefused, type ConnectionPolicy } from './connection-policy';
 import { syncErrorKind } from './error-kind';
 import { SyncFailure, TIMED_OUT, type SyncErrorKind } from './failure';
 import { headCommit, redact, remoteCommit, sparseClone, type GitRemote } from './git';
-import type { IndexJob, IndexOutcome } from './index-worker';
+import type { IndexJob, IndexMessage, SyncProgress } from './index-worker';
 import { pageBeingIndexed } from './page-log';
 import type { SyncLanes } from './queue';
 
@@ -44,6 +44,8 @@ export interface SyncOptions {
 	indexingDeadlineMs?: number;
 	/** Heap limit of the indexing process in MiB; by default Node sizes it to the machine. */
 	indexingHeapMb?: number;
+	/** Called while the pages are parsed, about once a second. */
+	onProgress?: (progress: SyncProgress) => void;
 	/** The script of the indexing process; tests put a stand-in there. */
 	indexingScript?: string;
 }
@@ -159,6 +161,7 @@ async function checkAndSync(
 					},
 					options.indexingDeadlineMs ?? INDEXING_DEADLINE_MS,
 					options.indexingHeapMb,
+					options.onProgress,
 					options.indexingScript
 				);
 				return { status: 'synced' as const, commit, ...indexed };
@@ -237,6 +240,7 @@ function indexInProcess(
 	job: IndexJob,
 	deadlineMs: number,
 	heapMb: number | undefined,
+	onProgress: SyncOptions['onProgress'],
 	// The script runs from source; `#lib` points at it from the dev server, tests and the build.
 	script = fileURLToPath(import.meta.resolve('#lib/server/sync/index-worker.ts'))
 ): Promise<{ pages: number; warnings: string[]; peakMemoryKb?: number }> {
@@ -262,10 +266,11 @@ function indexInProcess(
 			);
 			killGroup(child.pid);
 		}, deadlineMs);
-		child.once('message', (outcome: IndexOutcome) => {
-			if (!('error' in outcome)) resolve(outcome);
-			else if (outcome.kind) reject(new SyncFailure(outcome.kind, outcome.error));
-			else reject(new Error(outcome.error));
+		child.on('message', (message: IndexMessage) => {
+			if ('progress' in message) onProgress?.(message.progress);
+			else if (!('error' in message)) resolve(message);
+			else if (message.kind) reject(new SyncFailure(message.kind, message.error));
+			else reject(new Error(message.error));
 		});
 		child.once('error', reject);
 		child.once('close', (code, signal) => {

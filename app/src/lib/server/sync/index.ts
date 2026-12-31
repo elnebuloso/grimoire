@@ -10,6 +10,8 @@ import {
 import { database } from '../db';
 import { listSchedules, recordSyncError } from '../db/sources';
 import { createSyncQueue, startPolling } from './queue';
+import type { RunningSyncs } from '#lib/source-state.js';
+import type { SyncProgress } from './index-worker';
 import { isDue } from './schedule';
 import { freshWorkDirectory, syncSource } from './sync';
 import { log } from '../log';
@@ -20,6 +22,8 @@ const TICK_MS = 15_000;
 
 let workDirectory: string | undefined;
 
+const progress = new Map<number, SyncProgress>();
+
 const queue = createSyncQueue((sourceId, force, lanes) =>
 	syncSource(database(), sourceId, {
 		workDirectory,
@@ -28,15 +32,18 @@ const queue = createSyncQueue((sourceId, force, lanes) =>
 		force,
 		lanes,
 		allowedIncludeOrigins: INCLUDE_URL_ALLOW,
-		indexingDeadlineMs: INDEXING_DEADLINE_MINUTES * 60_000
-	})
+		indexingDeadlineMs: INDEXING_DEADLINE_MINUTES * 60_000,
+		onProgress: (pages) => progress.set(sourceId, pages)
+	}).finally(() => progress.delete(sourceId))
 );
 
 /** Queues a sync of one source without waiting for it, e.g. after saving it or "sync now". */
 export const requestSyncInBackground = queue.requestInBackground;
 
-/** Whether a sync of the source is queued or running. */
-export const syncPending = queue.isPending;
+/** The syncs queued or running by source, each with its progress once it parses pages. */
+export function runningSyncs(): RunningSyncs {
+	return Object.fromEntries(queue.pendingSources().map((id) => [id, progress.get(id) ?? null]));
+}
 
 /** Checks every source whenever its schedule – its own, or `SYNC_SCHEDULE` – says so. */
 export function startSyncPolling(): () => void {

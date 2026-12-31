@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { afterNavigate, goto, refreshAll } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Message from '#lib/components/Message.svelte';
 	import Panel from '#lib/components/Panel.svelte';
@@ -19,33 +19,38 @@
 	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
 	import { SYNC_FIX } from '#lib/sync-fix.js';
 	import SyncError from '#lib/components/SyncError.svelte';
+	import { getRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { sourceState } from '#lib/source-state.js';
 	import HistoryTab from './HistoryTab.svelte';
 	import PagesTab from './PagesTab.svelte';
 	import StatusTab from './StatusTab.svelte';
-	import { pollSyncEnd } from './sync-poll';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	// The end of a queued sync refreshes the page data once and reports the outcome. Every tab
-	// shares this component, so the poll goes on when the tab changes.
+	const syncs = getRunningSyncs();
+	const syncing = $derived(data.source !== undefined && data.source.id in syncs());
+	const progress = $derived((data.source && syncs()[data.source.id]) ?? undefined);
+
+	// Reports the outcome of a sync that ended while its source was open. Every tab shares this
+	// component, so that goes on when the tab changes.
+	let followed: number | undefined;
 	$effect(() => {
-		if (!data.syncPending || !data.source) return;
-		const id = data.source.id;
-		return pollSyncEnd(id, async () => {
-			await refreshAll();
-			if (data.source?.id !== id) return;
-			const name = data.source.name;
-			// In place of the message that announced the sync, wherever it stands.
-			const at = message.current?.at ?? 'panel';
-			if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
-			else if (data.unmatchedExclusions.length > 0) {
-				const exclusions = data.unmatchedExclusions.join(', ');
-				say(m.source_sync_done_unmatched({ name, exclusions }), { at });
-			} else say(m.source_sync_done({ name }), { at });
-		});
+		const id = data.source?.id;
+		const ended = !syncing && followed !== undefined && followed === id;
+		followed = syncing ? id : undefined;
+		if (ended) untrack(reportSync);
 	});
+	function reportSync() {
+		const name = data.source!.name;
+		// In place of the message that announced the sync, wherever it stands.
+		const at = message.current?.at ?? 'panel';
+		if (data.status?.error) say(m.source_sync_failed({ name }), { at, failed: true });
+		else if (data.unmatchedExclusions.length > 0) {
+			const exclusions = data.unmatchedExclusions.join(', ');
+			say(m.source_sync_done_unmatched({ name, exclusions }), { at });
+		} else say(m.source_sync_done({ name }), { at });
+	}
 
 	// Links from before the sub pages pointed at sections of one page.
 	$effect(() => {
@@ -73,7 +78,7 @@
 						paused: data.source.paused,
 						lastSync: data.status.lastSyncedAt
 					},
-					data.syncPending
+					syncing
 				)
 			: 'never'
 	);
@@ -168,7 +173,10 @@
 		<div class="facts">
 			<code>{data.source.slug}</code>
 			<span>{VISIBILITY_LABEL[data.source.visibility]()}</span>
-			<span aria-live="polite"><StatusBadge state={headState} /></span>
+			<!-- Not read out again with every count. -->
+			<span aria-live={progress ? 'off' : 'polite'}
+				><StatusBadge state={headState} {progress} /></span
+			>
 			{#if isWebUrl(data.source.docsUrl)}
 				<a href={data.source.docsUrl} rel="external">{m.source_docs_link()}</a>
 			{/if}
@@ -189,9 +197,7 @@
 						success: () => m.source_sync_started({ name: data.source!.name })
 					})}
 				>
-					<button disabled={data.syncPending} aria-busy={data.syncPending}
-						>{m.source_sync_now()}</button
-					>
+					<button disabled={syncing} aria-busy={syncing}>{m.source_sync_now()}</button>
 				</form>
 			</div>
 		</div>
@@ -238,7 +244,7 @@
 			{@const source = data.source}
 			{@const status = data.status}
 			{#if data.tab === 'status'}
-				<StatusTab data={{ ...data, source, status }} state={headState} />
+				<StatusTab data={{ ...data, source, status }} state={headState} {progress} />
 			{:else if data.tab === 'pages'}
 				<PagesTab data={{ ...data, source, status }} />
 			{:else if data.tab === 'history'}

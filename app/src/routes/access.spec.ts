@@ -419,11 +419,7 @@ describe('admin access guard', () => {
 		const before = idleEnd();
 		vi.useFakeTimers({ now: Date.now() + 5 * 60_000, toFake: ['Date'] });
 		try {
-			await request(
-				'/manage/sources/1/sync-pending',
-				session,
-				'/manage/sources/[id]/sync-pending'
-			).run();
+			await request('/manage/syncs', session).run();
 			expect(idleEnd()).toBe(before);
 			await request('/manage', session).run();
 			expect(idleEnd() > before).toBe(true);

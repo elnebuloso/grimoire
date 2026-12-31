@@ -145,10 +145,10 @@ describe('createSyncQueue', () => {
 			[1, true],
 			[1, true]
 		]);
-		expect(queue.isPending(1)).toBe(false);
+		expect(queue.pendingSources()).toEqual([]);
 	});
 
-	it('tells whether a sync of a source is queued or running', async () => {
+	it('names the sources with a sync queued or running', async () => {
 		const done = gate();
 		const queue = createSyncQueue(async () => {
 			await done.wait();
@@ -156,11 +156,11 @@ describe('createSyncQueue', () => {
 		});
 
 		const sync = queue.request(1);
-		expect([queue.isPending(1), queue.isPending(2)]).toEqual([true, false]);
+		expect(queue.pendingSources()).toEqual([1]);
 		await flush();
 		await done.releaseAll();
 		await sync;
-		expect(queue.isPending(1)).toBe(false);
+		expect(queue.pendingSources()).toEqual([]);
 	});
 
 	it('keeps going after a sync throws', async () => {

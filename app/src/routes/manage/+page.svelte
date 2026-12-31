@@ -3,11 +3,17 @@
 	import PageHead from '#lib/components/PageHead.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import AttentionList from '#lib/components/AttentionList.svelte';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import { followSyncs } from '#lib/running-syncs.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const syncs = followSyncs(() => data.syncs);
+	// A check of every source at once would fill the page.
+	const MAX_SYNCING = 5;
 
 	const count = (value: number) => value.toLocaleString(getLocale());
 </script>
@@ -19,6 +25,25 @@
 		{m.syncs_paused_notice()}
 		<a href={resolve('/manage/settings')}>{m.settings_title()}</a>
 	</p>
+{/if}
+
+{#if data.syncing.length > 0}
+	<div class="notice">
+		<p><strong>{m.overview_syncing()}</strong></p>
+		<ul>
+			{#each data.syncing.slice(0, MAX_SYNCING) as source (source.id)}
+				<li>
+					<a href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(source.id) })}
+						>{source.name}</a
+					>
+					<StatusBadge state="syncing" progress={syncs()[source.id]} />
+				</li>
+			{/each}
+		</ul>
+		{#if data.syncing.length > MAX_SYNCING}
+			<p>{m.key_scope_more({ count: data.syncing.length - MAX_SYNCING })}</p>
+		{/if}
+	</div>
 {/if}
 
 {#snippet deadLinks()}
@@ -62,6 +87,14 @@
 </div>
 
 <style>
+	ul {
+		list-style: none;
+	}
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--s3);
+	}
 	/* The problems lead; the totals sit beside them, and both sheets end on one line. */
 	.split {
 		display: grid;

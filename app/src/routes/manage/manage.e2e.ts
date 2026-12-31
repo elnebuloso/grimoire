@@ -77,7 +77,7 @@ async function openSources(page: Page) {
 }
 
 /** The sync state in the head of a source page while a sync runs. */
-const syncing = (page: Page) => page.locator('[data-panel]').getByText('syncing…', { exact: true });
+const syncing = (page: Page) => page.locator('[data-panel]').getByText(/^syncing/);
 
 async function sourceTab(page: Page, name: string) {
 	await page.getByRole('navigation', { name: 'Source' }).getByRole('link', { name }).click();
@@ -335,7 +335,7 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
 	// The list follows the sync too, also of a source whose page was opened after it ended.
 	const row = page.getByRole('row', { name: /Auth Service/ });
-	await expect(row).not.toContainText('syncing…', { timeout: 15_000 });
+	await expect(row).not.toContainText('syncing', { timeout: 15_000 });
 
 	await page.getByRole('button', { name: 'Sync now' }).click();
 

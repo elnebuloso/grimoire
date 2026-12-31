@@ -33,6 +33,14 @@
 </Story>
 
 <Story
+	name="A sync with its pages"
+	args={{ state: 'syncing', progress: { done: 1200, total: 4755 } }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText('syncing, 1,200 of 4,755')).toBeVisible();
+	}}
+/>
+
+<Story
 	name="Every outcome of a sync"
 	play={async ({ canvas }) => {
 		for (const word of Object.values(RUN)) {

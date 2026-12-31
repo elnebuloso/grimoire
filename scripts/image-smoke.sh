@@ -67,7 +67,7 @@ child.send({
 	pageLog: '/tmp/checkout.pages'
 });
 const result = await new Promise((resolve, reject) => {
-	child.once('message', resolve);
+	child.on('message', (message) => 'progress' in message || resolve(message));
 	child.once('error', reject);
 	child.once('close', (code, signal) => reject(new Error('indexing ended with ' + (signal ?? code))));
 });

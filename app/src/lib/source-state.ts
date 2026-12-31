@@ -1,5 +1,10 @@
+import type { SyncProgress } from '#lib/server/sync/index-worker.js';
+
 /** The one state a source is in, the most pressing first. */
 export type SourceState = 'syncing' | 'error' | 'paused' | 'never' | 'synced';
+
+/** The syncs queued or running by source ID; null until the number of pages is known. */
+export type RunningSyncs = Record<number, SyncProgress | null>;
 
 /** How one sync run ended. */
 export type RunOutcome = 'synced' | 'unchanged' | 'failed';

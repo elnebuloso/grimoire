@@ -75,12 +75,12 @@ export function createSyncQueue(run: RunSync, { parallelChecks = PARALLEL_CHECKS
 		});
 	}
 
-	/** Whether a sync of the source is queued or running. */
-	function isPending(sourceId: number): boolean {
-		return pending.has(sourceId);
+	/** The sources with a sync queued or running. */
+	function pendingSources(): number[] {
+		return [...pending.keys()];
 	}
 
-	return { request, requestInBackground, isPending };
+	return { request, requestInBackground, pendingSources };
 }
 
 export type SyncQueue = ReturnType<typeof createSyncQueue>;

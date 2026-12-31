@@ -105,7 +105,7 @@ export const handleAccess: Handle = async ({ event, resolve }) => {
 };
 
 // Requests a page sends on its own, not its user: they must not keep an idle session alive.
-const BACKGROUND_ROUTES = new Set(['/manage/sources/[id]/sync-pending']);
+const BACKGROUND_ROUTES = new Set(['/manage/syncs']);
 
 /** The login, which sends the user back to the page they asked for; a form's action name is dropped. */
 function loginReturningTo({ url, request }: RequestEvent): string {

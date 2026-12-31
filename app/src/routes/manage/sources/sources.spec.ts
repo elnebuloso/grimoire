@@ -3,17 +3,17 @@ import type { DatabaseSync } from 'node:sqlite';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { saveSettings } from '#lib/server/settings.js';
-import * as sourceList from './+layout.server';
+import type { RunningSyncs } from '#lib/source-state.js';
 import * as sourcePage from './[id]/[[tab=tab]]/+page.server';
 import type { AccessResult } from '#lib/server/admin/source-access.js';
 
 let db: DatabaseSync;
 // vi.mock is hoisted above the imports; the mock it returns has to be hoisted with it.
-const syncPending = vi.hoisted(() => vi.fn(() => false));
+const runningSyncs = vi.hoisted(() => vi.fn((): RunningSyncs => ({})));
 const requestSyncInBackground = vi.hoisted(() => vi.fn());
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
-vi.mock('#lib/server/sync/index.js', () => ({ requestSyncInBackground, syncPending }));
+vi.mock('#lib/server/sync/index.js', () => ({ requestSyncInBackground, runningSyncs }));
 // The Git server cannot be asked from a test; the check itself is tested against a local repository.
 const { checkAccess, checkSourceAccess } = vi.hoisted(() => {
 	const reachable = async (): Promise<AccessResult> => ({
@@ -498,12 +498,11 @@ describe('source page', () => {
 		requestSyncInBackground.mockClear();
 
 		const result = await thrown(() => syncNow('1'));
-		syncPending.mockReturnValueOnce(true);
+		runningSyncs.mockReturnValueOnce({ 1: null });
 
 		expect(requestSyncInBackground).toHaveBeenCalledExactlyOnceWith(1, { force: true });
 		expect(isRedirect(result) && result.location).toBe('/manage/sources/1');
-		expect(loadSource('1')).toMatchObject({ syncPending: true });
-		expect(syncPending).toHaveBeenCalledWith(1);
+		expect(loadSource('1')).toMatchObject({ syncs: { 1: null } });
 	});
 
 	it('shows the status and the preview of a page the query names', async () => {
@@ -599,15 +598,6 @@ describe('the first step of a new source', () => {
 	it('passes on what the Git server refused', async () => {
 		checkAccess.mockResolvedValueOnce({ error: 'No branch main.', field: 'branch' });
 		expect(await checkNew(first)).toMatchObject({ status: 400, data: { field: 'branch' } });
-	});
-
-	it('leaves a created source in the list with its sync running', async () => {
-		await thrown(() => saveSource('new', SOURCE));
-		syncPending.mockReturnValueOnce(true);
-		const url = new URL('https://grimoire.example/manage/sources/1');
-		expect(await sourceList.load({ url, depends: () => {} } as never)).toMatchObject({
-			sources: { rows: [{ name: 'Auth Service', syncing: true }] }
-		});
 	});
 });
 

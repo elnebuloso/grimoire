@@ -472,6 +472,6 @@ describe('deleting a source while it is queued', () => {
 
 		await expect(deleted).rejects.toThrow(`source ${source} does not exist`);
 		expect(await kept).toMatchObject({ status: 'synced' });
-		expect(queue.isPending(source)).toBe(false);
+		expect(queue.pendingSources()).toEqual([]);
 	});
 });

@@ -555,5 +555,7 @@
 	"source_paused_done": "Polling of {name} is paused.",
 	"source_resumed_done": "Polling of {name} goes on.",
 	"dead_links_none_here": "This source has no dead link.",
-	"dead_links_all_sources": "Dead links of all sources"
+	"dead_links_all_sources": "Dead links of all sources",
+	"source_syncing_pages": "syncing, {done} of {total}",
+	"overview_syncing": "Syncing now"
 }

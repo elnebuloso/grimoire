@@ -82,6 +82,9 @@ sections of **Edit** open and close, and closed they name what is set. The **…
 and in the panel, holds **Change the slug** and **Delete**. The red number beside
 **Sources** counts the sources with a sync error.
 
+While a source syncs, the list, its panel and the overview say so, with the pages done of all once their
+number is known, such as `syncing, 1,200 of 4,755`.
+
 **Status** names a sync error and any duplicate first, then the facts. **Pause** there takes the source out
 of polling and **Resume** back into it, with a check for a new commit at once.
 

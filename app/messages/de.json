@@ -555,5 +555,7 @@
 	"source_paused_done": "Automatischer Sync von {name} pausiert.",
 	"source_resumed_done": "Automatischer Sync von {name} läuft wieder.",
 	"dead_links_none_here": "Diese Quelle hat keinen toten Link.",
-	"dead_links_all_sources": "Tote Links aller Quellen"
+	"dead_links_all_sources": "Tote Links aller Quellen",
+	"source_syncing_pages": "synchronisiert, {done} von {total}",
+	"overview_syncing": "Wird gerade synchronisiert"
 }

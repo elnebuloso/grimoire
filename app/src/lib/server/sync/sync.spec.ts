@@ -17,6 +17,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '../db/schema';
 import { createLimiter } from '../limiter';
 import type { SyncLanes } from './queue';
+import type { SyncProgress } from './index-worker';
 import { syncSource } from './sync';
 
 // Include resolution belongs in the indexing child process, which loads its own copy from disk; in
@@ -389,6 +390,20 @@ describe('syncSource', () => {
 		} finally {
 			if (running(pid)) process.kill(pid, 'SIGKILL');
 		}
+	});
+
+	it('reports how many pages are parsed of how many', async () => {
+		const progress: SyncProgress[] = [];
+		const result = await syncSource(db, source, {
+			key,
+			policy: LOCAL,
+			workDirectory: work,
+			onProgress: (pages) => progress.push(pages)
+		});
+
+		if (result.status !== 'synced') throw new Error(JSON.stringify(result));
+		// The page that is skipped counts too: two of the three end up in the index.
+		expect(progress[0]).toEqual({ done: 0, total: 3 });
 	});
 
 	it('keeps the text of an indexing process that ends before it parses a page', async () => {

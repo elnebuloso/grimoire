@@ -7,6 +7,7 @@
 	import SyncError from '#lib/components/SyncError.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import type { SyncProgress } from '#lib/server/sync/index-worker.js';
 	import type { SourceState } from '#lib/source-state.js';
 	import { sourceAddress } from '#lib/source-address.js';
 	import { SYNC_FIX } from '#lib/sync-fix.js';
@@ -15,13 +16,15 @@
 	/** How a saved source is doing: what is wrong first, then the facts. */
 	let {
 		data,
-		state
+		state,
+		progress
 	}: {
 		data: PageData & {
 			source: NonNullable<PageData['source']>;
 			status: NonNullable<PageData['status']>;
 		};
 		state: SourceState;
+		progress?: SyncProgress;
 	} = $props();
 </script>
 
@@ -46,7 +49,7 @@
 {/snippet}
 
 {#snippet stateOf()}
-	<StatusBadge {state} />
+	<StatusBadge {state} {progress} />
 	{#if data.source.paused}
 		<p class="muted">{m.source_polling_paused()}</p>
 	{:else if data.syncsPaused}
