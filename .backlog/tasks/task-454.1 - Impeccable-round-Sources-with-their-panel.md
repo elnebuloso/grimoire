@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T12:15:09Z'
-updated_date: '2026-12-31T17:35:34Z'
+updated_date: '2026-12-31T18:29:35Z'
 field_updated_at:
-  content: '2026-12-31T17:35:34.515Z'
+  content: '2026-12-31T18:29:35.340Z'
 labels:
   - admin
 dependencies: []
@@ -106,4 +106,8 @@ Closed with make lint, make test (1604) and make e2e (35), all green. document r
 Test of the procedure (TASK-453): of its three places two concern this area, and the agents found both unaided: errors without "!" (audit, fixed in Sources, invite and reset) and a hint beside the error (third critique, open, P3). The third is on Start.
 
 Images: .playwright-mcp/compare-*.png (before beside after) and after-*.png. Open for the owner: F5, F9, F13, F8, F12 and the P2 of the third critique.
+
+Decided by the owner after the images: 1A a source opens on Status, a failing one on Edit (F5, F7); 2A Pause only as a button, the checkbox in the form goes (F13); 3A the list shows duplicate and warnings beside the state, and the red number in the menu leads to the failing sources (F9, F12). Also wanted: six smaller defects of the third critique (focus after Enter, error that stays, closed section with the old name, no warning on Edit when nothing is left, the status column moving in a sync, the page filter lost after a preview).
+
+Round 3, the last one, confirmed by the owner: the two steps with the owner's decisions, polish, a blind critique, then only P0 and P1 are fixed; make lint, make test, make e2e, new images.
 <!-- SECTION:NOTES:END -->
