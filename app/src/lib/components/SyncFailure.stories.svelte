@@ -8,7 +8,8 @@
 		component: SyncFailure,
 		args: {
 			error: 'no page could be indexed, no Markdown file below the source path "docs"',
-			kind: 'noPage'
+			kind: 'noPage',
+			paused: false
 		}
 	});
 </script>
@@ -20,6 +21,7 @@
 		await expect(canvas.getByRole('alert')).toHaveTextContent(
 			'Agents keep getting the pages of the last successful sync.'
 		);
+		await expect(canvas.getByRole('alert')).not.toHaveTextContent('Only "Sync now"');
 	}}
 />
 
@@ -29,6 +31,16 @@
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('alert')).toHaveTextContent(
 			'Agents get nothing from this source until a sync succeeds.'
+		);
+	}}
+/>
+
+<Story
+	name="Paused"
+	args={{ lastSyncedAt: null, paused: true }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByRole('alert')).toHaveTextContent(
+			'Agents get nothing from this source until a sync succeeds. Only "Sync now" syncs this source.'
 		);
 	}}
 />

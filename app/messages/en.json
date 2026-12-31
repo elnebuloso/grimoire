@@ -20,7 +20,7 @@
 	"start_connect_copy": "Copy command",
 	"start_connect_other": "Other clients, and how it works:",
 	"start_connect_handbook_link": "Connecting agents",
-	"query_nothing_found": "Nothing found for “{question}”. Try other words.",
+	"query_nothing_found": "Nothing found for \"{question}\". Try other words.",
 	"query_none_fit": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -106,7 +106,6 @@
 	"admin_overview": "Overview",
 	"admin_attention": "Needs attention",
 	"admin_all_fine": "Every source is synced without errors or warnings.",
-	"admin_never_synced": "Never synced",
 	"admin_sync_warnings": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -136,7 +135,7 @@
 	"admin_fix_no_page": "If the error names a file, have it fixed. Otherwise correct the path or the exclusions.",
 	"admin_fix_unknown": "Check the settings and the sync history of the source; \"Sync now\" tries again.",
 	"admin_fix_redirect": "Enter the clone URL of the repository, usually ending in .git; \"Test connection\" names the address the Git server redirects to.",
-	"admin_fix_forbidden": "grimoire may not connect to this Git server: ask the operator to add its host to GIT_ALLOWED_HOSTS, or correct the Git URL.",
+	"admin_fix_forbidden": "Check the Git URL. If it is right, ask the operator to add its host to GIT_ALLOWED_HOSTS.",
 	"admin_fix_no_address": "The host name of the Git URL does not resolve: check it for typos. If it is right, ask the operator whether grimoire can resolve internal names.",
 	"sync_error_path": "The path does not exist in the repository.",
 	"sync_error_branch": "The branch was not found in the repository.",
@@ -345,7 +344,7 @@
 	"error_git_host_refused": "The server may not connect to {host}. If it is your organisation's Git server, ask the person running grimoire to add it to GIT_ALLOWED_HOSTS.",
 	"settings_title": "Settings",
 	"settings_syncs_paused": "Pause all syncs",
-	"settings_syncs_paused_hint": "No source is checked for new commits until you resume. “Sync now” on the Status tab of a source still syncs it. Sources can also be paused there one by one; resuming here leaves those paused.",
+	"settings_syncs_paused_hint": "No source is checked for new commits until you resume. \"Sync now\" on the Status tab of a source still syncs it. Sources can also be paused there one by one; resuming here leaves those paused.",
 	"settings_syncs": "Syncs",
 	"settings_submit": "Save settings",
 	"settings_saved": "Settings saved.",
@@ -601,7 +600,7 @@
 	"oidc_finish_title": "Logging in",
 	"oidc_finish_continue": "Continue",
 	"auth_oidc_claims": "Your account at the identity provider may not log in here. Ask an admin which accounts may.",
-	"auth_oidc_email_taken": "An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through “Forgot your password?”.",
+	"auth_oidc_email_taken": "An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through \"Forgot your password?\".",
 	"auth_oidc_no_email": "The identity provider sent no email address, so no account can be created. Ask an admin for an invitation, or link the provider to your account under Account.",
 	"auth_oidc_not_allowed": "No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.",
 	"auth_oidc_unavailable": "Logging in through the identity provider is not possible right now. Try again later or log in with your password.",
@@ -775,6 +774,17 @@
 	"users_gave_up": "You are no longer an admin.",
 	"admin_housekeeping": "Housekeeping",
 	"admin_nothing_broken": "No source has a sync error.",
+	"overview_synced_fine": "No synced source has a sync error.",
+	"overview_not_synced_yet": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} source was not synced yet.",
+				"countPlural=other": "{count: number} sources were not synced yet."
+			}
+		}
+	],
 	"attention_show_all_duplicates": "Show all sources concerned",
 	"source_filter_overlaps": "Duplicates",
 	"fix_action_path": "Correct the path",

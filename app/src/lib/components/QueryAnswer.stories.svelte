@@ -100,7 +100,7 @@
 			'/login?next=%2F%3Fq%3Dkubernetes'
 		);
 		await expect(
-			canvas.getByText('Nothing found for “kubernetes”. Try other words.')
+			canvas.getByText('Nothing found for "kubernetes". Try other words.')
 		).toBeVisible();
 		await expect(canvas.queryByText('Raw answer, as an agent gets it')).toBeNull();
 	}}

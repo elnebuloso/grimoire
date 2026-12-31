@@ -21,6 +21,14 @@ describe('messages', () => {
 		expect(page(3, 1)).toBe('Deploy: 3 snippets, 1 token');
 	});
 
+	it('quote names one way in each language', () => {
+		const quotedOtherwise = (messages: object, otherwise: RegExp) =>
+			Object.entries(messages).filter(([, text]) => otherwise.test(JSON.stringify(text)));
+		expect(quotedOtherwise(en, /[„“”]/)).toEqual([]);
+		// A straight quotation mark within a text is escaped, the ones around it are not.
+		expect(quotedOtherwise(de, /\\"|”/)).toEqual([]);
+	});
+
 	// The words `.claude/rules/glossary-de.md` rules out, as far as a pattern can tell them.
 	it('use the terms of the German glossary', () => {
 		const ruledOut =

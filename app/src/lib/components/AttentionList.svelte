@@ -61,6 +61,7 @@
 								{#if item.failingSince}{m.attention_failing_since({
 										time: formatDateTime(item.failingSince, getLocale(), timeZone)
 									})}{/if}
+								{#if item.paused}{m.source_polling_paused()}{/if}
 							</p>
 							<p class="muted">{SYNC_FIX[item.errorKind]()}</p>
 							{@const action = SYNC_FIX_ACTION[item.errorKind]()}
@@ -109,7 +110,7 @@
 								>
 							</p>
 						{:else if item.kind === 'paused' && item.neverSynced}
-							<p>{m.admin_never_synced()}</p>
+							<p>{m.source_failing_nothing()}</p>
 						{/if}
 					</li>
 				{/each}

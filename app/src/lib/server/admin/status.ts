@@ -304,6 +304,7 @@ export type Problem = SourceRef &
 				error: string;
 				errorKind: SyncErrorKind;
 				neverSynced: boolean;
+				paused: boolean;
 				failingSince: string | null;
 		  }
 		| { kind: 'duplicate'; overlap: Overlap; other: SourceRef }
@@ -357,6 +358,7 @@ export function problems(
 				error: health.error,
 				errorKind: errorKind(health.error, health.errorKind)!,
 				neverSynced: health.neverSynced,
+				paused: health.paused,
 				failingSince: health.failingSince
 			});
 		}
@@ -421,6 +423,8 @@ export interface Dashboard {
 	attention: ProblemGroup[];
 	/** The latest sync run of any source; null while none was ever run. */
 	lastCheck: string | null;
+	/** How many sources were never synced, whatever the reason. */
+	neverSynced: number;
 }
 
 /** Every pair of sources that hold the same documentation, or some of it. */
@@ -455,7 +459,8 @@ export function dashboard(db: DatabaseSync): Dashboard {
 			(latest, { lastCheck }) =>
 				lastCheck && (!latest || lastCheck > latest) ? lastCheck : latest,
 			null
-		)
+		),
+		neverSynced: sources.filter(({ lastSync }) => lastSync === null).length
 	};
 }
 

@@ -21,6 +21,7 @@
 		error: 'source path "docs" does not exist in the repository',
 		errorKind: 'path',
 		neverSynced: false,
+		paused: false,
 		failingSince: '2026-10-30T10:00:00.000Z'
 	} satisfies Problem;
 	const duplicate: Problem = {
@@ -133,7 +134,9 @@
 			'/manage/sources/1?status=paused'
 		);
 		await expect(paused.getAllByText(/Only "Sync now"/)).toHaveLength(1);
-		await expect(paused.getAllByText('Never synced')).toHaveLength(1);
+		await expect(
+			paused.getAllByText('Agents get nothing from this source until a sync succeeds.')
+		).toHaveLength(1);
 		// Nothing more to show in any group.
 		await expect(canvas.queryByRole('link', { name: /^Show all/ })).toBeNull();
 	}}
@@ -204,6 +207,16 @@
 			canvas.getByText('Agents get nothing from this source until a sync succeeds.')
 		).toBeVisible();
 		await expect(canvas.queryByText(/failing since/)).toBeNull();
+	}}
+/>
+
+<Story
+	name="A failing source that is paused"
+	args={{ groups: [{ kind: 'error', total: 2, shown: [{ ...error, paused: true }, archive] }] }}
+	play={async ({ canvas }) => {
+		const [paused, automatic] = canvas.getAllByRole('listitem');
+		await expect(paused).toHaveTextContent('Only "Sync now" syncs this source.');
+		await expect(automatic).not.toHaveTextContent('Only "Sync now"');
 	}}
 />
 

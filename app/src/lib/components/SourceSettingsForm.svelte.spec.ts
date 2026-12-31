@@ -2,6 +2,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SubmitFunction } from '$app/forms';
 import { message } from '#lib/message.svelte.js';
+import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
 import { NEW_SOURCE_FIELDS } from '#lib/source-fields.js';
 import SourceSettingsForm from './SourceSettingsForm.svelte';
 
@@ -121,7 +122,8 @@ function showSaved(refusal?: { error: string; field: string }) {
 		source: { name: 'Billing docs', visibility: 'internal', hasToken: true, schedule: null },
 		globalSchedule: '*/15 * * * *',
 		timeZone: 'UTC',
-		instanceTitle: 'Acme Docs'
+		instanceTitle: 'Acme Docs',
+		syncError: undefined as SyncErrorKind | undefined
 	});
 	form = mount(SourceSettingsForm, { target: document.body, props });
 	flushSync();
@@ -241,4 +243,31 @@ it('asks to confirm that no page is left, until the pages are chosen anew', asyn
 
 	type('exclusions', 'drafts/**');
 	expect(box()).toBeNull();
+});
+
+describe('the section where a sync error is fixed', () => {
+	const fieldOf = {
+		path: 'path',
+		branch: 'branch',
+		access: 'token',
+		unreachable: 'gitUrl',
+		redirect: 'gitUrl',
+		forbidden: 'gitUrl',
+		noAddress: 'gitUrl',
+		deadline: 'exclusions',
+		aborted: 'exclusions',
+		noPage: 'exclusions',
+		unknown: 'gitUrl'
+	} satisfies Record<SyncErrorKind, string>;
+
+	it.each(Object.entries(fieldOf) as [SyncErrorKind, string][])(
+		'is open for an error of the kind %s',
+		(syncError, name) => {
+			const { field, props } = showSaved();
+			expect(field(name).checkVisibility()).toBe(false);
+			props.syncError = syncError;
+			flushSync();
+			expect(field(name).checkVisibility()).toBe(true);
+		}
+	);
 });

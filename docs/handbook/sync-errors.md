@@ -39,7 +39,7 @@ Messages of **Test connection**, and of saving a source.
 | `The branch was not found in the repository.` | `branch "main" not found in https://…` | Correct **Branch**. |
 | `The path does not exist in the repository.` | `source path "docs" does not exist in the repository` | Correct **Path in the repository**. |
 | `The Git server redirects this URL elsewhere.` | `the Git server redirects this URL elsewhere (HTTP 301): …` | Run **Test connection** on the source: it names the new URL where it can. |
-| `grimoire may not connect to this Git server.` | `The server may not connect to <host>. …` | Ask the operator to allow the host (see [Git servers](docker.md#git-servers)). |
+| `grimoire may not connect to this Git server.` | `The server may not connect to <host>. …` | Check the Git URL. If it is right, ask the operator to allow the host (see [Git servers](docker.md#git-servers)). |
 | `The host name of the Git server does not resolve.` | `git.acme.example has no address`, `getaddrinfo ENOTFOUND git.acme.example` | Check the host name. If it is right, ask the operator whether the instance can resolve internal names. |
 | `The Git server could not be reached.` | `git ls-remote failed: no answer within 30 s` | Check the Git URL. If it is right, the next check tries again. |
 | `No page could be indexed.` | `no page could be indexed, …` | The path holds no `.md` file, the exclusions cover every page, or every page was skipped. Correct the path or the exclusions, or have the pages fixed (see [Sync warnings](writing.md#sync-warnings)). |

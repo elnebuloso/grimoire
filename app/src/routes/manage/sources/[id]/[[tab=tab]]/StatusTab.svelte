@@ -58,7 +58,8 @@
 		<StatusBadge {state} {progress} {overlap} warnings={data.status.warnings.length} />
 	</div>
 	{#if data.source.paused}
-		<p class="muted">{m.source_polling_paused()}</p>
+		<!-- The notice of a failed sync says it already. -->
+		{#if !data.status.error}<p class="muted">{m.source_polling_paused()}</p>{/if}
 	{:else if data.syncsPaused}
 		<p class="muted">{m.source_polling_all_paused()}</p>
 	{/if}
@@ -80,6 +81,7 @@
 			error={data.status.error}
 			kind={data.status.errorKind}
 			lastSyncedAt={data.status.lastSyncedAt}
+			paused={data.source.paused}
 		>
 			{#snippet link()}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->

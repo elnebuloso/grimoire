@@ -160,15 +160,19 @@
 		token: 'access',
 		schedule: 'schedule'
 	};
-	const SECTION_OF_ERROR: Partial<Record<SyncErrorKind, Section>> = {
+	const SECTION_OF_ERROR: Record<SyncErrorKind, Section> = {
 		path: 'repository',
 		branch: 'repository',
 		unreachable: 'repository',
 		redirect: 'repository',
 		forbidden: 'repository',
 		noAddress: 'repository',
+		deadline: 'repository',
+		aborted: 'repository',
 		noPage: 'repository',
-		access: 'access'
+		access: 'access',
+		// No field is known: most of what a sync reads stands there.
+		unknown: 'repository'
 	};
 
 	// Everything of a new source is still to be filled in.

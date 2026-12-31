@@ -15,6 +15,15 @@
 	const broken = $derived(data.attention.filter(({ kind }) => kind === 'error'));
 	const housekeeping = $derived(data.attention.filter(({ kind }) => kind !== 'error'));
 
+	// A source that was never synced may fail its first sync: no all-clear for it.
+	const nothingBroken = $derived.by(() => {
+		if (data.neverSynced === 0) return m.admin_nothing_broken();
+		const waiting = m.overview_not_synced_yet({ count: data.neverSynced });
+		return data.neverSynced === data.totals.sources
+			? waiting
+			: `${m.overview_synced_fine()} ${waiting}`;
+	});
+
 	const syncs = followSyncs(() => data.syncs);
 	const checks = $derived.by(() => {
 		const running = Object.keys(syncs()).length;
@@ -40,9 +49,7 @@
 
 <!-- In the page all the time: it speaks when the number of failing sources changes. -->
 <p class="sr-only" role="status">
-	{broken.length > 0
-		? m.attention_group_error({ count: broken[0].total })
-		: m.admin_nothing_broken()}
+	{broken.length > 0 ? m.attention_group_error({ count: broken[0].total }) : nothingBroken}
 </p>
 
 {#if data.totals.sources === 0}
@@ -63,7 +70,7 @@
 				{#if data.attention.length === 0}
 					<p class="muted">{m.admin_all_fine()}</p>
 				{:else if broken.length === 0}
-					<p class="muted">{m.admin_nothing_broken()}</p>
+					<p class="muted">{nothingBroken}</p>
 				{:else}
 					<AttentionList groups={broken} timeZone={data.timeZone} />
 				{/if}

@@ -10,12 +10,15 @@
 		error,
 		kind,
 		lastSyncedAt,
+		paused,
 		link,
 		action
 	}: {
 		error: string;
 		kind: SyncErrorKind | null;
 		lastSyncedAt: string | null;
+		/** Whether its automatic sync is paused, so nothing tries again by itself. */
+		paused: boolean;
 		/** Follows the fix, to where it is done. */
 		link?: Snippet;
 		/** The button that tries again, where none stands beside the notice. */
@@ -27,6 +30,7 @@
 	<p>
 		<strong>{m.source_sync_fails()}</strong>
 		{lastSyncedAt ? m.source_failing_served() : m.source_failing_nothing()}
+		{#if paused}{m.source_polling_paused()}{/if}
 	</p>
 	<p><SyncError {error} {kind} /></p>
 	{#if kind}<p>{SYNC_FIX[kind]()} {@render link?.()}</p>{/if}

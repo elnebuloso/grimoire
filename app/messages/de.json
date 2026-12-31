@@ -106,7 +106,6 @@
 	"admin_overview": "Übersicht",
 	"admin_attention": "Braucht Aufmerksamkeit",
 	"admin_all_fine": "Alle Quellen sind ohne Fehler und Warnungen synchronisiert.",
-	"admin_never_synced": "Nie synchronisiert",
 	"admin_sync_warnings": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -136,7 +135,7 @@
 	"admin_fix_no_page": "Nennt der Fehler eine Datei, lass sie korrigieren. Sonst prüf Pfad und Ausschlüsse.",
 	"admin_fix_unknown": "Prüf die Einstellungen und den Sync-Verlauf der Quelle; „Jetzt synchronisieren“ versucht es erneut.",
 	"admin_fix_redirect": "Trag die Clone-URL des Repositorys ein, meist mit .git am Ende; „Verbindung testen“ nennt die Adresse, auf die der Git-Server umleitet.",
-	"admin_fix_forbidden": "grimoire darf sich nicht mit diesem Git-Server verbinden: Bitte den Betreiber, seinen Host in GIT_ALLOWED_HOSTS aufzunehmen, oder korrigiere die Git-URL.",
+	"admin_fix_forbidden": "Prüf die Git-URL. Stimmt sie, bitte den Betreiber, ihren Host in GIT_ALLOWED_HOSTS aufzunehmen.",
 	"admin_fix_no_address": "Der Hostname der Git-URL lässt sich nicht auflösen: Prüf ihn auf Tippfehler. Stimmt er, frag den Betreiber, ob grimoire interne Namen auflösen kann.",
 	"sync_error_path": "Der Pfad existiert im Repository nicht.",
 	"sync_error_branch": "Der Branch wurde im Repository nicht gefunden.",
@@ -775,6 +774,17 @@
 	"users_gave_up": "Du bist kein Admin mehr.",
 	"admin_housekeeping": "Zum Aufräumen",
 	"admin_nothing_broken": "Keine Quelle hat einen Sync-Fehler.",
+	"overview_synced_fine": "Keine synchronisierte Quelle hat einen Sync-Fehler.",
+	"overview_not_synced_yet": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Quelle wurde noch nicht synchronisiert.",
+				"countPlural=other": "{count: number} Quellen wurden noch nicht synchronisiert."
+			}
+		}
+	],
 	"attention_show_all_duplicates": "Alle betroffenen Quellen anzeigen",
 	"source_filter_overlaps": "Duplikate",
 	"fix_action_path": "Pfad korrigieren",

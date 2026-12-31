@@ -247,7 +247,7 @@ test('logs in through an identity provider, creating an account only where it ma
 	);
 	await logInThrough(page, 'GitLab', 'mallory', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through “Forgot your password?”.'
+		'An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through "Forgot your password?".'
 	);
 	await logInThrough(page, 'GitLab', 'eve', { email: 'eve@e2e.example', email_verified: false });
 	await expect(page.getByRole('alert')).toHaveText(
@@ -387,7 +387,7 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(message(page)).toContainText('Source Auth Service saved.');
 	await sourceTab(page, 'Status');
-	await expect(page.getByText('Only "Sync now" syncs this source.')).toBeVisible();
+	await expect(page.getByRole('alert')).toContainText('Only "Sync now" syncs this source.');
 	await page.getByRole('button', { name: 'Resume' }).click();
 	await expect(message(page)).toContainText('Automatic sync of Auth Service has resumed.');
 	// Neither was a change to the settings that closing would ask about.

@@ -322,6 +322,7 @@
 						error={status.error}
 						kind={status.errorKind}
 						lastSyncedAt={status.lastSyncedAt}
+						paused={source.paused}
 						action={data.tab === 'settings' ? syncNow : undefined}
 					/>
 				{/if}

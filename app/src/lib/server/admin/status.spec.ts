@@ -354,6 +354,19 @@ describe('dashboard', () => {
 		expect(dashboard(db).lastCheck).toBe('2026-10-29T09:00:00.000Z');
 	});
 
+	it('counts the sources that were never synced, paused and failing ones included', () => {
+		expect(dashboard(db).neverSynced).toBe(3);
+	});
+
+	it('says of a failing source whether it is paused', () => {
+		db.exec("UPDATE sources SET paused = 1 WHERE slug = 'broken'");
+		const errors = dashboard(db).attention.find(({ kind }) => kind === 'error')!;
+		expect(errors.shown).toEqual([
+			expect.objectContaining({ source: 'failing', paused: false }),
+			expect.objectContaining({ source: 'broken', paused: true })
+		]);
+	});
+
 	it('counts the dead links of the new index after a sync', () => {
 		expect(dashboard(db).totals.deadLinks).toBe(1);
 
@@ -402,6 +415,7 @@ describe('dashboard', () => {
 						error: 'source path "docs" does not exist in the repository',
 						errorKind: 'path',
 						neverSynced: true,
+						paused: false,
 						failingSince: null
 					},
 					{
@@ -412,6 +426,7 @@ describe('dashboard', () => {
 						error: 'git ls-remote failed',
 						errorKind: 'unknown',
 						neverSynced: false,
+						paused: false,
 						failingSince: null
 					}
 				]
