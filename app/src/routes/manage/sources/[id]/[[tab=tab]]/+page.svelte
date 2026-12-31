@@ -17,8 +17,7 @@
 	import { NEW_SOURCE_FIELDS, toSourceFields } from '#lib/source-fields.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
-	import { SYNC_FIX } from '#lib/sync-fix.js';
-	import SyncError from '#lib/components/SyncError.svelte';
+	import SyncFailure from '#lib/components/SyncFailure.svelte';
 	import { getRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { sourceState } from '#lib/source-state.js';
 	import HistoryTab from './HistoryTab.svelte';
@@ -287,11 +286,11 @@
 			<!-- Hidden, not removed: what was entered outlives a look at another tab. -->
 			<div class="settings" hidden={data.tab !== 'settings'}>
 				{#if status.error}
-					<div class="notice alert" role="alert">
-						<p><strong>{m.source_sync_fails()}</strong></p>
-						<p><SyncError error={status.error} kind={status.errorKind} /></p>
-						{#if status.errorKind}<p>{SYNC_FIX[status.errorKind]()}</p>{/if}
-					</div>
+					<SyncFailure
+						error={status.error}
+						kind={status.errorKind}
+						lastSyncedAt={status.lastSyncedAt}
+					/>
 				{/if}
 				<SourceSettingsForm {...settingsForm} bind:this={settings} />
 			</div>
@@ -317,10 +316,6 @@
 		flex-wrap: wrap;
 		/* A row of its own on every tab and during a sync: the tabs below stay where they are. */
 		flex-basis: 100%;
-		gap: var(--s2);
-	}
-	.notice {
-		display: grid;
 		gap: var(--s2);
 	}
 	.settings:not([hidden]) {

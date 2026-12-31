@@ -16,7 +16,8 @@ Messages of **Test connection**, and of saving a source.
 |---|---|
 | `The repository has no branch main.` | Correct **Branch**. |
 | `The path docs does not exist on branch main.` | Correct **Path in the repository**: it is relative to the repository root and names a directory. |
-| `Access refused, or there is no repository at this URL. …` | Check the Git URL, then the token and its scope. |
+| `Access refused, or there is no repository at this URL. …` | Check the Git URL. For a private repository, enter a username and token. |
+| `The Git server refuses this username and token: …` | Check both, and whether the token has expired or lacks access to this repository (see [Access tokens per Git host](admin.md#access-tokens-per-git-host)). Then check the Git URL: a missing repository is refused the same way. |
 | `The Git server cannot be reached. …` | Check the host name in the Git URL. |
 | `The Git server redirects this URL to <url>. …` | Enter the URL named. GitLab redirects a project path without `.git`, and the old path of a moved project. |
 | `The Git server redirects this URL elsewhere (HTTP 301). …` | Copy the clone URL from the **Clone** button of the repository. |

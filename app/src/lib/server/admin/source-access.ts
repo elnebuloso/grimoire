@@ -107,10 +107,9 @@ export async function checkAccess(
 		case 'no-branch':
 			return { error: m.access_no_branch({ branch }), field: 'branch' };
 		case 'refused':
-			return {
-				error: m.access_refused({ detail: check.detail }),
-				field: remote.token ? 'token' : 'gitUrl'
-			};
+			return remote.token
+				? { error: m.access_refused_token({ detail: check.detail }), field: 'token' }
+				: { error: m.access_refused({ detail: check.detail }), field: 'gitUrl' };
 		case 'unreachable':
 			return { error: m.access_unreachable({ detail: check.detail }), field: 'gitUrl' };
 		case 'forbidden':

@@ -1,0 +1,37 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import SyncError from './SyncError.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { SYNC_FIX } from '#lib/sync-fix.js';
+	import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
+
+	/** The notice of an open source whose sync fails: what agents get meanwhile, why, and the fix. */
+	let {
+		error,
+		kind,
+		lastSyncedAt,
+		link
+	}: {
+		error: string;
+		kind: SyncErrorKind | null;
+		lastSyncedAt: string | null;
+		/** Follows the fix, to where it is done. */
+		link?: Snippet;
+	} = $props();
+</script>
+
+<div class="notice alert" role="alert">
+	<p>
+		<strong>{m.source_sync_fails()}</strong>
+		{lastSyncedAt ? m.source_failing_served() : m.source_failing_nothing()}
+	</p>
+	<p><SyncError {error} {kind} /></p>
+	{#if kind}<p>{SYNC_FIX[kind]()} {@render link?.()}</p>{/if}
+</div>
+
+<style>
+	.notice {
+		display: grid;
+		gap: var(--s2);
+	}
+</style>

@@ -157,7 +157,7 @@ describe('checkSourceAccess', () => {
 		],
 		[
 			{ gitUrl: 'https://git.example/nowhere.git', token: 'glpat-new' },
-			'Access refused, or there is no repository at this URL.',
+			'The Git server refuses this username and token',
 			'token'
 		]
 	])('says why it cannot read %j', async (changes, message, field) => {
