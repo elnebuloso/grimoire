@@ -212,6 +212,20 @@ components:
     rounded: "{rounded.control}"
     padding: 9px 11px
     height: 42px
+  checkbox-dark:
+    backgroundColor: "{colors.field-dark}"
+    rounded: "{rounded.mark}"
+    size: 18px
+  checkbox-dark-checked:
+    backgroundColor: "{colors.ink-dark}"
+    textColor: "{colors.field-dark}"
+  checkbox-light:
+    backgroundColor: "{colors.field-light}"
+    rounded: "{rounded.mark}"
+    size: 18px
+  checkbox-light-checked:
+    backgroundColor: "{colors.ink-light}"
+    textColor: "{colors.field-light}"
   panel-dark:
     backgroundColor: "{colors.panel-dark}"
     textColor: "{colors.ink-dark}"
@@ -359,14 +373,15 @@ person. Every colour has a role and a value in each scheme.
 
 - **Bookmark** (dark `#F5785A`, light `#CF4526`): coral says "you are here": in the top menu, in the side
   menu and at the open source in the list. The one other place is the line under the focused question
-  field.
+  field. In forced colours the bookmark takes the colour of text.
 
 ### Neutral
 
 - **Page, surface, panel, field:** the grounds. The page is the darkest blue but for the fields, which
-  are cut into it. The light scheme has a blue-grey page and no pure white anywhere.
+  are cut into it. The light scheme has a blue-grey page and no pure white anywhere. Blocks of code
+  stand on the surface, in the panel on the page: the surface is hardly told from the panel.
 - **Line and edge:** a line divides and may be faint; an edge outlines something that can be used and
-  keeps 3:1 against its ground.
+  keeps 3:1 against its ground. Scrollbars have the edge colour and no track.
 - **Ink and muted:** text, and text that steps back. "ok" is muted text, not green: what works needs no
   signal.
 - **Selected:** the ground of what is picked: the open row, the current page number, the chosen option of
@@ -415,19 +430,22 @@ and code. The font files ship with the application.
 - **Panel title** (600, 21px, 1.25): the name of the open entry.
 - **Section title** (600, 19px, 1.25): a section, a dialog, a hit in an answer, the name in the top menu.
 - **Body** (400, 15px, 1.5): text. A lead is at most 60ch wide, a rendered page 72ch.
-- **Label** (500, 15px, 1.5): labels, names, menu entries and buttons.
+- **Label** (500, 15px, 1.5): labels, names, menu entries and buttons; at 600 the headings below a
+  section title and those in a tab of the panel.
 - **Primary button** (600, 15px, 1.5): the filled buttons.
-- **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table and a field error.
+- **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table, a field error and
+  the lowest heading.
 - **Hint** (400, 13px, 1.5): hints and options of a switch; at 500 or 600 state marks and filter labels.
 - **Caption** (12px): the label of a switch, the line above the address in the user menu.
 - **Code** (mono, 13.5px, 1.6): blocks and multi-line fields. In a line of text code is 0.9em, in a
   single-line field 14px.
-- **Slug** (mono, 12.5px): the slug below the name of a source.
+- **Slug** (mono, 12.5px): the slug below the name of a source and in the head of its panel, and
+  the original text of a sync error.
 
 ### Named Rules
 
 **The Three Weights Rule.** 400 for text, 500 for labels and names, 600 for titles, filled buttons and the
-few small words that must stand out, such as a state mark.
+few small words that must stand out, such as a state mark. Nothing is heavier than 600.
 
 **The Quiet Steps Rule.** Outside Start the size steps are small; weight and the muted colour do the
 ordering.
@@ -453,7 +471,8 @@ scrolling sideways if need be.
 - **Other pages** are centred, up to 1248 px. Login and the other pages of getting in are one column of
   480 px; the setup, with its two ways, takes 992 px.
 - **A page that is one list** has one heading, its title, with the primary button in the same row, then
-  the lead, the filters and the table. Only a page with several sections has headings below it.
+  the lead, the search with its filters, the line with the hits and the table. Only a page with several
+  sections has headings below it.
 - **Long lists have pages**, with the range, previous, numbers and next.
 
 Distances come from the scale `s1` to `s7` (4, 8, 12, 16, 24, 32, 48 px). Sections are set apart by space
@@ -467,11 +486,12 @@ has depth.
 - **The panel** is a little lighter than the page, with a line and a soft shadow on its left edge, because
   the list beside it stays bright.
 - **A dialog** has the colour of the page and an edge; the dimmed page sets it apart, not a shadow.
-- **A menu** has the colour of the panel, an edge and a soft shadow.
+- **A menu** has the colour of the panel, an edge and a soft shadow. So has a popover, which may hold
+  fields.
 
 ### Shadow Vocabulary
 
-- **Lift** (`0 12px 30px` in the shade colour): menus.
+- **Lift** (`0 12px 30px` in the shade colour): menus and popovers.
 - **Panel edge** (`-18px 0 40px` in the shade colour): the left edge of the panel.
 
 ### Named Rules
@@ -484,9 +504,9 @@ Large surfaces are square, small controls slightly rounded.
 
 - **Square:** panel, dialog, notes and code blocks.
 - **6 px:** buttons, fields, switches and chosen sources.
-- **5 px:** state marks, menu entries and the options of a switch.
-- **8 px:** menus.
-- **Fully round:** only the number in the side menu.
+- **5 px:** state marks, menu entries, checkboxes and the options of a switch.
+- **8 px:** menus and popovers.
+- **Fully round:** only the number in the side menu and radios.
 - **The question field on Start** has no box, only a line of 2 px below it.
 - **The bookmark** is a ribbon with a notch. It hangs from the top edge in the top menu, 13 by 17 px, and
   lies on its side, coming from the left edge, in the side menu and in a list, 24 by 14 px.
@@ -506,27 +526,49 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Others:** an edge and no fill; the edge turns to ink on hover.
 - **Leading to something destructive:** the text in the error colour, in a menu or a list.
 - **Destructive:** filled red, only in the dialog that confirms. It does not change on hover.
-- **Size:** at least 40 px high with 14 px at the sides. Three dots, close and paging are at least 34 px.
-- **Disabled:** no fill, a dashed edge and muted text.
-- **Running:** a spinner before the label, and no second click.
+- **Size:** at least 40 px high with 14 px at the sides. Three dots, close, paging and "Clear
+  filters" are at least 34 px.
+- **Disabled:** no fill, a dashed edge and muted text. A button that must keep the focus is
+  `aria-disabled` instead and looks the same.
+- **Running:** a spinner before the label, and no second click. The spinner takes its room from the
+  padding, so the button keeps its width.
+- **On a warning or an error note:** text and edge take the ink of the note, since the usual edge is too
+  faint there.
 - **Focus:** a ring of 2 px in the link colour, 2 px away.
 
 ### Fields
 
 - **Style:** the label above, the field cut into the page with an edge, a hint in small muted text below.
-- **Hover and focus:** the edge turns muted, then the link colour, with the focus ring.
-- **Error:** an error edge, and the message right below the field in place of the hint.
+- **Hover and focus:** the edge turns muted, then the link colour, with the focus ring; selects too.
+- **Error:** an error edge of 2 px around the refused field or box alone, and the message right below it in
+  place of the hint.
 - **Read-only:** no fill, a dashed edge and muted text.
-- **Search:** only the search field of a list without further filters carries its name inside.
+- **Search:** only the search field of a list carries its name inside, and not where a labelled select
+  stands beside it.
 - **Required:** a star behind the label in the long form of a source.
-- **Checkbox and radio:** 18 px, in ink, the label after them.
+- **Checkbox and radio:** 18 px, the label after them. They are drawn: the ground and edge of a field, when
+  ticked filled with ink, the mark in the field colour. In forced colours the native ones stay.
+
+### Search and filters
+
+- **One filter** is a labelled select beside the search.
+- **Several filters** open from one button beside the search, in one row at every width. It counts those
+  set, such as "Filter (2)". Its popover holds a labelled select for each; a choice applies at once, and
+  the popover closes with Escape, a click beside it or when the focus leaves it.
+- **The line with the hits** stands between the filters and the table and says how many entries there are,
+  or which of them the page shows. After it come the filters set, in words such as "Status: Error", and
+  "Clear filters", which empties the search too. A single select shows its choice itself, with "Clear
+  filters" beside it.
+- The line stands with nothing set too, so the table keeps its place. A list with a search alone leaves
+  it out where the paging or the empty list says the same.
 
 ### Navigation
 
 - **Top menu:** muted names at weight 500; the current one in ink, with the bookmark hanging above it.
 - **Side menu:** the same names in a list, 39 px each, the bookmark lying to the left of the current one.
 - **The number in the side menu** counts errors only and disappears when there are none.
-- **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark.
+- **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark; the others
+  have no line.
 - **Switches** for language and theme: options on a surface ground, the chosen one on the selected ground.
 
 ### Links
@@ -540,18 +582,23 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - Muted headings, a line under each row, no stripes and no frame.
 - A heading may explain its column in small muted text below it.
 - Rows that belong together stand under a head of their own, across all columns.
+- In the list of sources the whole row opens the entry; the menu of the row stays a target of its own.
 - The row under the pointer is tinted; the open one has the selected ground and the bookmark.
+- Rows are equally high with and without their menu.
 - **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
 
 ### State marks and notes
 
 - **State marks:** "! Error" and "Paused" stand on their well, "ok" is plain muted text.
 - **Notes:** running text on a well with a line of 4 px on the left, for an error or something that needs
-  attention, or on the selected ground for something under way.
+  attention, or on the selected ground for something under way. An error note begins with "!".
 
 ### Panel and dialog
 
 - **Panel:** a source is created and edited here. Its main action stays in view at the foot.
+- **The head of the panel** holds the title with the menu and the close button, the facts, a row of
+  actions, the tabs, and below them the message of an action. "Sync now" comes first in the row and
+  keeps its place on every tab and during a sync. Without tabs a line closes the head.
 - **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence.
 
 ### Icons
@@ -576,7 +623,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   every text.
 - **Actions:** a button names what it does, such as "Create a key" or "Revoke", never "OK".
 - **Success** is a text on the page near what was clicked, such as "Saved" beside the button; for an action
-  on a row it stands below the title. It stays until the next action or page.
+  on a row it stands below the title, for one in the head of the panel below its tabs. It stays until the
+  next action or page.
 - **Errors** say what failed and what to do about it, at the field they belong to.
 - **Empty lists** say why they are empty and offer the action that changes it.
 - **What was not done is said too:** sources not searched, pages left out, access wider than chosen.

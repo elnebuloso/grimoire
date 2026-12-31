@@ -762,7 +762,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Labels, names, menu entries and buttons."
+        "purpose": "Labels, names, menu entries and buttons; at 600 the headings below a section title and those in a tab of the panel."
       },
       "button-primary": {
         "displayName": "Primary button",
@@ -770,7 +770,7 @@
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Where a hit comes from; at 500 the head of a table and a field error."
+        "purpose": "Where a hit comes from; at 500 the head of a table, a field error and the lowest heading."
       },
       "hint": {
         "displayName": "Hint",
@@ -786,14 +786,14 @@
       },
       "slug": {
         "displayName": "Slug",
-        "purpose": "The slug below the name of a source."
+        "purpose": "The slug below the name of a source and in the head of its panel, and the original text of a sync error."
       }
     },
     "shadows": [
       {
         "name": "lift",
         "value": "0 12px 30px var(--shade)",
-        "purpose": "Menus."
+        "purpose": "Menus and popovers."
       },
       {
         "name": "panel-edge",
@@ -836,15 +836,15 @@
       "refersTo": "button-primary-dark",
       "description": "The one main action of a page, panel, dialog or separate form.",
       "html": "<button class=\"ds-btn-primary\">Create key</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 600 15px/1.5 var(--font); color: var(--on-button); background: var(--button); border: 1px solid var(--button); border-radius: var(--r-control); cursor: pointer; transition: background-color var(--t), border-color var(--t); } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--button-hover); border-color: var(--button-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn-primary:disabled { color: var(--muted); background: none; border: 1px dashed var(--edge); cursor: not-allowed; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 600 15px/1.5 var(--font); color: var(--on-button); background: var(--button); border: 1px solid var(--button); border-radius: var(--r-control); cursor: pointer; transition: background-color var(--t), border-color var(--t); } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--button-hover); border-color: var(--button-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn-primary:is(:disabled, [aria-disabled='true']), .ds-btn-primary:is(:disabled, [aria-disabled='true']):hover { color: var(--muted); background: none; border: 1px dashed var(--edge); cursor: not-allowed; }"
     },
     {
       "name": "Button",
       "kind": "button",
       "refersTo": "button-dark",
-      "description": "Every other action: an edge and no fill.",
-      "html": "<button class=\"ds-btn\">Test connection</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); cursor: pointer; transition: border-color var(--t); } .ds-btn:hover, .ds-btn:active { border-color: var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn:disabled { color: var(--muted); border: 1px dashed var(--edge); cursor: not-allowed; }"
+      "description": "Every other action: an edge and no fill. Running, it shows a spinner and keeps its width.",
+      "html": "<button class=\"ds-btn\">Test connection</button> <button class=\"ds-btn\" aria-disabled=\"true\" aria-busy=\"true\">Sync now</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); cursor: pointer; transition: border-color var(--t); } .ds-btn:hover, .ds-btn:active { border-color: var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn:is(:disabled, [aria-disabled='true']), .ds-btn:is(:disabled, [aria-disabled='true']):hover { color: var(--muted); border: 1px dashed var(--edge); cursor: not-allowed; } .ds-btn[aria-busy='true'] { gap: 4px; padding-inline: 6px; cursor: progress; } .ds-btn[aria-busy='true']::before { content: ''; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: ds-spin 0.8s linear infinite; } @keyframes ds-spin { to { rotate: 1turn; } } @media (prefers-reduced-motion: reduce) { .ds-btn[aria-busy='true']::before { animation-duration: 2.4s; } }"
     },
     {
       "name": "Destructive button",
@@ -861,6 +861,22 @@
       "description": "The label above, the message right below the field.",
       "html": "<label class=\"ds-field\"><span>Branch</span><input value=\"\" aria-invalid=\"true\"></label><p class=\"ds-field-error\">Enter the branch.</p>",
       "css": ".ds-field { display: grid; gap: 6px; font: 500 15px/1.5 var(--font); color: var(--ink); } .ds-field input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-field input:hover { border-color: var(--muted); } .ds-field input:focus-visible { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 2px; } .ds-field input[aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); } .ds-field-error { margin: 6px 0 0; font: 500 14px/1.5 var(--font); color: var(--error); } .ds-field-error::before { content: '! ' / ''; }"
+    },
+    {
+      "name": "Checkbox and radio",
+      "kind": "input",
+      "refersTo": "checkbox-dark",
+      "description": "Drawn like a field, filled with ink when ticked; native in forced colours.",
+      "html": "<label class=\"ds-choice\"><input type=\"checkbox\" checked><span>Pause all syncs</span></label><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-visibility\" checked><span>Internal</span></label><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-visibility\"><span>Public</span></label>",
+      "css": ".ds-choice { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; font: 400 15px/1.45 var(--font); color: var(--ink); cursor: pointer; } .ds-choice input { flex: none; box-sizing: border-box; width: 18px; height: 18px; margin: 1px 0 0; cursor: pointer; } .ds-choice input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } @media (forced-colors: none) { .ds-choice input { appearance: none; display: grid; place-content: center; color: var(--field); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-mark); } .ds-choice input[type='radio'] { border-radius: 50%; } .ds-choice input:checked { background: var(--ink); border-color: var(--ink); } .ds-choice input:checked::before { content: ''; width: 10px; height: 10px; background: currentColor; clip-path: polygon(14% 44%, 0 60%, 38% 96%, 100% 18%, 84% 4%, 36% 64%); } .ds-choice input[type='radio']:checked::before { width: 8px; height: 8px; border-radius: 50%; clip-path: none; } .ds-choice input:hover { border-color: var(--muted); } .ds-choice input:focus-visible { border-color: var(--link); } }"
+    },
+    {
+      "name": "Search with several filters",
+      "kind": "custom",
+      "refersTo": "field-dark",
+      "description": "The search with its name inside, one button for all filters, and the line with the hits below.",
+      "html": "<div class=\"ds-tools\"><input type=\"search\" aria-label=\"Filter by name, slug or description\" placeholder=\"Filter by name, slug or description\"><button class=\"ds-open\">Filter (1) <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></div><div class=\"ds-hits\"><span class=\"ds-hits-count\">2 entries</span><span>Status: Error</span><button>Clear filters</button></div>",
+      "css": ".ds-tools { display: flex; gap: 16px; } .ds-tools input { box-sizing: border-box; width: 22rem; min-width: 0; min-height: 42px; padding: 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-tools input::placeholder { color: var(--muted); opacity: 1; } .ds-tools input:hover { border-color: var(--muted); } .ds-tools input:focus-visible { border-color: var(--link); } .ds-tools button, .ds-hits button { display: inline-flex; align-items: center; justify-content: space-between; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); white-space: nowrap; cursor: pointer; transition: border-color var(--t); } .ds-open { min-width: 7.5rem; } .ds-tools button:hover, .ds-tools button:active, .ds-hits button:hover, .ds-hits button:active { border-color: var(--ink); } .ds-tools :focus-visible, .ds-hits :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-hits { display: flex; align-items: center; gap: 16px; margin-top: 16px; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-hits-count { color: var(--muted); } .ds-hits button { min-height: 34px; margin-block: -6px; }"
     },
     {
       "name": "Question field",
@@ -898,17 +914,17 @@
       "name": "Notes",
       "kind": "custom",
       "refersTo": "note-attention-dark",
-      "description": "Running text with a thick line on the left: under way, needs attention, error.",
-      "html": "<p class=\"ds-note\">Connection works. 12 pages found.</p><p class=\"ds-note ds-note-warn\">All syncs are paused; polling checks no source.</p><p class=\"ds-note ds-note-alert\">! The repository has no branch main.</p>",
-      "css": ".ds-note { margin: 0 0 12px; padding: 12px 14px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-left: 4px solid var(--link); } .ds-note-warn { color: var(--attention-ink); background: var(--attention-well); border-color: var(--attention); } .ds-note-alert { color: var(--error-ink); background: var(--error-well); border-color: var(--error); }"
+      "description": "Running text with a thick line on the left: under way, needs attention, error. An error begins with \"!\"; a button on a warning or an error takes its ink.",
+      "html": "<p class=\"ds-note\">Connection works. 12 pages found.</p><p class=\"ds-note ds-note-warn\">All syncs are paused; polling checks no source.</p><div class=\"ds-note ds-note-alert\"><p>The repository has no branch main.</p><button>Copy</button></div>",
+      "css": ".ds-note { margin: 0 0 12px; padding: 12px 14px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-left: 4px solid var(--link); } .ds-note-warn { color: var(--attention-ink); background: var(--attention-well); border-color: var(--attention); } .ds-note-alert { color: var(--error-ink); background: var(--error-well); border-color: var(--error); } .ds-note > p { margin: 0 0 8px; } .ds-note-alert > p:first-child::before { content: '! ' / ''; } .ds-note button { min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: inherit; background: none; border: 1px solid currentColor; border-radius: var(--r-control); cursor: pointer; } .ds-note button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
     },
     {
       "name": "Table row, open",
       "kind": "custom",
       "refersTo": "row-selected-dark",
-      "description": "The list of sources: a line under each row, the open one on the selected ground with the bookmark.",
+      "description": "The list of sources: a line under each row, the whole row opens the source, the open one on the selected ground with the bookmark.",
       "html": "<table class=\"ds-table\"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr class=\"ds-current\"><th scope=\"row\"><a href=\"#\">Auth service</a></th><td>ok</td></tr><tr><th scope=\"row\"><a href=\"#\">Gateway</a></th><td>ok</td></tr></tbody></table>",
-      "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-table th, .ds-table td { position: relative; padding: 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); } .ds-table thead th { padding-block: 8px; font-size: 14px; font-weight: 500; color: var(--muted); border-top: 0; } .ds-table th:first-child { padding-left: 34px; } .ds-table tbody tr:hover { background: var(--hover); } .ds-table tbody .ds-current { background: var(--selected); } .ds-table td { color: var(--muted); font-size: 13px; font-weight: 500; } .ds-current th::before { content: ''; position: absolute; top: 17px; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-table a { color: var(--ink); font-weight: 500; text-decoration: none; } .ds-table a:hover, .ds-table a:active { text-decoration: underline; } .ds-table a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+      "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-table tr { position: relative; } .ds-table th, .ds-table td { padding: 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); } .ds-table thead th { padding-block: 8px; font-size: 14px; font-weight: 500; color: var(--muted); border-top: 0; } .ds-table th:first-child { padding-left: 34px; } .ds-table tbody tr:not(.ds-current):hover { background: var(--hover); } .ds-table tbody .ds-current { background: var(--selected); } .ds-table td { color: var(--muted); font-size: 13px; font-weight: 500; } .ds-current th::before { content: ''; position: absolute; top: 17px; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-table a { color: var(--ink); font-weight: 500; text-decoration: none; } .ds-table a::after { content: ''; position: absolute; inset: 0; } .ds-table a:hover, .ds-table a:active { text-decoration: underline; } .ds-table a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
     }
   ],
   "narrative": {
@@ -939,7 +955,7 @@
       },
       {
         "name": "The Three Weights Rule",
-        "body": "400 for text, 500 for labels and names, 600 for titles, filled buttons and the few small words that must stand out, such as a state mark.",
+        "body": "400 for text, 500 for labels and names, 600 for titles, filled buttons and the few small words that must stand out, such as a state mark. Nothing is heavier than 600.",
         "section": "typography"
       },
       {
@@ -982,6 +998,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "bf66b9d95feee93a94726161979ffdf65296914b083cf166d4999278cb87169a"
+    "digest": "ec5c9a04d2047cc90e7b93e84b7ff74fa89d475bd0c5046c6cb357d12e63457c"
   }
 }
