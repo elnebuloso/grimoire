@@ -215,6 +215,8 @@
 		overflow-y: auto;
 		scrollbar-width: thin;
 		overscroll-behavior: contain;
+		/* A field reached by key keeps its focus ring in view. */
+		scroll-padding-block: var(--s4);
 		padding: var(--s5);
 	}
 	.body:focus-visible {

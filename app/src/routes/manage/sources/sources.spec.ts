@@ -713,6 +713,28 @@ describe('duplicate sources', () => {
 		expect(resolved).not.toHaveProperty('overlapFixes');
 	});
 
+	it('counts the pages anew with the exclusions that end an overlap', async () => {
+		const entered = { ...SOURCE, name: 'Everything', path: '', exclusions: 'drafts/**' };
+		checkAccess.mockResolvedValueOnce({ message: 'Reachable', pages: 0 });
+		const checked = await checkNew({ ...entered, addExclusions: 'docs/**\r\ndrafts/**' });
+		expect(checked).toMatchObject({
+			found: { pages: 0 },
+			values: {
+				name: 'Everything',
+				exclusions: 'drafts/**\ndocs/**',
+				encryptedToken: expect.stringMatching(/./)
+			}
+		});
+		expect(checked).not.toHaveProperty('overlapFixes');
+		expect(checkAccess).toHaveBeenLastCalledWith(
+			expect.anything(),
+			undefined,
+			expect.objectContaining({ exclusions: 'drafts/**\ndocs/**' }),
+			expect.anything(),
+			true
+		);
+	});
+
 	it('refuses a duplicate in the first step, before asking the Git server', async () => {
 		checkAccess.mockClear();
 		expect(await checkNew(duplicate)).toMatchObject({ status: 400, data: { field: 'path' } });

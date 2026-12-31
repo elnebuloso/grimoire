@@ -189,10 +189,7 @@
 		<div class="facts">
 			<code>{data.source.slug}</code>
 			<span>{VISIBILITY_LABEL[data.source.visibility]()}</span>
-			<!-- Not read out again with every count. -->
-			<span aria-live={progress ? 'off' : 'polite'}
-				><StatusBadge state={headState} {progress} /></span
-			>
+			<StatusBadge state={headState} {progress} />
 			{#if isWebUrl(data.source.docsUrl)}
 				<a href={data.source.docsUrl} rel="external">{m.source_docs_link()}</a>
 			{/if}

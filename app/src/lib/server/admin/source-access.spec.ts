@@ -152,12 +152,18 @@ describe('checkSourceAccess', () => {
 		[{ branch: 'develop' }, 'The repository has no branch develop.', 'branch'],
 		[
 			{ gitUrl: 'https://git.example/nowhere.git' },
-			'Access refused, or there is no repository at this URL. Check the Git URL.'
+			'Access refused, or there is no repository at this URL. Check the Git URL.',
+			'gitUrl'
+		],
+		[
+			{ gitUrl: 'https://git.example/nowhere.git', token: 'glpat-new' },
+			'Access refused, or there is no repository at this URL.',
+			'token'
 		]
-	])('says why it cannot read %j', async (changes, message, field?: string) => {
+	])('says why it cannot read %j', async (changes, message, field) => {
 		const result = await checkSourceAccess(db, KEY, undefined, form(changes), LOCAL);
 
-		expect(result).toEqual({ error: expect.stringContaining(message), ...(field && { field }) });
+		expect(result).toEqual({ error: expect.stringContaining(message), field });
 	});
 
 	it('uses the stored token unless a new one is entered or its removal is asked for', async () => {
@@ -236,7 +242,8 @@ describe('checkSourceAccess', () => {
 		);
 
 		expect(result).toEqual({
-			error: expect.stringContaining('may not connect to 10.0.0.5. If it is')
+			error: expect.stringContaining('may not connect to 10.0.0.5. If it is'),
+			field: 'gitUrl'
 		});
 	});
 
@@ -261,7 +268,8 @@ describe('checkSourceAccess', () => {
 				)
 			).toEqual({
 				error:
-					'The Git server redirects this URL to https://git.example/docs.git. Enter that as Git URL, then test or save again.'
+					'The Git server redirects this URL to https://git.example/docs.git. Enter that as Git URL, then test or save again.',
+				field: 'gitUrl'
 			});
 		});
 
@@ -270,7 +278,8 @@ describe('checkSourceAccess', () => {
 			expect(await checkSourceAccess(db, KEY, undefined, form(), LOCAL)).toEqual({
 				error: expect.stringMatching(
 					/^The Git server redirects this URL elsewhere \(HTTP 301\)\. Use the clone URL/
-				)
+				),
+				field: 'gitUrl'
 			});
 		});
 	});

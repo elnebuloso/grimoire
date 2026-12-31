@@ -193,7 +193,7 @@
 </Story>
 
 <Story
-	name="Takes the exclusions over, with nothing left to confirm"
+	name="Checks a new source again with the exclusions that end the overlap"
 	args={{
 		source: undefined,
 		step: 2,
@@ -206,14 +206,17 @@
 		}
 	}}
 	play={async ({ canvas, canvasElement }) => {
-		await userEvent.click(canvas.getByRole('button', { name: 'Add these exclusions' }));
+		const posts = recordPosts();
+		// Asked when it is saved, not by the check.
+		await userEvent.click(canvas.getByRole('radio', { name: /public/i }));
+		const add = canvas.getByRole<HTMLButtonElement>('button', { name: 'Add these exclusions' });
+		await userEvent.click(add);
+		await waitFor(() => expect(posts).toEqual(['?/check']));
 		const form = canvasElement.querySelector('form')!;
-		await expect(new FormData(form).get('exclusions')).toBe('docs/drafts/**\ndocs/api/**');
-		await waitFor(() =>
-			expect(canvas.getByText('Added to the exclusions of this source.')).toHaveFocus()
-		);
-		await expect(canvas.queryByText(/overlaps with/)).toBeNull();
-		await expect(canvas.queryByRole('checkbox', { name: /indexed twice/ })).toBeNull();
+		await expect(new FormData(form, add).get('addExclusions')).toBe('docs/api/**\ndocs/drafts/**');
+		// Until the answer has the new count, the overlap stays to be confirmed.
+		await expect(new FormData(form).get('exclusions')).toBe('docs/drafts/**');
+		await expect(canvas.getByRole('checkbox', { name: /indexed twice/ })).toBeVisible();
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}
@@ -363,6 +366,21 @@
 		const form = canvasElement.querySelector('form')!;
 		await expect(form).toHaveAttribute('action', '?/save');
 		await expect(new FormData(form).get('path')).toBe('docs');
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="A new source without a page left"
+	args={{
+		source: undefined,
+		step: 2,
+		found: { pages: 0, wholeRepository: false, name: 'Billing docs' }
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText(/0 pages found/)).toBeVisible();
+		await expect(canvas.getByText(/the exclusions leave none/)).toBeVisible();
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}

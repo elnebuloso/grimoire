@@ -96,7 +96,10 @@ export async function checkAccess(
 					exists = await remotePathExists(remote, branch, path, PATH_TIMEOUT_MS);
 				}
 			} catch (error) {
-				return { error: m.access_unreachable({ detail: (error as Error).message }) };
+				return {
+					error: m.access_unreachable({ detail: (error as Error).message }),
+					field: 'gitUrl'
+				};
 			}
 			if (!exists) return { error: m.access_path_missing({ path, branch }), field: 'path' };
 			return { message: m.access_ok({ branch, commit: check.commit.slice(0, 12) }), pages };
@@ -104,18 +107,22 @@ export async function checkAccess(
 		case 'no-branch':
 			return { error: m.access_no_branch({ branch }), field: 'branch' };
 		case 'refused':
-			return { error: m.access_refused({ detail: check.detail }) };
+			return {
+				error: m.access_refused({ detail: check.detail }),
+				field: remote.token ? 'token' : 'gitUrl'
+			};
 		case 'unreachable':
-			return { error: m.access_unreachable({ detail: check.detail }) };
+			return { error: m.access_unreachable({ detail: check.detail }), field: 'gitUrl' };
 		case 'forbidden':
-			return { error: m.error_git_host_refused({ host: check.host }) };
+			return { error: m.error_git_host_refused({ host: check.host }), field: 'gitUrl' };
 		case 'redirected': {
 			// Only named, never followed: whoever edits the source enters the URL themselves.
 			const target = await redirectTarget(remote).catch(() => undefined);
 			return {
 				error: target
 					? m.access_redirected_to({ url: target })
-					: m.access_redirected({ status: String(check.httpStatus) })
+					: m.access_redirected({ status: String(check.httpStatus) }),
+				field: 'gitUrl'
 			};
 		}
 	}

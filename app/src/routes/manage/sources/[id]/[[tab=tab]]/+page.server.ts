@@ -11,7 +11,7 @@ import { nextRun } from '#lib/server/sync/schedule.js';
 import { checkAccess, checkSourceAccess } from '#lib/server/admin/source-access.js';
 import { directoryKey } from '#lib/server/admin/duplicates.js';
 import { readFormSecret } from '#lib/server/admin/form-secret.js';
-import { readSourceFields, type OverlapFix } from '#lib/source-fields.js';
+import { addExclusions, readSourceFields, type OverlapFix } from '#lib/source-fields.js';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	changeSourceSlug,
@@ -145,10 +145,18 @@ function settingsOf(stored: StoredSource | undefined): string {
 }
 
 export const actions = {
-	/** The first step of a new source: everything about its repository, before it gets a name. */
+	/**
+	 * The first step of a new source: everything about its repository, before it gets a name. Sent
+	 * again from the second with `addExclusions`, the ones that end an overlap.
+	 */
 	check: async ({ request, params }) => {
 		if (sourceFor(params)) error(404);
 		const data = await request.formData();
+		const added = data.get('addExclusions');
+		if (typeof added === 'string') {
+			const entered = String(data.get('exclusions') ?? '');
+			data.set('exclusions', addExclusions(entered, added.split(/\r?\n/)));
+		}
 		const { form, values, damaged } = readSourceForm(data);
 		const problem = damaged ?? locationProblem(undefined, form);
 		if (problem) return fail(400, { ...problem, values });

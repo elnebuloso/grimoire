@@ -10,7 +10,7 @@
 </script>
 
 <section class="sheet" aria-labelledby="history">
-	<h2 id="history">{m.source_history()}</h2>
+	<h3 id="history">{m.source_history()}</h3>
 	{#if data.status.history.length === 0}
 		<p class="muted">{m.source_history_none()}</p>
 	{:else}

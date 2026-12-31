@@ -48,15 +48,24 @@
 	const params = $derived(page.url.searchParams);
 	const searchId = $props.id();
 
-	function show(changes: Record<string, string>) {
-		const url = new URL(page.url.href);
+	// Until the list has loaded, `page.url` lacks the change before this one.
+	let requested: { search: string } | undefined;
+	async function show(changes: Record<string, string>) {
+		const { search } = requested ?? page.url;
+		const url = new URL(page.url.pathname + search, page.url.href);
 		for (const [name, value] of Object.entries(changes)) {
 			if (value) url.searchParams.set(name, value);
 			else url.searchParams.delete(name);
 		}
 		if (!('page' in changes)) url.searchParams.delete('page');
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
-		return goto(url, { replace: true, reset: false });
+		const latest = { search: url.search };
+		requested = latest;
+		try {
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
+			await goto(url, { replace: true, reset: false });
+		} finally {
+			if (requested === latest) requested = undefined;
+		}
 	}
 
 	// The buttons stand below the rows: the next page would open at its end.
@@ -117,6 +126,9 @@
 	);
 	const to = $derived(from + list.rows.length - 1);
 	const count = (value: number) => value.toLocaleString(getLocale());
+	const range = $derived(
+		m.list_range({ from: count(from), to: count(to), total: count(list.total) })
+	);
 </script>
 
 {#if search || filters.length > 0}
@@ -156,7 +168,7 @@
 	</form>
 	<!-- Said after each change; seen only where neither the range nor the empty text tells it. -->
 	<p class="muted" class:sr-only={list.pageCount > 1 || list.total === 0} role="status">
-		{m.list_count({ count: list.total })}
+		{list.pageCount > 1 ? range : m.list_count({ count: list.total })}
 	</p>
 {/if}
 
@@ -201,9 +213,7 @@
 	</TableScroll>
 	{#if list.pageCount > 1}
 		<nav class="pages" aria-label={m.list_pages({ label })}>
-			<span class="range"
-				>{m.list_range({ from: count(from), to: count(to), total: count(list.total) })}</span
-			>
+			<span class="range">{range}</span>
 			<!-- Not `disabled`, which would drop the focus of who pages by key to the end. -->
 			<button aria-disabled={list.page === 1} onclick={() => showPage(list.page - 1)}
 				>{m.list_previous()}</button

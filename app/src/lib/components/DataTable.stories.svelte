@@ -130,6 +130,37 @@
 </Story>
 
 <Story
+	name="Two changes before the list has loaded"
+	play={async ({ canvas }) => {
+		const urls = recordNavigation();
+		const status = canvas.getByRole<HTMLSelectElement>('combobox', { name: 'Status' });
+		const pages = canvas.getByRole('button', { name: /Pages/ });
+		// Without a wait between them.
+		status.value = 'synced';
+		status.dispatchEvent(new Event('change', { bubbles: true }));
+		pages.click();
+		await expect(urls.map((url) => url.search)).toEqual([
+			'?status=synced',
+			'?status=synced&sort=pages'
+		]);
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Sources"
+			list={{ rows: rows.slice(0, 3), total: 3, page: 1, pageCount: 1 }}
+			{columns}
+			key={(source) => source.id}
+			{filters}
+		>
+			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
+				></td>{/snippet}
+			{#snippet empty()}<p>No sources.</p>{/snippet}
+		</DataTable>
+	{/snippet}
+</Story>
+
+<Story
 	name="Filters cleared, the sort kept"
 	parameters={{
 		sveltekit_experimental: {
@@ -186,8 +217,8 @@
 		await expect(canvas.getAllByRole('row')).toHaveLength(101);
 		const pages = canvas.getByRole('navigation', { name: 'Pages of Sources' });
 		await expect(pages).toHaveTextContent('1 to 100 of 512');
-		// The range shows the number already.
-		await expect(canvas.getByRole('status')).toHaveTextContent('512 entries');
+		// Says which rows came after paging, too.
+		await expect(canvas.getByRole('status')).toHaveTextContent('1 to 100 of 512');
 		await expect(canvas.getByRole('status')).toHaveClass('sr-only');
 		await expect(canvas.getByRole('button', { name: 'Previous' })).toHaveAttribute(
 			'aria-disabled',

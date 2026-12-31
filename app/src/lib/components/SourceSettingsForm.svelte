@@ -22,9 +22,10 @@
 	/**
 	 * The settings of a source. A saved one posts to `?/save`, with a connection test posting to
 	 * `?/test`. A new one is entered in two steps: the repository, posted to `?/check`, then the
-	 * name, schedule and visibility, posted to `?/save` with everything of the first step. Its
-	 * buttons are in `SourceSettingsFooter`. Saving a source as public asks first. An entered token
-	 * comes back only encrypted, in `encryptedToken`, and the field is emptied once it did.
+	 * name, schedule and visibility, posted to `?/save` with everything of the first step. Adding the
+	 * exclusions that end an overlap checks it again. Its buttons are in `SourceSettingsFooter`.
+	 * Saving a source as public asks first. An entered token comes back only encrypted, in
+	 * `encryptedToken`, and the field is emptied once it did.
 	 */
 	let {
 		id,
@@ -78,7 +79,7 @@
 
 	// Runs before the submit handler of `enhance`, which it keeps from posting until confirmed.
 	function confirmPublic(event: SubmitEvent) {
-		const saving = !checking && event.submitter?.getAttribute('formaction') !== '?/test';
+		const saving = !checking && !event.submitter?.hasAttribute('formaction');
 		const form = event.currentTarget as HTMLFormElement;
 		const data = new FormData(form, event.submitter);
 		const becomesPublic = data.get('visibility') === 'public' && source?.visibility !== 'public';
@@ -337,9 +338,19 @@
 								<!-- Together, so that they wrap as one. -->
 								<div class="fix">
 									{#if !other}
-										<button type="button" onclick={() => addFix(exclusions)}
-											>{m.overlap_fix_add()}</button
-										>
+										{#if source}
+											<button type="button" onclick={() => addFix(exclusions)}
+												>{m.overlap_fix_add()}</button
+											>
+										{:else}
+											<!-- Added by the server, which counts the pages left: entered here, they would
+											stay with the old count when the check fails. -->
+											<button
+												formaction="?/check"
+												name="addExclusions"
+												value={exclusions.join('\n')}>{m.overlap_fix_add()}</button
+											>
+										{/if}
 									{/if}
 									<CopyButton value={exclusions.join('\n')} label={m.overlap_fix_copy()} />
 								</div>
@@ -415,6 +426,13 @@ scrolled to; saving a new source leads to it. -->
 				output.result.type === 'failure' &&
 				output.result.data?.field === 'confirmOverlap';
 			await submit(output);
+			// The button that adds exclusions is gone with the overlap.
+			if (
+				input.action.search === '?/check' &&
+				output.result.type === 'success' &&
+				document.activeElement === document.body
+			)
+				input.formElement.querySelector<HTMLElement>('[name="name"]')?.focus();
 			// The answer carries an entered token back only encrypted; as after a reload, the page
 			// keeps no plain copy of it. A failed request brings none back.
 			const token = input.formElement.elements.namedItem('token');

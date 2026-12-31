@@ -39,9 +39,9 @@
 		<a class="back" href={sourceAddress(page.url, data.source.id, { tab: 'pages' })}
 			>{m.source_all_pages()}</a
 		>
-		<h2 id="pages" tabindex="-1" bind:this={heading}>
+		<h3 id="pages" tabindex="-1" bind:this={heading}>
 			{m.source_preview_title({ file: data.preview.file })}
-		</h2>
+		</h3>
 		{#if data.preview.snippets?.length === 0}
 			<p class="notice warn">{m.source_preview_no_snippets({ name: data.instanceTitle })}</p>
 		{:else if data.preview.snippets}
@@ -52,7 +52,7 @@
 			<ol class="snippets">
 				{#each data.preview.snippets as snippet, index (index)}
 					<li>
-						<h3>{snippet.titlePath.join(' › ')}</h3>
+						<h4>{snippet.titlePath.join(' › ')}</h4>
 						<p class="hint">
 							<code>{snippet.id}</code> – {m.source_preview_snippet_tokens({
 								tokens: snippet.tokens
@@ -66,7 +66,7 @@
 			<p class="notice warn">{m.source_preview_missing({ file: data.preview.file })}</p>
 		{/if}
 	{:else}
-		<h2 id="pages" tabindex="-1" bind:this={heading}>{m.pages()}</h2>
+		<h3 id="pages" tabindex="-1" bind:this={heading}>{m.pages()}</h3>
 		{#if data.status.pages.length === 0}
 			<p class="muted">
 				{#if data.status.error}
@@ -91,7 +91,7 @@
 		gap: var(--s4);
 	}
 	/* Focused by a script to start reading here. */
-	h2:focus {
+	h3:focus {
 		outline: none;
 	}
 	.back {
@@ -117,7 +117,7 @@
 	.snippets pre {
 		background: var(--page);
 	}
-	.snippets h3::before {
+	.snippets h4::before {
 		content: counter(snippet) '  ';
 		color: var(--muted);
 		font-family: var(--mono);
