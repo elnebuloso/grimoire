@@ -670,6 +670,8 @@
 	"missed_searched": "Durchsucht:",
 	"missed_unknown_words_hint": "Ein fehlendes Thema, ein Tippfehler oder eine andere Sprache als die der Dokumentation.",
 	"missed_key_reads": "Der Key liest:",
+	"missed_asked_with": "Gefragt mit:",
+	"missed_key_revoked": "widerrufen",
 	"missed_all_readable": "alles, was dieser Key lesen darf",
 	"missed_readable_unknown": "alle Quellen, die der Key lesen durfte",
 	"missed_found_outside": "steht in {sources}, was dieser Key nicht liest",

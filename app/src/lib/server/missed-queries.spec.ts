@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
+import { createApiKey, revokeApiKey } from './api-keys';
 import { openDatabase } from './db/schema';
 import { listMissedQueries, recordMissedQuery, removeMissedQuery } from './missed-queries';
 
@@ -48,7 +49,8 @@ describe('missed queries', () => {
 				unknownWords: null,
 				otherSources: null,
 				outsideSources: null,
-				readable: 'all'
+				readable: 'all',
+				keys: []
 			},
 			{
 				id: 2,
@@ -59,7 +61,8 @@ describe('missed queries', () => {
 				unknownWords: null,
 				otherSources: null,
 				outsideSources: null,
-				readable: 'all'
+				readable: 'all',
+				keys: []
 			},
 			{
 				id: 3,
@@ -70,7 +73,8 @@ describe('missed queries', () => {
 				unknownWords: null,
 				otherSources: null,
 				outsideSources: null,
-				readable: 'all'
+				readable: 'all',
+				keys: []
 			}
 		]);
 	});
@@ -137,12 +141,40 @@ describe('missed queries', () => {
 		expect(removeMissedQuery(db, limited.id)).toBe(false);
 	});
 
+	it('names every key that asked and its owner, of a revoked one only the name', () => {
+		db.exec(`INSERT INTO users (id, email) VALUES (7, 'ann@example.com'), (8, 'bob@example.com')`);
+		const keyOf = (name: string, owner: number) =>
+			(createApiKey(db, name, 'all', null, owner) as { id: number }).id;
+		const laptop = keyOf('laptop', 7);
+		const ci = keyOf('ci', 8);
+		const old = keyOf('old', 7);
+		for (const keyId of [laptop, ci, old, laptop]) {
+			recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all', keyId }, NOW);
+		}
+		revokeApiKey(db, old);
+		// SQLite hands out the id of a deleted key again: the entry must not pass to the new one.
+		expect(keyOf('new', 8)).toBe(old);
+		db.exec('DELETE FROM users WHERE id = 8');
+
+		expect(listMissedQueries(db)).toMatchObject([
+			{
+				count: 4,
+				keys: [
+					{ name: 'ci', owner: null, revoked: true },
+					{ name: 'laptop', owner: 'ann@example.com', revoked: false },
+					{ name: 'old', owner: null, revoked: true }
+				]
+			}
+		]);
+	});
+
 	it('lists and removes an entry from before the readable sources were recorded', () => {
 		db.exec(
 			`INSERT INTO missed_queries (question, asked_at) VALUES ('old', '${NOW.toISOString()}')`
 		);
 		const [entry] = listMissedQueries(db);
 		expect(entry.readable).toBeNull();
+		expect(entry.keys).toEqual([]);
 		expect(removeMissedQuery(db, entry.id)).toBe(true);
 		expect(count()).toBe(0);
 	});

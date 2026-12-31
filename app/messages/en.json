@@ -670,6 +670,8 @@
 	"missed_searched": "Searched:",
 	"missed_unknown_words_hint": "A missing topic, a typo, or another language than the documentation.",
 	"missed_key_reads": "The key reads:",
+	"missed_asked_with": "Asked with:",
+	"missed_key_revoked": "revoked",
 	"missed_all_readable": "all this key may read",
 	"missed_readable_unknown": "all sources the key could read",
 	"missed_found_outside": "exists in {sources}, which this key does not read",

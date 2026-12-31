@@ -6,7 +6,7 @@ const KEEP_DAYS = 30;
 const MAX_ENTRIES = 10_000;
 
 export interface MissedQuery {
-	/** The latest ask; stands for all with the same question, sources and readable sources. */
+	/** The latest ask; stands for all with the same question, sources and readable sources, by any key. */
 	id: number;
 	question: string;
 	/** The slugs asked for, sorted; null for a query across all sources. */
@@ -21,6 +21,15 @@ export interface MissedQuery {
 	otherSources: string[] | null;
 	/** Sources the key could not read that held them; for admins only. Null when none did. */
 	outsideSources: string[] | null;
+	/** The keys it was asked with, by name; empty for an entry from before this was recorded. */
+	keys: AskingKey[];
+}
+
+export interface AskingKey {
+	name: string;
+	/** The email address of the owner; null for a key of nobody and for a revoked one. */
+	owner: string | null;
+	revoked: boolean;
 }
 
 /**
@@ -36,14 +45,15 @@ export function recordMissedQuery(
 		unknownWords?: string[] | null;
 		otherSources?: string[] | null;
 		outsideSources?: string[] | null;
+		keyId?: number;
 	},
 	now: Date
 ) {
 	const cutoff = new Date(now.getTime() - KEEP_DAYS * 86_400_000).toISOString();
 	db.prepare(
 		`INSERT INTO missed_queries (question, sources, readable_sources, unknown_words, other_sources,
-			outside_sources, asked_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)`
+			outside_sources, api_key_id, api_key_name, asked_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT name FROM api_keys WHERE id = ?), ?)`
 	).run(
 		query.question,
 		query.sources ? JSON.stringify([...query.sources].sort()) : null,
@@ -51,6 +61,8 @@ export function recordMissedQuery(
 		query.unknownWords ? JSON.stringify(query.unknownWords) : null,
 		query.otherSources?.length ? JSON.stringify(query.otherSources) : null,
 		query.outsideSources?.length ? JSON.stringify(query.outsideSources) : null,
+		query.keyId ?? null,
+		query.keyId ?? null,
 		now.toISOString()
 	);
 	db.prepare('DELETE FROM missed_queries WHERE asked_at < ?').run(cutoff);
@@ -66,12 +78,18 @@ export function recordMissedQuery(
  */
 export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 	// With max() SQLite takes the bare columns from the row holding the maximum: the latest ask.
+	// `|| ''` makes each key a plain string; whether SQLite still knows it as JSON depends on its plan.
 	const rows = db
 		.prepare(
-			`SELECT id, question, sources, readable_sources AS readable, count(*) AS count,
+			`SELECT missed_queries.id, question, sources, readable_sources AS readable, count(*) AS count,
 				max(asked_at) AS lastAskedAt, unknown_words AS unknownWords,
-				other_sources AS otherSources, outside_sources AS outsideSources
+				other_sources AS otherSources, outside_sources AS outsideSources,
+				json_group_array(DISTINCT json_object('name', api_key_name, 'owner', users.email,
+					'revoked', json(iif(api_key_id IS NULL, 'true', 'false'))) || '')
+					FILTER (WHERE api_key_name IS NOT NULL) AS keys
 			FROM missed_queries
+			LEFT JOIN api_keys ON api_keys.id = api_key_id
+			LEFT JOIN users ON users.id = api_keys.owner_id
 			GROUP BY question, sources, readable_sources
 			ORDER BY lastAskedAt DESC`
 		)
@@ -79,7 +97,7 @@ export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 		Record<
 			'sources' | 'readable' | 'unknownWords' | 'otherSources' | 'outsideSources',
 			string | null
-		>)[];
+		> & { keys: string })[];
 	const parsed = (json: string | null) => (json === null ? null : JSON.parse(json));
 	return rows.map((row) => ({
 		...row,
@@ -87,7 +105,10 @@ export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 		readable: parsed(row.readable),
 		unknownWords: parsed(row.unknownWords),
 		otherSources: parsed(row.otherSources),
-		outsideSources: parsed(row.outsideSources)
+		outsideSources: parsed(row.outsideSources),
+		keys: (parsed(row.keys) as string[])
+			.map((key) => JSON.parse(key) as AskingKey)
+			.sort((a, b) => a.name.localeCompare(b.name))
 	}));
 }
 

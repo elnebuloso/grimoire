@@ -101,11 +101,13 @@ search matches words, not synonyms, so the documentation lacks the topic or name
    agent, and a word in another language a question the agent has to repeat in that of the
    documentation.
 2. Look whether another source has the words. If the agent did not search it, sharpen the short
-   descriptions of both sources. If the key does not read it, its owner can add the source to the key.
+   descriptions of both sources. If the key does not read it, ask its owner,
+   who is named beside the question, to add the source to the key.
 3. Once the documentation has changed, open the question in the search to check it.
 
 Questions are stored as agents sent them, up to 500 characters, and are deleted after 30 days.
-Questions asked without an API key are not recorded.
+Questions asked without an API key are not recorded. Once a key is revoked, its name stays beside its
+questions, but not its owner.
 
 ## API keys
 

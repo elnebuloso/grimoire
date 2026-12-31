@@ -64,7 +64,9 @@ describe('importExport', () => {
 			.prepare('SELECT encrypted_token FROM sources WHERE id = 1')
 			.get()!;
 		expect(decryptSecret(encrypted_token as string, tokenKey)).toBe('glpat-fixture-billing');
-		expect(scopeForKey(db, 'grimoire_fixture-key', clock)).toEqual({ scope: ['billing-docs'] });
+		expect(scopeForKey(db, 'grimoire_fixture-key', clock)).toMatchObject({
+			scope: ['billing-docs']
+		});
 		expect(rows(db, 'SELECT syncs_paused FROM settings')).toEqual([{ syncs_paused: 1 }]);
 	});
 

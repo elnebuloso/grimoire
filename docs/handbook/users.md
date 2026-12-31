@@ -65,6 +65,9 @@ leaked, revoke it and create a new one.
 
 If a source you need is missing, ask an admin to add it.
 
+Admins see the questions your agents ask that the documentation does not answer, with the name of the
+key and your email address. Such a question is deleted after 30 days.
+
 ## When your account is deleted
 
 Your API keys stop working at once, and your sessions end.

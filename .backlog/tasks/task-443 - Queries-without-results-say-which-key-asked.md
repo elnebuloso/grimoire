@@ -1,9 +1,15 @@
 ---
 id: TASK-443
 title: 'Queries without results: say which key asked'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-31T02:58:07Z'
+updated_date: '2026-12-31T03:28:06Z'
+field_updated_at:
+  status: '2026-12-31T03:28:06.421Z'
+  assignee: '2026-12-31T03:22:40.325Z'
+  content: '2026-12-31T03:28:06.421Z'
 labels:
   - admin
   - agent-api
@@ -14,6 +20,13 @@ ordinal: 505000
 workflow_history:
   - at: '2026-12-31T02:58:09Z'
     status: To Do
+  - at: '2026-12-31T03:22:40Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-31T03:28:06Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -26,7 +39,19 @@ workflow_history:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 An entry names the key and its owner, with a way to that key
-- [ ] #2 An entry stays readable after its key is revoked
-- [ ] #3 The agent is not told anything new
+- [x] #1 An entry names the key and its owner, with a way to that key
+- [x] #2 An entry stays readable after its key is revoked
+- [x] #3 The agent is not told anything new
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Migration 0014: api_key_id (set to NULL when the key goes) and api_key_name. Decided: the owner is read from the key, never stored, so no person is named beside a question once the key is revoked or the account deleted. Asks of several keys stay one entry that names them all, so the count keeps showing how often a topic is missing. The filter of the list does not search keys or owners.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+An entry names the keys that asked with their owners and links to each in All API keys; a revoked key keeps its name, marked as revoked. The answer to the agent is unchanged, covered by a route spec. The handbook tells admins and users. Verified: full make test (1528 tests), svelte-check, make handbook, and by hand with two keys in both schemes.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -141,7 +141,7 @@ describe('scopeForKey', () => {
 	it('gives an all-sources key every source', () => {
 		const { key } = newKey(db, 'ci', 'all');
 
-		expect(scopeForKey(db, key, CLOCK)).toEqual({ scope: 'all' });
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: 'all' });
 	});
 
 	it('gives a key with a selection only those sources', () => {
@@ -163,7 +163,7 @@ describe('scopeForKey', () => {
 		const { key } = newKey(db, 'ci', ['billing-docs', 'platform-docs']);
 		db.prepare("DELETE FROM sources WHERE slug = 'platform-docs'").run();
 
-		expect(scopeForKey(db, key, CLOCK)).toEqual({ scope: ['billing-docs'] });
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
 	});
 });
 
@@ -209,7 +209,7 @@ describe('revokeApiKey', () => {
 		revokeApiKey(db, revoked.id);
 
 		expect(scopeForKey(db, revoked.key, CLOCK)).toBeUndefined();
-		expect(scopeForKey(db, kept.key, CLOCK)).toEqual({ scope: 'all' });
+		expect(scopeForKey(db, kept.key, CLOCK)).toMatchObject({ scope: 'all' });
 		expect(db.prepare('SELECT count(*) AS n FROM api_key_sources').get()).toEqual({ n: 0 });
 	});
 });
@@ -239,7 +239,7 @@ describe('expiry', () => {
 	it('accepts a key through its last valid day and rejects it the day after', () => {
 		const { id, key } = newKey(db, 'trial', 'all', '2026-10-30');
 
-		expect(scopeForKey(db, key, CLOCK)).toEqual({ scope: 'all' });
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: 'all' });
 		expect(scopeForKey(db, key, later(86_400, '2026-10-31'))).toBeUndefined();
 		// A rejected request is no use of the key.
 		expect(lastUsed(id)).toBe('2026-10-30T12:00:00.000Z');
@@ -263,7 +263,7 @@ describe('updateApiKey', () => {
 		const { id, key } = newKey(db, 'ci', ['billing-docs'], '2026-10-31');
 
 		updateApiKey(db, id, ['platform-docs', 'search-docs'], null, OWNER);
-		expect(scopeForKey(db, key, CLOCK)).toEqual({ scope: ['platform-docs', 'search-docs'] });
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['platform-docs', 'search-docs'] });
 		expect(listApiKeys(db)[0].validUntil).toBeNull();
 
 		updateApiKey(db, id, 'all', '2026-10-29', OWNER);
@@ -276,7 +276,7 @@ describe('updateApiKey', () => {
 		const { id, key } = newKey(db, 'ci', 'all');
 
 		updateApiKey(db, id, ['billing-docs'], null, OWNER);
-		expect(scopeForKey(db, key, CLOCK)).toEqual({ scope: ['billing-docs'] });
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
 	});
 
 	it('changes nothing when a source does not exist', () => {
@@ -285,7 +285,7 @@ describe('updateApiKey', () => {
 		expect(updateApiKey(db, id, ['nope'], '2026-12-31', OWNER)).toEqual({
 			error: 'unknown-source'
 		});
-		expect(scopeForKey(db, key, CLOCK)).toEqual({ scope: ['billing-docs'] });
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
 		expect(listApiKeys(db)[0].validUntil).toBeNull();
 	});
 

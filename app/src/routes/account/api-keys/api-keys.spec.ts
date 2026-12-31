@@ -50,7 +50,7 @@ describe('create', () => {
 		])) as { created: { name: string; key: string } };
 
 		expect(result.created.name).toBe('ci');
-		expect(scopeForKey(db, result.created.key, CLOCK)).toEqual({ scope: ['platform-docs'] });
+		expect(scopeForKey(db, result.created.key, CLOCK)).toMatchObject({ scope: ['platform-docs'] });
 		const data = page.load({
 			locals: { user: WRITER },
 			url: PAGE_URL
@@ -74,7 +74,7 @@ describe('create', () => {
 			['sources', 'platform-docs']
 		])) as { created: { key: string } };
 
-		expect(scopeForKey(db, result.created.key, CLOCK)).toEqual({ scope: 'all' });
+		expect(scopeForKey(db, result.created.key, CLOCK)).toMatchObject({ scope: 'all' });
 	});
 
 	it('creates a key valid until a date, shown as expired once the date has passed', async () => {
@@ -215,7 +215,7 @@ describe('update', () => {
 			])
 		).toEqual({ updated: id });
 
-		expect(scopeForKey(db, created.key, CLOCK)).toEqual({ scope: ['billing-docs'] });
+		expect(scopeForKey(db, created.key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
 		expect(listApiKeys(db)[0].validUntil).toBe('2026-12-31');
 
 		await update([

@@ -33,7 +33,11 @@ function toolResult(tool: string, operation: () => OperationResult) {
 }
 
 /** An MCP server offering the agent operations within one API key's scope. */
-export function createMcpServer(db: DatabaseSync, scope: SourceScope, name: string): McpServer {
+export function createMcpServer(
+	db: DatabaseSync,
+	{ scope, keyId }: { scope: SourceScope; keyId?: number },
+	name: string
+): McpServer {
 	const server = new McpServer(
 		{ name, version: GRIMOIRE_VERSION },
 		{ instructions: agentInstructions(name) }
@@ -80,7 +84,7 @@ export function createMcpServer(db: DatabaseSync, scope: SourceScope, name: stri
 					.describe('Token budget of the answer, default 3000')
 			})
 		},
-		(options) => toolResult('query', () => agentQuery(db, options, scope))
+		(options) => toolResult('query', () => agentQuery(db, options, scope, keyId))
 	);
 	server.registerTool(
 		'read',
@@ -124,7 +128,7 @@ export async function mcpResponse(request: Request): Promise<Response> {
 			sessionIdGenerator: undefined,
 			enableJsonResponse: true
 		});
-		await createMcpServer(db, result.scope, INSTANCE_NAME).connect(transport);
+		await createMcpServer(db, result, INSTANCE_NAME).connect(transport);
 		return await transport.handleRequest(request, { parsedBody });
 	} catch (error) {
 		log.error({ err: error }, `${request.method} ${new URL(request.url).pathname} failed`);

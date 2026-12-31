@@ -19,14 +19,14 @@ export function markdownResponse(markdown: string, status = 200, headers: Header
 }
 
 /**
- * The scope of the `Authorization: Bearer <key>` of a request, or undefined when the key is
+ * The scope and the id of the `Authorization: Bearer <key>` of a request, or undefined when the key is
  * unknown or expired. Without a key, the request sees the public sources; undefined while there
  * is none, so an instance without public sources asks for a key as before.
  */
 export function scopeForRequest(
 	db: DatabaseSync,
 	request: Request
-): { scope: SourceScope } | undefined {
+): { scope: SourceScope; keyId?: number } | undefined {
 	const authorization = request.headers.get('Authorization');
 	if (authorization === null) {
 		const scope = viewerScope('visitor');
@@ -56,13 +56,13 @@ export class InvalidRequestError extends Error {}
  */
 export function agentResponse(
 	request: Request,
-	operation: (db: DatabaseSync, scope: SourceScope) => OperationResult
+	operation: (db: DatabaseSync, scope: SourceScope, keyId?: number) => OperationResult
 ): Response {
 	try {
 		const db = database();
 		const result = scopeForRequest(db, request);
 		if (!result) return unauthorizedResponse();
-		const answer = operation(db, result.scope);
+		const answer = operation(db, result.scope, result.keyId);
 		return markdownResponse(answer.markdown, answer.found ? 200 : 404);
 	} catch (error) {
 		if (error instanceof InvalidRequestError) return markdownResponse(error.message, 400);

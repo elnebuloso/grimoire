@@ -233,6 +233,15 @@ describe('GET /query', () => {
 		expect(small.body.length).toBeLessThan(large.body.length);
 	});
 
+	it('records the key of a query without results, and says nothing of it to the agent', async () => {
+		const { body } = await get(query, '/query?q=release+process');
+
+		expect(listMissedQueries(db)[0].keys).toEqual([{ name: 'all', owner: null, revoked: false }]);
+		expect(body).toBe(
+			'No results for "release process". Try other terms, or look at a source\'s `index`.'
+		);
+	});
+
 	it('records a query without results for the admins, and only such a query', async () => {
 		await get(query, '/query?q=rollback');
 		await get(query, '/query?q=release+process');
@@ -379,7 +388,7 @@ describe('POST /mcp', () => {
 		// A query without results is recorded: none ran.
 		expect(listMissedQueries(db)).toEqual([]);
 		await tool('query', { query: 'zebracrossing' });
-		expect(listMissedQueries(db)).toHaveLength(1);
+		expect(listMissedQueries(db)).toMatchObject([{ keys: [{ name: 'all' }] }]);
 	});
 
 	it('rejects a missing or unknown key before any MCP message', async () => {

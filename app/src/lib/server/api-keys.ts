@@ -258,7 +258,7 @@ export function sourceChoices(
 }
 
 /**
- * The sources a key may see, or undefined when the key is unknown
+ * The sources a key may see and its id, or undefined when the key is unknown
  * or expired and must be rejected. Counts the request of an accepted key and writes its last use
  * and counts at most once a minute.
  */
@@ -266,7 +266,7 @@ export function scopeForKey(
 	db: DatabaseSync,
 	key: string,
 	clock: Clock
-): { scope: SourceScope } | undefined {
+): { scope: SourceScope; keyId: number } | undefined {
 	const row = db
 		.prepare(`SELECT id, all_sources, last_used_at, valid_until FROM api_keys WHERE key_hash = ?`)
 		.get(sha256(key)) as
@@ -291,7 +291,7 @@ export function scopeForKey(
 		);
 		writeRequests(db, row.id, clock.today);
 	}
-	if (row.all_sources === 1) return { scope: 'all' };
+	if (row.all_sources === 1) return { scope: 'all', keyId: row.id };
 	const slugs = db
 		.prepare(
 			`SELECT sources.slug FROM api_key_sources
@@ -300,5 +300,5 @@ export function scopeForKey(
 			ORDER BY sources.slug`
 		)
 		.all(row.id) as { slug: string }[];
-	return { scope: slugs.map((source) => source.slug) };
+	return { scope: slugs.map((source) => source.slug), keyId: row.id };
 }

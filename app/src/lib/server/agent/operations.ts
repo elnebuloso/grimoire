@@ -204,13 +204,14 @@ export function querySources(
 
 /**
  * `querySources` for an agent: a query that found nothing, or searched words no source contains,
- * is recorded for the admins with those words. Queries
+ * is recorded for the admins with those words and the key. Queries
  * without an API key are not recorded: anyone could fill the list with them.
  */
 export function agentQuery(
 	db: DatabaseSync,
 	options: QueryOptions,
 	scope: SourceScope,
+	keyId?: number,
 	now = new Date()
 ): QueryResult {
 	const { query, sources } = normalizeQueryOptions(options);
@@ -231,7 +232,8 @@ export function agentQuery(
 				unknownWords: result.missed ? null : result.unknown,
 				otherSources: result.elsewhere,
 				readable,
-				outsideSources: outside
+				outsideSources: outside,
+				keyId
 			},
 			now
 		);

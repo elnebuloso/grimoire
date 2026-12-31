@@ -7,13 +7,27 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { AskingKey } from '#lib/server/missed-queries.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	// The start page searches everything the admin may read; the sources asked for narrow nothing.
+	const KEYS_SHOWN = 3;
 	const tryQuery = (question: string) => new URLSearchParams({ q: question }).toString();
+	const keyList = ({ name, owner }: AskingKey) =>
+		new URLSearchParams({ search: name, ...(owner && { owner }) }).toString();
 </script>
+
+{#snippet keys(asking: AskingKey[])}
+	{#each asking as key, index (index)}
+		{index > 0 ? ', ' : ''}{#if key.revoked}<code>{key.name}</code>
+			({m.missed_key_revoked()}){:else}<a href="{resolve('/manage/api-keys')}?{keyList(key)}"
+				><code>{key.name}</code></a
+			>
+			({key.owner ?? m.apikeys_no_owner()}){/if}
+	{/each}
+{/snippet}
 
 <PageHead title={m.missed_title()}><p>{m.missed_intro()}</p></PageHead>
 
@@ -50,6 +64,18 @@
 						{m.missed_readable_unknown()}
 					{/if}
 				</div>
+				{#if query.keys.length > 0}
+					<div class="note">
+						{m.missed_asked_with()}
+						{@render keys(query.keys.slice(0, KEYS_SHOWN))}
+						{#if query.keys.length > KEYS_SHOWN}
+							<details>
+								<summary>{m.key_scope_more({ count: query.keys.length - KEYS_SHOWN })}</summary>
+								{@render keys(query.keys.slice(KEYS_SHOWN))}
+							</details>
+						{/if}
+					</div>
+				{/if}
 			</td>
 			<td>
 				{#if query.unknownWords}<code>{query.unknownWords.join(', ')}</code>{:else}<span
