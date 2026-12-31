@@ -25,4 +25,6 @@ A closed book out of which a bookmark cuts the letter G.
 - **Do not** recolour, tilt, outline, add shadows or gradients, or put it on a busy picture.
 - **Name:** IBM Plex Sans SemiBold, converted to outlines. The font is under the SIL Open Font License.
 
-Not checked: whether a similar mark is protected. Have it searched before it stands for a product.
+The logo is there to recognise the open source project. A Google image search on 2026-12-31 matched no
+known brand; trademark registers were not searched. Have that done before it stands for a commercial
+product.
