@@ -42,12 +42,10 @@ export function directoryKey(path: string): string {
 /** Whether `a` and `b` index the same pages, or some of them; undefined when they do not. */
 export function compareSources(a: SourceLocation, b: SourceLocation): Overlap | undefined {
 	if (repositoryKey(a.gitUrl) !== repositoryKey(b.gitUrl)) return undefined;
-	const pathA = directoryKey(a.path);
-	const pathB = directoryKey(b.path);
-	if (pathA === pathB) return 'duplicate';
-	if (contains(pathA, pathB)) return excludes(a.exclusions, pathB) ? undefined : 'overlap';
-	if (contains(pathB, pathA)) return excludes(b.exclusions, pathA) ? undefined : 'overlap';
-	return undefined;
+	return compareDirectories(
+		{ path: directoryKey(a.path), exclusions: a.exclusions },
+		{ path: directoryKey(b.path), exclusions: b.exclusions }
+	);
 }
 
 /** The exclusion that ends the overlap of the paths `a` and `b`, and which of the two needs it. */
@@ -65,23 +63,43 @@ export function findOverlaps<Source extends SourceLocation>(
 ): { kind: Overlap; first: Source; second: Source }[] {
 	// Only sources of one repository can overlap: pairs are compared within those groups, not
 	// across hundreds of sources.
-	const byRepository = new Map<string, number[]>();
+	const byRepository = new Map<string, (Directory & { index: number })[]>();
 	sources.forEach((source, index) => {
 		const key = repositoryKey(source.gitUrl);
-		byRepository.set(key, [...(byRepository.get(key) ?? []), index]);
+		const directory = {
+			index,
+			path: directoryKey(source.path),
+			exclusions: source.exclusions
+		};
+		const group = byRepository.get(key);
+		if (group) group.push(directory);
+		else byRepository.set(key, [directory]);
 	});
 	const pairs: { kind: Overlap; first: number; second: number }[] = [];
-	for (const indices of byRepository.values()) {
-		indices.forEach((first, position) => {
-			for (const second of indices.slice(position + 1)) {
-				const kind = compareSources(sources[first], sources[second]);
-				if (kind) pairs.push({ kind, first, second });
+	for (const directories of byRepository.values()) {
+		directories.forEach((first, position) => {
+			for (const second of directories.slice(position + 1)) {
+				const kind = compareDirectories(first, second);
+				if (kind) pairs.push({ kind, first: first.index, second: second.index });
 			}
 		});
 	}
 	return pairs
 		.toSorted((a, b) => a.first - b.first || a.second - b.second)
 		.map(({ kind, first, second }) => ({ kind, first: sources[first], second: sources[second] }));
+}
+
+/** A directory of one repository, its `path` written as `directoryKey` does. */
+interface Directory {
+	path: string;
+	exclusions: string[];
+}
+
+function compareDirectories(a: Directory, b: Directory): Overlap | undefined {
+	if (a.path === b.path) return 'duplicate';
+	if (contains(a.path, b.path)) return excludes(a.exclusions, b.path) ? undefined : 'overlap';
+	if (contains(b.path, a.path)) return excludes(b.exclusions, a.path) ? undefined : 'overlap';
+	return undefined;
 }
 
 function contains(outer: string, inner: string): boolean {
