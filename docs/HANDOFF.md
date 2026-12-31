@@ -2,22 +2,26 @@
 
 ## Where we stand
 
-- **1.16.0 is released.** Everything since then is local on purpose: the owner releases it together with the new UI
-  (1.17.0 expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview
-  with overlapping sources since 0.14.0.
-- **Milestone "Night blue UI" is finished**, up to TASK-441. Each task has notes on what was decided on the way.
-- What the UX review left open is TASK-442 … TASK-446; none of it blocks the release.
+- **1.16.0 is released, everything since then is local on purpose:** the owner releases it with the new UI (1.17.0
+  expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview with
+  overlapping sources since 0.14.0.
+- **The milestone "Night blue UI" is finished.** Each of its tasks has notes on what was decided on the way.
 
-## Next: the release, on the owner's word
+## Next, in the owner's order
 
-1. **The owner clarifies the logo:** nobody searched for similar protected marks (`docs/brand/logo/guidelines.md`).
-2. **`make image && make image-smoke`:** last run at TASK-433, before both migrations. `make lint`, `make test` and
-   `make e2e` were green after the last change to the app; repeat them if the app changes again.
-3. **Push, then the release summary.** It has to say:
-   - the new menu, a source in the panel, a new source in two steps, invitations with a role;
-   - two migrations (0012, 0013): an older version does not start with a database that has them, so back up first;
-   - an exclusion that matches no page is now a sync warning: existing sources may show up under "Housekeeping" after their
-     next indexing.
+1. **TASK-447, the documentation.** The task has the notes. First settle the audiences in `.werkbank.yaml` with the owner:
+   it names one, "Endnutzer, Betreiber", for a handbook with five roles. Then write with `/werkbank:write-documentation`.
+   The UI names in the handbook were checked and are right; it is the length and the detail that has to go.
+2. **TASK-442 … TASK-446, left from the UX review.** Suggested: 446 and 445 first (small), then 443, 444, 442.
+   443 and 444 need a migration each; 444 also a new indexing and `make benchmark`. Handbook changes follow the
+   style TASK-447 sets.
+3. **The release, on the owner's word**, at the end or any time in between:
+   - The owner clarifies the logo first: nobody searched for similar protected marks (`docs/brand/logo/guidelines.md`).
+   - `make image && make image-smoke`: last run at TASK-433, before migrations 0012 and 0013. Then `make lint`, `make test`,
+     `make e2e`.
+   - The summary has to say: the new menu, sources in the panel and created in two steps, invitations with a role; the
+     migrations (an older version does not start with a migrated database, so back up first); an exclusion that matches no
+     page is now a sync warning, so existing sources may show up under "Housekeeping" after their next indexing.
 
 ## Open decisions (owner)
 
