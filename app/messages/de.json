@@ -586,7 +586,7 @@
 	"account_unlink_title": "Verknüpfung mit {provider} entfernen?",
 	"account_unlink_consequence": "Bis zur erneuten Verknüpfung kannst du dich nicht mehr über {provider} anmelden. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"source_delete_title": "Quelle {name} löschen?",
-	"source_delete_consequence": "Ihr Index wird mit gelöscht: Agents finden ihre Seiten und Snippets nicht mehr. Das lässt sich nicht rückgängig machen.",
+	"source_delete_consequence": "Ihr Index wird mit gelöscht: Agents finden ihre Seiten und Snippets nicht mehr. API-Keys, für die diese Quelle ausgewählt ist, verlieren sie. Das lässt sich nicht rückgängig machen.",
 	"slug_change_title": "Slug von {name} in {slug} ändern?",
 	"source_public_title": "{name} öffentlich machen?",
 	"source_public_consequence": "Dann darf jeder, der {instance} erreicht, diese Quelle ohne API-Key durchsuchen und lesen.",

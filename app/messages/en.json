@@ -586,7 +586,7 @@
 	"account_unlink_title": "Remove the link to {provider}?",
 	"account_unlink_consequence": "You can no longer log in through {provider} until you link it again. Your sessions in other browsers end; this one stays logged in.",
 	"source_delete_title": "Delete the source {name}?",
-	"source_delete_consequence": "Its index goes with it: agents no longer find its pages and snippets. This cannot be undone.",
+	"source_delete_consequence": "Its index goes with it: agents no longer find its pages and snippets. API keys with this source selected lose it. This cannot be undone.",
 	"slug_change_title": "Change the slug of {name} to {slug}?",
 	"source_public_title": "Make {name} public?",
 	"source_public_consequence": "Anyone who can reach {instance} may then search and read this source without an API key.",
