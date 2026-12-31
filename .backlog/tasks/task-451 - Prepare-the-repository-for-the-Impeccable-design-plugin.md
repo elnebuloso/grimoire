@@ -1,0 +1,53 @@
+---
+id: TASK-451
+title: Prepare the repository for the Impeccable design plugin
+status: Done
+assignee:
+  - '@claude'
+created_date: '2026-12-31T11:41:17Z'
+updated_date: '2026-12-31T11:41:45Z'
+field_updated_at:
+  status: '2026-12-31T11:41:37.578Z'
+  content: '2026-12-31T11:41:45.501Z'
+labels: []
+dependencies: []
+priority: medium
+type: chore
+ordinal: 513000
+workflow_history:
+  - at: '2026-12-31T11:41:19Z'
+    status: In Progress
+  - at: '2026-12-31T11:41:37Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The owner wants to work on the design with Impeccable (https://github.com/pbakaus/impeccable), a Claude Code plugin. It is installed for the user but disabled there, and is to be active in this repository only, without a second installation. It writes reports, screenshots, caches and runtime state into `.impeccable/`. Its context files `PRODUCT.md` and `DESIGN.md` lie in the root by default; here they belong into `docs/`, where `DESIGN.md` is already. Preparation only: writing `PRODUCT.md` and adapting `DESIGN.md` is a task of its own.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [x] #1 The plugin is enabled in this repository and stays disabled everywhere else, with one installation
+- [x] #2 `.gitignore` leaves out what Impeccable writes at runtime and keeps what it means to be shared
+- [x] #3 Impeccable finds `docs/DESIGN.md` from the root and from `app/`, and its hook checks an edit in both cases
+- [x] #4 How it is set up and what to watch out for is in the project memory
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Tried in a throwaway clone first.
+- The switch is local, not in a committed `.claude/settings.json`: the repository is public, and a committed one would ask every contributor for the plugin.
+- `docs/` is one of the places Impeccable looks in by itself. `"projectRoots": ["."]` was needed for `app/`; `["app"]` works there too but asks for a target in the root.
+- The ignore list of the plugin's README misses files the source writes, such as `live/roots.json` and `seed-salt`; ours ignores everything and names what is shared.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Impeccable is enabled in this repository only through `.claude/settings.local.json`, with the one installation of the user. `.gitignore` keeps its shared files and leaves out the rest (checked with 29 paths below the root and below `app/`). It finds `docs/DESIGN.md` from the root and from `app/`; its hook named a foreign font in a test file in both cases. Setup and pitfalls are in `.claude/memory/impeccable.md`.
+<!-- SECTION:FINAL_SUMMARY:END -->

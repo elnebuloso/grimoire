@@ -9,3 +9,20 @@
 
 # The user's private notes, kept from the agent
 /docs/private/
+
+# Impeccable (design plugin): its reports, screenshots, caches and runtime state. What the team shares
+# stays tracked: config.json, design.json, design-full.md, surfaces/, live/config.json, ignore.md.
+**/.impeccable/*
+!**/.impeccable/config.json
+!**/.impeccable/design.json
+!**/.impeccable/design-full.md
+!**/.impeccable/surfaces/
+!**/.impeccable/live/
+**/.impeccable/live/*
+!**/.impeccable/live/config.json
+!**/.impeccable/critique/
+**/.impeccable/critique/*
+!**/.impeccable/critique/ignore.md
+!**/.impeccable/audit/
+**/.impeccable/audit/*
+!**/.impeccable/audit/ignore.md
