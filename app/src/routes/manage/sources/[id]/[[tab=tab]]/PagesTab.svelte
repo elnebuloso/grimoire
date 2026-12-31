@@ -36,6 +36,11 @@
 	});
 </script>
 
+{#snippet toStatus()}
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+	<a href={sourceAddress(listAddress(), data.source.id)}>{m.source_go_to_status()}</a>
+{/snippet}
+
 <section class="sheet" aria-labelledby="pages">
 	{#if data.preview}
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
@@ -74,10 +79,10 @@
 			<p class="muted">
 				{#if data.status.error}
 					{m.source_pages_none_failing()}
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-					<a href={sourceAddress(listAddress(), data.source.id)}>{m.source_go_to_status()}</a>
+					{@render toStatus()}
 				{:else if data.source.paused || data.syncsPaused}
 					{m.source_pages_none_paused()}
+					{@render toStatus()}
 				{:else}
 					{m.source_pages_none()}
 				{/if}

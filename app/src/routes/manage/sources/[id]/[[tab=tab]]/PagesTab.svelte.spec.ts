@@ -35,9 +35,16 @@ describe('the pages tab of a source without pages', () => {
 		expect(section.querySelector('a')?.getAttribute('href')).toBe('/manage/sources/4?search=docs');
 	});
 
-	it.each([{ paused: true }, { syncsPaused: true }])('says that nothing syncs it, %j', (state) => {
-		expect(show(state).textContent).toContain('No pages yet: the automatic sync is paused.');
-	});
+	it.each([{ paused: true }, { syncsPaused: true }])(
+		'leads to "Sync now", paused by %j',
+		(state) => {
+			const section = show(state);
+			expect(section.textContent).toContain('No pages yet: the automatic sync is paused.');
+			expect(section.querySelector('a')?.getAttribute('href')).toBe(
+				'/manage/sources/4?search=docs'
+			);
+		}
+	);
 
 	it('says that none is indexed yet while syncs run', () => {
 		expect(show({}).textContent).toContain('No pages indexed yet.');

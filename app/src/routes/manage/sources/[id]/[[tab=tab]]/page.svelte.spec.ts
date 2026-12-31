@@ -1,8 +1,11 @@
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../../../../../app.css';
 import SourcePage from './+page.svelte';
 
-const running = vi.hoisted(() => ({ syncs: {} as Record<number, null> }));
+const running = vi.hoisted(() => ({
+	syncs: {} as Record<number, { done: number; total: number }>
+}));
 vi.mock('#lib/running-syncs.svelte.js', () => ({ getRunningSyncs: () => () => running.syncs }));
 vi.mock('$app/forms', () => ({ enhance: () => {} }));
 vi.mock('$app/navigation', () => ({
@@ -28,10 +31,13 @@ function open(
 		syncing = false,
 		lastSyncedAt = null as string | null,
 		overlaps = [] as string[],
-		warnings = [] as string[]
+		warnings = [] as string[],
+		error = null as string | null,
+		slug = 'billing-docs',
+		docsUrl = null as string | null
 	}
 ) {
-	running.syncs = syncing ? { 4: null } : {};
+	running.syncs = syncing ? { 4: { done: 1040, total: 1200 } } : {};
 	source = mount(SourcePage, {
 		target: document.body,
 		props: {
@@ -39,7 +45,8 @@ function open(
 				source: {
 					id: 4,
 					name: 'Billing docs',
-					slug: 'billing-docs',
+					slug,
+					docsUrl,
 					visibility: 'internal',
 					gitUrl: 'https://git.example.com/billing.git',
 					exclusions: [],
@@ -47,7 +54,8 @@ function open(
 				},
 				tab,
 				status: {
-					error: null,
+					error,
+					errorKind: error && 'unknown',
 					lastSyncedAt,
 					pages: [],
 					history: [],
@@ -70,21 +78,36 @@ function open(
 	flushSync();
 }
 
-/** The buttons in the head of the panel, in their order. */
-function buttons(tab: string, state: { paused?: boolean; syncing?: boolean }) {
-	open(tab, state);
-	return [...document.querySelectorAll('.facts button')].map((button) => button.textContent.trim());
-}
+const texts = (selector: string) =>
+	[...document.querySelectorAll(selector)].map((element) => element.textContent.trim());
 
-describe('the buttons in the head of a source', () => {
+/** Those of the whole page. */
+const syncButtons = () => texts('button').filter((text) => /sync|pause|resume/i.test(text));
+
+describe('the buttons for the syncs of a source', () => {
+	const error = 'fatal: early EOF';
 	it.each([
-		['settings', {}, ['Sync now']],
-		['status', {}, ['Sync now', 'Pause']],
-		['status', { paused: true }, ['Sync now', 'Resume']],
-		['status', { syncing: true }, ['Sync now', 'Cancel sync']],
-		['settings', { syncing: true }, ['Sync now', 'Cancel sync']]
-	])('start with "Sync now", on %s with %j', (tab, state, expected) => {
-		expect(buttons(tab, state)).toEqual(expected);
+		[{}, ['Sync now', 'Pause']],
+		[{ paused: true }, ['Sync now', 'Resume']],
+		[{ syncing: true }, ['Sync now', 'Cancel sync']],
+		[{ error }, ['Sync now', 'Pause']]
+	])('stand on Status, with %j', (state, expected) => {
+		open('status', state);
+		expect(texts('section[aria-label="Status"] form button')).toEqual(expected);
+		expect(syncButtons()).toEqual(expected);
+	});
+
+	it.each([
+		['settings', {}, []],
+		['settings', { syncing: true }, []],
+		['settings', { error }, ['Sync now']],
+		['settings', { error, syncing: true }, ['Sync now']],
+		['pages', { error }, []],
+		['history', { error }, []]
+	])('elsewhere are only in the notice of a failed sync, on %s with %j', (tab, state, expected) => {
+		open(tab, state);
+		expect(syncButtons()).toEqual(expected);
+		expect(texts('.notice button')).toEqual(expected);
 	});
 });
 
@@ -97,7 +120,21 @@ describe('the state in the head of a source', () => {
 		[{ paused: true, overlaps: ['overlap'] }, ['Paused']]
 	])('is "ok" only where nothing is wrong, with %j', (state, expected) => {
 		open('settings', state);
-		const marks = [...document.querySelectorAll('.facts .badge')];
-		expect(marks.map((mark) => mark.textContent.trim())).toEqual(expected);
+		expect(texts('.facts .badge')).toEqual(expected);
 	});
 });
+
+it.each(['billing-docs', 'a-slug-as-long-as-they-may-be-in-grimoire'])(
+	'keeps the tabs where they are when a sync starts, with a link and the slug %s',
+	(slug) => {
+		const state = { slug, docsUrl: 'https://example.com' };
+		const top = () => document.querySelector('[data-panel] nav')!.getBoundingClientRect().top;
+		open('pages', state);
+		const before = top();
+		unmount(source);
+		open('pages', { ...state, syncing: true });
+		expect(top()).toBe(before);
+		const facts = document.querySelector('.facts')!;
+		expect(facts.scrollWidth).toBeLessThanOrEqual(facts.clientWidth);
+	}
+);

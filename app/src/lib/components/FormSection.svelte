@@ -67,6 +67,7 @@
 	}
 	summary span:first-child {
 		flex: none;
+		font-size: var(--fs-7);
 	}
 	.fields {
 		display: grid;

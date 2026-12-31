@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect } from 'storybook/test';
+	import { expect, within } from 'storybook/test';
 	import SyncFailure from './SyncFailure.svelte';
 
 	const { Story } = defineMeta({
@@ -32,3 +32,18 @@
 		);
 	}}
 />
+
+<Story
+	name="With the button that tries again"
+	play={async ({ canvas }) => {
+		await expect(
+			within(canvas.getByRole('alert')).getByRole('button', { name: 'Sync now' })
+		).toBeVisible();
+	}}
+>
+	{#snippet template(args)}
+		<SyncFailure {...args} lastSyncedAt={null}>
+			{#snippet action()}<button>Sync now</button>{/snippet}
+		</SyncFailure>
+	{/snippet}
+</Story>

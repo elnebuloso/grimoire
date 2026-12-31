@@ -212,6 +212,8 @@
 		border-color: transparent;
 	}
 	.body {
+		/* What sticks in here sticks to its own top edge, not below the top menu. */
+		--head: 0px;
 		flex: 1;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -226,6 +228,11 @@
 	}
 	.body:focus-visible {
 		outline-offset: -2px;
+	}
+	/* The heading of a tab, above the labels in it. */
+	.body :global(h3) {
+		font-size: var(--fs-7);
+		overflow-wrap: anywhere;
 	}
 	/* The line of the header or its tabs is above already. */
 	.body > :global(.sheet:first-child) {

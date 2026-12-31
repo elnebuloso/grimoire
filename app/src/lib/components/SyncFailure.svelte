@@ -10,13 +10,16 @@
 		error,
 		kind,
 		lastSyncedAt,
-		link
+		link,
+		action
 	}: {
 		error: string;
 		kind: SyncErrorKind | null;
 		lastSyncedAt: string | null;
 		/** Follows the fix, to where it is done. */
 		link?: Snippet;
+		/** The button that tries again, where none stands beside the notice. */
+		action?: Snippet;
 	} = $props();
 </script>
 
@@ -27,6 +30,7 @@
 	</p>
 	<p><SyncError {error} {kind} /></p>
 	{#if kind}<p>{SYNC_FIX[kind]()} {@render link?.()}</p>{/if}
+	{@render action?.()}
 </div>
 
 <style>

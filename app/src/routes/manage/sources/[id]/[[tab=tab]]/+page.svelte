@@ -61,6 +61,13 @@
 	$effect.pre(() => {
 		if (syncing && pauseButton && document.activeElement === pauseButton) syncButton?.focus();
 	});
+	// Before the notice of a failed sync goes, and its button with it.
+	$effect.pre(() => {
+		if (data.status?.error || data.tab !== 'settings') return;
+		if (syncButton && document.activeElement === syncButton) focusTitle();
+	});
+	const focusTitle = () =>
+		document.querySelector<HTMLElement>('[data-panel] h2')?.focus({ preventScroll: true });
 
 	// Links from before the sub pages pointed at sections of one page.
 	$effect(() => {
@@ -146,7 +153,7 @@
 		kept = undefined;
 		found = undefined;
 		step = 1;
-		document.querySelector<HTMLElement>('[data-panel] h2')?.focus({ preventScroll: true });
+		focusTitle();
 	});
 
 	// What the settings form shows: what was sent, after a refusal or a test, else what is stored.
@@ -185,66 +192,78 @@
 {#snippet facts()}
 	{#if data.source}
 		<div class="facts">
-			<code>{data.source.slug}</code>
+			<code title={data.source.slug}>{data.source.slug}</code>
 			<span>{VISIBILITY_LABEL[data.source.visibility]()}</span>
-			<!-- What is wrong only in place of "ok": beside another state it could take a second line, and
-			the tabs would move when a sync starts. -->
+			<!-- All in one line, or the tabs would move when a sync starts: what is wrong stands only in
+			place of "ok", and the link gives way to the progress. -->
 			{#if headState === 'synced'}
 				<StatusBadge state="synced" {overlap} warnings={data.status?.warnings.length} />
 			{:else}
 				<StatusBadge state={headState} {progress} />
 			{/if}
-			{#if isWebUrl(data.source.docsUrl)}
+			{#if isWebUrl(data.source.docsUrl) && !syncing}
 				<a href={data.source.docsUrl} rel="external">{m.source_docs_link()}</a>
 			{/if}
-			<!-- Only the page data reloads: the settings form keeps what was entered, a tested token
-			included, which following the redirect would drop. -->
-			<div class="buttons">
-				<!-- First, so it stays where it is on every tab and during a sync. -->
-				<form
-					method="post"
-					action="?/sync"
-					use:enhance={submitWithMessage({
-						at: 'panel',
-						success: () => m.source_sync_started({ name: data.source!.name })
-					})}
-				>
-					<button bind:this={syncButton} aria-disabled={syncing} aria-busy={syncing}
-						>{m.source_sync_now()}</button
-					>
-				</form>
-				<!-- Not during a sync: three buttons do not fit one row in every language. -->
-				{#if data.tab === 'status' && !syncing}
-					<form method="post" action="?/pause" use:enhance={submitPause}>
-						{#if !data.source.paused}<input type="hidden" name="paused" value="on" />{/if}
-						<button bind:this={pauseButton}
-							>{data.source.paused ? m.source_resume() : m.source_pause()}</button
-						>
-					</form>
-				{/if}
-				{#if syncing}
-					<!-- What to say comes with the end of the sync, as for one that ends by itself. The button
-					is gone then and leaves the focus to "Sync now". -->
-					<form
-						class="cancel"
-						method="post"
-						action="?/cancel"
-						use:enhance={submitWithMessage({
-							at: 'panel',
-							onsuccess: () => void tick().then(() => syncButton?.focus())
-						})}
-					>
-						<button>{m.source_sync_cancel()}</button>
-					</form>
-				{/if}
-			</div>
 		</div>
 	{:else}
 		<p class="muted">{step === 1 ? m.source_step_repository() : m.source_step_name()}</p>
 	{/if}
 {/snippet}
 
-{#snippet outcome()}<Message at="panel" />{/snippet}
+{#snippet syncNow()}
+	<!-- Only the page data reloads: the settings form keeps what was entered, a tested token included,
+	which following the redirect would drop. -->
+	<form
+		method="post"
+		action="?/sync"
+		use:enhance={submitWithMessage({
+			at: 'panel',
+			success: () => m.source_sync_started({ name: data.source!.name })
+		})}
+	>
+		<button bind:this={syncButton} aria-disabled={syncing} aria-busy={syncing}
+			>{m.source_sync_now()}</button
+		>
+	</form>
+{/snippet}
+
+{#snippet actions()}
+	{#if data.source}
+		<div class="buttons">
+			<!-- First, so it stays where it is during a sync. -->
+			{@render syncNow()}
+			{#if syncing}
+				<!-- What to say comes with the end of the sync, as for one that ends by itself. The button
+				is gone then and leaves the focus to "Sync now". -->
+				<form
+					class="cancel"
+					method="post"
+					action="?/cancel"
+					use:enhance={submitWithMessage({
+						at: 'panel',
+						onsuccess: () => void tick().then(() => syncButton?.focus())
+					})}
+				>
+					<button>{m.source_sync_cancel()}</button>
+				</form>
+			{:else}
+				<!-- Not during a sync: three buttons do not fit one row in every language. -->
+				<form method="post" action="?/pause" use:enhance={submitPause}>
+					{#if !data.source.paused}<input type="hidden" name="paused" value="on" />{/if}
+					<button bind:this={pauseButton}
+						>{data.source.paused ? m.source_resume() : m.source_pause()}</button
+					>
+				</form>
+			{/if}
+		</div>
+		<!-- Below the buttons, which would move under the pointer. -->
+		<Message at="panel" />
+	{/if}
+{/snippet}
+
+{#snippet outcome()}
+	{#if !data.source || data.tab !== 'status'}<Message at="panel" />{/if}
+{/snippet}
 
 {#snippet menu()}
 	{#if data.source}
@@ -284,7 +303,13 @@
 			{@const source = data.source}
 			{@const status = data.status}
 			{#if data.tab === 'status'}
-				<StatusTab data={{ ...data, source, status }} state={headState} {overlap} {progress} />
+				<StatusTab
+					data={{ ...data, source, status }}
+					state={headState}
+					{overlap}
+					{progress}
+					{actions}
+				/>
 			{:else if data.tab === 'pages'}
 				<PagesTab data={{ ...data, source, status }} />
 			{:else if data.tab === 'history'}
@@ -297,6 +322,7 @@
 						error={status.error}
 						kind={status.errorKind}
 						lastSyncedAt={status.lastSyncedAt}
+						action={data.tab === 'settings' ? syncNow : undefined}
 					/>
 				{/if}
 				<SourceSettingsForm {...settingsForm} bind:this={settings} />
@@ -310,19 +336,20 @@
 <style>
 	.facts {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--s2) var(--s4);
+		gap: var(--s4);
 		color: var(--muted);
+		white-space: nowrap;
 	}
 	.facts code {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		font-size: var(--fs-2);
 	}
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;
-		/* A row of its own on every tab and during a sync: the tabs below stay where they are. */
-		flex-basis: 100%;
 		gap: var(--s2);
 	}
 	/* Away from where "Pause" and "Resume" stand: a second click there must not cancel the sync. */

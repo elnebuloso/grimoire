@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
@@ -12,12 +13,13 @@
 	import { listAddress, sourceAddress } from '#lib/source-address.js';
 	import type { PageData } from './$types';
 
-	/** How a saved source is doing: what is wrong first, then the facts. */
+	/** How a saved source is doing: what can be done, what is wrong, then the facts. */
 	let {
 		data,
 		state,
 		overlap,
-		progress
+		progress,
+		actions
 	}: {
 		data: PageData & {
 			source: NonNullable<PageData['source']>;
@@ -26,6 +28,8 @@
 		state: SourceState;
 		overlap?: Overlap;
 		progress?: SyncProgress;
+		/** The buttons for its syncs. */
+		actions: Snippet;
 	} = $props();
 </script>
 
@@ -70,6 +74,7 @@
 {/snippet}
 
 <section class="sheet" aria-label={m.source_status()}>
+	{@render actions()}
 	{#if data.status.error}
 		<SyncFailure
 			error={data.status.error}
