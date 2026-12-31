@@ -1,0 +1,88 @@
+---
+name: impeccable-rounds
+description: Improve the interface of grimoire in rounds with the Impeccable plugin, as the orchestrator of its commands - critique and audit an area with fresh agents, merge the findings, fix them with one agent per recommended command, polish, critique again without bias, and go on until the area is clean. Keeps track of all areas, so none is forgotten. Use when the user wants to run Impeccable rounds, improve the UI or an area of it with Impeccable, or asks which areas are still open.
+---
+
+# Impeccable rounds
+
+You orchestrate, agents do the work. Impeccable's own playbooks say how a command runs; this skill
+says which commands run in which order, what you check between them and when an area is done. The
+rules under "Design" in `.claude/rules/index.md` apply throughout.
+
+Arguments: an area from the table, `next` (the default: the first one not done) or `status`.
+
+## Areas
+
+| Area | Pages | Target of the commands |
+|---|---|---|
+| Sources | `/manage/sources`, the panel with its four tabs, a new source | `app/src/routes/manage/sources/+layout.svelte` |
+| Overview | `/manage` | `app/src/routes/manage/+page.svelte` |
+| Start | `/`, with an answer, without a hit, as a visitor | `app/src/routes/+page.svelte` |
+| API keys | `/account/api-keys`, `/manage/api-keys` | `app/src/routes/account/api-keys/+page.svelte` |
+| Findings | `/manage/dead-links`, `/manage/missed-queries` | `app/src/routes/manage/dead-links/+page.svelte` |
+| Users | `/manage/users` | `app/src/routes/manage/users/+page.svelte` |
+| Settings | `/manage/settings`, `/account` | `app/src/routes/manage/settings/+page.svelte` |
+| Getting in | `/login`, forgotten password, reset, `/invite`, `/setup`, the sign-on callback, error pages | `app/src/routes/login/+page.svelte` |
+
+The top menu, side menu and footer belong to the area where a finding turns up first. A page missing
+here (`find app/src/routes -name '+page.svelte'`) is added before the round starts.
+
+**State lives in the backlog:** one task per area, a subtask of "Impeccable rounds". Its notes hold per
+round the scores, the number of findings by severity, what was fixed and what was left out and why.
+`status` reads them. The reports themselves are in `.impeccable/` and are not committed.
+
+## Before a round
+
+- Clean working tree, the agent environment running with fresh data (`make agent-reset`,
+  `make agent-start`), at least 10 GB free on `/mnt/d`.
+- The task of the area in progress.
+
+## One round
+
+Every step is a fresh agent. If `impeccable:impeccable` is in your list of skills, start a
+general-purpose agent, else a session of its own: `claude -p` in the root, the brief on stdin, only the
+tools it needs. `critique` always gets a session of its own, since it starts two agents itself.
+
+1. **`critique`** of the target.
+2. **`audit`** of the same target, after it, not beside it: both drive a browser, and this machine has
+   little memory.
+3. **Merge.** Check every P0 and P1, and every finding about to be fixed, at the code or in the browser
+   yourself. Drop what is wrong, what a decision settled (`docs/decisions/`, `docs/PRODUCT.md`,
+   `docs/DESIGN.md`, `.impeccable/critique/ignore.md`) and what lies outside the area. Group the rest by
+   the command the reports recommend. All P0 and P1 are fixed; P2 when it is worth its change; P3 only
+   where a fix touches the place anyway.
+4. **Fix**, one agent per command, one after the other, functional defects first. After each: read the
+   diff, run the tests the change calls for, look at it in dark and light, commit locally.
+5. **`polish`** of the target, the same checks.
+6. **`critique` again**, by an agent that is told nothing about the changes or the earlier findings.
+
+**Done** when no P0 or P1 is left. Otherwise the next round starts at step 3 with the new report. After
+three rounds stop and say what stays open and why. The score shows a direction only: do not chase it,
+and never change something just to raise it.
+
+## Briefs
+
+Every brief names the command, the target, the pages with their addresses, the login of the agent
+environment, and:
+
+- Do not read `.backlog/`, `docs/private/` or, for a critique, the git history.
+- `critique` and `audit` change nothing outside `.impeccable/`; no agent commits.
+- Nobody answers questions during the run: end with "Questions skipped: delegated run".
+- Desktop from 1024 px, dark and light, German and English. Close the browser at the end.
+- A fixing agent gets its findings word for word, may change only what they need, keeps the look, updates
+  texts in both languages, stories and specs that its change breaks, and never edits `docs/DESIGN.md`.
+
+Do not tell a critic what you expect, what is known to be broken or that something was just fixed.
+
+## The user decides
+
+Ask before a fix that changes what a feature does, drops something, contradicts a rule in
+`docs/DESIGN.md` or `docs/PRODUCT.md`, or needs a migration. Collect such questions, go on with the rest
+and ask them together at the end of the round, each with a recommendation. A finding the user turns down
+goes into `.impeccable/critique/ignore.md`, so it does not come back.
+
+## After an area
+
+Show before and after as images, dark first, with the scores of the first and last critique and what is
+left. Run `make lint`, `make test` and `make e2e`. When every area is done, or when a change altered a
+rule or a shared component: `document` refreshes `docs/DESIGN.md`, checked as the rules say.

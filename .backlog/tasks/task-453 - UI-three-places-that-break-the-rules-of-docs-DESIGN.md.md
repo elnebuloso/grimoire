@@ -4,6 +4,9 @@ title: 'UI: three places that break the rules of docs/DESIGN.md'
 status: To Do
 assignee: []
 created_date: '2026-12-31T12:05:15Z'
+updated_date: '2026-12-31T12:15:12Z'
+field_updated_at:
+  content: '2026-12-31T12:15:12.071Z'
 labels:
   - admin
 dependencies: []
@@ -33,3 +36,9 @@ Also found: `README.md` ("Connecting agents") still says a key adds "its owner's
 - [ ] #3 A visitor sees one primary button on Start
 - [ ] #4 The README describes keys and the menu as they are
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Waits for the Impeccable rounds, decided by the owner on 2026-12-31: whether the agents find these places by themselves tests the procedure. Do not mention them in a brief.
+<!-- SECTION:NOTES:END -->
