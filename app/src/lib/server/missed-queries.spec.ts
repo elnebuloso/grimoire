@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from './db/schema';
-import { listMissedQueries, recordMissedQuery } from './missed-queries';
+import { listMissedQueries, recordMissedQuery, removeMissedQuery } from './missed-queries';
 
 let db: DatabaseSync;
 
@@ -21,47 +21,76 @@ beforeEach(() => {
 
 describe('missed queries', () => {
 	it('lists each question once per set of sources with how often and when it was last asked', () => {
-		recordMissedQuery(db, { question: 'release process', sources: null }, NOW);
-		recordMissedQuery(db, { question: 'release process', sources: null }, daysLater(1));
-		recordMissedQuery(db, { question: 'release process', sources: ['platform-docs'] }, NOW);
-		recordMissedQuery(db, { question: 'vpn', sources: ['platform-docs'] }, daysLater(2));
+		recordMissedQuery(db, { question: 'release process', sources: null, readable: 'all' }, NOW);
+		recordMissedQuery(
+			db,
+			{ question: 'release process', sources: null, readable: 'all' },
+			daysLater(1)
+		);
+		recordMissedQuery(
+			db,
+			{ question: 'release process', sources: ['platform-docs'], readable: 'all' },
+			NOW
+		);
+		recordMissedQuery(
+			db,
+			{ question: 'vpn', sources: ['platform-docs'], readable: 'all' },
+			daysLater(2)
+		);
 
 		expect(listMissedQueries(db)).toEqual([
 			{
+				id: 4,
 				question: 'vpn',
 				sources: ['platform-docs'],
 				count: 1,
 				lastAskedAt: '2026-11-01T12:00:00.000Z',
 				unknownWords: null,
-				otherSources: null
+				otherSources: null,
+				outsideSources: null,
+				readable: 'all'
 			},
 			{
+				id: 2,
 				question: 'release process',
 				sources: null,
 				count: 2,
 				lastAskedAt: '2026-10-31T12:00:00.000Z',
 				unknownWords: null,
-				otherSources: null
+				otherSources: null,
+				outsideSources: null,
+				readable: 'all'
 			},
 			{
+				id: 3,
 				question: 'release process',
 				sources: ['platform-docs'],
 				count: 1,
 				lastAskedAt: '2026-10-30T12:00:00.000Z',
 				unknownWords: null,
-				otherSources: null
+				otherSources: null,
+				outsideSources: null,
+				readable: 'all'
 			}
 		]);
 	});
 
 	it('lists the words not found of the latest ask of a question', () => {
-		recordMissedQuery(db, { question: 'vpn setup', sources: null, unknownWords: ['vpn'] }, NOW);
 		recordMissedQuery(
 			db,
-			{ question: 'vpn setup', sources: null, unknownWords: null },
+			{ question: 'vpn setup', sources: null, readable: 'all', unknownWords: ['vpn'] },
+			NOW
+		);
+		recordMissedQuery(
+			db,
+			{ question: 'vpn setup', sources: null, readable: 'all', unknownWords: null },
 			daysLater(1)
 		);
-		recordMissedQuery(db, { question: 'sso jwt', sources: null, unknownWords: ['jwt'] }, NOW);
+		recordMissedQuery(
+			db,
+			{ question: 'sso jwt', sources: null, readable: 'all', unknownWords: ['jwt'] },
+			NOW
+		);
 
 		expect(listMissedQueries(db)).toMatchObject([
 			{ question: 'vpn setup', count: 2, unknownWords: null },
@@ -70,28 +99,72 @@ describe('missed queries', () => {
 	});
 
 	it('records several sources sorted, so the same set in another order counts as one', () => {
-		recordMissedQuery(db, { question: 'vpn', sources: ['platform-docs', 'billing-docs'] }, NOW);
-		recordMissedQuery(db, { question: 'vpn', sources: ['billing-docs', 'platform-docs'] }, NOW);
+		recordMissedQuery(
+			db,
+			{ question: 'vpn', sources: ['platform-docs', 'billing-docs'], readable: 'all' },
+			NOW
+		);
+		recordMissedQuery(
+			db,
+			{ question: 'vpn', sources: ['billing-docs', 'platform-docs'], readable: 'all' },
+			NOW
+		);
 
 		expect(listMissedQueries(db)).toMatchObject([
 			{ question: 'vpn', sources: ['billing-docs', 'platform-docs'], count: 2 }
 		]);
 	});
 
+	it('keeps apart what keys with different sources asked, and removes one with all its asks', () => {
+		const question = 'vpn';
+		recordMissedQuery(db, { question, sources: null, readable: 'all' }, NOW);
+		recordMissedQuery(db, { question, sources: null, readable: ['wiki', 'billing-docs'] }, NOW);
+		recordMissedQuery(
+			db,
+			{ question, sources: null, readable: ['billing-docs', 'wiki'], outsideSources: ['infra'] },
+			daysLater(1)
+		);
+		const [limited, all] = listMissedQueries(db);
+		expect(limited).toMatchObject({
+			count: 2,
+			readable: ['billing-docs', 'wiki'],
+			outsideSources: ['infra']
+		});
+		expect(all).toMatchObject({ count: 1, readable: 'all', outsideSources: null });
+
+		expect(removeMissedQuery(db, limited.id)).toBe(true);
+		expect(listMissedQueries(db)).toEqual([all]);
+		expect(removeMissedQuery(db, limited.id)).toBe(false);
+	});
+
+	it('lists and removes an entry from before the readable sources were recorded', () => {
+		db.exec(
+			`INSERT INTO missed_queries (question, asked_at) VALUES ('old', '${NOW.toISOString()}')`
+		);
+		const [entry] = listMissedQueries(db);
+		expect(entry.readable).toBeNull();
+		expect(removeMissedQuery(db, entry.id)).toBe(true);
+		expect(count()).toBe(0);
+	});
+
 	it('lists every recorded question, also beyond a few hundred', () => {
 		for (let question = 0; question < 250; question++) {
-			recordMissedQuery(db, { question: `question ${question}`, sources: null }, NOW);
+			recordMissedQuery(
+				db,
+				{ question: `question ${question}`, sources: null, readable: 'all' },
+				NOW
+			);
 		}
 
 		expect(listMissedQueries(db)).toHaveLength(250);
 	});
 
 	it('forgets questions older than 30 days', () => {
-		recordMissedQuery(db, { question: 'old', sources: null }, NOW);
-		recordMissedQuery(db, { question: 'recent', sources: null }, daysLater(30));
+		recordMissedQuery(db, { question: 'old', sources: null, readable: 'all' }, NOW);
+		recordMissedQuery(db, { question: 'recent', sources: null, readable: 'all' }, daysLater(30));
 		expect(count()).toBe(2);
 
-		recordMissedQuery(db, { question: 'new', sources: null }, daysLater(30.001));
+		recordMissedQuery(db, { question: 'new', sources: null, readable: 'all' }, daysLater(30.001));
 		expect(listMissedQueries(db).map((query) => query.question)).toEqual(['new', 'recent']);
 	});
 
@@ -100,7 +173,7 @@ describe('missed queries', () => {
 			INSERT INTO missed_queries (question, sources, asked_at)
 			SELECT 'q' || i, NULL, '${NOW.toISOString()}' FROM n`);
 
-		recordMissedQuery(db, { question: 'one more', sources: null }, NOW);
+		recordMissedQuery(db, { question: 'one more', sources: null, readable: 'all' }, NOW);
 
 		expect(count()).toBe(10_000);
 		expect(

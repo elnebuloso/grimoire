@@ -310,6 +310,32 @@ describe('agentQuery', () => {
 		]);
 	});
 
+	it('records what a limited key could read, and tells only the admins of sources beyond it', () => {
+		// Public: any key reads it.
+		db.exec("UPDATE sources SET visibility = 'public' WHERE slug = 'platform-docs'");
+		addSource('wiki', { 'index.md': '# Wiki' });
+		db.exec("UPDATE sources SET visibility = 'internal' WHERE slug IN ('billing-docs', 'wiki')");
+
+		const missed = agentQuery(db, { query: 'invoices' }, ['wiki']);
+		const partly = agentQuery(db, { query: 'rollback invoices' }, ['wiki']);
+
+		for (const result of [missed, partly]) {
+			expect(JSON.stringify(result)).not.toContain('billing-docs');
+		}
+		expect(listMissedQueries(db)).toMatchObject([
+			{ question: 'rollback invoices', unknownWords: ['invoices'] },
+			{ question: 'invoices', unknownWords: null }
+		]);
+		for (const entry of listMissedQueries(db)) {
+			expect(entry).toMatchObject({
+				sources: null,
+				readable: ['platform-docs', 'wiki'],
+				otherSources: null,
+				outsideSources: ['billing-docs']
+			});
+		}
+	});
+
 	it('records no question whose words all occur in a searched source', () => {
 		agentQuery(db, { query: 'rollback' }, 'all');
 

@@ -288,7 +288,7 @@ It keeps the newest 100 lines.
 
 `Management > Queries without results` lists questions agents asked with `query` that found nothing,
 or that found hits while some of their words occur in no searched source, once per set of sources
-asked for, with how often and when last. Search matches words, not synonyms: such a question
+searched, with how often and when last. Search matches words, not synonyms: such a question
 means the documentation lacks the topic or names it differently.
 
 **Words not found** shows those words for the latest ask, or `Nothing found` when the question
@@ -298,10 +298,16 @@ asked in the reader's language — the agent was told to ask again in the docume
 the search on the start page to check it again after the docs changed; it searches all
 sources, not only the ones the agent asked for.
 
-`Found in infra-docs` under the words means the agent asked only other sources, and these sources
-its key may read hold the words: no gap, a wrong pick. Agents pick sources by name and **Short
-description**; when one is picked wrongly again and again, sharpen the descriptions of both
-sources.
+**Searched** names the sources the agent asked for, else those its key may read. The words may exist
+all the same, so look there before you have documentation written:
+
+- `exists in Infra docs, which the agent did not search`: its key may read that source. Agents pick
+  sources by name and **Short description**; when one is picked wrongly again and again, sharpen the
+  descriptions of both.
+- `exists in Infra docs, which this key does not read`: the key is limited to other sources. Its
+  owner can change that under **API keys**. The agent is never told of such a source.
+
+**Remove** takes an entry off the list; it comes back when an agent asks it again without a result.
 
 - Questions are stored as the agent sent them, up to 500 characters, and may contain whatever the
   agent put in.

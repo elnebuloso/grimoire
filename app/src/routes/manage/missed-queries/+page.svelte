@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import PageHead from '#lib/components/PageHead.svelte';
+	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
+	import KeyScope from '#lib/components/KeyScope.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -18,34 +20,64 @@
 	<DataTable
 		label={m.missed_title()}
 		list={data.queries}
-		key={(query) => `${query.sources}\n${query.question}`}
+		key={(query) => query.id}
 		search={m.missed_search()}
 		columns={[
-			{ label: m.query_question(), sort: 'question' },
-			{ label: m.sources() },
-			{ label: m.missed_unknown_words() },
+			{ label: m.query_question(), sort: 'question', hint: m.missed_question_hint() },
+			{ label: m.missed_searched() },
+			{ label: m.missed_unknown_words(), hint: m.missed_unknown_words_hint() },
 			{ label: m.missed_count(), sort: 'count', numeric: true },
-			{ label: m.missed_last_asked(), sort: 'asked' }
+			{ label: m.missed_last_asked(), sort: 'asked' },
+			{ label: m.users_actions() }
 		]}
 	>
 		{#snippet row(query)}
 			<td>
 				<a href="{resolve('/')}?{tryQuery(query.question)}">{query.question}</a>
 			</td>
-			<td>
-				{#if query.sources}<code>{query.sources.join(', ')}</code
-					>{:else}{m.query_all_sources()}{/if}
+			<td class="searched">
+				{#if query.sources}
+					{query.sources.join(', ')}
+					{#if query.readable && query.readable !== 'all'}
+						<div class="note">
+							{m.missed_key_reads()}
+							<KeyScope sources={query.readable} names />
+						</div>
+					{/if}
+				{:else if query.readable === 'all'}
+					{m.query_all_sources()}
+				{:else if query.readable}
+					<KeyScope sources={query.readable} names />
+					<div class="note">{m.missed_all_readable()}</div>
+				{:else}
+					{m.missed_readable_unknown()}
+				{/if}
 			</td>
 			<td>
 				{#if query.unknownWords}<code>{query.unknownWords.join(', ')}</code>{:else}<span
 						class="muted">{m.missed_nothing_found()}</span
 					>{/if}
-				{#if query.otherSources}<span class="elsewhere"
-						>{m.missed_found_elsewhere({ sources: query.otherSources.join(', ') })}</span
-					>{/if}
+				{#if query.otherSources}<div class="note">
+						{m.missed_found_elsewhere({ sources: query.otherSources.join(', ') })}
+					</div>{/if}
+				{#if query.outsideSources}<div class="note">
+						{m.missed_found_outside({ sources: query.outsideSources.join(', ') })}
+					</div>{/if}
 			</td>
 			<td class="num">{query.count}</td>
-			<td class="when"><DateTime value={query.lastAskedAt} timeZone={data.timeZone} /></td>
+			<td class="when"><DateTime value={query.lastAskedAt} timeZone={data.timeZone} short /></td>
+			<td>
+				<ConfirmAction
+					action="?/remove"
+					title={m.missed_remove_title({ question: query.question })}
+					consequence={m.missed_remove_consequence()}
+					label={m.missed_remove()}
+					buttonLabel={m.missed_remove_named({ question: query.question })}
+					success={m.missed_removed()}
+				>
+					<input type="hidden" name="id" value={query.id} />
+				</ConfirmAction>
+			</td>
 		{/snippet}
 		{#snippet empty()}<p class="muted">
 				{data.filtered ? m.list_no_match() : m.missed_none()}
@@ -54,9 +86,12 @@
 </section>
 
 <style>
-	.elsewhere {
-		display: block;
+	.searched {
+		min-width: 11rem;
+	}
+	.note {
 		color: var(--muted);
+		font-size: var(--fs-3);
 	}
 
 	.when {

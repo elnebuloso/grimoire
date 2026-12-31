@@ -41,6 +41,13 @@ export function listVisibleSources(db: DatabaseSync, scope: SourceScope): Operat
 	return { found: true, markdown: lines.join('\n') };
 }
 
+function visibleSlugs(db: DatabaseSync, scope: SourceScope): string[] {
+	const rows = db
+		.prepare(`SELECT slug FROM sources WHERE ${IN_SCOPE} ORDER BY slug`)
+		.all({ scope: scopeParameter(scope) }) as { slug: string }[];
+	return rows.map((row) => row.slug);
+}
+
 interface IndexRow {
 	file: string;
 	title: string;
@@ -210,13 +217,21 @@ export function agentQuery(
 	const result = querySources(db, options, scope);
 	const recorded = result.missed || result.unknown.length > 0;
 	if (recorded && hasSearchTerms(query) && scope !== 'public') {
+		const readable = scope === 'all' ? scope : visibleSlugs(db, scope);
+		// Only for the record: the answer must not tell the agent of sources its key may not read.
+		const outside =
+			readable === 'all'
+				? []
+				: searchHits(db, { query, sources: readable, allowedSources: 'all' }).elsewhere;
 		recordMissedQuery(
 			db,
 			{
 				question: query,
 				sources: sources ?? null,
 				unknownWords: result.missed ? null : result.unknown,
-				otherSources: result.elsewhere
+				otherSources: result.elsewhere,
+				readable,
+				outsideSources: outside
 			},
 			now
 		);

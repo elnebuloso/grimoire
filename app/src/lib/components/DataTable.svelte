@@ -26,8 +26,11 @@
 		/** Names the table and its scroll region. */
 		label: string;
 		list: ListPage<Row>;
-		/** `sort` names the sort key of a sortable column; `numeric` aligns it to the end. */
-		columns: { label: string; sort?: string; numeric?: boolean }[];
+		/**
+		 * `sort` names the sort key of a sortable column; `numeric` aligns it to the end; `hint`
+		 * explains it below its label.
+		 */
+		columns: { label: string; sort?: string; numeric?: boolean; hint?: string }[];
 		key: (row: Row) => string | number;
 		/** The cells of one row. */
 		row: Snippet<[Row]>;
@@ -139,6 +142,7 @@
 									></button
 								>
 							{:else}{column.label}{/if}
+							{#if column.hint}<span class="hint">{column.hint}</span>{/if}
 						</th>
 					{/each}
 				</tr>
@@ -216,6 +220,15 @@
 	[aria-sort='ascending'] .sort,
 	[aria-sort='descending'] .sort {
 		color: var(--ink);
+	}
+	thead th {
+		vertical-align: top;
+	}
+	.hint {
+		display: block;
+		font-size: var(--fs-3);
+		font-weight: 400;
+		white-space: normal;
 	}
 	.arrow {
 		min-width: 1ch;

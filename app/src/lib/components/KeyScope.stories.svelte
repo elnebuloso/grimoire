@@ -46,3 +46,12 @@
 		await expect(canvas.getByText('events')).toBeVisible();
 	}}
 />
+
+<Story
+	name="Names instead of slugs"
+	args={{ sources: ['Billing docs', 'Platform docs'], names: true }}
+	play={async ({ canvas, canvasElement }) => {
+		await expect(canvas.getByText('Billing docs, Platform docs')).toBeVisible();
+		await expect(canvasElement.querySelector('code')).toBeNull();
+	}}
+/>
