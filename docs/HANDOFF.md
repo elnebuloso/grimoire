@@ -11,17 +11,19 @@
 
 ## Next, in the owner's order
 
-1. **`/impeccable-rounds`, pilot "Sources"** (TASK-454.1). Nothing is assessed or changed yet; the images "before" are there.
-   - The owner lets a round run through and sees before and after. You stand in for them: call Impeccable, answer its
-     questions, decide. Agents do the work, visible in the chat, each with a fresh context.
-   - The skill was never run. The pilot corrects it, then the other areas follow, one chat each (TASK-454).
-   - Not tried: a subagent that calls `impeccable:impeccable` itself. It has the skill in its list.
-2. **TASK-453** (three places that break `docs/DESIGN.md`) waits for the rounds: whether the agents find them unaided is the
-   test of the procedure. Do not tell them. The three choices put to the owner there are unanswered.
+1. **`/impeccable-rounds next`** (TASK-454): area by area in the order of the skill. "Sources" is done (TASK-454.1, three
+   rounds, no P0 or P1 left). The owner wants the other areas to follow without a new call for each, in one chat; every
+   step is noted in the subtask of its area, so a new chat goes on from there. Nothing is pushed.
+   - Images are in `.playwright-mcp/` (not committed): `compare-*.png` for Sources, `<area>-before-*.png` for the others.
+   - What the owner has to decide is collected in the notes of the subtasks, under "for the owner".
+2. **TASK-453** (three places that break `docs/DESIGN.md`): the agents found the two in Sources unaided, errors without "!"
+   and the hint beside an error. The first is fixed there; the rest belongs to Overview, API keys, Users and Start. Still do
+   not name them in a brief.
 3. **The release, on the owner's word:** `make image && make image-smoke` again (last run before the design changes), then
    `make lint`, `make test`, `make e2e`. The summary has to say: the new menu and wide layout, language and theme in the
    footer, sources in the panel and created in two steps, cancelling a sync, invitations with a role; dead links with their
-   line; admins now see which key and whose asked a question without a result; the migrations 0012 to 0016 (an older version
+   line; admins now see which key and whose asked a question without a result; a source opens on its status, pausing
+   is a button only, and the list names duplicates and warnings; the migrations 0012 to 0016 (an older version
    does not start with a migrated database, so back up first); sources with dead links are indexed again once after the
    update; an exclusion that matches no page is now a sync warning, so existing sources may show up under "Housekeeping".
 

@@ -1,13 +1,14 @@
 ---
 id: TASK-454.1
 title: 'Impeccable round: Sources with their panel'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T12:15:09Z'
-updated_date: '2026-12-31T18:29:35Z'
+updated_date: '2026-12-31T19:52:02Z'
 field_updated_at:
-  content: '2026-12-31T18:29:35.340Z'
+  content: '2026-12-31T19:52:02.254Z'
+  status: '2026-12-31T19:52:02.254Z'
 labels:
   - admin
 dependencies: []
@@ -22,6 +23,10 @@ workflow_history:
     checked: {ac: [3]}
   - at: '2026-12-31T17:35:34Z'
     checked: {ac: [1]}
+  - at: '2026-12-31T19:52:02Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [2]}
 ---
 
 ## Description
@@ -33,7 +38,7 @@ The pilot of the skill `impeccable-rounds`: the list of sources, its filters, th
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The last critique names no P0 and no P1
-- [ ] #2 The user has seen before and after in dark and light
+- [x] #2 The user has seen before and after in dark and light
 - [x] #3 The skill is corrected by what the pilot showed
 <!-- AC:END -->
 
@@ -110,4 +115,15 @@ Images: .playwright-mcp/compare-*.png (before beside after) and after-*.png. Ope
 Decided by the owner after the images: 1A a source opens on Status, a failing one on Edit (F5, F7); 2A Pause only as a button, the checkbox in the form goes (F13); 3A the list shows duplicate and warnings beside the state, and the red number in the menu leads to the failing sources (F9, F12). Also wanted: six smaller defects of the third critique (focus after Enter, error that stays, closed section with the old name, no warning on Edit when nothing is left, the status column moving in a sync, the page filter lost after a preview).
 
 Round 3, the last one, confirmed by the owner: the two steps with the owner's decisions, polish, a blind critique, then only P0 and P1 are fixed; make lint, make test, make e2e, new images.
+
+Round 3, step 1: five defects of the third critique fixed. Counting the pages on a save of address, branch, path or exclusions costs 1 to 3 s, up to the limit of 60 s the check of a new source has too (seen once with the whole kubernetes repository; it saved then without the warning). The back button of the browser closes the panel from a preview, as designed.
+
+Round 3, step 2: the three decisions built. Only setSourcePaused writes paused now. List: below 1440 px the number of warnings gives way first, then the mark, never the state; Last check is hidden up to 1240 px; a name keeps one line, which settles the rows moving with long names. Answered in the place of the owner: hide Last check up to 1240 px? Yes, it is on Status.
+
+Round 3, polish: list and panel share one rule for the marks. Next: the last blind critique.
+
+Round 3, fourth critique (blind): A 29/40, no P0, no P1, 7 P2, 21 P3. Over the four critiques P1: 3, 1, 0, 0; P2: 16, 12, 11, 7.
+
+Round 3, fourth critique, B: detector clean, no P0, no P1, 1 P2, 6 P3. make lint, make test (1633) and make e2e (35) green. Done.
+Left open, for the owner: public to internal names nobody who loses access (F7); unsaved input is not marked on the tab Edit (F1); no hint what the username is per Git host (F3); the overlap on Status names no pattern (F4); the filter Duplicates also finds overlaps (F5); page for a deleted source (F6); the row menu without Sync now and Pause. Sent by Enter, the visible button shows no spinner (M1): shared form code, goes into the round of the Overview.
 <!-- SECTION:NOTES:END -->
