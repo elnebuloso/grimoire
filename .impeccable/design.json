@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T21:50:00Z",
+  "generatedAt": "2026-12-31T23:46:54Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -738,7 +738,7 @@
     "typographyMeta": {
       "question": {
         "displayName": "Question",
-        "purpose": "The heading of Start, the only large type."
+        "purpose": "The heading of Start, the only large type, its lines balanced."
       },
       "page-title": {
         "displayName": "Page title",
@@ -886,9 +886,9 @@
       "name": "Question field",
       "kind": "input",
       "refersTo": "question-field",
-      "description": "The search on Start: no box, only a line, coral while focused.",
-      "html": "<input class=\"ds-question\" type=\"search\" aria-label=\"Question to the documentation\" placeholder=\"e.g. roll back a deployment\">",
-      "css": ".ds-question { box-sizing: border-box; width: 100%; min-height: 42px; padding: 10px 0; font: 400 22px/1.5 var(--font); color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; } .ds-question::placeholder { color: var(--muted); opacity: 1; } .ds-question:hover { border-color: var(--muted); } .ds-question:focus, .ds-question:focus-visible { border-color: var(--bookmark); outline: none; }"
+      "description": "The search on Start: no box, only a line, coral and thicker while focused, in the error colour while refused.",
+      "html": "<input class=\"ds-question\" type=\"search\" aria-label=\"Question to the documentation\" placeholder=\"A question or a few words\">",
+      "css": ".ds-question { box-sizing: border-box; width: 100%; min-height: 42px; padding: 10px 0; font: 400 22px/1.5 var(--font); color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; } .ds-question::placeholder { color: var(--muted); opacity: 1; } .ds-question:hover { border-color: var(--muted); } .ds-question:focus, .ds-question:focus-visible { padding-bottom: 9px; border-color: var(--bookmark); border-bottom-width: 3px; outline: none; } .ds-question[aria-invalid='true'] { border-color: var(--error); } @media (forced-colors: active) { .ds-question:focus, .ds-question:focus-visible { outline: 2px solid; } }"
     },
     {
       "name": "Top menu",
@@ -1002,6 +1002,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "dc7e7ceafa61ac0f6ff42c36e772060f59d38d50839c07b83d36656a69d3eb2d"
+    "digest": "731cea83da23c6368e0566544f47c33907678fad439bb024159231fe4c1fb8e4"
   }
 }

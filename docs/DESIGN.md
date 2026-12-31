@@ -424,7 +424,7 @@ and code. The font files ship with the application.
 
 ### Hierarchy
 
-- **Question** (500, 44px, 1.1, -0.025em): the heading of Start, the only large type.
+- **Question** (500, 44px, 1.1, -0.025em): the heading of Start, the only large type, its lines balanced.
 - **Page title** (600, 26px, 1.25, -0.01em): the one heading of a page.
 - **Question field** (400, 22px, 1.5): what is typed into it on Start.
 - **Panel title** (600, 21px, 1.25): the name of the open entry.
@@ -470,7 +470,8 @@ scrolling sideways if need be.
   in those narrow windows the side menu gives way.
 - **The overview** has two columns: the problems lead, the totals stand beside them, 304 px wide.
 - **Start** has two columns, up to 1360 px in all: the question on the left, staying in view, and the
-  sources or the answer on the right.
+  sources or the answer on the right. A question column higher than the window scrolls until its lower end
+  is in view and stays there.
 - **Other pages** are centred, up to 1248 px. Login and the other pages of getting in are one column of
   480 px; the setup, with its two ways, takes 992 px.
 - **A page that is one list** has one heading, its title, with the primary button in the same row, then
@@ -510,7 +511,7 @@ Large surfaces are square, small controls slightly rounded.
 - **5 px:** state marks, menu entries, checkboxes and the options of a switch.
 - **8 px:** menus and popovers.
 - **Fully round:** only the number in the side menu and radios.
-- **The question field on Start** has no box, only a line of 2 px below it.
+- **The question field on Start** has no box, only a line below it, 2 px and on focus 3 px.
 - **The bookmark** is a ribbon with a notch. It hangs from the top edge in the top menu, 13 by 17 px, and
   lies on its side, coming from the left edge, in the side menu and in a list, 24 by 14 px.
 
@@ -563,11 +564,32 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   "Clear filters", which empties the search too. A single select shows its choice itself, with "Clear
   filters" beside it.
 - The line stands with nothing set too, so the table keeps its place. A list with a search alone leaves
-  it out where the paging or the empty list says the same.
+  it out where the paging or the empty list says the same, and has "Clear filters" in the row of the
+  search, which makes room for it.
+
+### Question and answer
+
+- **The question field** shows its focus by its line, 3 px in coral, in place of the ring. While the
+  question is refused the line has the error colour, focused or not, until the first letter typed. In forced
+  colours the focused field has an outline of 2 px.
+- **Below the field** stand what is searched, such as "Searches 3 public sources", and "Search".
+- **A running question** shows on its button; what is in view stays. A changed question can be asked
+  meanwhile and takes its place.
+- **Whose answer is in view** is said below the button when a question takes long or fails: "The answer
+  shown is still the one to …". The failure itself stands below the title.
+- **The answer** takes the place of the sources, with a link back to them. Its heading says how many hits it
+  has, such as "Answer: 3 hits", or "Nothing found"; it is "Answer" alone where hits exist but none fits.
+- **Notes above the hits** say what limits the answer: that only public sources were searched, with the way
+  to log in, and which words of a long question were left out. An attention note names the words no source
+  contains and what was searched instead.
+- **Hits that did not fit** are listed below the others, each a link with its source.
+- **A wide table in an answer** scrolls sideways by itself, by keyboard too, before its words break.
+- **A visitor** gets a lead below the heading of Start that says what is searched; who is logged in does not.
 
 ### Navigation
 
 - **Top menu:** muted names at weight 500; the current one in ink, with the bookmark hanging above it.
+  "Log in" has an edge and no fill, so "Search" is the one filled button a visitor sees on Start.
 - **Side menu:** the same names in a list, 39 px each, the bookmark lying to the left of the current one.
 - **The number in the side menu** counts errors only and disappears when there are none. It is a link of
   its own beside "Sources", as high as the entry, and leads to the sources with a sync error.
