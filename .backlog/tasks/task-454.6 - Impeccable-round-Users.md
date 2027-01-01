@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T07:25:17Z'
+updated_date: '2027-01-01T07:31:14Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T07:25:17.604Z'
+  content: '2027-01-01T07:31:14.393Z'
 labels:
   - admin
 dependencies: []
@@ -43,4 +43,6 @@ Found while documenting the API keys: an expired invitation is in the error colo
 Started. Images before exist (users, users-invite, users-invited, dark and light). First: blind critique A, then the measuring critique with the audit.
 
 First blind critique: 25/40, P1 2 (own only login can be removed; an admin without a password always reads wrong password), 17 P2, 14 P3. Next: measuring critique with audit, then the check of the findings.
+
+Measured: detector 0, audit 17/20, 5 P2, 6 P3. Decided for the orders: no removal of a login in the own row (Account does it), removal of a login moves into the row menu, a link shown once stays until dismissed, group heads for invitations and accounts, an expired invitation is replaced by a new one, menus open upwards without room below (shared code). Left out: F23 invite another, F33 role of an open invitation. Next: an independent agent checks and merges the findings.
 <!-- SECTION:NOTES:END -->
