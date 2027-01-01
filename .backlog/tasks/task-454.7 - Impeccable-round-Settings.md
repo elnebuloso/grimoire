@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T11:46:06Z'
+updated_date: '2027-01-01T11:53:40Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T11:46:06.753Z'
+  content: '2027-01-01T11:53:40.614Z'
 labels:
   - admin
 dependencies: []
@@ -43,4 +43,6 @@ Found while checking the users page, not for the critics: Account tells the only
 Started. Images before exist (settings, account, dark and light). First: blind critique A.
 
 First blind critique: 27/40, P1 3 (a refusal of a provider stands out of view; the export asks an admin without a password for it; Account says 24 hours for a link that lasts one), 8 P2, 9 P3. Next: measuring critique with audit, then the check of the findings.
+
+Measured: detector 0, audit 18/20. The three P1 of critique A were found independently by the measuring critique too (M1, M2, M3), so no separate check; the fixing agent verifies each finding first. Round 1 fixes F1 to F20 and M1 to M12 in one order, duplicates merged. Decided: pausing all syncs becomes one button that acts at once, as it does for a single source; the self-requested link keeps its hour, the text changes; removing the only login is shown but not available, with its reason.
 <!-- SECTION:NOTES:END -->
