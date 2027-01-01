@@ -305,7 +305,10 @@ describe('password action', () => {
 			getClientAddress: () => 'client'
 		} as never);
 
-		expect(result).toMatchObject({ status: 400, data: { error: 'Wrong current password.' } });
+		expect(result).toMatchObject({
+			status: 400,
+			data: { error: expect.stringContaining('Wrong current password.') }
+		});
 	});
 });
 

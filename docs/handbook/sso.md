@@ -104,8 +104,8 @@ well: with an address in an allowed domain, they would get a new account at thei
 
 ## Changing the issuer or the application
 
-When the issuer changes, even by a trailing slash, or you register the application anew, the links of
-all users stop matching:
+When the issuer changes, even by a trailing slash, or you register the application anew, the logins of
+all users through it stop matching:
 
 - users with a password log in with it and link the provider again under **Account**;
 - users without one set a password first, through **Forgot your password?** or, where grimoire sends no

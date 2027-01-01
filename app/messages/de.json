@@ -331,7 +331,7 @@
 	"auth_new_password_too_short": "Das neue Passwort braucht mindestens {min} Zeichen.",
 	"auth_blocked": "Zu viele fehlgeschlagene Anmeldungen. Versuche es später erneut.",
 	"auth_wrong_credentials": "Falsche E-Mail-Adresse oder falsches Passwort.",
-	"auth_wrong_current_password": "Falsches aktuelles Passwort.",
+	"auth_wrong_current_password": "Falsches aktuelles Passwort. Hast du es vergessen, melde dich ab und wähle „Passwort vergessen?“, oder bitte einen Admin um einen Passwort-Link.",
 	"slug_preview": "Slug: {slug}",
 	"slug_preview_empty": "–",
 	"error_name_missing": "Gib einen Namen ein.",
@@ -666,7 +666,7 @@
 	"requests_count": "Anfragen",
 	"auth_invite_link_invalid": "Dieser Einladungslink gilt nicht: Er wurde benutzt, durch einen neueren ersetzt, zurückgezogen oder ist älter als 7 Tage. Bitte einen Admin, die Einladung erneut zu senden.",
 	"auth_account_exists": "Für diese E-Mail-Adresse gibt es schon einen Account.",
-	"auth_invitation_exists": "Eine Einladung an diese Adresse wartet schon; sende sie in der Liste erneut.",
+	"auth_invitation_exists": "Eine Einladung an diese Adresse wartet schon. Sende sie in der Liste erneut; für eine andere Rolle zieh sie dort zuerst zurück.",
 	"invite_title": "Willkommen bei {name}",
 	"invite_intro": "Wähle ein Passwort für deinen Account. Du meldest dich mit dieser E-Mail-Adresse an.",
 	"invite_submit": "Account anlegen",
@@ -674,6 +674,7 @@
 	"mail_invite_text": "Du wurdest als {email} zu {name} eingeladen.\n\nÖffne diesen Link innerhalb von 7 Tagen, um ein Passwort zu wählen: {url}\n\nDer Link funktioniert einmal. Wenn du diese Einladung nicht erwartet hast, ignoriere diese Mail.",
 	"users_title": "Nutzer",
 	"users_lead": "Accounts entstehen durch eine Einladung oder durch die erste Anmeldung über einen Anmeldedienst, wenn der Betreiber das erlaubt.",
+	"users_handbook_link": "So funktionieren Accounts, Einladungen und Rollen",
 	"invite_button": "Einladung senden",
 	"invite_button_unmailed": "Einladungslink erzeugen",
 	"invite_sent": [
@@ -711,7 +712,7 @@
 	"users_error_self": "Du kannst deinen eigenen Account nicht löschen.",
 	"users_error_gone": "Dieser Nutzer wurde inzwischen gelöscht.",
 	"users_error_gone_named": "{email} wurde inzwischen gelöscht.",
-	"users_error_link_gone": "Diese Verknüpfung wurde inzwischen entfernt.",
+	"users_error_link_gone": "Diese Anmeldung über den Anmeldedienst wurde inzwischen entfernt.",
 	"invitations_error_gone": "Diese Einladung wurde inzwischen angenommen oder zurückgezogen.",
 	"invitations_error_gone_named": "Die Einladung an {email} wurde inzwischen angenommen oder zurückgezogen.",
 	"invitations_expired": "Einladung abgelaufen",
@@ -771,9 +772,9 @@
 	"account_providers_title": "Anmeldedienste",
 	"account_providers_lead": "Melde dich über einen Anmeldedienst an statt mit deinem Passwort. Das Verknüpfen fragt nach deinem Passwort; nach dem Verknüpfen oder Entfernen bist du überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"account_provider_linked": "{provider} ist mit deinem Account verknüpft.",
-	"account_provider_unlinked": "Die Verknüpfung wurde entfernt. Überall sonst bist du jetzt abgemeldet, hier bleibst du angemeldet.",
+	"account_provider_unlinked": "Anmeldung mit {provider} entfernt. Überall sonst bist du jetzt abgemeldet, hier bleibst du angemeldet.",
 	"account_provider_unconfigured": "(früherer Anmeldedienst)",
-	"account_provider_unlink": "{provider} entfernen",
+	"account_provider_unlink": "Anmeldung mit {provider} entfernen",
 	"account_provider_password": "Dein Passwort, zur Bestätigung",
 	"account_provider_link": "{provider} verknüpfen",
 	"account_provider_link_needs_password": "Um einen weiteren Anmeldedienst zu verknüpfen, brauchst du ein Passwort: Setze zuerst eines.",
@@ -820,7 +821,7 @@
 	],
 	"users_promoted": "{email} ist jetzt Admin.",
 	"users_demoted": "{email} ist kein Admin mehr.",
-	"users_identity_unlinked": "Verknüpfung von {email} mit {provider} entfernt.",
+	"users_identity_unlinked": "Anmeldung von {email} mit {provider} entfernt.",
 	"users_deleted": "{email} gelöscht.",
 	"export_downloaded": "Export heruntergeladen.",
 	"panel_close": "Schließen",
@@ -851,6 +852,7 @@
 	"invitations_resend_consequence": "Ein neuer Link ersetzt den zuvor gesendeten, der sofort nicht mehr funktioniert. Der neue gilt 7 Tage.",
 	"invitations_resend_consequence_expired": "Der zuvor gesendete Link ist abgelaufen. Ein neuer wird gesendet, er gilt 7 Tage.",
 	"invitations_vouch": "Wer die Einladung annimmt, wird Admin, solange du dann selbst noch einer bist: Du bürgst jetzt für die Rolle.",
+	"invitations_role_stays": "Die Rolle bleibt, wie sie ist. Um sie zu ändern, zieh die Einladung zurück und lade die Adresse neu ein.",
 	"users_promote_title": "{email} zum Admin machen?",
 	"users_promote_consequence": "Admins verwalten die Quellen, Nutzer, alle API-Keys und die Einstellungen dieser Instanz.",
 	"users_demote_title": "{email} die Admin-Rolle entziehen?",
@@ -875,8 +877,8 @@
 			}
 		}
 	],
-	"users_unlink_title": "Die Verknüpfung von {email} mit {provider} entfernen?",
-	"users_unlink_consequence": "Bis zur erneuten Verknüpfung ist keine Anmeldung darüber möglich, und jede Sitzung endet.",
+	"users_unlink_title": "Anmeldung von {email} mit {provider} entfernen?",
+	"users_unlink_consequence": "Darüber ist keine Anmeldung mehr möglich, bis der Anmeldedienst wieder verknüpft ist, und jede Sitzung endet.",
 	"users_delete_title": "{email} löschen?",
 	"users_delete_consequence": "Der Account und alle seine Sitzungen enden sofort. Das lässt sich nicht rückgängig machen.",
 	"users_delete_keys": [
@@ -890,8 +892,8 @@
 		}
 	],
 	"users_delete_provider": "Die nächste Anmeldung über den Anmeldedienst kann einen neuen, leeren Account anlegen: Lass die Person auch dort sperren.",
-	"account_unlink_title": "Verknüpfung mit {provider} entfernen?",
-	"account_unlink_consequence": "Bis zur erneuten Verknüpfung kannst du dich nicht mehr über {provider} anmelden. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
+	"account_unlink_title": "Deine Anmeldung mit {provider} entfernen?",
+	"account_unlink_consequence": "Du kannst dich nicht mehr über {provider} anmelden, bis du den Anmeldedienst wieder verknüpfst. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"account_unlink_consequence_unconfigured": "Dieser Anmeldedienst, {issuer}, wird hier nicht mehr angeboten, niemand meldet sich darüber an. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"source_delete_title": "Quelle {name} löschen?",
 	"source_delete_consequence": "Ihr Index wird mit gelöscht: Agents finden ihre Seiten und Snippets nicht mehr. API-Keys, für die diese Quelle ausgewählt ist, verlieren sie. Das lässt sich nicht rückgängig machen.",
@@ -989,7 +991,18 @@
 	"apikeys_uncopied_title": "Ohne Kopieren schließen?",
 	"apikeys_uncopied_consequence": "Du hast den Key noch nicht kopiert, und er wird nie wieder angezeigt. Schließt du jetzt, musst du einen neuen anlegen.",
 	"apikeys_uncopied_confirm": "Trotzdem schließen",
-	"link_uncopied_consequence": "Du hast den Link noch nicht kopiert, und er wird nicht noch einmal angezeigt. Schließt du jetzt, musst du einen neuen erzeugen.",
+	"link_uncopied_leave_title": "Seite ohne Kopieren verlassen?",
+	"link_uncopied_leave_confirm": "Trotzdem verlassen",
+	"link_uncopied_consequence": [
+		{
+			"declarations": ["input count", "input emails", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Du hast den Link für {emails} noch nicht kopiert, und er wird nicht noch einmal angezeigt. Ohne ihn musst du einen neuen erzeugen.",
+				"countPlural=other": "Du hast die Links für {emails} noch nicht kopiert, und sie werden nicht noch einmal angezeigt. Ohne sie musst du neue erzeugen."
+			}
+		}
+	],
 	"apikeys_revoke_used": [
 		{
 			"declarations": ["input date", "input count", "local countPlural = count: plural"],
@@ -1008,13 +1021,14 @@
 	"users_list": "Nutzer und Einladungen",
 	"users_you": "(du)",
 	"users_own_account": "Dein Account",
-	"invitations_open": "Noch nicht angenommen, {when} eingeladen",
+	"invitations_open": "{when} eingeladen",
 	"invitations_until": "Link gilt bis {date}",
 	"invitations_role_lapsed": "Admin-Rolle wird nicht vergeben",
 	"invitations_role_lapsed_mailed": "Wer einlud, ist kein Admin mehr: Sende sie erneut.",
 	"invitations_role_lapsed_unmailed": "Wer einlud, ist kein Admin mehr: Erzeuge einen neuen Link.",
 	"invite_role_user": "Nutzer: liest die Quellen und legt eigene API-Keys an",
 	"invite_role_admin": "Admin: verwaltet auch Quellen, Nutzer, alle API-Keys und die Einstellungen",
+	"invite_replaces_admin": "Die abgelaufene Einladung an diese Adresse war für einen Admin. Als Nutzer eingeladen, bekommt die Person die Admin-Rolle nicht.",
 	"users_give_up": "Admin-Rolle abgeben",
 	"users_give_up_last": "Du bist der letzte Admin: Mache zuerst einen anderen Nutzer zum Admin.",
 	"users_give_up_title": "Deine Admin-Rolle abgeben?",

@@ -123,14 +123,17 @@ describe('users page', () => {
 		inviteUser(db, 'lapsed@example.com', 2, new Date(), 'admin');
 		expect(emails('?state=lapsed')).toEqual(['lapsed@example.com']);
 		expect(emails('?state=open')).toEqual(['lapsed@example.com', 'new@example.com']);
+		// Accepted now, it makes a user.
+		expect(emails('?state=lapsed&role=user')).toEqual(['lapsed@example.com']);
+		expect(emails('?role=admin')).toEqual(['late@example.com', 'admin@example.com']);
 	});
 
-	it('sorts the accounts by their keys, below the invitations', () => {
+	it('sorts the accounts by their keys, above the invitations', () => {
 		inviteUser(db, 'new@example.com', 1);
 		createApiKey(db, 'laptop', 'all', null, 2);
 		const emails = (sort: string) => listed(`?sort=${sort}`).users.rows.map((row) => row.email);
-		expect(emails('-keys')).toEqual(['new@example.com', 'writer@example.com', 'admin@example.com']);
-		expect(emails('keys')).toEqual(['new@example.com', 'admin@example.com', 'writer@example.com']);
+		expect(emails('-keys')).toEqual(['writer@example.com', 'admin@example.com', 'new@example.com']);
+		expect(emails('keys')).toEqual(['admin@example.com', 'writer@example.com', 'new@example.com']);
 	});
 
 	it('leads to one address that is part of another', () => {
@@ -264,6 +267,14 @@ describe('users page', () => {
 		expect(await invited('new@example.com')).not.toHaveProperty('invited.replacesAdmin');
 	});
 
+	it('knows before sending whose expired invitation was for an admin, whatever the list shows', () => {
+		const expired = new Date(Date.now() - 8 * 86_400_000);
+		inviteUser(db, 'boss@example.com', 1, expired, 'admin');
+		inviteUser(db, 'new@example.com', 1, expired);
+		inviteUser(db, 'chief@example.com', 1, new Date(), 'admin');
+		expect(listed('?search=nobody')).toMatchObject({ expiredAdmins: ['boss@example.com'] });
+	});
+
 	it('invites an admin only with the current password, also when sending again', async () => {
 		const invited = { email: 'boss@example.com', role: 'admin' };
 		expect(await action('invite', 0, invited)).toMatchObject({
@@ -366,7 +377,7 @@ describe('users page', () => {
 		});
 		expect(await action('promote', 2, { current: 'wrong password' })).toMatchObject({
 			status: 400,
-			data: { error: 'Wrong current password.', field: 'current' }
+			data: { error: expect.stringContaining('Wrong current password.'), field: 'current' }
 		});
 		// An admin without a password has none to confirm it with.
 		db.exec('UPDATE users SET password_hash = NULL WHERE id = 1');

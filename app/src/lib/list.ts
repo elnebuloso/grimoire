@@ -19,8 +19,8 @@ export interface ListSpec<Row> {
 	filters?: Record<string, (row: Row) => string | string[]>;
 	/** Sort keys, the first the default. A null value sorts last. */
 	sorts: Record<string, (row: Row) => string | number | null>;
-	/** Rows that stand before all others, however the list is sorted. */
-	first?: (row: Row) => boolean;
+	/** Rows that stand before all others in either direction, given the key the list is sorted by. */
+	first?: (row: Row, sort: string) => boolean;
 	/** The sort without one in the URL, `-` first for descending; else the first, ascending. */
 	defaultSort?: string;
 }
@@ -116,7 +116,8 @@ export function listPage<Row>(
 	const key = spec.sorts[params.sort];
 	// Nulls stay last whichever way the list is sorted.
 	const sorted = matching.toSorted((a, b) => {
-		if (spec.first && spec.first(a) !== spec.first(b)) return spec.first(a) ? -1 : 1;
+		const first = spec.first?.(a, params.sort);
+		if (first !== spec.first?.(b, params.sort)) return first ? -1 : 1;
 		const [x, y] = [key(a), key(b)];
 		if (x === null || y === null) return compare(x, y);
 		return params.descending ? compare(y, x) : compare(x, y);

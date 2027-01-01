@@ -17,7 +17,7 @@
 	import TextField from '#lib/components/TextField.svelte';
 	import { fieldError, submitWithMessage, type RefusalData } from '#lib/forms.js';
 	import { message, say } from '#lib/message.svelte.js';
-	import { formatDate, formatDateTime } from '#lib/time-zone.js';
+	import { formatDateInCell, formatDateTimeInCell } from '#lib/time-zone.js';
 	import {
 		canLogIn,
 		deleteConsequence,
@@ -38,9 +38,11 @@
 	const isAdmin = (user: { roles: string[] }) => user.roles.includes('admin');
 	const ago = (days: number) =>
 		new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' }).format(-days, 'day');
+	/** "gestern eingeladen" starts with the day. */
+	const capitalized = (text: string) =>
+		text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1);
 
-	// In one piece: a narrow column must not part the day from its month.
-	const day = (date: string) => formatDate(date, getLocale()).replaceAll(' ', '\u00A0');
+	const day = (date: string) => formatDateInCell(date, getLocale());
 
 	/** What an action answers: the link was mailed, or is to be passed on and shown only now. */
 	type Delivered = {
@@ -128,8 +130,11 @@
 
 	// Asks before a link not copied yet is lost, in the dialog and on the page.
 	let askClose = $state(false);
+	/** Whose links would be lost, and whether by leaving the page. */
+	let asked = $state<{ emails: string[]; leaving: boolean }>({ emails: [], leaving: false });
 	let closeAnyway = () => {};
-	function ask(close: () => void) {
+	function ask(shown: { email: string }[], close: () => void, leaving = false) {
+		asked = { emails: shown.map(({ email }) => email), leaving };
 		closeAnyway = close;
 		askClose = true;
 	}
@@ -142,6 +147,11 @@
 	let inviteRefusal = $state<RefusalData>();
 	let inviteAdmin = $state(false);
 	let inviteEmail = $state('');
+	/** What the address field holds by now. */
+	let typedEmail = $state('');
+	const replacesAdmin = $derived(
+		!inviteAdmin && data.expiredAdmins.includes(typedEmail.trim().toLowerCase())
+	);
 	let invited = $state<Omit<ShownLink, 'kind'>>();
 	/** An invitation is being created: it may exist already, so the dialog waits for the answer. */
 	let busy = $state(false);
@@ -150,7 +160,7 @@
 
 	function openInvite(email = '') {
 		if (!busy) {
-			inviteEmail = email;
+			inviteEmail = typedEmail = email;
 			inviteRefusal = undefined;
 			inviteAdmin = false;
 			invited = undefined;
@@ -218,7 +228,7 @@
 	/** Whether the dialog may close: a link not copied yet would be lost, so that is asked first. */
 	function mayCloseInvite(): boolean {
 		if (busy) return false;
-		if (invited && !invited.copied) ask(() => (inviting = false));
+		if (invited && !invited.copied) ask([invited], () => (inviting = false));
 		return !askClose;
 	}
 	const closeInvite = () => {
@@ -226,20 +236,22 @@
 	};
 
 	beforeNavigate((navigation) => {
-		const inDialog = invited !== undefined && !invited.copied;
-		if (!busy && !inDialog && links.every((shown) => shown.copied)) return;
+		const inDialog = invited?.copied === false ? invited : undefined;
+		const uncopied = links.filter((shown) => !shown.copied);
+		if (!busy && !inDialog && uncopied.length === 0) return;
 		// Search, filters, sorting and paging stay on this page, and the links with them.
 		if (navigation.from?.route.id === navigation.to?.route.id) return;
 		navigation.cancel();
 		// Closing the browser tab or loading another site: only the browser itself can ask.
 		if (busy || navigation.type === 'leave') return;
-		if (inDialog) return ask(() => (inviting = false));
-		ask(() => {
+		if (inDialog) return ask([inDialog], () => (inviting = false));
+		const leave = () => {
 			links = [];
 			if (navigation.type === 'popstate') history.go(navigation.delta);
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- where the user was going
 			else if (navigation.to) void goto(navigation.to.url);
-		});
+		};
+		ask(uncopied, leave, true);
 	});
 
 	// Mailed, the invitation reports on the page and the dialog closes; a link to pass on stays in
@@ -289,7 +301,7 @@
 			{#if user.passwordLinkUntil}
 				<p class="note">
 					{m.users_sign_in_none_link({
-						date: formatDateTime(user.passwordLinkUntil, getLocale(), data.timeZone)
+						date: formatDateTimeInCell(user.passwordLinkUntil, getLocale(), data.timeZone)
 					})}
 				</p>
 			{:else if !own}<p class="note">{m.users_sign_in_none_hint()}</p>{/if}
@@ -406,9 +418,7 @@
 	</td>
 	<td class="login muted">
 		{#if invitation.expired}<span class="expired">{m.invitations_expired()}</span
-			>{:else}{m.invitations_open({
-				when: ago(invitation.daysAgo)
-			})}{/if}
+			>{:else}{capitalized(m.invitations_open({ when: ago(invitation.daysAgo) }))}{/if}
 		<p class="note">
 			{invitation.expired
 				? m.invitations_since({ date: day(invitation.expiresOn) })
@@ -436,7 +446,8 @@
 						invitation.expired
 							? m.invitations_resend_consequence_expired()
 							: m.invitations_resend_consequence(),
-						...(invitation.role === 'admin' ? [m.invitations_vouch()] : [])
+						...(invitation.role === 'admin' ? [m.invitations_vouch()] : []),
+						m.invitations_role_stays()
 					]}
 					label={m.invitations_resend()}
 					buttonLabel={m.invitations_resend_named({ email: invitation.email })}
@@ -457,7 +468,8 @@
 						invitation.expired
 							? m.invitations_new_link_consequence_expired()
 							: m.invitations_new_link_consequence(),
-						...(invitation.role === 'admin' ? [m.invitations_vouch()] : [])
+						...(invitation.role === 'admin' ? [m.invitations_vouch()] : []),
+						m.invitations_role_stays()
 					]}
 					label={m.invitations_new_link()}
 					buttonLabel={m.invitations_new_link_named({ email: invitation.email })}
@@ -540,7 +552,10 @@
 			onclick={() => openInvite()}>{m.invite_open()}</button
 		>
 	{/snippet}
-	<p>{m.users_lead()}</p>
+	<p>
+		{m.users_lead()}
+		<a href="https://elnebuloso.github.io/grimoire/admin/#users">{m.users_handbook_link()}</a>
+	</p>
 </PageHead>
 
 <section class="sheet only" aria-label={m.users_title()}>
@@ -550,7 +565,7 @@
 				<button
 					type="button"
 					aria-describedby="link-{index}"
-					onclick={() => (shown.copied ? dismiss(shown) : ask(() => dismiss(shown)))}
+					onclick={() => (shown.copied ? dismiss(shown) : ask([shown], () => dismiss(shown)))}
 					>{m.dialog_done()}</button
 				>
 			{/snippet}
@@ -632,7 +647,8 @@
 				use:enhance={invite}
 				oninput={(event) => {
 					// A refusal goes once the field it is about changes.
-					const { name } = event.target as HTMLInputElement;
+					const { name, value } = event.target as HTMLInputElement;
+					if (name === 'email') typedEmail = value;
 					if (name && name === inviteRefusal?.field) inviteRefusal = undefined;
 				}}
 			>
@@ -675,6 +691,10 @@
 						label={m.invite_role_admin()}
 					/>
 				</fieldset>
+				<!-- Present while empty, so that it is announced. -->
+				<p role="status" class={replacesAdmin ? 'notice warn' : 'sr-only'}>
+					{replacesAdmin ? m.invite_replaces_admin() : ''}
+				</p>
 				{#if inviteAdmin}
 					<CurrentPassword
 						hasPassword={data.hasPassword}
@@ -699,9 +719,12 @@
 
 <ConfirmDialog
 	bind:open={askClose}
-	title={m.apikeys_uncopied_title()}
-	consequence={m.link_uncopied_consequence()}
-	confirmLabel={m.apikeys_uncopied_confirm()}
+	title={asked.leaving ? m.link_uncopied_leave_title() : m.apikeys_uncopied_title()}
+	consequence={m.link_uncopied_consequence({
+		count: asked.emails.length,
+		emails: new Intl.ListFormat(getLocale()).format(asked.emails)
+	})}
+	confirmLabel={asked.leaving ? m.link_uncopied_leave_confirm() : m.apikeys_uncopied_confirm()}
 	danger
 	onconfirm={() => {
 		askClose = false;

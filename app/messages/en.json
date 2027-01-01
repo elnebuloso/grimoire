@@ -331,7 +331,7 @@
 	"auth_new_password_too_short": "The new password needs at least {min} characters.",
 	"auth_blocked": "Too many failed logins. Try again later.",
 	"auth_wrong_credentials": "Wrong email address or password.",
-	"auth_wrong_current_password": "Wrong current password.",
+	"auth_wrong_current_password": "Wrong current password. If you forgot it, log out and choose \"Forgot your password?\", or ask an admin for a password link.",
 	"slug_preview": "Slug: {slug}",
 	"slug_preview_empty": "–",
 	"error_name_missing": "Enter a name.",
@@ -666,7 +666,7 @@
 	"requests_count": "Requests",
 	"auth_invite_link_invalid": "This invitation link is not valid: it was used, replaced by a newer one, withdrawn or is more than 7 days old. Ask an admin to send the invitation again.",
 	"auth_account_exists": "This email address already has an account.",
-	"auth_invitation_exists": "An invitation to this address is waiting already; send it again from the list.",
+	"auth_invitation_exists": "An invitation to this address is waiting already. Send it again from the list; for another role, withdraw it there first.",
 	"invite_title": "Join {name}",
 	"invite_intro": "Choose a password for your account. You log in with this email address.",
 	"invite_submit": "Create account",
@@ -674,6 +674,7 @@
 	"mail_invite_text": "You have been invited to {name} as {email}.\n\nOpen this link within 7 days to choose a password: {url}\n\nThe link works once. If you did not expect this invitation, ignore this mail.",
 	"users_title": "Users",
 	"users_lead": "Accounts come from an invitation, or from the first login through an identity provider where the operator allows it.",
+	"users_handbook_link": "How accounts, invitations and roles work",
 	"invite_button": "Send invitation",
 	"invite_button_unmailed": "Create invitation link",
 	"invite_sent": [
@@ -711,7 +712,7 @@
 	"users_error_self": "You cannot delete your own account.",
 	"users_error_gone": "This user was deleted in the meantime.",
 	"users_error_gone_named": "{email} was deleted in the meantime.",
-	"users_error_link_gone": "This link to the identity provider was removed in the meantime.",
+	"users_error_link_gone": "This login through the identity provider was removed in the meantime.",
 	"invitations_error_gone": "This invitation was accepted or withdrawn in the meantime.",
 	"invitations_error_gone_named": "The invitation to {email} was accepted or withdrawn in the meantime.",
 	"invitations_expired": "Invitation expired",
@@ -771,9 +772,9 @@
 	"account_providers_title": "Identity providers",
 	"account_providers_lead": "Log in through an identity provider instead of your password. Linking one asks for your password; after linking or removing one you are logged out everywhere else and stay logged in here.",
 	"account_provider_linked": "{provider} is linked to your account.",
-	"account_provider_unlinked": "The link was removed. Your sessions in other browsers have ended; this one stays logged in.",
+	"account_provider_unlinked": "Login with {provider} removed. Your sessions in other browsers have ended; this one stays logged in.",
 	"account_provider_unconfigured": "(former identity provider)",
-	"account_provider_unlink": "Remove {provider}",
+	"account_provider_unlink": "Remove login with {provider}",
 	"account_provider_password": "Your password, to confirm",
 	"account_provider_link": "Link {provider}",
 	"account_provider_link_needs_password": "Linking another provider needs a password: set one first.",
@@ -820,7 +821,7 @@
 	],
 	"users_promoted": "{email} is now an admin.",
 	"users_demoted": "{email} is no longer an admin.",
-	"users_identity_unlinked": "Link of {email} to {provider} removed.",
+	"users_identity_unlinked": "Login of {email} with {provider} removed.",
 	"users_deleted": "{email} deleted.",
 	"export_downloaded": "Export downloaded.",
 	"panel_close": "Close",
@@ -851,6 +852,7 @@
 	"invitations_resend_consequence": "A new link replaces the one sent before, which stops working at once. The new one works for 7 days.",
 	"invitations_resend_consequence_expired": "The link sent before has expired. A new one is sent, which works for 7 days.",
 	"invitations_vouch": "Whoever accepts becomes an admin, as long as you still are one then: you now vouch for the role.",
+	"invitations_role_stays": "The role stays as it is. To change it, withdraw the invitation and invite the address anew.",
 	"users_promote_title": "Make {email} an admin?",
 	"users_promote_consequence": "Admins manage the sources, users, all API keys and the settings of this instance.",
 	"users_demote_title": "Remove the admin role of {email}?",
@@ -875,7 +877,7 @@
 			}
 		}
 	],
-	"users_unlink_title": "Remove the link of {email} to {provider}?",
+	"users_unlink_title": "Remove the login of {email} with {provider}?",
 	"users_unlink_consequence": "They can no longer log in through it until they link it again, and every session of theirs ends.",
 	"users_delete_title": "Delete {email}?",
 	"users_delete_consequence": "The account and all its sessions end at once. This cannot be undone.",
@@ -890,7 +892,7 @@
 		}
 	],
 	"users_delete_provider": "The next login through the identity provider may create a new, empty account: have this user blocked there too.",
-	"account_unlink_title": "Remove the link to {provider}?",
+	"account_unlink_title": "Remove your login with {provider}?",
 	"account_unlink_consequence": "You can no longer log in through {provider} until you link it again. Your sessions in other browsers end; this one stays logged in.",
 	"account_unlink_consequence_unconfigured": "This identity provider, {issuer}, is no longer offered here, so nobody logs in through it. Your sessions in other browsers end; this one stays logged in.",
 	"source_delete_title": "Delete the source {name}?",
@@ -989,7 +991,18 @@
 	"apikeys_uncopied_title": "Close without copying?",
 	"apikeys_uncopied_consequence": "You have not copied the key, and it is never shown again. If you close now, you have to create a new one.",
 	"apikeys_uncopied_confirm": "Close anyway",
-	"link_uncopied_consequence": "You have not copied the link, and it is not shown again. If you close now, you have to create a new one.",
+	"link_uncopied_leave_title": "Leave without copying?",
+	"link_uncopied_leave_confirm": "Leave anyway",
+	"link_uncopied_consequence": [
+		{
+			"declarations": ["input count", "input emails", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "You have not copied the link for {emails}, and it is not shown again. Without it, you have to create a new one.",
+				"countPlural=other": "You have not copied the links for {emails}, and they are not shown again. Without them, you have to create new ones."
+			}
+		}
+	],
 	"apikeys_revoke_used": [
 		{
 			"declarations": ["input date", "input count", "local countPlural = count: plural"],
@@ -1008,13 +1021,14 @@
 	"users_list": "Users and invitations",
 	"users_you": "(you)",
 	"users_own_account": "Your account",
-	"invitations_open": "Invited {when}, not accepted yet",
+	"invitations_open": "Invited {when}",
 	"invitations_until": "Link works until {date}",
-	"invitations_role_lapsed": "Admin role not granted",
+	"invitations_role_lapsed": "Admin role will not be granted",
 	"invitations_role_lapsed_mailed": "The inviter is no longer an admin: send it again.",
 	"invitations_role_lapsed_unmailed": "The inviter is no longer an admin: create a new link.",
 	"invite_role_user": "User: reads the sources and creates own API keys",
 	"invite_role_admin": "Admin: also manages sources, users, all API keys and the settings",
+	"invite_replaces_admin": "The expired invitation to this address was for an admin. Invited as a user, this person does not get the admin role.",
 	"users_give_up": "Give up admin role",
 	"users_give_up_last": "You are the last admin: make another user an admin first.",
 	"users_give_up_title": "Give up your admin role?",

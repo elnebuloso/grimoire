@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
 	dateIn,
 	formatDate,
+	formatDateInCell,
 	formatDateTime,
+	formatDateTimeInCell,
 	formatRecentDateTime,
 	formatShortDateTime,
 	parseTimeZone
@@ -29,6 +31,17 @@ describe('formatDateTime', () => {
 	it('shows the time in the given zone, with the zone', () => {
 		expect(formatDateTime(instant, 'de', 'Europe/Berlin')).toBe('29. Okt. 2026, 19:06\u00A0MEZ');
 		expect(formatDateTime(instant, 'en', 'UTC')).toBe('Oct 29, 2026, 6:06\u00A0PM\u00A0UTC');
+	});
+
+	it('breaks in a cell only between the date and the time, and writes a date alone the same', () => {
+		expect(formatDateTimeInCell(instant, 'en', 'UTC')).toBe(
+			'Oct\u00A029,\u00A02026, 6:06\u00A0PM\u00A0UTC'
+		);
+		expect(formatDateTimeInCell(instant, 'de', 'Europe/Berlin')).toBe(
+			'29.\u00A0Okt.\u00A02026, 19:06\u00A0MEZ'
+		);
+		expect(formatDateInCell('2026-10-29', 'en')).toBe('Oct\u00A029,\u00A02026');
+		expect(formatDateInCell('2026-10-29', 'de')).toBe('29.\u00A0Okt.\u00A02026');
 	});
 
 	it('shows a short date and time without the zone', () => {

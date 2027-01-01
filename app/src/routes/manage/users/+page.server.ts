@@ -49,8 +49,9 @@ type Row =
 	| ({ kind: 'user' } & User)
 	| ({ kind: 'invitation'; daysAgo: number; expired: boolean; expiresOn: string } & Invitation);
 
+/** Whether the account is an admin's, or would be if the invitation were accepted now. */
 const isAdminRow = (row: Row) =>
-	row.kind === 'user' ? row.roles.includes('admin') : row.role === 'admin';
+	row.kind === 'user' ? row.roles.includes('admin') : row.role === 'admin' && !row.roleLapsed;
 
 const USER_LIST: ListSpec<Row> = {
 	search: (row) => row.email,
@@ -69,7 +70,8 @@ const USER_LIST: ListSpec<Row> = {
 		email: (row) => row.email,
 		keys: (row) => (row.kind === 'user' ? row.keys : null)
 	},
-	first: (row) => row.kind === 'invitation'
+	// Invitations have no keys: sorted by them, the accounts are what is asked for.
+	first: (row, sort) => (row.kind === 'invitation') !== (sort === 'keys')
 };
 
 export const load: PageServerLoad = ({ locals, url }) => {
@@ -106,6 +108,10 @@ export const load: PageServerLoad = ({ locals, url }) => {
 			listed.total === 0 && looksLikeEmail(address) && !rows.some((row) => row.email === address)
 				? address
 				: undefined,
+		/** Whose expired invitation was for an admin: one as a user in its place takes that away. */
+		expiredAdmins: invitations
+			.filter((invitation) => invitation.expired && invitation.role === 'admin')
+			.map((invitation) => invitation.email),
 		// Before search and filters, so the heads of the list do not come and go with them.
 		hasInvitations: invitations.length > 0,
 		// The own account offers no delete: an admin cannot delete themselves.

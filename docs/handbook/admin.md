@@ -164,20 +164,23 @@ A key ends with the account it belongs to. Create keys for machines in an accoun
 
 ## Users
 
-The list shows invitations above the accounts. Filter it by role or by state: accounts, open
-invitations, expired invitations, invitations whose admin role is not granted, or accounts with no way to
-log in. Sort it by address or by the number of API keys. A search for an address nobody has offers to
-invite it.
+The list shows invitations above the accounts. Sort it by address or by the number of API keys, which puts
+the accounts first. Filter it by role or by state: accounts, open invitations, expired invitations,
+invitations whose admin role will not be granted, which count as users by role, or accounts with no way to
+log in. A search for an address nobody has offers to invite it.
 
 ### Inviting
 
 An invitation works once and for 7 days. Where grimoire sends no mail, or the mail fails, it shows you
 the link once, to pass on yourself. An expired invitation is replaced when you invite the address again;
-the new one has the role you choose then, and grimoire tells you if the expired one was for an admin.
+the new one has the role you choose then, and the dialog tells you if the expired one was for an admin.
 
-An invitation as an admin makes the person an admin only if whoever sent it last still is one when it
-is accepted. Otherwise the list says `Admin role not granted`: send the invitation again to vouch for it
-yourself. Before an admin loses the role or is deleted, the dialog says how many of their open
+Sending an invitation again keeps its role. To change the role, withdraw the invitation and invite the
+address anew.
+
+An invitation as an admin makes the person an admin only if whoever sent it last still is one when it is
+accepted. Otherwise the list says `Admin role will not be granted`: send the invitation again to vouch for
+it yourself. Before an admin loses the role or is deleted, the dialog says how many of their open
 invitations this concerns.
 
 Users of an identity provider may get an account without an invitation; the operator decides that (see

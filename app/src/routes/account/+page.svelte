@@ -125,7 +125,7 @@
 								: m.account_unlink_consequence_unconfigured({ issuer: link.issuer })}
 							danger
 							label={m.account_provider_unlink({ provider: link.label })}
-							success={m.account_provider_unlinked()}
+							success={m.account_provider_unlinked({ provider: link.label })}
 						>
 							<input type="hidden" name="issuer" value={link.issuer} />
 						</ConfirmAction>

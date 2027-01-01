@@ -1327,7 +1327,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await expect(page.getByRole('row').nth(1)).toHaveText('Invitations');
 	const first = page.getByRole('row').nth(2);
 	await expect(first).toContainText(writer);
-	await expect(first).toContainText('Invited today, not accepted yet');
+	await expect(first).toContainText('Invited today');
 	await expect(first).toContainText('Link works until');
 
 	const link = await linkFromMail(writer, '/invite/');
@@ -1527,13 +1527,33 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	await page.getByRole('button', { name: 'Done' }).click();
 	await question.getByRole('button', { name: 'Cancel' }).click();
 	// Leaving the page asks too.
+	const leaving = page.getByRole('dialog', { name: 'Leave without copying?' });
 	await sidebar(page).getByRole('link', { name: 'Settings' }).click();
-	await question.getByRole('button', { name: 'Cancel' }).click();
+	await expect(leaving).toContainText(`the link for ${editor}`);
+	await expect(leaving.getByRole('button', { name: 'Leave anyway' })).toBeVisible();
+	await leaving.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page).toHaveURL('/manage/users?search=hidden%40');
 	await copyLink.click();
 	await page.getByRole('button', { name: 'Done' }).click();
 	await expect(copyLink).toHaveCount(0);
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
+	// The focus that leaves a menu by key closes it, in either direction, and is never lost.
+	await page.getByRole('searchbox').fill('example.com');
+	await expect(page).toHaveURL('/manage/users?search=example.com');
+	const withdraw = page.getByRole('button', { name: 'Withdraw the invitation to hidden@' });
+	for (const last of [withdraw, actions]) {
+		await actions.focus();
+		await page.keyboard.press('Enter');
+		await expect(withdraw).toBeVisible();
+		await last.focus();
+		await page.keyboard.press(last === withdraw ? 'Tab' : 'Shift+Tab');
+		await expect(withdraw).toBeHidden();
+		await expect(actions).not.toBeFocused();
+		await expect(page.locator('body')).not.toBeFocused();
+	}
+	await page.getByRole('searchbox').fill('hidden@');
+	await expect(page).toHaveURL('/manage/users?search=hidden%40');
 
 	// Withdrawn in another window: the message says so, and the list stays.
 	const other = await page.context().newPage();
@@ -1612,7 +1632,9 @@ test('accepts an invitation through an identity provider for the invited address
 	// A refusal stays in the dialog.
 	await page.getByRole('dialog').getByLabel('Current password').fill('wrong password');
 	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
-	await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Wrong current password.');
+	await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
+		'Wrong current password.'
+	);
 	await page.getByRole('dialog').getByLabel('Current password').fill(PASSWORD);
 	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
 	await expect(message(page)).toContainText(`Link to set the password sent to ${partner}.`);
@@ -1637,7 +1659,7 @@ test('links a provider to an existing account with its password, and removes it 
 	await page.goto('/account');
 	await page.getByLabel('Your password, to confirm').fill('wrong password');
 	await page.getByRole('button', { name: 'Link GitLab' }).click();
-	await expect(page.getByRole('alert')).toHaveText('Wrong current password.');
+	await expect(page.getByRole('alert')).toContainText('Wrong current password.');
 
 	// Cancelled at the provider: the provider's site sends the browser back, without the session
 	// cookie, and the user lands on the account page still logged in.
@@ -1664,7 +1686,7 @@ test('links a provider to an existing account with its password, and removes it 
 	await page.locator('textarea[name="claims"]').fill('{}');
 	await page.getByRole('button', { name: 'Sign-in' }).click();
 	await expect(message(page)).toContainText('GitLab is linked to your account.');
-	await expect(page.getByRole('button', { name: 'Remove GitLab' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Remove login with GitLab' })).toBeVisible();
 
 	// Elsewhere, the provider now logs in to this account; no address had to match.
 	const elsewhere = await (await browser.newContext()).newPage();
@@ -1672,10 +1694,10 @@ test('links a provider to an existing account with its password, and removes it 
 	await logInThrough(elsewhere, 'GitLab', 'admin-at-gitlab', {});
 	await expect(elsewhere.getByRole('button', { name: EMAIL })).toBeVisible();
 
-	await page.getByRole('button', { name: 'Remove GitLab' }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Remove GitLab' }).click();
+	await page.getByRole('button', { name: 'Remove login with GitLab' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Remove login with GitLab' }).click();
 	await expect(message(page)).toContainText(
-		'The link was removed. Your sessions in other browsers have ended; this one stays logged in.'
+		'Login with GitLab removed. Your sessions in other browsers have ended; this one stays logged in.'
 	);
 	await elsewhere.reload();
 	await expect(elsewhere).toHaveURL(/^[^?]*\/login\?/);

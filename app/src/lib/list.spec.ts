@@ -172,6 +172,19 @@ describe('listPage', () => {
 		expect(names('sort=-name')).toEqual(['open', 'b', 'a']);
 	});
 
+	it('lets the rows that go first depend on the sort', () => {
+		const spec: ListSpec<{ name: string }> = {
+			sorts: { name: (row) => row.name, checked: () => null },
+			first: (row, sort) => (row.name === 'open') !== (sort === 'checked')
+		};
+		const names = (query: string) =>
+			listPage([{ name: 'a' }, { name: 'open' }, { name: 'z' }], params(query), spec).rows.map(
+				(row) => row.name
+			);
+		expect(names('')).toEqual(['open', 'a', 'z']);
+		expect(names('sort=-checked')).toEqual(['a', 'z', 'open']);
+	});
+
 	it('reports the sort it applied, also for an unknown one in the URL', () => {
 		expect(listPage(SOURCES, params('sort=-checked'), SPEC).sort).toEqual({
 			key: 'checked',

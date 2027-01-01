@@ -48,6 +48,23 @@ function withWholeTime(format: Intl.DateTimeFormat, iso: string): string {
 		.join('');
 }
 
+/** A `formatDateTime` for a narrow cell: it breaks only between the date and the time. */
+export function formatDateTimeInCell(iso: string, locale: string, timeZone: string): string {
+	return formatDateTime(iso, locale, timeZone).replace(/ (?=.* )/g, '\u00A0');
+}
+
+/** A stored calendar date, `YYYY-MM-DD`, as `formatDateTimeInCell` writes the date, in one piece. */
+export function formatDateInCell(date: string, locale: string): string {
+	return new Intl.DateTimeFormat(locale, {
+		timeZone: 'UTC',
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric'
+	})
+		.format(new Date(`${date}T00:00:00Z`))
+		.replaceAll(' ', '\u00A0');
+}
+
 /** A shorter `formatDateTime` without the zone, for columns whose head names the zone. */
 export function formatShortDateTime(iso: string, locale: string, timeZone: string): string {
 	return new Intl.DateTimeFormat(locale, {

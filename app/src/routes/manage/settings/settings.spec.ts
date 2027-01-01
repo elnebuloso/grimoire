@@ -78,7 +78,7 @@ describe('export refusals on the settings page', () => {
 
 	it('shows a refused current password at its field', () => {
 		expect(problemOf('export=wrong-current-password')).toEqual({
-			error: 'Wrong current password.',
+			error: expect.stringContaining('Wrong current password.'),
 			field: 'current'
 		});
 		expect(problemOf('export=blocked')).toMatchObject({ field: 'current' });
