@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T11:53:40Z'
+updated_date: '2027-01-01T12:22:30Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T11:53:40.614Z'
+  content: '2027-01-01T12:22:30.527Z'
 labels:
   - admin
 dependencies: []
@@ -45,4 +45,6 @@ Started. Images before exist (settings, account, dark and light). First: blind c
 First blind critique: 27/40, P1 3 (a refusal of a provider stands out of view; the export asks an admin without a password for it; Account says 24 hours for a link that lasts one), 8 P2, 9 P3. Next: measuring critique with audit, then the check of the findings.
 
 Measured: detector 0, audit 18/20. The three P1 of critique A were found independently by the measuring critique too (M1, M2, M3), so no separate check; the fixing agent verifies each finding first. Round 1 fixes F1 to F20 and M1 to M12 in one order, duplicates merged. Decided: pausing all syncs becomes one button that acts at once, as it does for a single source; the self-requested link keeps its hour, the text changes; removing the only login is shown but not available, with its reason.
+
+Round 1 committed (3c82fe4 account with the texts of both, 623c275 settings): all of F1 to F20 and M1 to M12. In lib/server/auth/ only LINK_MINUTES is exported now; no check changed, no migration. Checked by the agent: --changed 312 passed, lint clean, manage.e2e.ts 31 (before the last CSS rule). Known rest: a sole admin without a mail server who forgot the password has nobody to ask. For document: an unavailable action outside a menu is a dashed button with its reason below; an error note may end in links; a list without menus gives the focus to the next button, else to the heading of the section. Next: second blind critique; its round uses polish.
 <!-- SECTION:NOTES:END -->
