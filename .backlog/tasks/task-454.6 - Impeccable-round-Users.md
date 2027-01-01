@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T10:30:44Z'
+updated_date: '2027-01-01T10:33:19Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T10:30:44.562Z'
+  content: '2027-01-01T10:33:19.330Z'
 labels:
   - admin
 dependencies: []
@@ -69,4 +69,6 @@ Fourth blind critique: 31/40 (25, 29, 30, 31), no P0 or P1, 6 P2, 12 P3. One poi
 Round 4 committed (ad57749 shared, 0f73e5f users): all 15. F17 differs from the finding: the account page is no way on for a forgotten password, so the refusal names logging out and 'Forgot your password?' or another admin. lib/server/auth/ unchanged. Checked by the agent: --changed 644 passed, stories 86, manage.e2e.ts 31, lint clean. For document: menus close when the focus leaves them; the message sticks directly below the top menu or the head of the panel; a chip gives way before the names of filters; a date in a narrow cell has the month by name. Next: fifth blind critique.
 
 Fifth blind critique: 31/40 (25, 29, 30, 31, 31), no P0 or P1, 2 P2, 18 P3. No progress for the first time; the sixth is the last by the stop rule. Last round fixes F2 to F4, F6, F7, F9, F11, F12, F17 to F20. Left out: F5 (the message stands where DESIGN.md puts it), F8, F10, F13 (limits of one shared table), F14 (M11, for the owner), F15 and F16 (new features). For the owner: F1, typing the address before deleting a user with keys, now the only P2 left on purpose.
+
+Decided by the owner (F1 of the fifth critique): deleting a user with API keys asks for their address to be typed, one without keys does not. Given to the agent of round 5, with a check on the server.
 <!-- SECTION:NOTES:END -->
