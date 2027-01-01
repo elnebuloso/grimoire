@@ -4,11 +4,13 @@
 	import Message from '#lib/components/Message.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import { tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { fieldError, focusRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { say } from '#lib/message.svelte.js';
+	import { canLogIn } from '#lib/user-actions.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -18,18 +20,44 @@
 	// stays on the page until the next action, not in the address.
 	let problem = $state<Refusal>();
 	let linkForm = $state<HTMLFormElement>();
+	let providers = $state<HTMLElement>();
+	let providersTitle = $state<HTMLElement>();
+	// Stays once the last login is removed and none is offered: what was done is said there.
+	const showProviders = untrack(() => data.links.length > 0 || data.linkable.length > 0);
+
+	/** Without a password or another provider that still logs in, the server refuses to remove it. */
+	const isLastWayIn = (link: PageProps['data']['links'][number]) =>
+		!canLogIn({ ...data, links: data.links.filter((other) => other !== link) });
+
+	// The provider the browser is leaving for.
+	let leavingFor = $state('');
+	function link(event: SubmitEvent) {
+		if (leavingFor) event.preventDefault();
+		else leavingFor = (event.submitter as HTMLButtonElement).value;
+	}
 	$effect(() => {
 		if (!data.linked && !data.problem) return;
-		if (data.linked) say(m.account_provider_linked({ provider: data.linked }));
+		if (data.linked) say(m.account_provider_linked({ provider: data.linked }), { at: 'providers' });
 		problem = data.problem;
-		goto(resolve('/account'), { replace: true, reset: false }).then(() => {
-			if (problem && linkForm) void focusRefusal(linkForm, problem.field);
+		goto(resolve('/account'), { replace: true, reset: false }).then(async () => {
+			// Without a field of its own, the refusal is followed by the password for another try.
+			if (problem && linkForm) return focusRefusal(linkForm, problem.field ?? 'current');
+			await tick();
+			providersTitle?.focus({ preventScroll: true });
+			providers?.scrollIntoView({ block: 'nearest' });
 		});
 	});
 	$effect(() => {
 		if (form) problem = undefined;
 	});
+
+	// As the password was refused, until the field is changed.
+	let refusal = $derived(form);
+	const nameOf = (event: Event) => (event.target as HTMLInputElement).name;
 </script>
+
+<!-- Back from the provider, a browser may show the page as it was left. -->
+<svelte:window onpageshow={() => (leavingFor = '')} />
 
 <PageHead title={m.account_title()}>
 	<p>
@@ -47,7 +75,8 @@
 			action="?/passwordLink"
 			use:enhance={submitWithMessage({
 				at: 'password-link',
-				success: () => m.password_link_sent({ email: data.email })
+				success: () =>
+					m.account_password_link_sent({ email: data.email, minutes: data.passwordLinkMinutes })
 			})}
 		>
 			<p>{m.password_none_reset()}</p>
@@ -65,6 +94,9 @@
 			method="post"
 			action="?/password"
 			novalidate
+			oninput={(event) => {
+				if (refusal?.field === nameOf(event)) refusal = null;
+			}}
 			use:enhance={submitWithMessage({
 				reset: true,
 				at: 'password',
@@ -86,7 +118,7 @@
 				type="password"
 				required
 				autocomplete="current-password"
-				error={fieldError(form, 'current')}
+				error={fieldError(refusal, 'current')}
 			/>
 			<TextField
 				label={m.password_new()}
@@ -95,48 +127,77 @@
 				required
 				minlength={data.minPasswordLength}
 				autocomplete="new-password"
-				error={fieldError(form, 'password')}
+				error={fieldError(refusal, 'password')}
 			/>
-			<FormError message={form?.field ? undefined : form?.error} />
+			<FormError message={refusal?.field ? undefined : refusal?.error} />
 			<Message at="password"><button class="primary">{m.password_submit()}</button></Message>
 		</form>
 	</section>
 {/if}
 
-{#if data.links.length > 0 || data.linkable.length > 0}
-	<section class="sheet" aria-labelledby="providers-title">
-		<h2 id="providers-title">{m.account_providers_title()}</h2>
-		<p class="muted">{m.account_providers_lead()}</p>
-		{#if data.links.length > 0}
-			<ul class="links">
-				{#each data.links as link (link.issuer)}
-					<li>
-						<span>
-							{#if link.configured}{link.label}{:else}
-								<span title={link.issuer}>{link.label}</span>
-								<span class="muted">{m.account_provider_unconfigured()}</span>
-							{/if}
-						</span>
-						<ConfirmAction
-							action="?/unlink"
-							title={m.account_unlink_title({ provider: link.label })}
-							consequence={link.configured
-								? m.account_unlink_consequence({ provider: link.label })
-								: m.account_unlink_consequence_unconfigured({ issuer: link.issuer })}
-							danger
-							label={m.account_provider_unlink({ provider: link.label })}
-							success={m.account_provider_unlinked({ provider: link.label })}
-						>
-							<input type="hidden" name="issuer" value={link.issuer} />
-						</ConfirmAction>
-					</li>
-				{/each}
-			</ul>
-		{/if}
+{#if showProviders}
+	<section class="sheet" aria-labelledby="providers-title" bind:this={providers}>
+		<h2 id="providers-title" tabindex="-1" bind:this={providersTitle}>
+			{m.account_providers_title()}
+		</h2>
+		<Message at="providers">
+			<div class="linked">
+				{#if data.hasPassword && data.linkable.length > 0}
+					<p class="muted">{m.account_providers_lead()}</p>
+				{:else if data.links.length > 0}
+					<p class="muted">{m.account_providers_lead_linked()}</p>
+				{/if}
+				{#if data.links.length > 0}<ul class="links">
+						{#each data.links as link, index (link.issuer)}
+							<li>
+								<span class="provider">
+									{#if link.configured}{link.label}{:else}
+										<span title={link.issuer}>{link.label}</span>
+										<span class="muted">{m.account_provider_unconfigured()}</span>
+									{/if}
+								</span>
+								{#if isLastWayIn(link)}
+									<button
+										type="button"
+										aria-disabled="true"
+										aria-label={m.account_provider_unlink({ provider: link.label })}
+										aria-describedby="last-way-in-{index}">{m.users_unlink()}</button
+									>
+									<p class="reason" id="last-way-in-{index}">{m.auth_last_sign_in()}</p>
+								{:else}
+									<ConfirmAction
+										action="?/unlink"
+										at="providers"
+										title={m.account_unlink_title({ provider: link.label })}
+										consequence={link.configured
+											? m.account_unlink_consequence({ provider: link.label })
+											: m.account_unlink_consequence_unconfigured({ issuer: link.issuer })}
+										danger
+										label={m.users_unlink()}
+										buttonLabel={m.account_provider_unlink({ provider: link.label })}
+										success={m.account_provider_unlinked({ provider: link.label })}
+									>
+										<input type="hidden" name="issuer" value={link.issuer} />
+									</ConfirmAction>
+								{/if}
+							</li>
+						{/each}
+					</ul>{/if}
+			</div>
+		</Message>
 		{#if data.linkable.length > 0}
 			{#if data.hasPassword}
 				<!-- A plain form: linking continues at the provider, outside this application. -->
-				<form method="post" action={resolve('/account/link')} novalidate bind:this={linkForm}>
+				<form
+					method="post"
+					action={resolve('/account/link')}
+					novalidate
+					bind:this={linkForm}
+					onsubmit={link}
+					oninput={(event) => {
+						if (problem?.field === nameOf(event)) problem = undefined;
+					}}
+				>
 					<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
 					<input hidden autocomplete="username" value={data.email} />
 					<TextField
@@ -147,9 +208,16 @@
 						autocomplete="current-password"
 						error={fieldError(problem, 'current')}
 					/>
+					<FormError message={problem?.field ? undefined : problem?.error} />
 					<div class="buttons">
+						<!-- Enter presses the first button of a form: with several providers, none is chosen. -->
+						<!-- svelte-ignore a11y_consider_explicit_label -->
+						{#if data.linkable.length > 1}<button hidden disabled></button>{/if}
 						{#each data.linkable as provider (provider.key)}
-							<button name="provider" value={provider.key}
+							<button
+								name="provider"
+								value={provider.key}
+								aria-busy={leavingFor === provider.key || undefined}
 								>{m.account_provider_link({ provider: provider.label })}</button
 							>
 						{/each}
@@ -159,7 +227,7 @@
 				<p class="muted">{m.account_provider_link_needs_password()}</p>
 			{/if}
 		{/if}
-		<FormError message={problem?.field ? undefined : problem?.error} />
+		{#if !linkForm}<FormError message={problem?.error} />{/if}
 	</section>
 {/if}
 
@@ -177,6 +245,14 @@
 	.no-password p {
 		margin: 0;
 	}
+	h2:focus {
+		outline: none;
+	}
+	.linked {
+		flex: 1 1 100%;
+		display: grid;
+		gap: var(--s4);
+	}
 	.links {
 		display: grid;
 		gap: var(--s2);
@@ -186,13 +262,24 @@
 	}
 
 	.links li {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--s2);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--s1) var(--s3);
 		align-items: center;
-		justify-content: space-between;
+	}
+	.provider {
+		overflow-wrap: anywhere;
+	}
+	.reason {
+		grid-column: 1 / -1;
+		color: var(--muted);
+		font-size: var(--fs-3);
 	}
 
+	/* The look of a button would show it. */
+	button[hidden] {
+		display: none;
+	}
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;

@@ -43,6 +43,9 @@ A provider logs you in to the account it is linked to. If the login is refused:
 Under **Account**, in the menu with your email address, link the provider with your password. From then
 on it logs you in to this account, whatever address it reports. Your sessions in other browsers end.
 
+You can remove the login through a provider there, unless it is your only way to log in: set a password
+first.
+
 ### Setting a first password
 
 An account created through an identity provider has no password. You need one to link another provider,

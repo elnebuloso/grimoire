@@ -1,6 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
 import { INSTANCE_TITLE } from '$app/env/private';
-import { requestPasswordReset, withdrawPasswordReset } from '#lib/server/auth/password-reset.js';
+import {
+	LINK_MINUTES,
+	requestPasswordReset,
+	withdrawPasswordReset
+} from '#lib/server/auth/password-reset.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { Actions, PageServerLoad } from './$types';
 import { database } from '#lib/server/db/index.js';
@@ -30,6 +34,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		hasPassword: hasPassword(db, user.id),
 		minPasswordLength: MIN_PASSWORD_LENGTH,
 		resetByMail: mailer() !== undefined,
+		passwordLinkMinutes: LINK_MINUTES,
 		links: describeLinks(issuers),
 		linkable: providers
 			.filter((provider) => !issuers.includes(provider.issuer))

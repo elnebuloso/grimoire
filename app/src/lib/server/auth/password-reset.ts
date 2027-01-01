@@ -11,7 +11,8 @@ import {
 import { sha256 } from '../sha256.ts';
 import { clientKey, createAttemptLimit } from './attempt-limit.ts';
 
-const LINK_MINUTES = 60;
+/** How long a link lives that somebody requested for the own account. */
+export const LINK_MINUTES = 60;
 // Handed over by an admin, often by chat: it has to last until it is read, but it takes over an
 // existing account, possibly an admin's.
 const ADMIN_LINK_MINUTES = 24 * 60;

@@ -69,10 +69,13 @@
 
 	// The refresh after the action replaced this form, as a role change swaps the action, or
 	// removed its row: the dialog went without closing, so the focus is seen to here. In a list it
-	// stays at the place of the row, on the menu of the next one.
-	function leftPage(trigger: HTMLElement | null, rows: Element[]) {
-		const menus = rows.map((row) => row.querySelector<HTMLElement>('[popovertarget]'));
-		const target = [trigger, ...menus].find((button) => button?.isConnected);
+	// stays at the place of the row, on the menu of the next one, or on its button where it has no
+	// menu; past the last one on the heading of the section, where that takes the focus.
+	function leftPage(trigger: HTMLElement | null, rows: Element[], heading?: HTMLElement | null) {
+		const buttons = rows.map((row) =>
+			row.querySelector<HTMLElement>(row.matches('li') ? 'button' : '[popovertarget]')
+		);
+		const target = [trigger, ...buttons, heading].find((element) => element?.isConnected);
 		(target ?? document.querySelector('h1'))?.focus();
 	}
 
@@ -106,7 +109,10 @@
 		// The button of the menu the action sits in, as it is before the page refreshes.
 		const menu = input.formElement.closest<HTMLElement>('[popover]');
 		const trigger = menu && document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`);
-		const row = input.formElement.closest('tr');
+		const row = input.formElement.closest('tr, li');
+		const heading = input.formElement
+			.closest('section')
+			?.querySelector<HTMLElement>('h2[tabindex]');
 		// The rows after it, then those before it, the nearest first: a head among them has no menu.
 		const all = [...(row?.parentElement?.children ?? [])];
 		const place = all.findIndex((other) => other === row);
@@ -131,7 +137,7 @@
 			} finally {
 				busy = false;
 			}
-			if (!input.formElement.isConnected) leftPage(trigger, rows);
+			if (!input.formElement.isConnected) leftPage(trigger, rows, heading);
 		};
 	}}
 >
