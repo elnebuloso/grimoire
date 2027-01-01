@@ -26,9 +26,9 @@ same issuer (see [Single sign-on](sso.md)).
 ## Export
 
 On the old instance, an admin opens `Management > Settings` and downloads the export with their current
-password and a new passphrase. An admin without a password sets one first (see
-[Setting a first password](users.md#setting-a-first-password)). Where grimoire sends mail, a refused password
-leads to **Account**, which [mails a link for a new one](users.md#forgot-your-password).
+password and a new passphrase. An admin without a password sets one first (see [Setting a first
+password](users.md#setting-a-first-password)). If the password is refused and grimoire sends mail, the
+page leads to **Account**, which [mails a link for a new one](users.md#forgot-your-password).
 
 !!! danger "Keep the file like a password"
     The file and its passphrase together reveal the access token of every source. Delete the file
@@ -36,9 +36,9 @@ leads to **Account**, which [mails a link for a new one](users.md#forgot-your-pa
 
 ### `The access tokens of these sources cannot be read with the encryption key of this instance`
 
-The named sources stored their token under another `ENCRYPTION_KEY`. The message links each of them: an
-admin enters its token again, or removes it, and exports again. The form of such a source says at the token
-that the stored one cannot be decrypted.
+The named sources stored their token under another `ENCRYPTION_KEY`. The message links each of them. An
+admin enters its token again or removes it, then exports again. In the form of such a source, the token
+field says that the stored one cannot be decrypted.
 
 ## Import
 
@@ -48,8 +48,8 @@ instance without users and sources. Then import it in one of two ways.
 ### On the setup page
 
 1. Take the [setup token](docker.md#setup-token) from the log of the new instance.
-2. Open `/setup` and fill in **Move an instance here**. After a refusal the right token stays in the form;
-   choose the file and enter the passphrase again.
+2. Open `/setup` and fill in **Move an instance here**. If the import is refused, the right token stays
+   in the form, but you choose the file and enter the passphrase again.
 3. Log in with an account from the export.
 
 An export over 512 KB is refused with status `413`: set `BODY_SIZE_LIMIT=10M` on the new instance, or
@@ -78,9 +78,9 @@ It ends with a line starting `Imported 2 users and 14 sources.`
 
 ### Sources that cannot sync
 
-After either import, sources on a Git host the new instance may not reach are named: by the script, or
-on the login page and in the log, which also gives the reasons. After the first sync, the overview shows
-admins the reason for each source. Add those hosts to `GIT_ALLOWED_HOSTS` (see
+After either import, you are told which sources are on a Git host the new instance may not reach. The
+script names them, or the login page and the log do; the log also gives the reasons. After the first
+sync, the overview shows admins the reason for each source. Add those hosts to `GIT_ALLOWED_HOSTS` (see
 [Git servers](docker.md#git-servers)) and restart.
 
 ### Refused imports

@@ -66,5 +66,5 @@ curl -H "Authorization: Bearer $GRIMOIRE_KEY" \
 | `404` | ``"auth-service/deploy#rolback" not found. The source's `index` lists all IDs.`` | Take the ID from `index`; the file or heading may have been renamed. |
 | `500` | `The server failed to answer. Try again later.` | Try again later; tell the operator if it persists. |
 
-Over MCP, a missing key is HTTP `401`; `404`, `500` and invalid arguments come back as tool errors. A
-search without results is not an error: it answers `No results for "release train". …`
+Over MCP, a missing key is HTTP `401`. `404`, `500` and invalid arguments come back as tool errors. A
+search without results is not an error. It answers `No results for "release train". …`

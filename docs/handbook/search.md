@@ -6,7 +6,7 @@
     New to grimoire? Read [Concepts](index.md) first.
 
 `query` finds sections by the words they contain, not by similar meaning. Any one word of the question
-is enough for a hit; the more of them a section contains, and the rarer they are, the higher it ranks.
+is enough for a hit. A section ranks higher the more of the words it contains, and the rarer they are.
 
 ## Which words of a question count
 
@@ -15,7 +15,7 @@ is enough for a hit; the more of them a section contains, and the rarer they are
 | Words are letters, digits and `_`; everything else separates them. | `auth-service` searches `auth` and `service`. |
 | Upper and lower case and accents make no difference. | `Über` finds `uber`. |
 | A word matches only as written. | `rollback` does not find `rollbacks`. |
-| A word that occurs in no searched source is replaced by the most common one that differs in one letter, from 4 letters on, else by words starting with it, from 5 letters on. | `rollbak` searches `rollback`; `monatlich` finds `monatlicher`. |
+| A word that occurs in no searched source is replaced: from 4 letters on by the most common word that differs in one letter. If there is none, from 5 letters on, by words starting with it. | `rollbak` searches `rollback`; `monatlich` finds `monatlicher`. |
 | Common English and German words are left out. | `how`, `the`, `wie`, `und` |
 | The 16 longest of the remaining words count, from the first 500 characters. | A pasted log is cut off. |
 
@@ -32,7 +32,7 @@ is enough for a hit; the more of them a section contains, and the rarer they are
 - At most 20 sections, best first, as many as fit the token budget: 3000 tokens unless the agent asks
   for another. A token is about four characters.
 - `Did not fit:` lists the IDs of hits the budget left out. The agent can `read` them.
-- `Not in any searched source: terraform` names words that no searched source contains: the topic is
+- `Not in any searched source: terraform` names words that no searched source contains. The topic is
   missing, the word is misspelled, or the documentation is in another language. A word in brackets was
   searched instead: `rollbak (searched as rollback)`.
 - `Found in other sources: infra-docs` names up to five other sources that do contain the words, when

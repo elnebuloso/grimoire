@@ -1,7 +1,7 @@
 # How grimoire reads Markdown
 
 !!! info "Prerequisites"
-    - Reader: admin, to judge whether a repository suits as a source and what its owners have to fix.
+    - Reader: admin, to judge whether a repository is suitable as a source and what its owners have to fix.
 
     How to add a source is under [Management area](admin.md#sources).
 
@@ -30,8 +30,8 @@ become dead links. A heading with a fixed anchor, `## Rolling back a deploy {#ro
 when it is renamed.
 
 Relative links between pages, such as `deploy.md#rollback`, become IDs an agent can follow. A link that
-leaves the path of the source is a dead link, even where the file exists, as agents cannot open it; link
-to its web address instead. So is a link to a page an exclusion leaves out.
+leaves the path of the source is a dead link, even where the file exists, because agents cannot open it.
+Link to its web address instead. A link to a page that an exclusion leaves out is a dead link too.
 
 ## MkDocs and Zensical syntax
 
@@ -54,8 +54,8 @@ Anything else, such as Hugo shortcodes `{{< note >}}`, stays in the snippet as t
 
 ## Sync warnings
 
-A warning skips one page, one include or one setting of the site config; the rest of the source is
-indexed. The fix belongs in the repository, and the next sync clears the warning.
+A warning means that one page, one include or one setting of the site config was skipped. The rest of
+the source is indexed. The fix belongs in the repository, and the next sync clears the warning.
 
 | Warning | Fix |
 |---|---|

@@ -8,43 +8,49 @@
 ## Accepting the invitation
 
 Open the link you got and choose a password, or log in through an identity provider if one is offered.
-Is somebody else logged in in this browser, the page says so: creating the account logs them out.
-The link works once and for 7 days. If it is no longer valid, log in if you already created your account,
-else ask an admin to send it again. Where the page says `Link incomplete`, the end of the address is missing:
-copy all of it from the message.
+If somebody else is logged in in this browser, the page says so, and creating the account logs them out.
+The link works once and for 7 days.
+
+If the link is no longer valid, log in if you already created your account. Otherwise ask an admin to
+send it again. If the page says `Link incomplete`, the end of the address is missing. Copy all of it
+from the message.
 
 ## Logging in
 
 A login ends after 60 minutes without activity, and after 12 hours in any case. A page left open does
-not count as activity, although it keeps itself up to date. What you send from a page after that changes
-nothing: the login page says so and leads back to the page.
+not count as activity, although it keeps itself up to date. If you send something from a page after
+that, nothing is changed. The login page says so and leads back to the page.
 
-`Too many wrong passwords.`: after 5 wrong passwords for one account within 15 minutes, at the login or
-where a page asks for your current password, even the right one is refused. Wait up to 15 minutes. Setting a new password through a mailed link
-([Forgot your password?](#forgot-your-password)) ends the wait on the computer you set it on; where
-grimoire sends mail, the login page offers that link with the refusal.
+`Too many wrong passwords.` appears after 5 wrong passwords for one account within 15 minutes, at the
+login or where a page asks for your current password. Even the right one is then refused. Wait up to 15
+minutes, or set a new password through a mailed link ([Forgot your password?](#forgot-your-password)),
+which ends the wait on the computer you set it on. Where grimoire sends mail, the login page offers that
+link with the refusal.
 
 ## Forgot your password?
 
-The link is mailed to you, works once and for one hour. The page says the same whether the address has
-an account or not: if no mail comes, look in the spam folder and check the address. If the login page
-tells you to ask an admin, grimoire sends no mail: ask for a password link.
+The link is mailed to you and works once, for one hour. The page says the same whether the address has
+an account or not. If no mail comes, look in the spam folder and check the address. If the login page
+tells you to ask an admin, grimoire sends no mail. Ask for a password link.
 
-Logged in, enter any current password under **Account**: once it is refused, **Send me a link** mails you
-the same link, also during the wait after too many wrong passwords.
+If you are logged in, enter any password as your current one under **Account**. Once it is refused,
+**Send me a link** mails you the same link. This also works during the wait after too many wrong
+passwords.
 
-`Too many requests for a new password from your network.`: everyone behind the same address, such as an
-office, shares a limit of 5 requests an hour. Wait, or ask an admin for a link.
+`Too many requests for a new password from your network.` appears because everyone behind the same
+address, such as an office, shares a limit of 5 requests an hour. Wait, or ask an admin for a link.
 
 Setting a new password logs you out everywhere. Your API keys stay valid.
 
 ## Logging in through an identity provider
 
 A provider logs you in to the account it is linked to. If the login is refused, the login page names the
-provider and the reason, and the address the provider sent where it tells which account was refused. It still leads to the
-page you wanted; without one, a login with your password leads to **Account** where the reason tells you to
-link the provider there. An invitation you accept through a
-provider shows the reason itself and stays valid.
+provider and the reason. It also shows the address the provider sent if that tells which account was
+refused.
+
+You can then log in with your password and still get to the page you wanted. If there was none and the
+reason tells you to link the provider, you get to **Account**, where you can link it. If you accept an
+invitation through a provider and are refused, the invitation shows the reason itself and stays valid.
 
 | Message | What to do |
 |---|---|
@@ -62,11 +68,11 @@ provider shows the reason itself and stays valid.
 Under **Account**, in the menu with your email address, link the provider with your password. From then
 on it logs you in to this account, whatever address it reports. Your sessions in other browsers end.
 
-You can remove the login through a provider there, unless it is your only way to log in: set a password
-first.
+You can remove the login through a provider there as well. If it is your only way to log in, set a
+password first.
 
-If you cancel at the provider, **Account** says `Cancelled. Nothing was linked.`; start again there when you
-want to.
+If you cancel at the provider, **Account** says `Cancelled. Nothing was linked.` You can start again
+there when you want to.
 
 ### Setting a first password
 

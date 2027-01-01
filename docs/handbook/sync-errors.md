@@ -23,7 +23,7 @@ Messages of **Test connection**, and of saving a source.
 | `The Git server redirects this URL elsewhere (HTTP 301). …` | Copy the clone URL from the **Clone** button of the repository. |
 | `The server may not connect to <host>. …` | The address is an IP address, uses another port than 443, or leads into an internal network. Ask the operator to allow the host (see [Git servers](docker.md#git-servers)). |
 | `The stored access token cannot be decrypted with the current key. …` | Enter the token again, or remove it. |
-| `The Git URL points to another server: enter the token again or remove it.` | As it says: a token is sent only to the server it was entered for. |
+| `The Git URL points to another server: enter the token again or remove it.` | Enter the token again or remove it. A token is sent only to the server it was entered for. |
 | `This documentation is already registered as "<name>": …` | Use that source; to read another version, change its branch. |
 | `The path overlaps with "<name>": …` | See [Duplicate sources](admin.md#duplicate-sources). |
 | `There is no Markdown file under this path, or the exclusions leave none. …` | Correct **Path in the repository** or the exclusions, or tick the box to save anyway. |
@@ -54,4 +54,4 @@ Messages of **Test connection**, and of saving a source.
 | The path is missing, no page could be indexed, indexing took too long or stopped, or cloning took longer than 5 minutes | When the branch has a new commit, on **Sync now**, and when the source is saved. |
 | Any other | At the next scheduled check. |
 
-A cancelled sync is no error; when it runs again is under [Syncing](admin.md#syncing).
+A cancelled sync is not an error. When it runs again is under [Syncing](admin.md#syncing).

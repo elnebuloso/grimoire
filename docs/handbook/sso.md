@@ -7,8 +7,8 @@
     - `BASE_URL` is set and grimoire is reached over `https` (see
       [Reverse proxy](docker.md#reverse-proxy)).
 
-Users can log in through any OpenID Connect provider, such as GitLab, Microsoft Entra ID or Google,
-next to their password. Roles stay in grimoire: groups at the provider grant nothing.
+Users can log in through any OpenID Connect provider, such as GitLab, Microsoft Entra ID or Google, as
+well as with their password. Roles stay in grimoire: groups at the provider grant nothing.
 
 ## What a provider must support
 
@@ -62,10 +62,10 @@ user, never an admin.
     internet, and every account reads every internal source. Use `*` only with a provider that admits
     nobody but your organisation.
 
-An invited person can accept through the provider whatever the allowed domains are. Someone who has an
-account already links the provider to it themselves (see
-[Linking a provider to your account](users.md#linking-a-provider-to-your-account)); grimoire never
-matches accounts by email address.
+An invited person can accept through the provider whatever the allowed domains are. Someone who already
+has an account links the provider to it themselves (see [Linking a provider to your
+account](users.md#linking-a-provider-to-your-account)). grimoire never matches accounts by email
+address.
 
 ## GitLab
 
@@ -83,8 +83,8 @@ matches accounts by email address.
   `OIDC_<KEY>_REQUIRED_CLAIMS=acct=0` (`0` member, `1` guest), with the optional claim `acct`.
 - With **Assignment required** in the enterprise application, only users and groups assigned to it
   get a login at all.
-- The client secret has an expiry date. Once it has passed, every login through Entra ends with
-  `The login at the identity provider did not complete.`; create a new secret before then.
+- The client secret has an expiry date. Once it has passed, every login through Entra ends with `The
+  login at the identity provider did not complete.` Create a new secret before then.
 
 ## Google
 
@@ -96,7 +96,7 @@ matches accounts by email address.
 
 ## What blocking at the provider does not end
 
-Blocking or deleting a user at the provider ends their next login there, not their access: a running
+Blocking or deleting a user at the provider ends their next login there, but not their access. A running
 session lasts up to 12 hours, and their API keys and a password they set keep working.
 
 When someone leaves, have an admin delete their account in grimoire too. Block them at the provider as
@@ -154,5 +154,5 @@ Register the redirect URI exactly as grimoire logs it at its start, scheme and p
 
 ### `Your account at the identity provider may not log in here.`
 
-The login lacks a claim of `OIDC_<KEY>_REQUIRED_CLAIMS` or has another value. A misspelled claim name
-refuses every login through the provider.
+The login lacks a claim of `OIDC_<KEY>_REQUIRED_CLAIMS` or has another value. If the claim name is
+misspelled, every login through the provider is refused.

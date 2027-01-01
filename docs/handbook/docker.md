@@ -172,15 +172,15 @@ Route an Ingress with TLS to the Service on port `3000`. With `ADDRESS_HEADER` s
 Ingress controller may reach the Service (see [Reverse proxy](#reverse-proxy)). The setup token is in
 `kubectl logs deployment/grimoire`.
 
-The pod listens only once the database schema is up to date. If you add a liveness probe, a long
-schema update can get the pod restarted before it finishes: run the update in an init container with
-the same image, volume and `env`, and `MIGRATE_ONLY=true`.
+The pod listens only once the database schema is up to date. If you add a liveness probe, a long schema
+update can get the pod restarted before it finishes. To avoid that, run the update in an init container
+with the same image, volume and `env`, and `MIGRATE_ONLY=true`.
 
 ### Memory and CPU limits
 
-Start with the limits of the example, 1 CPU and 512 MiB. The largest source decides what is needed,
-not the number of sources: they are indexed one at a time. Measured values and what happens below
-these limits are under [Memory and CPU](configuration.md#memory-and-cpu).
+Start with the limits of the example, 1 CPU and 512 MiB. What is needed depends on the largest source,
+not on the number of sources, because they are indexed one at a time. Measured values and what happens
+below these limits are under [Memory and CPU](configuration.md#memory-and-cpu).
 
 ## Setup token
 
@@ -191,8 +191,8 @@ says:
 No admin account yet. Set it up at /setup with the setup token 7GQm…
 ```
 
-Pass it to whoever sets up the admin account. A restart before the setup logs a new token and voids
-the old one: of several such lines in the log, only the latest counts.
+Pass it to whoever sets up the admin account. A restart before the setup logs a new token and voids the
+old one. If the log has several such lines, only the latest counts.
 
 ## Reverse proxy
 
@@ -205,12 +205,12 @@ the old one: of several such lines in the log, only the latest counts.
 5. Leave `/robots.txt` and the header `X-Robots-Tag` unchanged: they keep grimoire out of search
    engines.
 
-Without `ADDRESS_HEADER`, all failed logins count for the proxy's address: 50 typos of all users
+Without `ADDRESS_HEADER`, all failed logins count for the proxy's address, so 50 typos of all users
 within 15 minutes lock everybody out.
 
 ### Every form fails with `Cross-site POST form submissions are forbidden`
 
-grimoire takes the form for one of another site, because the protocol or host it sees is not the one
+grimoire takes the form for one from another site, because the protocol or host it sees is not the one
 in the browser. Check, in order:
 
 1. Served directly over `http`, without a proxy: put a proxy in front, as in
@@ -225,8 +225,8 @@ Neither `ORIGIN` nor `BASE_URL` has any effect here.
 
 ### The login is accepted, and the next page asks for it again
 
-The browser dropped the login cookie, which it keeps only over `https` on every host but `localhost`.
-Serve grimoire over `https`, for example `https://grimoire.lan` instead of
+The browser dropped the login cookie. On every host but `localhost`, it keeps the cookie only over
+`https`. Serve grimoire over `https`, for example `https://grimoire.lan` instead of
 `http://grimoire.lan:8080`.
 
 ## Mail
@@ -284,16 +284,16 @@ meanwhile:
 docker exec grimoire node scripts/grant-admin.ts <EMAIL_ADDRESS>
 ```
 
-To give that account a new password as well, add `--password`; the script asks for it twice and needs
-a terminal:
+To give that account a new password as well, add `--password`. The script asks for it twice and needs a
+terminal:
 
 ```bash
 docker exec -it grimoire node scripts/grant-admin.ts <EMAIL_ADDRESS> --password
 ```
 
-A new password ends every session of the account. On `No account has that email address; nothing was
-changed.`, use the address of an account that exists, or let the person log in once through an
-identity provider that creates accounts for their domain (see
-[Who gets an account](sso.md#who-gets-an-account)).
+A new password ends every session of the account. If the script says `No account has that email address;
+nothing was changed.`, use the address of an account that exists, or let the person log in once through
+an identity provider that creates accounts for their domain (see [Who gets an
+account](sso.md#who-gets-an-account)).
 
-Whoever may run `docker exec` or `kubectl exec` in the container can do this: restrict who may.
+Whoever may run `docker exec` or `kubectl exec` in the container can do this, so restrict who may.

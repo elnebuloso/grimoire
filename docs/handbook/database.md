@@ -11,8 +11,8 @@ and need a backup; the documentation itself is read again from Git.
 
 ## Volume
 
-Mount a directory, not the file: SQLite writes `<file>-wal` and `<file>-shm` next to the database, and
-all three must stay on one volume. The server runs as uid 1000; make a bind-mounted host directory
+Mount a directory, not the file. SQLite writes `<file>-wal` and `<file>-shm` next to the database, and
+all three must stay on one volume. The server runs as uid 1000, so make a bind-mounted host directory
 writable for it. A named volume needs nothing.
 
 ## Encryption key
@@ -79,7 +79,7 @@ kubectl cp <pod>:/tmp/grimoire-backup.db ./grimoire-backup.db
 kubectl exec deployment/grimoire -- rm /tmp/grimoire-backup.db
 ```
 
-A backup only serves an instance with the same `ENCRYPTION_KEY`; for one with another key, see
+A backup only works for an instance with the same `ENCRYPTION_KEY`. For one with another key, see
 [Moving an instance](moving.md).
 
 Do not copy the file of a running grimoire: the copy can miss recent changes. While it is stopped,
@@ -102,8 +102,8 @@ docker start grimoire
     Left in place, they can hold newer changes that SQLite applies to the restored file without any
     error. The command above deletes them.
 
-After a failed update, start the version the backup was taken with: a newer one updates the restored
-file again.
+After a failed update, start the version the backup was taken with, because a newer one updates the
+restored file again.
 
 On Kubernetes, scale the deployment to `0` replicas, run the same `rm` and `cp` in a pod that mounts
 the volume, then scale it back to `1`.
