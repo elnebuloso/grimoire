@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T14:23:43Z'
+updated_date: '2027-01-01T14:26:06Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T14:23:43.302Z'
+  content: '2027-01-01T14:26:06.731Z'
 labels:
   - admin
 dependencies: []
@@ -63,4 +63,6 @@ Fourth blind critique: 30/40 (27, 30, 28, 30), no P0 or P1, 3 P2, 16 P3. Two cri
 Owner: F20 yes. Done by the orchestrator (82ab52a), test first: a password set by a link forgets the wrong passwords of the client that used it, for that account; the block of other clients, of other accounts and the limit per client stay. 88 tests of auth and login passed.
 
 Closing fixes committed (9a43f69): F1 to F13, F16 to F19. Checked by the agent: --changed 630 passed, lint clean; e2e adjusted, runs at the end. For document: the export warning is a plain note; a line that says the state of the syncs; the 'Forgot it?' line under a password field. Next: measuring critique with audit, after images, document, full run.
+
+docs/DESIGN.md refreshed (cfb3e72); only additions, and the example 'Hilfe (englisch)' corrected.
 <!-- SECTION:NOTES:END -->

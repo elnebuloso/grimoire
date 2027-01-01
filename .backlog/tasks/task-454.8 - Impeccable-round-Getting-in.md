@@ -4,6 +4,9 @@ title: 'Impeccable round: Getting in'
 status: To Do
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
+updated_date: '2027-01-01T14:26:07Z'
+field_updated_at:
+  content: '2027-01-01T14:26:07.331Z'
 labels:
   - admin
 dependencies: []
@@ -27,3 +30,9 @@ Rounds of the skill impeccable-rounds for /login, forgotten password, reset, /in
 - [ ] #1 The last critique names no P0 and no P1
 - [ ] #2 Images before and after in dark and light are there for the owner
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Found while documenting settings and account, not for the critics: the setup page (create and import) refuses one problem at a time where the other forms name all at once; on the pages of getting in an error stays while its field is corrected (they are not hydrated); ConfirmDialog.svelte and SlugAction.svelte keep the error until the form is sent again.
+<!-- SECTION:NOTES:END -->
