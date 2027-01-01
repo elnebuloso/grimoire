@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T03:01:08Z'
+updated_date: '2027-01-01T03:02:05Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T03:01:08.657Z'
+  content: '2027-01-01T03:02:05.163Z'
 labels:
   - admin
 dependencies: []
@@ -48,4 +48,6 @@ How to get the states again: scheme by page.emulateMedia; scrollbars hidden by C
 Wanted by the owner: update README.md at the very end, after the last area (private sources and "My API keys" are out of date, the command as one line, and everything else the rounds changed; criterion 4 of TASK-453).
 
 Goal of the owner, 2027-01-01: 36 of 40 in the blind critique of every area, with a criterion to stop (in the skill under "Done"). Order: the remaining areas 5 to 8 as before, then a second pass over Sources (29), Overview (30), Start (27) and API keys (29). Heuristic 7, efficiency, stands at 2 everywhere: what is missing there are mostly the features collected for the owner.
+
+Approved by the owner on 2027-01-01, to be built in the second pass of the area each belongs to: (1) Sources: "Sync now" and "Pause"/"Resume" in the row menu; (2) API keys: renaming a key, and a filter for expired, soon expiring and unused keys; (3) Start: jump links to the hits when there are many; (4) Overview: queries without results under "At a glance", with a link.
 <!-- SECTION:NOTES:END -->
