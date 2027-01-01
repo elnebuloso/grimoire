@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T11:14:56Z'
+updated_date: '2027-01-01T11:21:06Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T11:14:56.445Z'
+  content: '2027-01-01T11:21:06.810Z'
 labels:
   - admin
 dependencies: []
@@ -79,4 +79,6 @@ Sixth blind critique: 32/40 (25, 29, 30, 31, 31, 32), no P0 or P1, 2 P2, 14 P3. 
 Closing fixes committed (4dc6afc): F1, F2 (proved by a request), F4 to F6, F9. A sweep of the agent over 44 other German imperatives (Korrigier, Ignorier, Ergänz) was taken back: too colloquial, and not asked for. For document: a typed address ignores case and spaces, a typed slug is exact. Next: measuring critique with audit, after images, document, full run.
 
 docs/DESIGN.md refreshed (aff75d0); only additions. A date within a sentence in a cell may break before its time at any width, a date in a cell of its own only up to 1240 px: both rules stand.
+
+Measured: detector 0, audit 19/20, no P0 to P2, 3 P3, all fixed (e816f2a): key count linked over its cell, the lost role named for an expired invitation too, the gap below a label from the scale (4 px). Images: .playwright-mcp/compare-users-{dark,light}.png, compare-users-invite-{dark,light}.png, compare-users-invited-{dark,light}.png. Next: full run; no benchmark, as search, parsing and sync did not change since the last one.
 <!-- SECTION:NOTES:END -->
