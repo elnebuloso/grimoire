@@ -181,6 +181,7 @@
 		access: answer?.access,
 		source: data.source,
 		tokenUnreadable: data.tokenUnreadable,
+		keysWithout: data.keysWithout,
 		synced: data.status !== undefined && data.status.lastSyncedAt !== null,
 		globalSchedule: data.globalSchedule,
 		timeZone: data.timeZone,

@@ -246,15 +246,31 @@ export function revokeApiKey(db: DatabaseSync, id: number, ownerId?: number): bo
 	return changes > 0;
 }
 
+/** How many keys accepted on `today` read chosen sources only, without the source `sourceId`. */
+export function countKeysWithout(db: DatabaseSync, sourceId: number, today: string): number {
+	const { keys } = db
+		.prepare(
+			`SELECT count(*) AS keys FROM api_keys
+			WHERE all_sources = 0 AND (valid_until IS NULL OR valid_until >= :today)
+				AND NOT EXISTS (SELECT 1 FROM api_key_sources
+					WHERE api_key_id = api_keys.id AND source_id = :source)`
+		)
+		.get({ today, source: sourceId }) as { keys: number };
+	return keys;
+}
+
 /** Every source a key can be scoped to, by name, as the source picker offers them. */
 export function sourceChoices(
 	db: DatabaseSync
-): { slug: string; name: string; visibility: Visibility }[] {
-	return db.prepare('SELECT slug, name, visibility FROM sources ORDER BY name, slug').all() as {
-		slug: string;
-		name: string;
-		visibility: Visibility;
-	}[];
+): { slug: string; name: string; visibility: Visibility; empty: boolean }[] {
+	const rows = db
+		.prepare(
+			`SELECT slug, name, visibility,
+				NOT EXISTS (SELECT 1 FROM live_pages WHERE source_id = sources.id) AS empty
+			FROM sources ORDER BY name, slug`
+		)
+		.all() as { slug: string; name: string; visibility: Visibility; empty: number }[];
+	return rows.map((row) => ({ ...row, empty: row.empty === 1 }));
 }
 
 /**

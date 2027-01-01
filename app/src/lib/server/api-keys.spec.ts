@@ -4,11 +4,13 @@ import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from './db/schema';
 import { listVisibleSources } from './agent/operations';
 import {
+	countKeysWithout,
 	createApiKey,
 	isExpired,
 	listApiKeys,
 	revokeApiKey,
 	scopeForKey,
+	sourceChoices,
 	updateApiKey
 } from './api-keys';
 
@@ -46,6 +48,36 @@ function newKey(
 	if ('error' in created) throw new Error(created.error);
 	return created;
 }
+
+it('counts the accepted keys that read chosen sources without the given one', () => {
+	const { id } = db.prepare("SELECT id FROM sources WHERE slug = 'billing-docs'").get() as {
+		id: number;
+	};
+	const count = () => countKeysWithout(db, id, CLOCK.today);
+	newKey(db, 'all', 'all');
+	newKey(db, 'chosen', ['billing-docs', 'platform-docs']);
+	newKey(db, 'expired', ['platform-docs'], '2026-10-29');
+	expect(count()).toBe(0);
+
+	newKey(db, 'other', ['platform-docs', 'search-docs']);
+	newKey(db, 'last day', ['platform-docs'], CLOCK.today, null);
+	newKey(db, 'none left', []);
+	expect(count()).toBe(3);
+});
+
+it('marks the sources without pages, also where only an index not yet live has some', () => {
+	const add = db.prepare(
+		`INSERT INTO pages (source_id, generation, file, title, content)
+		SELECT id, index_generation + ?, 'index.md', 'Title', '' FROM sources WHERE slug = ?`
+	);
+	add.run(0, 'platform-docs');
+	add.run(1, 'search-docs');
+	expect(sourceChoices(db).map(({ slug, empty }) => [slug, empty])).toEqual([
+		['billing-docs', true],
+		['platform-docs', false],
+		['search-docs', true]
+	]);
+});
 
 describe('keys of several users', () => {
 	let other: number;

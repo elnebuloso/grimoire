@@ -96,6 +96,24 @@
 />
 
 <Story
+	name="Without pages yet"
+	args={{
+		sources: [...few.map((source) => ({ ...source, empty: source.name === 'Billing' })), ...many],
+		selected: ['auth-service'],
+		label: 'Only these sources'
+	}}
+	play={async ({ canvas, canvasElement }) => {
+		const box = canvas.getByRole('checkbox', { name: 'Billing billing-docs no pages yet' });
+		const heights = canvas.getAllByRole('checkbox').map((each) => each.parentElement!.offsetHeight);
+		await expect(new Set(heights).size).toBe(1);
+		await userEvent.click(box);
+		await expect(sent(canvasElement)).toEqual(['auth-service', 'billing-docs']);
+		const chosen = within(canvas.getByRole('list', { name: /Chosen sources/ }));
+		await expect(chosen.getAllByText('no pages yet')).toHaveLength(1);
+	}}
+/>
+
+<Story
 	name="No match"
 	args={{ sources: few, label: 'Only these sources' }}
 	play={async ({ canvas }) => {

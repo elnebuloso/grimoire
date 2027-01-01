@@ -129,6 +129,7 @@ function showSaved(refusal?: { error: string; field: string }, { tokenUnreadable
 			path: VALUES.path
 		},
 		synced: true,
+		keysWithout: 0,
 		globalSchedule: '*/15 * * * *',
 		timeZone: 'UTC',
 		instanceTitle: 'Acme Docs',
@@ -324,6 +325,42 @@ it('warns that another path changes snippet IDs, until it is the saved one again
 	props.synced = false;
 	flushSync();
 	expect(warned()).toBe(false);
+});
+
+it('says who loses a public source that becomes internal, until it is public again or saved', () => {
+	const { props, field, formElement } = showSaved();
+	const choose = (visibility: string) => {
+		formElement.querySelector<HTMLInputElement>(`[value="${visibility}"]`)!.click();
+		flushSync();
+	};
+	const warned = () => {
+		const id = field('visibility').getAttribute('aria-describedby');
+		return id && document.getElementById(id)!.textContent.trim().replace(/\s+/g, ' ');
+	};
+	choose('public');
+	choose('internal');
+	expect(warned()).toBeNull();
+
+	props.source = { ...props.source, visibility: 'public' };
+	props.values = { ...VALUES, visibility: 'public' as 'internal' };
+	flushSync();
+	expect(warned()).toBeNull();
+	choose('internal');
+	expect(warned()).toBe('Then nobody can read this source without an API key any more.');
+	props.keysWithout = 1;
+	flushSync();
+	expect(warned()).toContain('1 API key that reads only certain sources loses access too.');
+	props.keysWithout = 1200;
+	flushSync();
+	expect(warned()).toContain('1,200 API keys that read only certain sources lose access too.');
+
+	choose('public');
+	expect(warned()).toBeNull();
+	choose('internal');
+	props.source = { ...props.source, visibility: 'internal' };
+	props.values = VALUES;
+	flushSync();
+	expect(warned()).toBeNull();
 });
 
 describe('the section where a sync error is fixed', () => {

@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import type { Refusal } from '#lib/forms.js';
 import { ENCRYPTION_KEY, GIT_ALLOWED_HOSTS, SYNC_SCHEDULE, TZ } from '$app/env/private';
+import { countKeysWithout } from '#lib/server/api-keys.js';
 import { database } from '#lib/server/db/index.js';
 import { unreadableTokens } from '#lib/server/instance-export.js';
 import { deleteSource } from '#lib/server/db/sources.js';
@@ -13,6 +14,7 @@ import { checkAccess, checkSourceAccess } from '#lib/server/admin/source-access.
 import { directoryKey } from '#lib/server/admin/duplicates.js';
 import { readFormSecret } from '#lib/server/admin/form-secret.js';
 import { addExclusions, readSourceFields, type OverlapFix } from '#lib/source-fields.js';
+import { dateIn } from '#lib/time-zone.js';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	changeSourceSlug,
@@ -36,13 +38,18 @@ import {
 import { unmatchedExclusions } from '#lib/server/sync/unmatched-exclusions.js';
 import { overlapsOf, previewPage, sourceStatus } from '#lib/server/admin/status.js';
 import { readSettings, syncsAutomatically } from '#lib/server/settings.js';
+
+/** A 404 that the error page tells from that of an address that never was one. */
+function sourceGone(): never {
+	error(404, m.error_source_gone(), { gone: 'source' });
+}
+
 /** The source of the page; undefined for `/manage/sources/new`. */
 function sourceFor(params: { id: string }): SourceSettings | undefined {
 	const id = parseIdParam(params.id);
 	if (id === 'new') return undefined;
-	const source = id && findSource(database(), id);
-	if (!source) error(404);
-	return source;
+	if (!id) error(404);
+	return findSource(database(), id) ?? sourceGone();
 }
 
 export const load: PageServerLoad = ({ params, url }) => {
@@ -74,6 +81,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 		status,
 		unmatchedExclusions: unmatchedExclusions(status?.warnings ?? []),
 		overlaps: source ? overlapsOf(database(), source.id) : [],
+		keysWithout: source && countKeysWithout(database(), source.id, dateIn(TZ, new Date())),
 		syncs: runningSyncs(),
 		preview:
 			source && previewFile
@@ -234,7 +242,7 @@ export const actions = {
 		// these checks and the write.
 		const current = storedSource(db, source?.id);
 		// Deleted in another tab.
-		if (source && !current) error(404);
+		if (source && !current) sourceGone();
 		if (settingsOf(current) !== settingsOf(stored)) {
 			return fail(400, { error: m.error_source_changed(), values });
 		}
@@ -245,7 +253,7 @@ export const actions = {
 
 		const result = saveSource(db, ENCRYPTION_KEY.sourceTokens, source?.id, form, changes);
 		// Deleted in another tab while the Git server was asked.
-		if (result === 'not-found') error(404);
+		if (result === 'not-found') sourceGone();
 
 		// Forced only when the index changes, so a changed path or exclusions take effect without
 		// waiting for a new commit; a forced sync of a large source holds every other one for minutes.
@@ -317,7 +325,7 @@ export const actions = {
 			confirmation: String(data.get('confirmation') ?? '')
 		};
 		const changed = changeSourceSlug(database(), source.id, form);
-		if (changed === 'not-found') error(404);
+		if (changed === 'not-found') sourceGone();
 		if ('error' in changed) {
 			return fail(400, changed);
 		}

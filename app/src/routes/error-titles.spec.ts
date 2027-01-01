@@ -9,6 +9,13 @@ describe('errorTitles', () => {
 		});
 	});
 
+	it('names a source that no longer exists', () => {
+		expect(errorTitles(404, 'source')).toEqual({
+			heading: 'This source no longer exists.',
+			documentTitle: 'Page not found'
+		});
+	});
+
 	it('names a page the visitor may not open', () => {
 		expect(errorTitles(403)).toEqual({
 			heading: 'You may not open this page.',

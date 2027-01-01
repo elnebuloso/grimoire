@@ -6,7 +6,6 @@
 	import ConfirmDialog from './ConfirmDialog.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import DateTime from './DateTime.svelte';
-	import DescriptionList from './DescriptionList.svelte';
 	import FieldError from './FieldError.svelte';
 	import FormSection from './FormSection.svelte';
 	import NameField from './NameField.svelte';
@@ -44,6 +43,7 @@
 		source,
 		tokenUnreadable = false,
 		synced = false,
+		keysWithout = 0,
 		globalSchedule,
 		timeZone,
 		nextCheck,
@@ -74,6 +74,8 @@
 		tokenUnreadable?: boolean;
 		/** Whether agents may know IDs of its pages. */
 		synced?: boolean;
+		/** How many API keys lose the source once it is internal. */
+		keysWithout?: number;
 		globalSchedule: string;
 		timeZone: string;
 		/** When polling checks the source next; undefined while it is paused. */
@@ -315,11 +317,8 @@
 	const errorAt = (field: string) => (field === corrected ? undefined : fieldError(refusal, field));
 </script>
 
-<!-- What each Git host calls the token the access section asks for. -->
-{#snippet gitlab()}{m.source_token_gitlab()} <code>read_repository</code>{/snippet}
-{#snippet github()}{m.source_token_github()} <code>Contents: read-only</code>{/snippet}
-
 {#snippet schedule()}
+	{@const withdrawn = source?.visibility === 'public' && shown.visibility === 'internal'}
 	<FormSection
 		title={m.source_section_schedule()}
 		value={[VISIBILITY_LABEL[shown.visibility](), shown.schedule].filter(Boolean).join(', ')}
@@ -348,6 +347,7 @@
 				value="internal"
 				checked={values.visibility === 'internal'}
 				label={m.field_visibility_internal({ name: instanceTitle })}
+				aria-describedby={withdrawn ? 'visibility-withdrawn' : undefined}
 			/>
 			<ChoiceField
 				type="radio"
@@ -356,6 +356,17 @@
 				checked={values.visibility === 'public'}
 				label={m.field_visibility_public({ name: instanceTitle })}
 			/>
+			{#if source}
+				<!-- Present while empty: a live region announces only what is added to it. -->
+				<div role="status" class:sr-only={!withdrawn}>
+					{#if withdrawn}
+						<p class="notice warn" id="visibility-withdrawn">
+							{m.field_visibility_withdrawn()}
+							{#if keysWithout > 0}{m.field_visibility_withdrawn_keys({ count: keysWithout })}{/if}
+						</p>
+					{/if}
+				</div>
+			{/if}
 		</fieldset>
 	</FormSection>
 {/snippet}
@@ -593,12 +604,10 @@ scrolled to; saving a new source leads to it. -->
 					type="url"
 					required
 					value={values.gitUrl}
-					aria-describedby={errorAt('gitUrl') ? undefined : 'git-url-hint'}
+					aria-describedby="git-url-hint"
 					error={errorAt('gitUrl')}
 				/>
-				{#if !errorAt('gitUrl')}
-					<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
-				{/if}
+				<p class="hint" id="git-url-hint">{m.field_git_url_hint()}</p>
 			</div>
 			<TextField
 				label={m.field_branch()}
@@ -623,16 +632,16 @@ scrolled to; saving a new source leads to it. -->
 		<FormSection
 			title={m.source_section_access()}
 			value={shown.token ? m.source_with_token() : m.source_without_token()}
-			lead={m.source_section_access_lead()}
 			bind:open={opened.access}
 		>
-			<DescriptionList
-				items={[
-					['GitLab', gitlab],
-					['GitHub', github],
-					['Forgejo', m.source_token_forgejo()]
-				]}
-			/>
+			<p class="muted">
+				{m.source_section_access_lead()}
+				<!-- In a tab of its own: what is typed here would be gone with the page. -->
+				<a
+					href="https://elnebuloso.github.io/grimoire/admin/#access-tokens-per-git-host"
+					target="_blank">{m.source_token_handbook()}</a
+				>
+			</p>
 			<div class="fields">
 				<TextField label={m.field_username()} name="username" value={values.username} />
 				<div class="stacked">

@@ -36,7 +36,8 @@ sources.
 - **Visibility**: a public source can be read by anyone who can reach grimoire, without a key. What
   was read while a source was public cannot be taken back. Internal sources are listed on the start
   page as well, to visitors without an account too, with name, description and number of pages but
-  without their content.
+  without their content. Before you save a public source as internal, the form says how many API keys
+  lose it: those limited to other sources.
 - **Documentation site**, on a saved source: the address where the path is published. Search hits on
   the start page then lead there. Leave it empty for a site built with `use_directory_urls: false`,
   because grimoire would link to addresses that do not exist there.

@@ -77,6 +77,7 @@
 		await expect(canvasElement.querySelector('details [role="status"]')).toBeEmptyDOMElement();
 		await expect(canvas.getByText('with a token')).toBeVisible();
 		await userEvent.click(canvas.getByText('Access'));
+		await expect(canvas.getByRole('link', { name: /new tab/ })).toHaveAttribute('target', '_blank');
 		await expect(
 			canvas.getByLabelText('Access token (stored; leave empty to keep it)')
 		).toHaveValue('');
@@ -322,6 +323,43 @@
 		await userEvent.clear(path);
 		await expect(path).toHaveAccessibleDescription(/Every snippet ID .* stop working/);
 		await expect(canvas.getByText(/^Every snippet ID/)).toBeVisible();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="A public source made internal"
+	args={{
+		source: { ...saved, visibility: 'public' },
+		values: { ...values, visibility: 'public' },
+		keysWithout: 3
+	}}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByText('Schedule and visibility'));
+		const internal = canvas.getByRole('radio', { name: /^Internal/ });
+		await userEvent.click(internal);
+		await expect(internal).toHaveAccessibleDescription(
+			/without an API key any more\.\s+3 API keys that read only certain sources lose access too\./
+		);
+		await expect(canvas.getByText(/^Then nobody can read/)).toBeVisible();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
+</Story>
+
+<Story
+	name="The Git URL refused, with its hint"
+	args={{ refusal: { error: 'Enter a URL that starts with https://.', field: 'gitUrl' } }}
+	play={async ({ canvas }) => {
+		await expect(canvas.getByLabelText('Git URL (HTTPS)')).toHaveAccessibleDescription(
+			/^Enter a URL that starts with https:\/\/\.\s+The clone URL/
+		);
+		const hint = canvas.getByText(/^The clone URL/);
+		await expect(hint).toBeVisible();
+		await expect(hint.getBoundingClientRect().top).toBeGreaterThan(
+			canvas.getByText(/^Enter a URL that starts/).getBoundingClientRect().top
+		);
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}

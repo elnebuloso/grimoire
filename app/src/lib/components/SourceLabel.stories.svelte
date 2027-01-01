@@ -35,6 +35,17 @@
 />
 
 <Story
+	name="With a note"
+	args={{ name: 'Billing docs', slug: 'billing-docs', note: 'no pages yet' }}
+	play={async ({ canvas }) => {
+		const slug = canvas.getByText('billing-docs').getBoundingClientRect();
+		const note = canvas.getByText('no pages yet').getBoundingClientRect();
+		await expect(note.left).toBeGreaterThan(slug.right);
+		await expect(note.top).toBeLessThan(slug.bottom);
+	}}
+/>
+
+<Story
 	name="Plain"
 	args={{ name: 'Billing docs', slug: 'billing-docs' }}
 	play={async ({ canvas }) => {

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
-import { isHttpError, isRedirect } from '@sveltejs/kit';
+import { isHttpError, isRedirect, type HttpError } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { setSourcePaused } from '#lib/server/admin/sources.js';
 import { encryptSecret } from '#lib/server/secret-encryption.js';
@@ -188,15 +188,37 @@ describe('source page', () => {
 		}
 	);
 
-	it('answers an unknown or malformed id with 404', async () => {
-		await thrown(() => saveSource('new', SOURCE));
+	it('answers 404 on every tab, and says that the source is gone only where the address may have named one', async () => {
+		for (const [id, tab, gone] of [
+			['2', undefined, 'source'],
+			['2', 'settings', 'source'],
+			['abc', undefined, undefined],
+			['0', undefined, undefined],
+			['new', 'pages', undefined]
+		] as const) {
+			const result = await thrown(() => loadSource(id, '', tab));
 
-		for (const id of ['2', 'abc', '0']) {
-			const result = await thrown(() => loadSource(id));
-
-			expect(isHttpError(result) && result.status).toBe(404);
+			expect(isHttpError(result, 404)).toBe(true);
+			expect((result as HttpError).body.gone).toBe(gone);
 		}
 	});
+
+	it.each(['save', 'test', 'sync', 'cancel', 'pause', 'checkSlug', 'slug', 'delete'] as const)(
+		'says that the source is gone to the action %s',
+		async (action) => {
+			const result = await thrown(() =>
+				sourcePage.actions[action]({
+					request: formRequest(SOURCE),
+					params: { id: '2' },
+					locals: { user: ADMIN },
+					url: new URL('https://grimoire.example/manage/sources/2')
+				} as never)
+			);
+
+			expect(isHttpError(result, 404)).toBe(true);
+			expect((result as HttpError).body.gone).toBe('source');
+		}
+	);
 
 	it('saves the description trimmed', async () => {
 		await thrown(() => saveSource('new', { ...SOURCE, description: ' Login and sessions ' }));
@@ -509,7 +531,7 @@ describe('source page', () => {
 
 		const result = await thrown(() => saveSource('1', { ...SOURCE, branch: 'develop' }));
 
-		expect(isHttpError(result) && result.status).toBe(404);
+		expect(isHttpError(result, 404) && result.body.gone).toBe('source');
 	});
 
 	it('tests the connection and keeps an entered token, only encrypted', async () => {

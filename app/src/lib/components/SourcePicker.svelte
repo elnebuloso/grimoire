@@ -17,7 +17,8 @@
 		onpick,
 		...search
 	}: {
-		sources: { slug: string; name: string }[];
+		/** `empty` ones have no pages yet: they are marked, and can be chosen all the same. */
+		sources: { slug: string; name: string; empty?: boolean }[];
 		selected?: string[];
 		name?: string;
 		/** What the choice is for, e.g. "Only these sources". */
@@ -53,6 +54,9 @@
 		if (matches.length <= MATCHES_SHOWN) return '';
 		return m.picker_more({ shown: MATCHES_SHOWN, count: matches.length });
 	});
+
+	const noteOf = (source?: { empty?: boolean }) =>
+		source?.empty ? m.picker_no_pages() : undefined;
 
 	function toggle(slug: string, on: boolean) {
 		chosen = on ? [...chosen, slug] : chosen.filter((other) => other !== slug);
@@ -97,7 +101,7 @@
 								checked={chosen.includes(source.slug)}
 								onchange={(event) => toggle(source.slug, event.currentTarget.checked)}
 							/>
-							<SourceLabel name={source.name} slug={source.slug} />
+							<SourceLabel name={source.name} slug={source.slug} note={noteOf(source)} />
 						</label>
 					</li>
 				{/each}
@@ -111,7 +115,7 @@
 			{#each chosen as slug (slug)}
 				{@const source = byslug.get(slug)}
 				<li>
-					<SourceLabel name={source?.name ?? slug} {slug} />
+					<SourceLabel name={source?.name ?? slug} {slug} note={noteOf(source)} />
 					<button
 						type="button"
 						class="remove"

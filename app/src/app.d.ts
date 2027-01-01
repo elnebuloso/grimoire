@@ -2,7 +2,10 @@
 // for information about these interfaces
 declare global {
 	namespace App {
-		// interface Error {}
+		interface Error {
+			/** What the address led to, where that no longer exists. */
+			gone?: 'source';
+		}
 		interface Locals {
 			/** Set by the access hook for a page the request may not open; its load throws it. */
 			accessDenied?: 403 | 404;
