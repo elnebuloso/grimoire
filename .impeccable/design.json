@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T03:19:22Z",
+  "generatedAt": "2027-01-01T06:54:27Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -883,6 +883,22 @@
       "css": ".ds-tools { display: flex; gap: 16px; } .ds-tools input { box-sizing: border-box; width: 22rem; min-width: 0; min-height: 42px; padding: 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-tools input::placeholder { color: var(--muted); opacity: 1; } .ds-tools input:hover { border-color: var(--muted); } .ds-tools input:focus-visible { border-color: var(--link); } .ds-tools button, .ds-hits button { display: inline-flex; align-items: center; justify-content: space-between; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); white-space: nowrap; cursor: pointer; transition: border-color var(--t); } .ds-open { min-width: 7.5rem; } .ds-tools button:hover, .ds-tools button:active, .ds-hits button:hover, .ds-hits button:active { border-color: var(--ink); } .ds-tools :focus-visible, .ds-hits :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-hits { display: flex; align-items: center; gap: 16px; margin-top: 16px; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-hits-count { color: var(--muted); } .ds-hits button { min-height: 34px; margin-block: -6px; }"
     },
     {
+      "name": "Filter set by a link",
+      "kind": "chip",
+      "refersTo": "row-selected-dark",
+      "description": "A filter chosen from a link in the page: a chip on the selected ground with an × that clears it, where it was chosen.",
+      "html": "<a class=\"ds-chip\" href=\"#\" aria-label=\"Clear the filter &quot;webhook&quot;\"><code>webhook</code><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></a>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-radius: var(--r-control); text-decoration: none; } .ds-chip code { overflow: hidden; font: 0.9em var(--mono); text-overflow: ellipsis; white-space: nowrap; } .ds-chip svg { flex: none; } .ds-chip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Line with the hits and actions",
+      "kind": "custom",
+      "refersTo": "button-dark",
+      "description": "Between the filters and the table: the number of entries, copying with its outcome beside it, and removing at the far end without an edge until hovered.",
+      "html": "<div class=\"ds-acting\"><span class=\"ds-acting-count\">12 entries</span><button>Copy list (12)</button><span class=\"ds-acting-outcome\" role=\"status\">Copied.</span><button class=\"ds-acting-remove\">Remove the 12 listed</button></div>",
+      "css": ".ds-acting { display: flex; align-items: center; gap: 12px; min-height: 40px; font: 400 15px/1.5 var(--font); } .ds-acting-count { margin-inline-end: 4px; color: var(--muted); white-space: nowrap; } .ds-acting button { flex: none; min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); cursor: pointer; transition: border-color var(--t); } .ds-acting .ds-acting-remove { color: var(--error); border-color: transparent; } .ds-acting button:hover, .ds-acting button:active { border-color: var(--ink); } .ds-acting .ds-acting-remove:hover, .ds-acting .ds-acting-remove:active { border-color: var(--error); } .ds-acting button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-acting-outcome { flex: 1; font-size: 14px; font-weight: 500; color: var(--muted); }"
+    },
+    {
       "name": "Question field",
       "kind": "input",
       "refersTo": "question-field",
@@ -1001,6 +1017,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "05f4ab55a1e88bd10e9f87efad2d4f61518552360bcc155156eeb62c12043df9"
+    "digest": "04b3b006a56cb67943f34b03d085b2389cab7a271d368406fa4a18d04d1e03ca"
   }
 }

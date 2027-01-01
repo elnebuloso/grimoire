@@ -442,7 +442,7 @@ and code. The font files ship with the application.
   state marks, filter labels and the line that folds the rest of a block.
 - **Caption** (12px): the label of a switch, the line above the address in the user menu.
 - **Code** (mono, 13.5px, 1.6): blocks and multi-line fields. In a line of text code is 0.9em, in a
-  single-line field and in a secret 14px, in a value beside its copy button 13px.
+  single-line field and in a secret 14px, in a value beside its copy button and in a cell of paths 13px.
 - **Slug** (mono, 12.5px): the slug below or behind the name of a source and in the head of its
   panel, and the original text of a sync error.
 
@@ -478,7 +478,8 @@ scrolling sideways if need be.
   480 px; the setup, with its two ways, takes 992 px.
 - **A page that is one list** has one heading, its title, with the primary button in the same row, then
   the lead, the search with its filters, the line with the hits and the table. Only a page with several
-  sections has headings below it.
+  sections has headings below it. What explains the entries of the whole list stands once between the
+  lead and the search, always open, and does not change with the filters.
 - **Long lists have pages**, with the range, previous, numbers and next.
 
 Distances come from the scale `s1` to `s7` (4, 8, 12, 16, 24, 32, 48 px). Sections are set apart by space
@@ -530,10 +531,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 - **Primary:** filled, one per page, panel or dialog; a page of separate forms has one per form.
 - **Others:** an edge and no fill; the edge turns to ink on hover.
-- **Leading to something destructive:** the text in the error colour, in a menu or a list.
+- **Leading to something destructive:** the text in the error colour, in a menu or a list. In the line
+  with the hits it has no edge until hovered, so it does not look like the button that copies.
 - **Destructive:** filled red, only in the dialog that confirms. It does not change on hover.
 - **Size:** at least 40 px high with 14 px at the sides. Three dots, close, paging, "Clear
-  filters" and the × of a chosen source are at least 34 px.
+  filters", a chosen filter and the × of a chosen source are at least 34 px.
 - **Disabled:** no fill, a dashed edge and muted text. A button that must keep the focus is
   `aria-disabled` instead and looks the same.
 - **Running:** a spinner before the label, and no second click. The spinner takes its room from the
@@ -551,6 +553,9 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Read-only:** no fill, a dashed edge and muted text.
 - **Search:** only the search field of a list carries its name inside, and not where a labelled select
   stands beside it.
+- **A change that breaks references elsewhere,** such as the IDs agents have stored, is said at its field:
+  an attention note below the hint, as soon as the value differs from the saved one and only until it is
+  the same again. It does not keep anyone from saving.
 - **Required:** a star behind the label in the long form of a source.
 - **Checkbox and radio:** 18 px, the label after them. They are drawn: the ground and edge of a field, when
   ticked filled with ink, the mark in the field colour. In forced colours the native ones stay.
@@ -560,6 +565,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 ### Search and filters
 
+- **The search** finds the entries that hold every word typed, in any order and case.
+- **The controls of its row** are all 42 px high.
 - **One filter** is a labelled select beside the search.
 - **Several filters** open from one button beside the search, in one row at every width. It counts those
   set, such as "Filter (2)". Its popover holds a labelled select for each; a choice applies at once, and
@@ -571,6 +578,14 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - The line stands with nothing set too, so the table keeps its place. A list with a search alone leaves
   it out where the paging or the empty list says the same, and has "Clear filters" in the row of the
   search, which makes room for it.
+- **What can be done with all that is listed** stands in the same line, on all pages of the list, and is
+  gone when nothing is listed. Copying comes first, with the number of entries in its label and room
+  beside it for its outcome. Removing stands at the far end, and only while a filter is set. What concerns
+  one group stands at the far end of its head.
+- **A filter set by a link in the page** shows where it was chosen, as a chip on the selected ground with
+  an ×. "Clear filters" clears it too. The focus goes to the chip, and to the search once it is cleared.
+- **With nothing found** the count is hidden, since the sentence in place of the table says it. It is still
+  read aloud.
 - A list with a search alone may leave the search out while everything fits on one page. Once offered, the
   search stays.
 
@@ -599,6 +614,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 - **A secret shown once** stands on the ground of a field with an edge, in mono, beside its copy button. One
   click selects it whole.
+- **A long list** is fetched only when its copy button is clicked. When copying fails, the message links to
+  the list, to be copied by hand.
 - **The outcome of a copy** stands 12 px beside its button: "Copied." in muted text, a failure in the error
   colour with "!" and what to do instead. Below a secret, and below a single value to copy, it has a line
   of its own that always stands there, so nothing moves.
@@ -625,12 +642,21 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - Names that open an entry in the list of sources are not; they are underlined on hover. Source names on
   Start lead to other sites and look like any link.
 - A link that opens a new tab says so in its text, such as "Connecting agents (new tab)".
+- **A link that means one field** opens the section the field is in and puts the focus on it. One that means
+  an entry to change opens its form.
+- **The next step fits the reader:** a link where they can take it themselves, such as on a key of their
+  own, else the name of who can.
 - A total that leads to its page is a link over its whole cell, since a figure alone is hard to hit.
 
 ### Tables
 
 - Muted headings, a line under each row, no stripes and no frame.
 - A heading may explain its column in small muted text below it.
+- Counts and dates whose highest or latest is asked for sort descending on the first click. The arrow
+  stays with the last word of a heading that wraps.
+- Numbers are written in the reader's locale.
+- The head and the rows keep their place when a filter changes, and the column that explains has a width of
+  its own, so long texts beside it do not crush it.
 - Rows that belong together stand under a head of their own, across all columns.
 - In the list of sources the whole row opens the entry; the menu of the row stays a target of its own.
 - The row under the pointer is tinted; the open one has the selected ground and the bookmark.
@@ -643,8 +669,13 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - In windows up to 1240 px the list of sources leaves out the last check. Beside the panel it keeps name
   and status only.
 - **A second line in a cell** is small and muted, such as "created Oct 30, 2026" below "never used".
-- **A date in a cell** does not wrap. What it means stands below it at weight 500, without a well:
-  "! expired" in the error colour, "expires soon" in the attention colour.
+- **A long text in a cell,** such as a question, is cut after four lines; the whole text is its tooltip.
+- **A cell that explains** has the reason in ink and notes on it small and muted. Several results stand in
+  one cell, at most three, the rest folded.
+- **A date in a cell** does not wrap. Only in windows up to 1240 px may its time go below it, never parted
+  from its AM or PM. In a column of the last weeks it has no year, and the heading names the time zone.
+  What the date means stands below it at weight 500, without a well: "! expired" in the error colour,
+  "expires soon" in the attention colour.
 - **A disclosure in a cell** has the weight and height of the cells beside it.
 - **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
 - **When a row is removed,** the focus goes to the menu of the next row, else of the one before, else to the
@@ -657,6 +688,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   "Overlap", then the number of warnings, in the attention colour without a well. A duplicate comes
   before an overlap. The list and the "Status" tab show these marks beside every state, the head of the
   panel only in place of "ok", so the tabs keep their place.
+- **Where a list shows what the last sync found,** its time stands with the source. "! Error" or "Paused"
+  beside it leads to the source, and a sentence says that what is listed stays until a sync succeeds.
 - **A running sync** says how far it is: in percent in the list of sources, in its panel in pages, such as
   "syncing, 40 of 120". The overview says only how many run or wait.
 - **Notes:** running text on a well with a line of 4 px on the left, for an error or something that needs
@@ -702,7 +735,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   "Edit" the notice of a failed sync has a "Sync now" of its own.
 - **The message of an action on a source** stands below these buttons on "Status", on the other tabs below
   the tabs.
-- **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence.
+- **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence;
+  for several items their number, the filters that chose them and that all pages are meant.
 - **The buttons of a dialog** stay in view at its foot while the content scrolls behind them. When its
   content is replaced, the dialog starts at its top.
 - **A dialog whose request may have created something** waits for the answer: "Cancel", Escape and a click
