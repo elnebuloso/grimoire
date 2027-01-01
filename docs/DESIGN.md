@@ -476,7 +476,10 @@ scrolling sideways if need be.
   sources or the answer on the right. A question column higher than the window scrolls until its lower end
   is in view and stays there.
 - **Other pages** are centred, up to 1248 px. Login and the other pages of getting in are one column of
-  480 px; the setup, with its two ways, takes 992 px.
+  480 px; the setup, with its two ways, takes 992 px. An error page stands where the other pages do, its
+  text up to 480 px wide.
+- **A dialog** stands at 15% of the height of the window and grows downwards only, so its title and fields
+  keep their place while it is filled in.
 - **A page that is one list** has one heading, its title, with the primary button in the same row, then
   the lead, the search with its filters, the line with the hits and the table. Only a page with several
   sections has headings below it. What explains the entries of the whole list stands once between the
@@ -556,12 +559,16 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 - **Style:** the label above, 4 px (`s1`) away, the field cut into the page with an edge, a hint in
   small muted text below.
-- **Hover and focus:** the edge turns muted, then the link colour, with the focus ring; selects too.
-- **Error:** an error edge of 2 px around the refused field or box alone, and the message right below it in
-  place of the hint. Both leave the field with its first change, as in the forms of a source, an API key,
-  an invitation, the account and the export.
-- **What a form lacks** is refused all at once, each at its field, as in the export and when changing the
-  password. The current password is checked only once nothing is missing.
+- **Hover and focus:** the edge turns muted, then the link colour, with the focus ring; selects too. The one
+  exception is the question field on Start, whose line grows from 2 to 3 px instead.
+- **Error:** an error edge of 2 px around the refused field or box alone, and the message right below it.
+  The hint stays, below the message. Edge and message leave the field with its first change, as in the
+  forms of a source, an API key, an invitation, the account and the export, and on the pages of getting in.
+- **What a form lacks** is refused all at once, each at its field, as in the setup, in the export and when
+  changing the password. The current password is checked only once nothing is missing.
+- **What a page does not keep** after a refusal, such as a password or a chosen file, is said in a hint at
+  its field: "Enter the password again: the page does not keep it." What was accepted and is hard to get
+  again, such as the setup token, stays filled in.
 - **A stored value that cannot be read,** such as an access token, is said in the label and in an error text
   below the field, without the error edge: nothing was refused, and an error would take the focus from who
   opens the form. It goes once the value is replaced or removed.
@@ -571,6 +578,9 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **A change that breaks references elsewhere,** such as the IDs agents have stored, is said at its field:
   an attention note below the hint, as soon as the value differs from the saved one and only until it is
   the same again. It does not keep anyone from saving.
+- **A choice that takes something from others,** such as a source that becomes internal, says so in the same
+  way below the choice, with the number of API keys that lose access. It needs no dialog, since it can be
+  undone.
 - **Required:** a star behind the label in the long form of a source.
 - **The own password,** asked for before something risky, has a field where the account has one. Where it
   has none, an attention note stands in place of the field, with a link to where to set one, and the
@@ -581,14 +591,15 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   leads there in a new tab, so the form keeps what it holds.
 - **A new password or passphrase** is hidden as it is typed, with an eye within the edge of the field that
   shows it and hides it again. Sending the form hides it too. The focus ring of the eye lies inside the
-  field.
+  field. Without JavaScript the eye is left out.
 - **A passphrase** is a text field that only looks masked, not a password field: browsers would offer to
   save it as the password of the account.
 - **Checkbox and radio:** 18 px, the label after them. They are drawn: the ground and edge of a field, when
   ticked filled with ink, the mark in the field colour. In forced colours the native ones stay.
 - **Choosing sources:** a search with at most eight matches below it, each with a checkbox. The chosen ones
   are gathered below the matches, on the selected ground with a × each, so the search keeps its place.
-  Where eight or fewer can be chosen, the checkboxes alone say it.
+  Where eight or fewer can be chosen, the checkboxes alone say it. A source without pages has "no pages
+  yet" behind its slug and can be chosen all the same.
 
 ### Search and filters
 
@@ -663,7 +674,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 ### Navigation
 
-- **Top menu:** muted names at weight 500; the current one in ink, with the bookmark hanging above it.
+- **Top menu:** muted names at weight 500; the current one in ink, with the bookmark hanging above it. A
+  page outside every area, such as one that does not exist, has no bookmark.
   "Log in" has an edge and no fill, so "Search" is the one filled button a visitor sees on Start.
 - **Side menu:** the same names in a list, 39 px each, the bookmark lying to the left of the current one.
 - **The number in the side menu** counts errors only and disappears when there are none. It is a link of
@@ -672,7 +684,35 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   have no line.
 - **User menu:** the address, the account and the way out. While the account page is open, its entry has
   weight 500 and the bookmark beside it, in the edge of the menu.
-- **Switches** for language and theme: options on a surface ground, the chosen one on the selected ground.
+- **Switches** for language and theme: options on a surface ground, the chosen one on the selected ground. In
+  forced colours, which drop that ground, the chosen one takes the system's highlight.
+
+### Getting in
+
+Login, a new password, an invitation and the setup work without JavaScript: each answer is a new page.
+
+- **The outcome of a step** is a note that takes the focus on arrival, since a new page announces nothing by
+  itself. It stands below the title, or above the button of the form it refuses, one per page. It has no
+  focus ring: reading starts there, nothing is used.
+- **A cancel** at an identity provider is a plain note, not an error: "Login cancelled."
+- **Without an outcome** the first field to fill in has the focus where the page has one form. It does not
+  where a note above must be read first, such as that somebody else is logged in.
+- **A refused login** marks both fields and never says which was wrong. A blocked one marks none, since
+  nothing in them is wrong.
+- **A refusal by an identity provider** begins with its name and says what to do instead.
+- **A link that no longer works** says why it may not and what is left to do, with one primary action. That
+  differs for a visitor, for who is logged in, and where the instance sends no mail and only an admin can
+  give a new link.
+- **What these pages must not tell:** whether an address has an account, so a sent link is announced with
+  "If … has an account". The page that sets a password by a mailed link names no address, before or after.
+
+### Error pages
+
+- **The title** is short and has no full stop, such as "Page not found" or "Access denied". It names what is
+  gone where that is known: "This source no longer exists".
+- **Below it** stands what leads on: a link to the start page, to the list the missing thing was in, or to
+  what the reader may open instead.
+- **An unexpected error** shows neither its message nor its status, as either can name internals.
 
 ### Links
 
