@@ -3,13 +3,14 @@ import { m } from '#lib/paraglide/messages.js';
 /** What deleting a user means, with what they have: API keys, and a login that may bring them back. */
 export function deleteConsequence(user: {
 	keys: number;
-	links: { configured: boolean }[];
+	/** A provider they log in through creates accounts. */
+	mayReturn: boolean;
 	adminInvitations: number;
 }): string[] {
 	return [
 		m.users_delete_consequence(),
 		...(user.keys > 0 ? [m.users_delete_keys({ count: user.keys })] : []),
-		...(user.links.some((link) => link.configured) ? [m.users_delete_provider()] : []),
+		...(user.mayReturn ? [m.users_delete_provider()] : []),
 		...lapsing(user.adminInvitations)
 	];
 }

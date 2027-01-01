@@ -52,6 +52,7 @@ describe('inviteUser', () => {
 				email: 'writer@example.com',
 				role: null,
 				roleLapsed: false,
+				invitedBy: 'admin@example.com',
 				sentAt: '2026-11-03T09:00:00.000Z',
 				expiresAt: '2026-11-10T09:00:00.000Z'
 			}
@@ -237,7 +238,9 @@ describe('an invitation with the role admin', () => {
 	it.each(ways)('grants none by %s once whoever invited lost the role', async (_, accept) => {
 		const { token } = invite('new@example.com', NOW, 'admin');
 		db.exec('DELETE FROM user_roles');
-		expect(listInvitations(db)).toMatchObject([{ role: 'admin', roleLapsed: true }]);
+		expect(listInvitations(db)).toMatchObject([
+			{ role: 'admin', roleLapsed: true, invitedBy: 'admin@example.com' }
+		]);
 		await accept(token);
 		expect(newcomer()).toMatchObject({ roles: 0 });
 	});
@@ -245,6 +248,7 @@ describe('an invitation with the role admin', () => {
 	it('grants none once the account of whoever invited is deleted', async () => {
 		const { token } = invite('new@example.com', NOW, 'admin');
 		db.exec('DELETE FROM users WHERE id = 1');
+		expect(listInvitations(db)).toMatchObject([{ roleLapsed: true, invitedBy: null }]);
 		await acceptInvitation(db, token, PASSWORD, NOW);
 		expect(newcomer()).toMatchObject({ roles: 0 });
 	});
@@ -265,7 +269,9 @@ describe('an invitation with the role admin', () => {
 			INSERT INTO user_roles VALUES (2, 'admin');
 			DELETE FROM user_roles WHERE user_id = 1`);
 		const { token } = resendInvitation(db, listInvitations(db)[0].id, 2, NOW)!;
-		expect(listInvitations(db)).toMatchObject([{ roleLapsed: false }]);
+		expect(listInvitations(db)).toMatchObject([
+			{ roleLapsed: false, invitedBy: 'ops@example.com' }
+		]);
 		await acceptInvitation(db, token, PASSWORD, NOW);
 		expect(newcomer()).toMatchObject({ roles: 1 });
 	});

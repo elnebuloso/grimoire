@@ -26,6 +26,8 @@ export interface Invitation {
 	role: Role | null;
 	/** The admin who invited is none any more: accepted now, the account gets no role. */
 	roleLapsed: boolean;
+	/** The address of the admin who sent it last; null once that account is gone. */
+	invitedBy: string | null;
 	/** When the current link was sent. */
 	sentAt: string;
 	expiresAt: string;
@@ -118,14 +120,16 @@ export function revokeInvitation(db: DatabaseSync, id: number): boolean {
 export function listInvitations(db: DatabaseSync): Invitation[] {
 	const rows = db
 		.prepare(
-			`SELECT id, email, role, sent_at AS sentAt, expires_at AS expiresAt, invited_by AS invitedBy
-			FROM invitations ORDER BY sent_at DESC, id DESC`
+			`SELECT invitations.id, invitations.email, role, sent_at AS sentAt, expires_at AS expiresAt,
+				invited_by AS inviterId, users.email AS invitedBy
+			FROM invitations LEFT JOIN users ON users.id = invited_by
+			ORDER BY sent_at DESC, invitations.id DESC`
 		)
-		.all() as unknown as (Omit<Invitation, 'roleLapsed'> & { invitedBy: number | null })[];
-	return rows.map(({ invitedBy, ...invitation }) => ({
+		.all() as unknown as (Omit<Invitation, 'roleLapsed'> & { inviterId: number | null })[];
+	return rows.map(({ inviterId, ...invitation }) => ({
 		...invitation,
 		roleLapsed:
-			invitation.role !== null && grantedRoles(db, invitation.role, invitedBy).length === 0
+			invitation.role !== null && grantedRoles(db, invitation.role, inviterId).length === 0
 	}));
 }
 

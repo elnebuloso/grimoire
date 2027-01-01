@@ -7,6 +7,7 @@ import { listUsers } from '#lib/server/admin/users.js';
 import { resetLinkValid } from '#lib/server/auth/password-reset.js';
 import { login } from '#lib/server/auth/auth.js';
 import { createApiKey } from '#lib/server/api-keys.js';
+import { m } from '#lib/paraglide/messages.js';
 import { createUser } from '#lib/server/auth/test-user.js';
 import * as page from './+page.server';
 
@@ -16,10 +17,17 @@ vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
 vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
 vi.mock('$app/env/private', () => ({
 	INSTANCE_TITLE: 'Acme Docs',
-	BASE_URL: '',
-	OIDC_PROVIDERS: '',
+	BASE_URL: 'https://grimoire.example',
+	OIDC_PROVIDERS: 'gitlab entra',
 	TZ: 'Asia/Tokyo'
 }));
+for (const key of ['GITLAB', 'ENTRA']) {
+	vi.stubEnv(`OIDC_${key}_ISSUER`, `https://${key.toLowerCase()}.example.com`);
+	vi.stubEnv(`OIDC_${key}_CLIENT_ID`, 'grimoire');
+	vi.stubEnv(`OIDC_${key}_CLIENT_SECRET`, 'secret');
+}
+// The other one signs nobody up.
+vi.stubEnv('OIDC_GITLAB_ALLOWED_DOMAINS', 'example.com');
 
 const ADMIN = { id: 1, email: 'admin@example.com', roles: ['admin'] };
 const PASSWORD = 'correct horse battery';
@@ -123,9 +131,14 @@ describe('users page', () => {
 		inviteUser(db, 'lapsed@example.com', 2, new Date(), 'admin');
 		expect(emails('?state=lapsed')).toEqual(['lapsed@example.com']);
 		expect(emails('?state=open')).toEqual(['lapsed@example.com', 'new@example.com']);
-		// Accepted now, it makes a user.
+		// Its row names the admin role, but accepted now it makes a user.
 		expect(emails('?state=lapsed&role=user')).toEqual(['lapsed@example.com']);
-		expect(emails('?role=admin')).toEqual(['late@example.com', 'admin@example.com']);
+		expect(emails('?state=lapsed&role=admin')).toEqual(['lapsed@example.com']);
+		expect(emails('?role=admin')).toEqual([
+			'lapsed@example.com',
+			'late@example.com',
+			'admin@example.com'
+		]);
 	});
 
 	it('sorts the accounts by their keys, above the invitations', () => {
@@ -190,6 +203,39 @@ describe('users page', () => {
 		];
 		expect(secrets).toHaveLength(4);
 		for (const secret of secrets) expect(JSON.stringify(loaded)).not.toContain(secret);
+	});
+
+	it('expects a deleted user back only through a provider that creates accounts', () => {
+		db.exec(`INSERT INTO users (id, email) VALUES
+				(3, 'gitlab@example.com'), (4, 'entra@example.com'), (5, 'old@example.com');
+			INSERT INTO user_identities VALUES (3, 'https://gitlab.example.com', '1'),
+				(4, 'https://entra.example.com', '1'), (5, 'https://old.example.com', '1')`);
+		const rows = listed('').users.rows as { email: string; mayReturn: boolean }[];
+		expect(rows.filter((row) => row.mayReturn).map((row) => row.email)).toEqual([
+			'gitlab@example.com'
+		]);
+	});
+
+	it('names who sent an invitation', () => {
+		inviteUser(db, 'new@example.com', 1);
+		expect(listed('?search=new').users.rows).toMatchObject([{ invitedBy: ADMIN.email }]);
+	});
+
+	it('says that only one address goes, and tells a typo from it', async () => {
+		const several = { status: 400, data: { error: m.invite_error_several(), field: 'email' } };
+		for (const email of [
+			'a@example.com, b@example.com',
+			'a@example.com b@example.com',
+			'Anna <a@example.com>; Ben <b@example.com>'
+		]) {
+			expect(await action('invite', 0, { email })).toMatchObject(several);
+		}
+		for (const email of ['a@example', 'Anna a@example.com']) {
+			expect(await action('invite', 0, { email })).toMatchObject({
+				data: { error: m.auth_email_invalid(), field: 'email' }
+			});
+		}
+		expect(listInvitations(db)).toEqual([]);
 	});
 
 	it('refuses an address that is none before the password, and nothing else', async () => {
@@ -341,6 +387,28 @@ describe('users page', () => {
 		expect(await action('withdraw', 1)).toMatchObject(GONE);
 	});
 
+	it('tells whether the address of an invitation that is gone has an account', async () => {
+		for (const name of ['withdraw', 'resend'] as const) {
+			expect(await action(name, 1, { email: 'Writer@example.com' })).toMatchObject({
+				status: 404,
+				data: {
+					error: m.invitations_error_account({ email: 'writer@example.com' }),
+					gone: true,
+					account: true,
+					email: 'writer@example.com'
+				}
+			});
+			expect(await action(name, 1, { email: 'new@example.com' })).toMatchObject({
+				status: 404,
+				data: {
+					error: m.invitations_error_withdrawn({ email: 'new@example.com' }),
+					gone: true,
+					account: false
+				}
+			});
+		}
+	});
+
 	it('removes a link of a user, and says when it is already gone', async () => {
 		db.exec("INSERT INTO user_identities VALUES (2, 'https://gitlab.example.com', '42')");
 		const unlink = () => action('unlink', 2, { issuer: 'https://gitlab.example.com' });
@@ -399,6 +467,19 @@ describe('users page', () => {
 
 		db.exec('DELETE FROM user_roles WHERE user_id = 2');
 		expect(await action('passwordLink', 2)).toHaveProperty('passwordLink');
+	});
+
+	it('deletes a user with API keys only with their address, also for a key made meanwhile', async () => {
+		createApiKey(db, 'laptop', 'all', null, 2);
+		for (const confirmation of ['', 'writer']) {
+			expect(await action('delete', 2, { confirmation })).toMatchObject({
+				status: 400,
+				data: { error: expect.stringContaining('writer@example.com'), field: 'confirmation' }
+			});
+		}
+		expect(listUsers(db)).toMatchObject([{ keys: 0 }, { email: 'writer@example.com', keys: 1 }]);
+		expect(await action('delete', 2, { confirmation: 'writer@example.com' })).toBeUndefined();
+		expect(listUsers(db)).toHaveLength(1);
 	});
 
 	it('deletes another user, but not the own account', async () => {

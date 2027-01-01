@@ -125,6 +125,8 @@
 		novalidate
 		onsubmit={exportInstance}
 	>
+		<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
+		<input hidden autocomplete="username" value={data.user?.name} />
 		<TextField
 			label={m.password_current()}
 			name="current"

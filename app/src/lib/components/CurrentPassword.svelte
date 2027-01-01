@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 
@@ -21,6 +22,8 @@
 </script>
 
 {#if hasPassword}
+	<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
+	<input hidden autocomplete="username" value={page.data.user?.name} {form} />
 	<TextField
 		label={m.password_current_own()}
 		name="current"

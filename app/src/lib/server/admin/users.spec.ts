@@ -83,13 +83,25 @@ describe('setAdmin', () => {
 
 describe('deleteUser', () => {
 	it('removes keys, their counts and sessions, and leaves the sources', () => {
-		expect(deleteUser(db, WRITER, ADMIN)).toBeUndefined();
+		expect(deleteUser(db, WRITER, ADMIN, 'writer@example.com')).toBeUndefined();
 
 		expect(listUsers(db).map((user) => user.email)).toEqual(['admin@example.com']);
 		expect(count('SELECT count(*) AS n FROM sources')).toBe(1);
 		expect(count('SELECT count(*) AS n FROM api_keys')).toBe(0);
 		expect(count('SELECT count(*) AS n FROM api_key_requests')).toBe(0);
 		expect(count('SELECT count(*) AS n FROM sessions')).toBe(0);
+	});
+
+	it('asks for the address of a user with keys, and of nobody else', () => {
+		const unconfirmed = { error: 'unconfirmed', email: 'writer@example.com' };
+		expect(deleteUser(db, WRITER, ADMIN)).toEqual(unconfirmed);
+		expect(deleteUser(db, WRITER, ADMIN, 'admin@example.com')).toEqual(unconfirmed);
+		expect(listUsers(db)).toHaveLength(2);
+		expect(count('SELECT count(*) AS n FROM api_keys')).toBe(1);
+
+		db.exec('DELETE FROM api_keys');
+		expect(deleteUser(db, WRITER, ADMIN)).toBeUndefined();
+		expect(listUsers(db)).toHaveLength(1);
 	});
 
 	it('refuses to delete the own account, and the last admin', () => {

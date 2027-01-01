@@ -1316,7 +1316,8 @@ test('creates an API key that works for its source until it is revoked', async (
 });
 
 test('invites a user who reads internal sources with their own key, but manages no source', async ({
-	page
+	page,
+	browser
 }) => {
 	const writer = 'writer@example.com';
 	await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
@@ -1346,6 +1347,11 @@ test('invites a user who reads internal sources with their own key, but manages 
 	expect((await page.goto('/manage'))?.status()).toBe(403);
 	expect((await page.goto('/manage/sources/new'))?.status()).toBe(403);
 
+	// Loaded before the user has a key.
+	const early = await (await browser.newContext()).newPage();
+	await early.context().addCookies(adminSession);
+	await early.goto('/manage/users', { waitUntil: 'networkidle' });
+
 	await page.goto('/');
 	await area(page, 'API keys').click();
 	await expect(page).toHaveURL('/account/api-keys');
@@ -1358,12 +1364,26 @@ test('invites a user who reads internal sources with their own key, but manages 
 	});
 	expect(await sources.text()).toBe('- auth-service: Login and billing');
 
+	// Refused for the key made meanwhile, the dialog then asks for the address.
+	await early.getByRole('button', { name: `Actions for ${writer}` }).click();
+	await early.getByRole('button', { name: `Delete ${writer}` }).click();
+	const deleting = early.getByRole('dialog');
+	const confirmDelete = deleting.getByRole('button', { name: 'Delete' });
+	const address = deleting.getByLabel(`Type ${writer} to confirm`);
+	await expect(address).toHaveCount(0);
+	await confirmDelete.click();
+	await expect(address).toBeFocused();
+	await expect(address).toHaveAccessibleDescription(/This user has API keys/);
+	await expect(deleting).toContainText('1 API key is deleted too');
+	await expect(confirmDelete).toBeDisabled();
+	await address.fill(writer);
+	await confirmDelete.click();
+	await expect(message(early)).toContainText(`${writer} deleted.`);
+	await early.context().close();
+
 	await page.context().clearCookies();
 	await page.context().addCookies(adminSession);
-	await page.goto('/manage/users');
-	await page.getByRole('button', { name: `Actions for ${writer}` }).click();
-	await page.getByRole('button', { name: `Delete ${writer}` }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+	await page.goto('/manage/users', { waitUntil: 'networkidle' });
 	await expect(page.getByRole('row', { name: new RegExp(writer) })).toHaveCount(0);
 	expect(
 		(await page.request.get('/sources', { headers: { Authorization: `Bearer ${key}` } })).status()
@@ -1437,7 +1457,7 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	]) {
 		await leave();
 		await expect(question).toBeVisible();
-		await question.getByRole('button', { name: 'Cancel' }).click();
+		await question.getByRole('button', { name: 'Back to the link' }).click();
 		await expect(question).toBeHidden();
 		await expect(dialog).toBeVisible();
 	}
@@ -1525,13 +1545,13 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	await expect(page).toHaveURL('/manage/users?search=hidden%40');
 	await expect(page.locator('output')).toHaveText(link);
 	await page.getByRole('button', { name: 'Done' }).click();
-	await question.getByRole('button', { name: 'Cancel' }).click();
+	await question.getByRole('button', { name: 'Back to the link' }).click();
 	// Leaving the page asks too.
 	const leaving = page.getByRole('dialog', { name: 'Leave without copying?' });
 	await sidebar(page).getByRole('link', { name: 'Settings' }).click();
 	await expect(leaving).toContainText(`the link for ${editor}`);
 	await expect(leaving.getByRole('button', { name: 'Leave anyway' })).toBeVisible();
-	await leaving.getByRole('button', { name: 'Cancel' }).click();
+	await leaving.getByRole('button', { name: 'Back to the link' }).click();
 	await expect(page).toHaveURL('/manage/users?search=hidden%40');
 	await copyLink.click();
 	await page.getByRole('button', { name: 'Done' }).click();
@@ -1575,7 +1595,7 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	await page.getByRole('button', { name: 'Send again to hidden@example.com' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Send again' }).click();
 	await expect(message(page)).toHaveText(
-		'The invitation to hidden@example.com was accepted or withdrawn in the meantime.'
+		'The invitation to hidden@example.com was withdrawn or replaced in the meantime. There is no account with this address.'
 	);
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(actions).toHaveCount(0);
@@ -1592,6 +1612,8 @@ test('accepts an invitation through an identity provider for the invited address
 	await invite(page, partner, true);
 	await expect(message(page)).toContainText(`Invitation as an admin sent to ${partner}.`);
 
+	const early = await page.context().newPage();
+	await early.goto('/manage/users?state=open', { waitUntil: 'networkidle' });
 	const link = await linkFromMail(partner, '/invite/');
 	await page.context().clearCookies();
 	await page.goto(link);
@@ -1609,6 +1631,17 @@ test('accepts an invitation through an identity provider for the invited address
 
 	// The admin sees how the account logs in, and can take the link away.
 	await asAdmin(page);
+	// Too late to withdraw it: the message leads to the account the filter hides.
+	await early.getByRole('button', { name: `Actions for ${partner}` }).click();
+	await early.getByRole('button', { name: `Withdraw the invitation to ${partner}` }).click();
+	await early.getByRole('dialog').getByRole('button', { name: 'Withdraw' }).click();
+	await expect(message(early)).toContainText(
+		`${partner} has an account now, so the invitation is gone.`
+	);
+	await message(early).getByRole('link', { name: 'Show it in the list' }).click();
+	await expect(early.getByRole('button', { name: `Actions for ${partner}` })).toBeVisible();
+	await expect(message(early)).toContainText('has an account now');
+	await early.close();
 	await page.goto('/manage/users');
 	const row = page.getByRole('row', { name: new RegExp(partner) });
 	// Invited as an admin, and one from the first login on.

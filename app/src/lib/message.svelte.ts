@@ -1,10 +1,15 @@
+export interface MessageLink {
+	href: string;
+	label: string;
+}
+
 interface Said {
 	text: string;
 	/** The `Message` that shows it. */
 	at: string;
 	failed: boolean;
 	/** Leads to what the text is about, where that may be out of view. */
-	link?: { href: string; label: string };
+	link?: MessageLink;
 }
 
 let said = $state<Said>();

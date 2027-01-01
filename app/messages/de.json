@@ -2,7 +2,7 @@
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"header_language": "Sprache",
 	"header_logged_in_as": "Angemeldet als",
-	"header_help": "Hilfe",
+	"header_help": "Hilfe (englisch)",
 	"admin_totals": "Auf einen Blick",
 	"header_log_in": "Anmelden",
 	"area_nav": "Bereiche",
@@ -19,7 +19,7 @@
 	"start_connect_heading": "Dein Agent kann das auch",
 	"start_connect_copy": "Befehl kopieren",
 	"start_connect_other": "Andere Clients und wie es funktioniert:",
-	"start_connect_handbook_link": "Agents verbinden",
+	"start_connect_handbook_link": "Agents verbinden (englisch)",
 	"query_nothing_found": "Kein Abschnitt passt zu „{question}“. Die Suche vergleicht Wörter, nicht ihre Bedeutung: Versuch es mit anderen Wörtern oder in der Sprache der Dokumentation.",
 	"query_none_fit": [
 		{
@@ -327,6 +327,7 @@
 	"auth_admin_exists": "Den Admin-Account gibt es schon.",
 	"auth_wrong_setup_token": "Falsches Setup-Token. Es steht im Server-Log.",
 	"auth_email_invalid": "Gib eine vollständige E-Mail-Adresse ein, etwa name@example.com.",
+	"invite_error_several": "Gib nur eine Adresse ein: Jede Person bekommt eine eigene Einladung.",
 	"auth_password_too_short": "Das Passwort braucht mindestens {min} Zeichen.",
 	"auth_new_password_too_short": "Das neue Passwort braucht mindestens {min} Zeichen.",
 	"auth_blocked": "Zu viele fehlgeschlagene Anmeldungen. Versuche es später erneut.",
@@ -514,7 +515,7 @@
 	"apikeys_connect_address_copy": "Adresse kopieren",
 	"apikeys_connect_header": "Header:",
 	"apikeys_connect_header_copy": "Header kopieren",
-	"apikeys_connect_handbook": "Agents verbinden (neuer Tab)",
+	"apikeys_connect_handbook": "Agents verbinden (englisch, neuer Tab)",
 	"users_keys": "Keys",
 	"apikeys_updated": "Key {name} geändert. Agents brauchen keinen neuen.",
 	"apikeys_error_valid_until": "Gib das Datum als JJJJ-MM-TT ein.",
@@ -525,7 +526,7 @@
 	"missed_word": "Fehlendes Wort",
 	"list_filter_remove": "Filter „{filter}“ aufheben",
 	"missed_intro": "Was Agents in den letzten 30 Tagen mit einem API-Key gefragt haben und die durchsuchte Dokumentation nicht oder nur teilweise beantwortet hat.",
-	"missed_handbook_link": "So liest du diese Liste",
+	"missed_handbook_link": "So liest du diese Liste (englisch)",
 	"missed_none": "Keine Abfrage ohne Treffer in den letzten 30 Tagen. Hier erscheinen Fragen von Agents, die nichts finden oder Wörter enthalten, die keine durchsuchte Quelle kennt.",
 	"missed_count": "Wie oft gefragt",
 	"missed_nothing_found": "Nichts gefunden",
@@ -586,7 +587,7 @@
 	"source_history_failed": "fehlgeschlagen",
 	"source_history_cancelled": "abgebrochen",
 	"dead_links_lead": "Links in einer Seite, die zu keiner Seite und keiner Überschrift ihrer Quelle führen. Ein reparierter Link verschwindet hier mit dem nächsten Sync seiner Quelle.",
-	"dead_links_handbook_link": "Welche Links als tot gelten",
+	"dead_links_handbook_link": "Welche Links als tot gelten (englisch)",
 	"dead_links_none": "Keine synchronisierte Quelle hat einen toten Link.",
 	"dead_links_unchecked": [
 		{
@@ -674,7 +675,7 @@
 	"mail_invite_text": "Du wurdest als {email} zu {name} eingeladen.\n\nÖffne diesen Link innerhalb von 7 Tagen, um ein Passwort zu wählen: {url}\n\nDer Link funktioniert einmal. Wenn du diese Einladung nicht erwartet hast, ignoriere diese Mail.",
 	"users_title": "Nutzer",
 	"users_lead": "Accounts entstehen durch eine Einladung oder durch die erste Anmeldung über einen Anmeldedienst, wenn der Betreiber das erlaubt.",
-	"users_handbook_link": "So funktionieren Accounts, Einladungen und Rollen",
+	"users_handbook_link": "So funktionieren Accounts, Einladungen und Rollen (englisch)",
 	"invite_button": "Einladung senden",
 	"invite_button_unmailed": "Einladungslink erzeugen",
 	"invite_sent": [
@@ -689,7 +690,7 @@
 		}
 	],
 	"invite_link_only": "Es ist kein Mailserver eingerichtet: Schicke {email} diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage.",
-	"invite_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schicke diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage.",
+	"invite_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schicke diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage. Den Grund findet der Betreiber im Server-Log.",
 	"invite_error_no_answer": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Die Einladung kann trotzdem schon bestehen und die Mail unterwegs sein. Schließ diesen Dialog und sieh in der Liste nach, bevor du es noch einmal versuchst.",
 	"link_error_no_answer_mailed": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Die Mail kann trotzdem unterwegs sein. Frag {email}, bevor du noch eine sendest: Jeder neue Link macht den vorherigen ungültig.",
 	"link_error_no_answer_unmailed": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Frühere Links funktionieren vielleicht nicht mehr, und ein neuer lässt sich nicht mehr anzeigen. Erzeuge noch einen.",
@@ -710,11 +711,12 @@
 	"users_delete_named": "{email} löschen",
 	"users_error_last_admin": "Der letzte Admin behält die Rolle: Mache zuerst einen anderen Nutzer zum Admin.",
 	"users_error_self": "Du kannst deinen eigenen Account nicht löschen.",
+	"users_error_confirmation": "Dieser Nutzer hat API-Keys: Gib zur Bestätigung die Adresse {email} ein.",
 	"users_error_gone": "Dieser Nutzer wurde inzwischen gelöscht.",
 	"users_error_gone_named": "{email} wurde inzwischen gelöscht.",
 	"users_error_link_gone": "Diese Anmeldung über den Anmeldedienst wurde inzwischen entfernt.",
-	"invitations_error_gone": "Diese Einladung wurde inzwischen angenommen oder zurückgezogen.",
-	"invitations_error_gone_named": "Die Einladung an {email} wurde inzwischen angenommen oder zurückgezogen.",
+	"invitations_error_account": "{email} hat jetzt einen Account, die Einladung gibt es deshalb nicht mehr.",
+	"invitations_error_withdrawn": "Die Einladung an {email} wurde inzwischen zurückgezogen oder ersetzt. Einen Account mit dieser Adresse gibt es nicht.",
 	"invitations_expired": "Einladung abgelaufen",
 	"invitations_since": "Seit {date}",
 	"invitations_resend": "Erneut senden",
@@ -844,6 +846,7 @@
 	"field_docs_url_hint": "Dorthin führt die Startseite Menschen. Leer: ins Repository.",
 	"dialog_cancel": "Abbrechen",
 	"confirm_type_slug": "{slug} zur Bestätigung eingeben",
+	"confirm_type_email": "{email} zur Bestätigung eingeben",
 	"apikeys_revoke_title": "Key {name} widerrufen?",
 	"invitations_withdraw_title": "Einladung an {email} zurückziehen?",
 	"invitations_withdraw_consequence": "Sie verschwindet aus der Liste, und ihr Link funktioniert nicht mehr.",
@@ -916,7 +919,7 @@
 	"users_password_link_send_confirm": "Link senden",
 	"password_link_sent": "Link zum Setzen des Passworts an {email} gesendet. Er funktioniert einmal, innerhalb von 24 Stunden.",
 	"password_link_only": "Es ist kein Mailserver eingerichtet: Schick {email} diesen Link selbst. Er wird nur jetzt angezeigt und funktioniert einmal, innerhalb von 24 Stunden.",
-	"password_link_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schick diesen Link selbst. Er wird nur jetzt angezeigt und funktioniert einmal, innerhalb von 24 Stunden.",
+	"password_link_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schick diesen Link selbst. Er wird nur jetzt angezeigt und funktioniert einmal, innerhalb von 24 Stunden. Den Grund findet der Betreiber im Server-Log.",
 	"account_password_link_mail_failed": "Die Mail an {email} konnte nicht gesendet werden. Versuch es später noch einmal oder bitte einen Admin um einen Passwort-Link.",
 	"password_link_copy": "Link kopieren",
 	"mail_password_link_subject": "Setze dein Passwort für {name}",
@@ -993,6 +996,16 @@
 	"apikeys_uncopied_confirm": "Trotzdem schließen",
 	"link_uncopied_leave_title": "Seite ohne Kopieren verlassen?",
 	"link_uncopied_leave_confirm": "Trotzdem verlassen",
+	"link_uncopied_back": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Zurück zum Link",
+				"countPlural=other": "Zurück zu den Links"
+			}
+		}
+	],
 	"link_uncopied_consequence": [
 		{
 			"declarations": ["input count", "input emails", "local countPlural = count: plural"],
@@ -1022,10 +1035,13 @@
 	"users_you": "(du)",
 	"users_own_account": "Dein Account",
 	"invitations_open": "{when} eingeladen",
+	"invitations_open_by": "{when} von {email} eingeladen",
 	"invitations_until": "Link gilt bis {date}",
 	"invitations_role_lapsed": "Admin-Rolle wird nicht vergeben",
-	"invitations_role_lapsed_mailed": "Wer einlud, ist kein Admin mehr: Sende sie erneut.",
-	"invitations_role_lapsed_unmailed": "Wer einlud, ist kein Admin mehr: Erzeuge einen neuen Link.",
+	"invitations_role_lapsed_by": "{email} ist kein Admin mehr.",
+	"invitations_role_lapsed_nameless": "Wer eingeladen hat, hat keinen Account mehr.",
+	"invitations_role_lapsed_mailed": "Sende die Einladung erneut.",
+	"invitations_role_lapsed_unmailed": "Erzeuge einen neuen Link.",
 	"invite_role_user": "Nutzer: liest die Quellen und legt eigene API-Keys an",
 	"invite_role_admin": "Admin: verwaltet auch Quellen, Nutzer, alle API-Keys und die Einstellungen",
 	"invite_replaces_admin": "Die abgelaufene Einladung an diese Adresse war für einen Admin. Als Nutzer eingeladen, bekommt die Person die Admin-Rolle nicht.",

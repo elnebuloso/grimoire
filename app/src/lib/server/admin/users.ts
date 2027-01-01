@@ -21,6 +21,9 @@ export interface UserSummary {
  */
 export type UserRefusal = { error: 'last-admin' } | { error: 'self' } | { error: 'unknown-user' };
 
+/** A user with API keys is deleted only once `email`, their address, was typed. */
+type Unconfirmed = { error: 'unconfirmed'; email: string };
+
 export function listUsers(db: DatabaseSync, now = new Date()): UserSummary[] {
 	const rows = db
 		.prepare(
@@ -90,19 +93,28 @@ export function setAdmin(
 
 /**
  * Deletes a user on behalf of the admin `deletedBy`: their API keys, sessions and reset links go
- * with them. Never the admin's own account or the last admin.
+ * with them. Never the admin's own account or the last admin. Where there are keys, `confirmation`
+ * has to be the user's address.
  */
 export function deleteUser(
 	db: DatabaseSync,
 	userId: number,
-	deletedBy: number
-): UserRefusal | undefined {
+	deletedBy: number,
+	confirmation = ''
+): UserRefusal | Unconfirmed | undefined {
 	if (userId === deletedBy) return { error: 'self' };
 	return inTransaction(db, () => {
-		if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(userId)) {
-			return { error: 'unknown-user' as const };
-		}
+		const user = db
+			.prepare(
+				`SELECT email, EXISTS (SELECT 1 FROM api_keys WHERE owner_id = users.id) AS hasKeys
+				FROM users WHERE id = ?`
+			)
+			.get(userId) as { email: string; hasKeys: number } | undefined;
+		if (!user) return { error: 'unknown-user' as const };
 		if (isLastAdmin(db, userId)) return { error: 'last-admin' as const };
+		if (user.hasKeys && confirmation !== user.email) {
+			return { error: 'unconfirmed' as const, email: user.email };
+		}
 		db.prepare('DELETE FROM users WHERE id = ?').run(userId);
 		return undefined;
 	});

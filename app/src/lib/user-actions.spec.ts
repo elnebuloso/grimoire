@@ -10,21 +10,17 @@ describe('deleteConsequence', () => {
 	const ENDS = 'The account and all its sessions end at once. This cannot be undone.';
 
 	it('names neither keys nor a provider where there are none', () => {
-		expect(deleteConsequence({ keys: 0, links: [], adminInvitations: 0 })).toEqual([ENDS]);
-		// Nobody logs in through a provider no longer offered.
-		expect(
-			deleteConsequence({ keys: 0, links: [{ configured: false }], adminInvitations: 0 })
-		).toEqual([ENDS]);
+		expect(deleteConsequence({ keys: 0, mayReturn: false, adminInvitations: 0 })).toEqual([ENDS]);
 	});
 
 	it('counts the keys, and warns of a provider that may create the account again', () => {
-		expect(deleteConsequence({ keys: 1, links: [], adminInvitations: 0 })).toEqual([
+		expect(deleteConsequence({ keys: 1, mayReturn: false, adminInvitations: 0 })).toEqual([
 			ENDS,
 			'1 API key is deleted too: agents using it lose access at once.'
 		]);
 		const all = deleteConsequence({
 			keys: 2,
-			links: [{ configured: false }, { configured: true }],
+			mayReturn: true,
 			adminInvitations: 1
 		});
 		expect(all).toEqual([

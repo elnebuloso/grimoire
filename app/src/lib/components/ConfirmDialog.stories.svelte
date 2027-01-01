@@ -107,6 +107,25 @@
 />
 
 <Story
+	name="Names the way back"
+	args={{
+		title: 'Close without copying?',
+		consequence: 'You have not copied the link yet, and it is not shown again.',
+		cancelLabel: 'Back to the link',
+		confirmLabel: 'Close anyway',
+		danger: true
+	}}
+	play={async ({ args, canvas }) => {
+		const back = canvas.getByRole('button', { name: 'Back to the link' });
+		await waitFor(() => expect(back).toHaveFocus());
+		await expect(canvas.queryByRole('button', { name: 'Cancel' })).toBeNull();
+		await userEvent.click(back);
+		await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
+		await expect(args.onconfirm).not.toHaveBeenCalled();
+	}}
+/>
+
+<Story
 	name="Level 2, locked until the slug is typed"
 	args={{
 		title: 'Delete the source Billing docs?',
@@ -200,6 +219,9 @@
 	play={async ({ args, canvas }) => {
 		const confirm = canvas.getByRole('button', { name: 'Revoke' });
 		await expect(confirm).toHaveAttribute('aria-busy', 'true');
+		// It looks like a button at work, not like one that is not available.
+		await expect(getComputedStyle(confirm).borderStyle).toBe('solid');
+		await expect(getComputedStyle(confirm).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
 		// It keeps the focus, but takes no second click.
 		await userEvent.click(confirm);
 		await expect(confirm).toHaveFocus();

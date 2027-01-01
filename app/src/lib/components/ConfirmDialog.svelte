@@ -18,6 +18,7 @@
 		title,
 		consequence,
 		confirmLabel,
+		cancelLabel = m.dialog_cancel(),
 		danger = false,
 		typed,
 		password = false,
@@ -32,6 +33,8 @@
 		/** One text, or several: the first is what matters most, the others stand below it as a list. */
 		consequence: string | string[];
 		confirmLabel: string;
+		/** Names the way back where "Cancel" could mean something else. */
+		cancelLabel?: string;
 		danger?: boolean;
 		/** Text to type before the button unlocks, posted as `confirmation`. */
 		typed?: { value: string; label: string };
@@ -72,7 +75,9 @@
 	$effect(() => {
 		if (!open) return;
 		typedValue = '';
-		queueMicrotask(() => (box?.querySelector('input') ?? cancel)?.focus());
+		queueMicrotask(() =>
+			(box?.querySelector<HTMLInputElement>('input:not([hidden])') ?? cancel)?.focus()
+		);
 	});
 </script>
 
@@ -108,7 +113,7 @@
 	</div>
 	{#snippet actions()}
 		<button type="button" bind:this={cancel} disabled={waiting} onclick={() => (open = false)}
-			>{m.dialog_cancel()}</button
+			>{cancelLabel}</button
 		>
 		<button
 			type={formId ? 'submit' : 'button'}

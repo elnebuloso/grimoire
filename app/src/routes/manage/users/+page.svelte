@@ -16,7 +16,7 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { fieldError, submitWithMessage, type RefusalData } from '#lib/forms.js';
-	import { message, say } from '#lib/message.svelte.js';
+	import { message, say, type MessageLink } from '#lib/message.svelte.js';
 	import { formatDateInCell, formatDateTimeInCell } from '#lib/time-zone.js';
 	import {
 		canLogIn,
@@ -41,6 +41,24 @@
 	/** "gestern eingeladen" starts with the day. */
 	const capitalized = (text: string) =>
 		text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1);
+
+	/** Names who sent an invitation for an admin, as its role hangs on them. */
+	function openText({ daysAgo, role, roleLapsed, invitedBy }: InvitationRow) {
+		const when = ago(daysAgo);
+		return role === 'admin' && !roleLapsed && invitedBy
+			? m.invitations_open_by({ when, email: invitedBy })
+			: m.invitations_open({ when });
+	}
+	/** Why an invitation no longer gives the admin role, and what to do. */
+	function lapsedText({ invitedBy }: InvitationRow) {
+		const reason = invitedBy
+			? m.invitations_role_lapsed_by({ email: invitedBy })
+			: m.invitations_role_lapsed_nameless();
+		const remedy = data.mailConfigured
+			? m.invitations_role_lapsed_mailed()
+			: m.invitations_role_lapsed_unmailed();
+		return `${reason} ${remedy}`;
+	}
 
 	const day = (date: string) => formatDateInCell(date, getLocale());
 
@@ -206,21 +224,26 @@
 	/** Says what became of an invitation, with the way to its row where the list does not show it. */
 	async function sayInvited(text: string, email: string) {
 		await tick();
-		unlisted = email;
-		say(text, {
-			link: isListed(email) ? undefined : { href: rowOf(email), label: m.apikeys_created_show() }
-		});
+		say(text, { link: linkTo(email) });
 	}
+	/** The way to the row of `email`, where the list does not show it. */
+	function linkTo(email: string): MessageLink | undefined {
+		unlisted = email;
+		return isListed(email) ? undefined : { href: rowOf(email), label: m.apikeys_created_show() };
+	}
+	/** An invitation that is gone as its address has an account: leads there. */
+	const accountLink = ({ account, email }: RefusalData) =>
+		account ? linkTo(String(email)) : undefined;
 	const isListed = (email: string) => data.users.rows.some((row) => row.email === email);
 	const rowOf = (email: string) => `${resolve('/manage/users')}?${new URLSearchParams({ email })}`;
 
 	// The address the message links to. Once its row is listed, the link leads nowhere.
 	let unlisted = $state('');
 	$effect(() => {
-		if (message.current?.link && isListed(unlisted)) void dropRowLink(message.current.text);
+		if (message.current?.link && isListed(unlisted)) void dropRowLink(message.current);
 	});
-	async function dropRowLink(text: string) {
-		say(text);
+	async function dropRowLink({ text, failed }: { text: string; failed: boolean }) {
+		say(text, { failed });
 		await tick();
 		if (document.activeElement === document.body) document.querySelector('h1')?.focus();
 	}
@@ -268,6 +291,7 @@
 		}
 	});
 	const invite: SubmitFunction = (input) => {
+		if (busy) return input.cancel();
 		const done = sendInvite(input);
 		if (typeof done !== 'function') return;
 		busy = true;
@@ -339,6 +363,7 @@
 					action="?/demote"
 					title={own ? m.users_give_up_title() : m.users_demote_title({ email: user.email })}
 					consequence={demoteConsequence(user, own)}
+					danger={own}
 					label={own ? m.users_give_up() : m.users_demote()}
 					buttonLabel={own ? undefined : m.users_demote_named({ email: user.email })}
 					success={own ? m.users_gave_up() : m.users_demoted({ email: user.email })}
@@ -396,6 +421,9 @@
 					title={m.users_delete_title({ email: user.email })}
 					consequence={deleteConsequence(user)}
 					danger
+					typed={user.keys > 0
+						? { value: user.email, label: m.confirm_type_email({ email: user.email }) }
+						: undefined}
 					label={m.users_delete()}
 					buttonLabel={m.users_delete_named({ email: user.email })}
 					success={m.users_deleted({ email: user.email })}
@@ -418,19 +446,16 @@
 	</td>
 	<td class="login muted">
 		{#if invitation.expired}<span class="expired">{m.invitations_expired()}</span
-			>{:else}{capitalized(m.invitations_open({ when: ago(invitation.daysAgo) }))}{/if}
+			>{:else}{capitalized(openText(invitation))}{/if}
 		<p class="note">
 			{invitation.expired
 				? m.invitations_since({ date: day(invitation.expiresOn) })
 				: m.invitations_until({ date: day(invitation.expiresOn) })}
 		</p>
 		{#if invitation.roleLapsed}
-			<p class="attention">{m.invitations_role_lapsed()}</p>
-			<p class="note">
-				{data.mailConfigured
-					? m.invitations_role_lapsed_mailed()
-					: m.invitations_role_lapsed_unmailed()}
-			</p>
+			<!-- Expired, it has its mark already, and the same remedy. -->
+			{#if !invitation.expired}<p class="attention">{m.invitations_role_lapsed()}</p>{/if}
+			<p class="note">{lapsedText(invitation)}</p>
 		{/if}
 	</td>
 	<td class="num"></td>
@@ -452,11 +477,12 @@
 					label={m.invitations_resend()}
 					buttonLabel={m.invitations_resend_named({ email: invitation.email })}
 					success={invitationSent}
-					gone={m.invitations_error_gone_named({ email: invitation.email })}
+					goneLink={accountLink}
 					noAnswer={noAnswerText(invitation.email)}
 					onsuccess={resent}
 				>
 					<input type="hidden" name="id" value={invitation.id} />
+					<input type="hidden" name="email" value={invitation.email} />
 				</ConfirmAction>
 			{:else}
 				<ConfirmAction
@@ -474,11 +500,12 @@
 					label={m.invitations_new_link()}
 					buttonLabel={m.invitations_new_link_named({ email: invitation.email })}
 					success={invitationSent}
-					gone={m.invitations_error_gone_named({ email: invitation.email })}
+					goneLink={accountLink}
 					noAnswer={noAnswerText(invitation.email)}
 					onsuccess={resent}
 				>
 					<input type="hidden" name="id" value={invitation.id} />
+					<input type="hidden" name="email" value={invitation.email} />
 				</ConfirmAction>
 			{/if}
 			<ConfirmAction
@@ -491,10 +518,11 @@
 				label={m.invitations_withdraw()}
 				buttonLabel={m.invitations_withdraw_named({ email: invitation.email })}
 				success={m.invitations_withdrawn({ email: invitation.email })}
-				gone={m.invitations_error_gone_named({ email: invitation.email })}
+				goneLink={accountLink}
 				onsuccess={() => dropLink('invitation', invitation.email)}
 			>
 				<input type="hidden" name="id" value={invitation.id} />
+				<input type="hidden" name="email" value={invitation.email} />
 			</ConfirmAction>
 		</ActionMenu>
 	</td>
@@ -724,6 +752,7 @@
 		count: asked.emails.length,
 		emails: new Intl.ListFormat(getLocale()).format(asked.emails)
 	})}
+	cancelLabel={m.link_uncopied_back({ count: asked.emails.length })}
 	confirmLabel={asked.leaving ? m.link_uncopied_leave_confirm() : m.apikeys_uncopied_confirm()}
 	danger
 	onconfirm={() => {

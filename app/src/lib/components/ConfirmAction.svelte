@@ -2,8 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { enhance, type ActionResult } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
-	import { submitWithMessage, type Refusal } from '#lib/forms.js';
-	import { say } from '#lib/message.svelte.js';
+	import { focusRefusal, submitWithMessage, type Refusal, type RefusalData } from '#lib/forms.js';
+	import { say, type MessageLink } from '#lib/message.svelte.js';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	/**
@@ -25,6 +25,7 @@
 		hasPassword,
 		success,
 		gone,
+		goneLink,
 		noAnswer,
 		at,
 		onsuccess,
@@ -49,6 +50,8 @@
 		success: string | ((result: ActionResult) => string | undefined);
 		/** Names what no longer exists, where the refusal of the server cannot. */
 		gone?: string;
+		/** Leads from that message to what is there instead, asked after the refresh. */
+		goneLink?: (refusal: RefusalData) => MessageLink | undefined;
 		/** What to say without an answer, where trying again is not all there is to it. */
 		noAnswer?: string;
 		/** The `Message` that says it, by default the one below the page's title. */
@@ -114,9 +117,15 @@
 		return async (output) => {
 			try {
 				await done(output);
-				if (output.result.type === 'failure' && output.result.data?.gone) {
+				const refused = output.result.type === 'failure' ? output.result.data : undefined;
+				if (refused?.gone) {
 					await invalidateAll();
-					say(gone ?? String(output.result.data.error), { at, failed: true });
+					const link = goneLink?.(refused as RefusalData);
+					say(gone ?? String(refused.error), { at, failed: true, link });
+				} else if (refused?.field === 'confirmation' && !typed) {
+					// What needs typing came after the page was loaded: refreshed, the dialog has the field.
+					await invalidateAll();
+					await focusRefusal(input.formElement, refused.field);
 				}
 			} finally {
 				busy = false;

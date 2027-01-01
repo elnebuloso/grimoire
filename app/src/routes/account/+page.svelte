@@ -137,6 +137,8 @@
 			{#if data.hasPassword}
 				<!-- A plain form: linking continues at the provider, outside this application. -->
 				<form method="post" action={resolve('/account/link')} novalidate bind:this={linkForm}>
+					<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
+					<input hidden autocomplete="username" value={data.email} />
 					<TextField
 						label={m.account_provider_password()}
 						name="current"

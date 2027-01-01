@@ -4,6 +4,7 @@ import { INSTANCE_TITLE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import {
+	accountExists,
 	checkCurrentPassword,
 	hasPassword,
 	looksLikeEmail,
@@ -31,7 +32,7 @@ import {
 import { mailer } from '#lib/server/mail/index.js';
 import { createPasswordLink } from '#lib/server/auth/password-reset.js';
 import { log } from '#lib/server/log.js';
-import { describeLinks } from '#lib/server/oidc/index.js';
+import { describeLinks, providerByIssuer, type OidcProvider } from '#lib/server/oidc/index.js';
 import { removeIdentity } from '#lib/server/oidc/identities.js';
 import { publicOrigin } from '#lib/server/public-origin.js';
 import { m } from '#lib/paraglide/messages.js';
@@ -41,6 +42,8 @@ import { listPage, readListParams, type ListSpec } from '#lib/list.js';
 
 type User = Omit<UserSummary, 'issuers'> & {
 	links: ReturnType<typeof describeLinks>;
+	/** A provider the user is linked to creates accounts: deleted, they may come back. */
+	mayReturn: boolean;
 	/** Open invitations that give the admin role only while this user has it. */
 	adminInvitations: number;
 };
@@ -49,14 +52,17 @@ type Row =
 	| ({ kind: 'user' } & User)
 	| ({ kind: 'invitation'; daysAgo: number; expired: boolean; expiresOn: string } & Invitation);
 
-/** Whether the account is an admin's, or would be if the invitation were accepted now. */
-const isAdminRow = (row: Row) =>
-	row.kind === 'user' ? row.roles.includes('admin') : row.role === 'admin' && !row.roleLapsed;
+/** Under both where an invitation names the admin role but no longer gives it. */
+function rolesOf(row: Row) {
+	if (row.kind === 'invitation' && row.roleLapsed) return ['admin', 'user'];
+	const admin = row.kind === 'user' ? row.roles.includes('admin') : row.role === 'admin';
+	return admin ? 'admin' : 'user';
+}
 
 const USER_LIST: ListSpec<Row> = {
 	search: (row) => row.email,
 	filters: {
-		role: (row) => (isAdminRow(row) ? 'admin' : 'user'),
+		role: rolesOf,
 		state: (row) => {
 			if (row.kind === 'invitation') {
 				return [row.expired ? 'expired' : 'open', ...(row.roleLapsed ? ['lapsed'] : [])];
@@ -84,6 +90,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 			kind: 'user' as const,
 			...user,
 			links,
+			mayReturn: issuers.some((issuer) => createsAccounts(providerByIssuer(issuer))),
 			// Only where it is the way in: nobody else's link is the page's business.
 			passwordLinkUntil: canLogIn({ ...user, links }) ? null : passwordLinkUntil,
 			adminInvitations: vouched.get(user.id) ?? 0
@@ -126,6 +133,10 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	};
 };
 
+/** Whether a first login through the provider may create an account. */
+const createsAccounts = (provider?: OidcProvider) =>
+	provider !== undefined && (provider.allowedDomains === '*' || provider.allowedDomains.length > 0);
+
 /** How many midnights of the instance's time zone lie between two moments. */
 function calendarDays(from: Date, to: Date): number {
 	return (Date.parse(dateIn(TZ, to)) - Date.parse(dateIn(TZ, from))) / 86_400_000;
@@ -138,6 +149,20 @@ const REFUSALS: Record<Exclude<UserRefusal['error'], 'unknown-user'>, () => stri
 
 /** What the action was for went in another window: `gone` tells the page that its list is out of date. */
 const gone = (text: string) => fail(404, { error: text, gone: true });
+
+/** An invitation went in another window: `account` tells that its address has an account by now. */
+function invitationGone(data: FormData) {
+	const email = normalizeEmail(String(data.get('email') ?? ''));
+	const account = accountExists(database(), email);
+	return fail(404, {
+		error: account
+			? m.invitations_error_account({ email })
+			: m.invitations_error_withdrawn({ email }),
+		gone: true,
+		account,
+		email
+	});
+}
 
 /** The answer to a refused change of a user. */
 function refused(refusal: UserRefusal) {
@@ -197,7 +222,11 @@ export const actions = {
 		const email = String(data.get('email') ?? '');
 		const role = data.get('role') === 'admin' ? 'admin' : null;
 		// Before the password, which it has nothing to do with; what needs the database waits for it.
-		if (!looksLikeEmail(normalizeEmail(email))) return fail(400, authRefusal('email-invalid'));
+		if (!looksLikeEmail(normalizeEmail(email))) {
+			const several = email.split(/[\s,;]+/).filter(looksLikeEmail).length > 1;
+			if (several) return fail(400, { error: m.invite_error_several(), field: 'email' });
+			return fail(400, authRefusal('email-invalid'));
+		}
 		if (role) {
 			const refusal = await passwordRefusal(data, cookies, getClientAddress());
 			if (refusal) return refusal;
@@ -229,13 +258,12 @@ export const actions = {
 			if (refusal) return refusal;
 		}
 		const resent = resendInvitation(database(), id, locals.user!.id);
-		if (!resent) return gone(m.invitations_error_gone());
+		if (!resent) return invitationGone(data);
 		return { invited: { ...(await deliverInvitation(resent, url)), role: role ?? 'user' } };
 	},
 	withdraw: async ({ request }) => {
-		if (!revokeInvitation(database(), await idOf(request))) {
-			return gone(m.invitations_error_gone());
-		}
+		const data = await request.formData();
+		if (!revokeInvitation(database(), Number(data.get('id')))) return invitationGone(data);
 	},
 	promote: async ({ request, cookies, getClientAddress }) => {
 		const data = await request.formData();
@@ -279,7 +307,16 @@ export const actions = {
 		return { passwordLink };
 	},
 	delete: async ({ request, locals }) => {
-		const problem = deleteUser(database(), await idOf(request), locals.user!.id);
+		const data = await request.formData();
+		// The dialog asks for the address too; this holds for any client, and for a key made meanwhile.
+		const confirmation = String(data.get('confirmation') ?? '');
+		const problem = deleteUser(database(), Number(data.get('id')), locals.user!.id, confirmation);
+		if (problem?.error === 'unconfirmed') {
+			return fail(400, {
+				error: m.users_error_confirmation({ email: problem.email }),
+				field: 'confirmation'
+			});
+		}
 		if (problem) return refused(problem);
 	}
 } satisfies Actions;
