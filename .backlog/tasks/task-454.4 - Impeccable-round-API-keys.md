@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:41Z'
-updated_date: '2026-12-31T23:54:11Z'
+updated_date: '2027-01-01T00:05:13Z'
 field_updated_at:
   status: '2026-12-31T23:54:11.518Z'
   assignee: '2026-12-31T23:54:11.518Z'
-  content: '2026-12-31T23:54:11.518Z'
+  content: '2027-01-01T00:05:13.943Z'
 labels:
   - admin
 dependencies: []
@@ -41,4 +41,6 @@ Rounds of the skill impeccable-rounds for /account/api-keys and /manage/api-keys
 
 <!-- SECTION:NOTES:BEGIN -->
 Taken over from Start: say a failed question below the bar of the form, where the note on the older answer stands, instead of below the page title (QuestionForm.svelte, moves the form 62 px); "Copied." stands 4 px from its button on Start (CopyButton.svelte); "Only public sources were searched." is plural beside "the one public source".
+
+Wanted by the owner for Start, first step of the next round, own commit: more distance between the large heading and the sentence for visitors (8 px now; the other page heads keep theirs), together with the message of a failed question below the bar.
 <!-- SECTION:NOTES:END -->
