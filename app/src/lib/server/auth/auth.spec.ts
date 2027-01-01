@@ -665,6 +665,27 @@ describe('changePassword', () => {
 		expect(auth.sessionUser(db, other, NOW)).toBeDefined();
 	});
 
+	it('refuses the present password as the new one, only after it was verified', async () => {
+		const change = (known: string, password: string) =>
+			auth.changePassword(db, 'laptop', current, { current: known, password }, NOW);
+		const stored = () => db.prepare('SELECT password_hash FROM users').get();
+		const before = stored();
+
+		// More often than wrong passwords are allowed: none of these counts as one.
+		for (let attempt = 0; attempt < 6; attempt++) {
+			expect(await change(PASSWORD, PASSWORD)).toEqual({ error: 'new-password-is-current' });
+		}
+		expect(stored()).toEqual(before);
+		expect(auth.sessionUser(db, other, NOW)).toBeDefined();
+
+		expect(await change('not the password', 'not the password')).toEqual({
+			error: 'wrong-current-password'
+		});
+		expect(await change('not the password', PASSWORD)).toEqual({
+			error: 'wrong-current-password'
+		});
+	});
+
 	it('rejects a new password shorter than 12 characters', async () => {
 		expect(
 			await auth.changePassword(

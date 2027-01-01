@@ -5,6 +5,7 @@ import { openDatabase } from '#lib/server/db/schema.js';
 import { invitedEmail, inviteUser, listInvitations } from '#lib/server/admin/invitations.js';
 import { listUsers } from '#lib/server/admin/users.js';
 import { resetLinkValid } from '#lib/server/auth/password-reset.js';
+import type { Mailer } from '#lib/server/mail/smtp.js';
 import { login } from '#lib/server/auth/auth.js';
 import { createApiKey } from '#lib/server/api-keys.js';
 import { m } from '#lib/paraglide/messages.js';
@@ -12,9 +13,10 @@ import { createUser } from '#lib/server/auth/test-user.js';
 import * as page from './+page.server';
 
 let db: DatabaseSync;
+let mail: Mailer | undefined;
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
-vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
+vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => mail }));
 vi.mock('$app/env/private', () => ({
 	INSTANCE_TITLE: 'Acme Docs',
 	BASE_URL: 'https://grimoire.example',
@@ -56,6 +58,7 @@ function listed(query: string) {
 }
 
 beforeEach(async () => {
+	mail = undefined;
 	db = openDatabase(':memory:');
 	await createUser(db, { email: ADMIN.email, password: PASSWORD, roles: ['admin'] });
 	db.exec("INSERT INTO users (id, email, password_hash) VALUES (2, 'writer@example.com', 'hash')");
@@ -355,6 +358,24 @@ describe('users page', () => {
 		const token = result.invited.link.split('/invite/')[1];
 		expect(invitedEmail(db, token)).toBe('new@example.com');
 		expect(invitedEmail(db, first.token)).toBeUndefined();
+	});
+
+	it('names in the mail of an invitation the admin who sends it, also when sending again', async () => {
+		const texts: string[] = [];
+		mail = {
+			send: async ({ text }) => texts.push(text) > 0,
+			link: (path) => `https://grimoire.example${path}`
+		};
+		await action('invite', 0, { email: 'new@example.com' });
+		// Sent first by someone else.
+		inviteUser(db, 'again@example.com', 2);
+		const again = listInvitations(db).find(({ email }) => email === 'again@example.com')!;
+		await action('resend', again.id);
+
+		expect(texts.map((text) => text.split('\n')[0])).toEqual([
+			'admin@example.com invited you to Acme Docs as new@example.com.',
+			'admin@example.com invited you to Acme Docs as again@example.com.'
+		]);
 	});
 
 	it('creates a link to set the password of an account, shown once without a mail server', async () => {

@@ -16,6 +16,7 @@ const MESSAGES: Record<AuthProblem, () => string> = {
 	'wrong-current-password': () =>
 		mailer() ? m.auth_wrong_current_password_mailed() : m.auth_wrong_current_password(),
 	'new-password-too-short': () => m.auth_new_password_too_short({ min: MIN_PASSWORD_LENGTH }),
+	'new-password-is-current': () => m.auth_new_password_is_current(),
 	'reset-blocked': () => m.auth_reset_blocked({ minutes: REQUEST_WINDOW_MINUTES }),
 	'reset-link-invalid': () => m.auth_reset_link_invalid(),
 	'invite-link-invalid': () => m.auth_invite_link_invalid(),
@@ -51,6 +52,7 @@ const FIELDS: Partial<Record<AuthProblem, string>> = {
 	'invitation-exists': 'email',
 	'password-too-short': 'password',
 	'new-password-too-short': 'password',
+	'new-password-is-current': 'password',
 	'password-missing': 'password',
 	'current-password-missing': 'current',
 	'wrong-current-password': 'current'

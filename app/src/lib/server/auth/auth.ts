@@ -50,6 +50,7 @@ export type AuthProblem =
 	| 'wrong-credentials'
 	| 'wrong-current-password'
 	| 'new-password-too-short'
+	| 'new-password-is-current'
 	| 'reset-blocked'
 	| 'reset-link-invalid'
 	| 'invite-link-invalid'
@@ -317,6 +318,7 @@ export async function changePassword(
 	const checked = await checkCurrentPassword(db, client, session, form.current, now);
 	if ('error' in checked) return checked;
 	if (form.password.length < MIN_PASSWORD_LENGTH) return { error: 'new-password-too-short' };
+	if (form.password === form.current) return { error: 'new-password-is-current' };
 	const passwordHash = await hashPassword(form.password);
 	inTransaction(db, () => setPasswordHash(db, checked.userId, passwordHash, session));
 	return undefined;

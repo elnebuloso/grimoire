@@ -208,11 +208,11 @@ async function deliver(
 	return { email: to, link: `${publicOrigin(url)}${path}` };
 }
 
-/** Mails the link of an invitation, or hands it to the admin. */
-function deliverInvitation(link: InvitationLink, url: URL) {
+/** Mails the link of an invitation in the name of `inviter`, or hands it to the admin. */
+function deliverInvitation(link: InvitationLink, inviter: string, url: URL) {
 	return deliver(link.to, `/invite/${link.token}`, url, (address) => ({
 		subject: m.mail_invite_subject({ name: INSTANCE_TITLE }),
-		text: m.mail_invite_text({ email: link.to, url: address, name: INSTANCE_TITLE })
+		text: m.mail_invite_text({ inviter, email: link.to, url: address, name: INSTANCE_TITLE })
 	}));
 }
 
@@ -241,7 +241,7 @@ export const actions = {
 		}
 		return {
 			invited: {
-				...(await deliverInvitation(invited, url)),
+				...(await deliverInvitation(invited, locals.user!.email, url)),
 				role: role ?? 'user',
 				// The page named the expired one an admin's: whoever did not choose that again is told.
 				...(!role && invited.replacedRole === 'admin' && { replacesAdmin: true })
@@ -259,7 +259,12 @@ export const actions = {
 		}
 		const resent = resendInvitation(database(), id, locals.user!.id);
 		if (!resent) return invitationGone(data);
-		return { invited: { ...(await deliverInvitation(resent, url)), role: role ?? 'user' } };
+		return {
+			invited: {
+				...(await deliverInvitation(resent, locals.user!.email, url)),
+				role: role ?? 'user'
+			}
+		};
 	},
 	withdraw: async ({ request }) => {
 		const data = await request.formData();
