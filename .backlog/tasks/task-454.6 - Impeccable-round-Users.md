@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T08:42:44Z'
+updated_date: '2027-01-01T08:55:59Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T08:42:44.794Z'
+  content: '2027-01-01T08:55:59.885Z'
 labels:
   - admin
 dependencies: []
@@ -53,4 +53,6 @@ Round 1, harden committed (44461ef): H1 to H10. Server checks of the password an
 Round 1, layout committed (a4b51b2 menus open upwards in every list, 40b985f users): L1 to L6. Checked by the agent: --changed 128 passed, manage.e2e.ts 31, lint clean; no overflow at 1024, 1440 and 1920. For document: menus open upwards without room below; the focus after a removal skips group heads. Next: clarify.
 
 Round 1, clarify committed (febc260): C1 to C7; added by the orchestrator: the two dialogs that send an admin invitation again also tell an admin without a password so. Checks: --changed 177 passed, lint clean, manage.e2e.ts 31 before the last two lines. Next: polish, then the second blind critique.
+
+Polish committed (453dac1): five defects, four of them texts untrue in one state. Checks: --changed 10 passed, users.spec.ts 17, manage.e2e.ts 31, lint clean. Left: two refusals speak of a mail or of sending again where there is no mail server; harmless. Next: second blind critique.
 <!-- SECTION:NOTES:END -->
