@@ -145,7 +145,7 @@ The log has `OIDC login through <key> failed: <error>`:
   such as a short intranet name. Redirect the other names to `BASE_URL` in the reverse proxy. A
   browser that blocks cookies has the same effect.
 - `access_denied`: the user cancelled at the provider, or it refused them. The login page then says
-  `Login cancelled.`
+  `Login cancelled.`, an invitation `Cancelled. No account was created.`
 - Anything else is the provider's own error, with its HTTP status and description.
 
 ### The provider shows an error about the redirect URI

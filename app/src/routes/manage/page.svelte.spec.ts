@@ -4,6 +4,9 @@ import Overview from './+page.svelte';
 
 vi.mock('#lib/running-syncs.svelte.js', () => ({ followSyncs: () => () => ({}) }));
 
+const url = vi.hoisted(() => new URL('https://grimoire.example/manage'));
+vi.mock('$app/state', () => ({ page: { url, data: {} }, navigating: {} }));
+
 let overview: ReturnType<typeof mount>;
 
 function show(data: object) {
@@ -42,6 +45,20 @@ it.each([
 		[...document.querySelectorAll(selector)].map((element) => element.textContent.trim());
 	expect(shown('section[aria-labelledby="attention"] p')).toEqual([text]);
 	expect(shown('[role="status"]')).toContain(text);
+});
+
+it('says after the setup that the account exists, until there is a source', () => {
+	const said = () => document.body.textContent.includes('Your admin account is ready.');
+	const totals = { pages: 0, snippets: 0, tokens: 0, deadLinks: 0, apiKeys: 0 };
+	show({ totals: { ...totals, sources: 0 } });
+	expect(said()).toBe(false);
+	unmount(overview);
+	url.search = '?welcome';
+	show({ totals: { ...totals, sources: 0 } });
+	expect(said()).toBe(true);
+	unmount(overview);
+	show({});
+	expect(said()).toBe(false);
 });
 
 it('leads from the number of queries without results to their list', () => {

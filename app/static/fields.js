@@ -1,6 +1,7 @@
-// Shows and hides what is typed into a secret field (TextField.svelte), and sets the caret of a
-// refused one. Not part of the bundle: the
-// pages of getting in are not hydrated, so a handler of the component would never run there.
+// What the fields of a form do by themselves: show and hide what is typed into a secret one
+// (TextField.svelte), set the caret of a refused one and drop its refusal once it is corrected. Not
+// part of the bundle: the pages of getting in are not hydrated, so a handler of a component would
+// never run there.
 (() => {
 	const BUTTON = 'button[data-hidden-as]';
 
@@ -23,6 +24,24 @@
 		input.value = '';
 		input.value = value;
 	}
+
+	// A refusal goes with the first change of a field it is about, from the other fields it is about
+	// too. Only on the pages of getting in (AuthLayout.svelte): the others are hydrated and do it
+	// themselves.
+	document.addEventListener('input', ({ target }) => {
+		if (!target.closest('[data-getting-in]')) return;
+		for (const id of target.getAttribute('aria-describedby')?.split(' ') ?? []) {
+			const message = document.getElementById(id);
+			if (message?.getAttribute('role') !== 'alert') continue;
+			message.hidden = true;
+			for (const field of document.querySelectorAll(`[aria-describedby~="${id}"]`)) {
+				field.removeAttribute('aria-invalid');
+				// Hidden text is still read out as the description of a field that points to it.
+				const hints = field.getAttribute('aria-describedby').split(' ');
+				field.setAttribute('aria-describedby', hints.filter((hint) => hint !== id).join(' '));
+			}
+		}
+	});
 
 	document.addEventListener('click', ({ target }) => {
 		const button = target.closest(BUTTON);

@@ -6,7 +6,6 @@
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { errorAmong } from '#lib/forms.js';
-	import { addressWith } from '#lib/login-address.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { PageProps } from './$types';
@@ -14,13 +13,11 @@
 	let { data, form }: PageProps = $props();
 
 	// Without a field, the refusal concerns both: it never says which of the two was wrong.
-	const wrong = $derived(errorAmong(form?.problems));
+	const refused = $derived(errorAmong(form?.problems));
+	const wrong = $derived(form?.blocked ? undefined : refused);
 	const both = $derived(
 		wrong ? ({ 'aria-invalid': true, 'aria-describedby': 'login-error' } as const) : {}
 	);
-	// Without the address typed here: in a URL it would stand in logs and in the history.
-	const forgotHref = $derived(addressWith(resolve('/login/forgot'), { next: data.next }));
-
 	// More names than these would be a list to read.
 	const MAX_NAMED = 3;
 	function noAccountYet(providers: string[]): string {
@@ -39,8 +36,7 @@
 			{data.problem.message}
 			{#if data.problem.emailTaken}
 				{#if data.resetByMail}
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above, with a query -->
-					<a href={forgotHref}>{m.login_email_taken_forgotten()}</a>
+					<a href={resolve('/login/forgot')}>{m.login_email_taken_forgotten()}</a>
 				{:else}
 					{m.login_email_taken_ask_admin()}
 				{/if}
@@ -61,7 +57,6 @@
 {/if}
 
 <!-- An outcome above comes first in the page and takes the focus before the empty address does. -->
-<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above, with a query -->
 <form method="post" novalidate>
 	<TextField
 		label={m.field_email()}
@@ -84,31 +79,32 @@
 		autofocus={wrong ? true : undefined}
 		{...both}
 	/>
-	<FormError message={wrong} id="login-error">
-		{#if form?.problems.some(({ forgotten }) => forgotten === 'blocked')}
-			<a href={forgotHref}>{m.login_blocked_forgotten()}</a>
-		{/if}
-	</FormError>
+	{#if form?.blocked}
+		<Outcome alert>
+			{refused}
+			{#if data.resetByMail}
+				<a href={resolve('/login/forgot')}>{m.login_blocked_forgotten()}</a>
+			{/if}
+		</Outcome>
+	{:else}
+		<FormError message={wrong} id="login-error" />
+	{/if}
 	<button class="primary">{m.header_log_in()}</button>
+	<p>
+		{#if data.resetByMail}
+			<a href={resolve('/login/forgot')}>{m.login_forgot()}</a>
+		{:else}
+			{m.login_forgot_ask_admin()}
+		{/if}
+	</p>
 </form>
 
 <ProviderButtons providers={data.providers} fields={{ next: data.next }} />
 
-<div class="more">
-	{#if data.resetByMail}
-		<p><a href={forgotHref}>{m.login_forgot()}</a></p>
-	{:else}
-		<p>{m.login_forgot_ask_admin()}</p>
-	{/if}
-	<p class="muted">
-		{noAccountYet(data.signUpWith)}
-	</p>
-</div>
+<p class="muted no-account">{noAccountYet(data.signUpWith)}</p>
 
 <style>
-	.more {
-		display: grid;
-		gap: var(--s2);
+	.no-account {
 		padding-top: var(--s4);
 		border-top: 1px solid var(--line);
 	}

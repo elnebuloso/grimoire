@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -37,7 +38,12 @@
 
 <PageHead title={m.admin_overview()}>
 	<!-- One link whose text changes: its line and the focus on it stay through every sync. -->
-	{#if data.totals.sources > 0}<a href={resolve('/manage/sources')}>{checks}</a>{/if}
+	{#if data.totals.sources > 0}
+		<a href={resolve('/manage/sources')}>{checks}</a>
+	{:else if page.url.searchParams.has('welcome')}
+		<!-- Set by the setup, which created the account. -->
+		<p>{m.overview_welcome()}</p>
+	{/if}
 </PageHead>
 
 {#if data.syncsPaused}

@@ -4,8 +4,11 @@ import * as client from 'openid-client';
 import {
 	classifyLoginFailure,
 	openFlow,
+	openLink,
+	openRefusedEmail,
 	ProviderUnavailable,
 	sealFlow,
+	sealRefusedEmail,
 	startFlow,
 	unavailableMessage,
 	type OidcFlow
@@ -43,6 +46,16 @@ describe('the flow cookie', () => {
 		expect(openFlow(sealed, 'gitlab', formSecrets, NOW)).toEqual({ problem: 'unreadable' });
 		expect(openFlow(changed, 'gitlab', oidcFlows, NOW)).toEqual({ problem: 'unreadable' });
 		expect(openFlow(undefined, 'gitlab', oidcFlows, NOW)).toEqual({ problem: 'missing' });
+	});
+});
+
+describe('the cookie with a refused address', () => {
+	it('is no flow and no link, which share its key, nor are they an address', () => {
+		const sealed = sealRefusedEmail('ada@example.com', oidcFlows, NOW)!;
+		expect(openRefusedEmail(sealed, oidcFlows, NOW)).toBe('ada@example.com');
+		expect(openFlow(sealed, 'gitlab', oidcFlows, NOW)).toEqual({ problem: 'for another provider' });
+		expect(openLink(sealed, oidcFlows, NOW)).toBeUndefined();
+		expect(openRefusedEmail(sealFlow(FLOW, oidcFlows), oidcFlows, NOW)).toBeUndefined();
 	});
 });
 

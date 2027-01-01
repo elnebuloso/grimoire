@@ -5,7 +5,8 @@
 
 	/**
 	 * The page type of getting in: the brand above one card in a narrow column. `wide` leaves the
-	 * cards to the page, in a column twice as wide, for a page that offers two ways.
+	 * cards to the page, in a column twice as wide, for a page that offers two ways. The mark
+	 * `data-getting-in` has `static/fields.js` drop a refusal once its field is corrected.
 	 */
 	let {
 		instanceTitle,
@@ -14,7 +15,7 @@
 	}: { instanceTitle: string; wide?: boolean; children: Snippet } = $props();
 </script>
 
-<div class="auth" class:wide>
+<div class="auth" class:wide data-getting-in>
 	<a class="brand" href={resolve('/')}>
 		<Logo size={40} />
 		<span>{instanceTitle}</span>

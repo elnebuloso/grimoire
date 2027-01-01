@@ -19,7 +19,8 @@ export type LoginDecision =
 	| { action: 'create'; email: string; identity: Identity }
 	| { action: 'link'; identity: Identity }
 	| { action: 'accept-invitation'; identity: Identity }
-	| { action: 'refuse'; reason: OidcRefusal };
+	/** `email` where the refusal is about the address the provider sent. */
+	| { action: 'refuse'; reason: OidcRefusal; email?: string };
 
 /** What the decision needs to know from the database. */
 export interface KnownAccounts {
@@ -53,9 +54,11 @@ export function decideLogin(
 	// Checked before the account exists: otherwise an unverified address would tell anyone whether
 	// it has an account here.
 	if (!emailVerified(claims) || !domainAllowed(email, provider.allowedDomains)) {
-		return { action: 'refuse', reason: 'oidc-not-allowed' };
+		return { action: 'refuse', reason: 'oidc-not-allowed', email };
 	}
-	if (accounts.accountExists(email)) return { action: 'refuse', reason: 'oidc-email-taken' };
+	if (accounts.accountExists(email)) {
+		return { action: 'refuse', reason: 'oidc-email-taken', email };
+	}
 	return { action: 'create', email, identity };
 }
 

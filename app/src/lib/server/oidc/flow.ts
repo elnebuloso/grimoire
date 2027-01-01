@@ -259,3 +259,30 @@ export function openLink(
 		return undefined;
 	}
 }
+
+// An address is never longer; a provider may send any text, and a browser drops a large cookie.
+const MAX_EMAIL_LENGTH = 320;
+
+/**
+ * The address a login was refused for, sealed for the cookie that takes it to the login page;
+ * undefined for one too long to be an address.
+ */
+export function sealRefusedEmail(refusedEmail: string, key: Buffer, now = new Date()) {
+	if (refusedEmail.length > MAX_EMAIL_LENGTH) return undefined;
+	const expiresAt = new Date(now.getTime() + 60_000).toISOString();
+	return encryptSecret(JSON.stringify({ refusedEmail, expiresAt }), key);
+}
+
+/** The address of the cookie, if it is intact and unexpired; undefined otherwise. */
+export function openRefusedEmail(
+	sealed: string,
+	key: Buffer,
+	now = new Date()
+): string | undefined {
+	try {
+		const { refusedEmail, expiresAt } = JSON.parse(decryptSecret(sealed, key));
+		return expiresAt > now.toISOString() ? refusedEmail : undefined;
+	} catch {
+		return undefined;
+	}
+}

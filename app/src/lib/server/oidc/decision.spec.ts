@@ -39,7 +39,8 @@ describe('decideLogin', () => {
 	it('never reaches an existing account through its email address', () => {
 		expect(decideLogin(NEW_USER, PROVIDER, accounts({}, ['ada@example.com']))).toEqual({
 			action: 'refuse',
-			reason: 'oidc-email-taken'
+			reason: 'oidc-email-taken',
+			email: 'ada@example.com'
 		});
 	});
 
@@ -49,7 +50,8 @@ describe('decideLogin', () => {
 	])('does not tell an address %s whether it has an account', (_case, claims, provider) => {
 		expect(decideLogin(claims, provider, accounts({}, ['ada@example.com']))).toEqual({
 			action: 'refuse',
-			reason: 'oidc-not-allowed'
+			reason: 'oidc-not-allowed',
+			email: 'ada@example.com'
 		});
 	});
 
@@ -88,7 +90,8 @@ describe('decideLogin', () => {
 	])('creates no account for an address %s', (_case, claims, provider) => {
 		expect(decideLogin(claims, provider, accounts())).toEqual({
 			action: 'refuse',
-			reason: 'oidc-not-allowed'
+			reason: 'oidc-not-allowed',
+			email: claims.email.toLowerCase()
 		});
 	});
 

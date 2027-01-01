@@ -12,3 +12,6 @@ export const flowCookieOptions = {
 
 /** Carries an identity confirmed for linking from the provider's answer to the account. */
 export const LINK_COOKIE = '__Host-grimoire_oidc_link';
+
+/** Carries the address a login was refused for to the login page, which shows it once. */
+export const REFUSED_COOKIE = '__Host-grimoire_oidc_refused';

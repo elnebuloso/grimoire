@@ -15,7 +15,12 @@ import {
 import { log } from '#lib/server/log.js';
 import { providerByKey } from '#lib/server/oidc/index.js';
 import { acceptInvitationWithIdentity } from '#lib/server/admin/invitations.js';
-import { FLOW_COOKIE, flowCookieOptions, LINK_COOKIE } from '#lib/server/oidc/cookie.js';
+import {
+	FLOW_COOKIE,
+	flowCookieOptions,
+	LINK_COOKIE,
+	REFUSED_COOKIE
+} from '#lib/server/oidc/cookie.js';
 import { decideLogin } from '#lib/server/oidc/decision.js';
 import {
 	classifyLoginFailure,
@@ -24,6 +29,7 @@ import {
 	ProviderMisconfigured,
 	ProviderUnavailable,
 	sealLink,
+	sealRefusedEmail,
 	unavailableMessage
 } from '#lib/server/oidc/flow.js';
 import { createLinkedUser, linkedUser } from '#lib/server/oidc/identities.js';
@@ -54,6 +60,13 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 	const refuse = (problem: AuthProblem) => ({
 		next: refusedAddress(started, provider.key, problem)
 	});
+	// Names the address the provider sent, as several accounts there may be open in the browser. Only
+	// in a cookie: an address would stand in the history.
+	const refuseEmail = (problem: AuthProblem, email: string) => {
+		const sealed = sealRefusedEmail(email, ENCRYPTION_KEY.oidcFlows, now);
+		if (sealed) cookies.set(REFUSED_COOKIE, sealed, { ...flowCookieOptions, maxAge: 60 });
+		return refuse(problem);
+	};
 	const client = clientKey(getClientAddress());
 	if (!answers.take(client, now)) {
 		log.info(`OIDC login through ${provider.key} refused: too many failed logins from the client`);
@@ -98,7 +111,7 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 	);
 	if (decision.action === 'refuse') {
 		log.info(`OIDC login through ${provider.key} refused: ${decision.reason}`);
-		return refuse(decision.reason);
+		return decision.email ? refuseEmail(decision.reason, decision.email) : refuse(decision.reason);
 	}
 
 	if (decision.action === 'link') {
@@ -131,7 +144,7 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 		const { issuer, subject } = decision.identity;
 		const created = createLinkedUser(db, decision.email, issuer, subject);
 		// Taken by a parallel request between the decision and the insert.
-		if (created === undefined) return refuse('oidc-email-taken');
+		if (created === undefined) return refuseEmail('oidc-email-taken', decision.email);
 		log.info(`OIDC provider ${provider.key} created an account`);
 		userId = created;
 	}

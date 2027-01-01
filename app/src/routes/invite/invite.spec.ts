@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
-import { isRedirect } from '@sveltejs/kit';
+import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import type { Mailer } from '#lib/server/mail/index.js';
 import { createSession, login, sessionUser } from '#lib/server/auth/auth.js';
 import { listInvitations } from '#lib/server/admin/invitations.js';
 import * as users from '../manage/users/+page.server';
+import * as incomplete from './+page.server';
 import * as invite from './[token]/+page.server';
 
 let db: DatabaseSync;
@@ -204,11 +205,16 @@ describe('accepting', () => {
 		expect(sessionUser(db, session)).toBeUndefined();
 	});
 
+	it('says that a link without its token is incomplete, as a missing page', async () => {
+		const answer = await thrown((async () => incomplete.load({} as never))());
+		expect(isHttpError(answer) && [answer.status, answer.body.gone]).toEqual([404, 'link']);
+	});
+
 	it('says why a provider refused, on the page of the invitation', async () => {
 		await inviteForm('writer@example.com');
 		expect(open(mailedToken(), undefined, '?problem=oidc-cancelled')).toMatchObject({
 			email: 'writer@example.com',
-			problem: { message: 'Login cancelled.', cancelled: true }
+			problem: { message: 'Cancelled. No account was created.', cancelled: true }
 		});
 	});
 });

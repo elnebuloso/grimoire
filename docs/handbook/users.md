@@ -10,7 +10,8 @@
 Open the link you got and choose a password, or log in through an identity provider if one is offered.
 Is somebody else logged in in this browser, the page says so: creating the account logs them out.
 The link works once and for 7 days. If it is no longer valid, log in if you already created your account,
-else ask an admin to send it again.
+else ask an admin to send it again. Where the page says `Link incomplete`, the end of the address is missing:
+copy all of it from the message.
 
 ## Logging in
 
@@ -40,7 +41,9 @@ Setting a new password logs you out everywhere.
 ## Logging in through an identity provider
 
 A provider logs you in to the account it is linked to. If the login is refused, the login page names the
-provider and the reason, and still leads to the page you wanted. An invitation you accept through a
+provider and the reason, and the address the provider sent where that is the reason. It still leads to the
+page you wanted; without one, a login with your password leads to **Account** where the reason tells you to
+link the provider there. An invitation you accept through a
 provider shows the reason itself and stays valid.
 
 | Message | What to do |
@@ -50,7 +53,7 @@ provider shows the reason itself and stays valid.
 | `This identity provider creates no accounts here.` | If you have an account, log in with your password and link the provider. Otherwise ask an admin for an invitation. |
 | `The identity provider sent no email address, so no account can be created.` | Ask an admin for an invitation. |
 | `Your account at the identity provider may not log in here.` | Use the account of your organisation, or ask an admin which accounts may log in. |
-| `Login cancelled.` | You cancelled at the provider. Start again, or log in another way. |
+| `Login cancelled.` | You cancelled at the provider. Start again, or log in another way. On an invitation it reads `Cancelled. No account was created.` |
 | `The login at the identity provider did not complete.` | Start again, and finish within 10 minutes. |
 | `Too many logins through the identity provider from your network did not complete.` | Wait a few minutes, or log in with your password. |
 

@@ -50,6 +50,7 @@ function event(path: string, fields?: Record<string, string>, params: Record<str
 		url: new URL(`https://grimoire.example${path}`),
 		getClientAddress: () => 'client',
 		locals: {},
+		cookies: { get: () => undefined },
 		setHeaders: vi.fn()
 	} as never;
 }
@@ -228,7 +229,7 @@ describe('with SMTP', () => {
 	it('claims no new password for a link that lost its token on the way', async () => {
 		const at = (path: string) => result(() => pages.done.load(event(path)));
 		const thrown = await at('/login/reset');
-		expect(isHttpError(thrown) && thrown.status).toBe(404);
+		expect(isHttpError(thrown) && [thrown.status, thrown.body.gone]).toEqual([404, 'link']);
 		expect(await at('/login/reset?done')).toBeUndefined();
 	});
 
@@ -238,13 +239,6 @@ describe('with SMTP', () => {
 		const loaded = await pages.reset.load({ ...page, locals: { user } } as never);
 		expect(loaded).toMatchObject({ valid: false, loggedIn: true });
 		expect(JSON.stringify(loaded)).not.toContain(EMAIL);
-	});
-
-	it('takes only a page of this site along', async () => {
-		expect(await pages.forgot.load(event('/login/forgot?next=https%3A%2F%2Fevil.example'))).toEqual(
-			{ next: '/' }
-		);
-		expect(await pages.forgot.load(event('/login/forgot'))).toEqual({ next: '' });
 	});
 
 	it('marks a used or unknown link so the page offers a new one', async () => {

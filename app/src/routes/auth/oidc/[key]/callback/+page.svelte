@@ -12,5 +12,8 @@
 
 <PageHead title={m.oidc_finish_title()} />
 
-<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a path on this site the server checked -->
-<p><a href={data.next}>{m.oidc_finish_continue()}</a></p>
+<p>
+	{m.oidc_finish_wait()}
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a path on this site the server checked -->
+	<a href={data.next}>{m.oidc_finish_continue()}</a>
+</p>

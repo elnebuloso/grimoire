@@ -28,7 +28,7 @@ export const load: PageServerLoad = ({ params, setHeaders, locals, url }) => {
 		token: params.token,
 		// The account this browser is logged in to, which it leaves for the new one.
 		loggedInAs: locals.user?.email,
-		problem: refusedLogin(url),
+		problem: refusedLogin(url, { invited: true }),
 		minPasswordLength: MIN_PASSWORD_LENGTH
 	};
 };

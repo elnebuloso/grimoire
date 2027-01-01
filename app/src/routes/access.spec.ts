@@ -129,7 +129,10 @@ describe('setup action', () => {
 			} as never)
 		);
 
-		expect(isRedirect(result) && [result.status, result.location]).toEqual([303, '/manage']);
+		expect(isRedirect(result) && [result.status, result.location]).toEqual([
+			303,
+			'/manage?welcome'
+		]);
 		expect(cookies.calls).toEqual([
 			{ name: 'grimoire_session', value: expect.any(String), options: SESSION_OPTIONS }
 		]);

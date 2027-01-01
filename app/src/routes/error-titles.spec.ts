@@ -1,39 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { errorTitles } from './error-titles';
+import { expect, it } from 'vitest';
+import { errorTitle } from './error-titles';
 
-describe('errorTitles', () => {
-	it('names a missing page', () => {
-		expect(errorTitles(404)).toEqual({
-			heading: 'This page does not exist.',
-			documentTitle: 'Page not found'
-		});
-	});
-
-	it('names a source that no longer exists', () => {
-		expect(errorTitles(404, 'source')).toEqual({
-			heading: 'This source no longer exists.',
-			documentTitle: 'Page not found'
-		});
-	});
-
-	it('says that the setup is done', () => {
-		expect(errorTitles(404, 'setup')).toEqual({
-			heading: 'This instance is already set up.',
-			documentTitle: 'Already set up'
-		});
-	});
-
-	it('names a page the visitor may not open', () => {
-		expect(errorTitles(403)).toEqual({
-			heading: 'You may not open this page.',
-			documentTitle: 'Access denied'
-		});
-	});
-
-	it.each([500, 400, 503])('names any other status %i as an unexpected error', (status) => {
-		expect(errorTitles(status)).toEqual({
-			heading: 'Something went wrong. Try again later.',
-			documentTitle: 'Error'
-		});
-	});
+it.each([
+	['a missing page', 404, undefined, 'Page not found'],
+	['a source that no longer exists', 404, 'source', 'This source no longer exists'],
+	['the setup once it is done', 404, 'setup', 'Already set up'],
+	['a link that lost its token', 404, 'link', 'Link incomplete'],
+	['a page the visitor may not open', 403, undefined, 'Access denied'],
+	['an unexpected error', 500, undefined, 'Error'],
+	['any other status', 400, undefined, 'Error']
+] as const)('names %s', (_, status, gone, title) => {
+	expect(errorTitle(status, gone)).toBe(title);
 });

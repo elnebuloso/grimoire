@@ -4,10 +4,15 @@ import { isRedirect } from '@sveltejs/kit';
 import * as client from 'openid-client';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { deriveKeys } from '#lib/server/secret-encryption.js';
-import { ProviderUnavailable, sealFlow, type OidcFlow } from '#lib/server/oidc/flow.js';
+import {
+	openRefusedEmail,
+	ProviderUnavailable,
+	sealFlow,
+	type OidcFlow
+} from '#lib/server/oidc/flow.js';
 import { createLinkedUser } from '#lib/server/oidc/identities.js';
 import { invitedEmail, inviteUser } from '#lib/server/admin/invitations.js';
-import { FLOW_COOKIE } from '#lib/server/oidc/cookie.js';
+import { FLOW_COOKIE, REFUSED_COOKIE } from '#lib/server/oidc/cookie.js';
 import type { OidcProvider } from '#lib/server/oidc/index.js';
 import { createSession, type SessionUser } from '#lib/server/auth/auth.js';
 import { sha256 } from '#lib/server/sha256.js';
@@ -336,6 +341,36 @@ describe('a refused link of a logged-in user', () => {
 		expect(await answer('203.0.113.13', linking())).toBe(
 			'/account?problem=oidc-blocked&provider=gitlab'
 		);
+	});
+});
+
+describe('a login refused for its address', () => {
+	const refusedFor = async (email: string, verified = true) => {
+		const cookies = fakeCookies({ [FLOW_COOKIE]: flowCookie() });
+		finishFlow.mockResolvedValue({ iss: ISSUER, sub: 'eve', email, email_verified: verified });
+		const next = await answer('203.0.113.17', cookies);
+		const sealed = cookies.get(REFUSED_COOKIE);
+		return { next, sealed, named: sealed && openRefusedEmail(sealed, KEYS.oidcFlows) };
+	};
+
+	it('carries the address in a sealed cookie, neither in the URL nor in the log', async () => {
+		createLinkedUser(db, 'ada@example.com', ISSUER, 'ada');
+		for (const [email, verified, problem] of [
+			['ada@example.com', true, 'oidc-email-taken'],
+			// The same answer with and without an account, as the address is not proven.
+			['ada@example.com', false, 'oidc-not-allowed'],
+			['nobody@example.com', false, 'oidc-not-allowed']
+		] as const) {
+			const { next, sealed, named } = await refusedFor(email, verified);
+			expect(next).toBe(`/login?problem=${problem}&provider=gitlab`);
+			expect(named).toBe(email);
+			expect(sealed).not.toContain(email);
+		}
+		expect(messages().join()).not.toContain('@');
+	});
+
+	it('leaves out a text no address is as long as', async () => {
+		expect((await refusedFor(`${'a'.repeat(5000)}@elsewhere.example`)).sealed).toBeUndefined();
 	});
 });
 

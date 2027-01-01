@@ -34,7 +34,7 @@
 		{/if}
 	</p>
 {:else}
-	<PageHead title={m.reset_title()} />
+	<PageHead title={m.reset_title()}><p>{m.reset_lead()}</p></PageHead>
 	<form method="post" novalidate>
 		<TextField
 			label={m.field_new_password()}

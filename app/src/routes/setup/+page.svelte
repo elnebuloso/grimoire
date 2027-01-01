@@ -51,16 +51,18 @@
 				value={form?.email ?? ''}
 				error={errorAmong(creating?.problems, 'email')}
 			/>
-			{#if passwordAgain}<p class="notice" id="password-again">{m.setup_password_again()}</p>{/if}
-			<TextField
-				label={m.field_new_password()}
-				name="password"
-				secret="password"
-				required
-				minlength={data.minPasswordLength}
-				aria-describedby={passwordAgain ? 'password-again' : undefined}
-				error={errorAmong(creating?.problems, 'password')}
-			/>
+			<div class="stacked">
+				<TextField
+					label={m.field_new_password()}
+					name="password"
+					secret="password"
+					required
+					minlength={data.minPasswordLength}
+					aria-describedby={passwordAgain ? 'password-again' : undefined}
+					error={errorAmong(creating?.problems, 'password')}
+				/>
+				{#if passwordAgain}<p class="hint" id="password-again">{m.setup_password_again()}</p>{/if}
+			</div>
 			{#if errorAmong(creating?.problems)}<Outcome alert>{errorAmong(creating?.problems)}</Outcome
 				>{/if}
 			<button class="primary">{m.setup_submit()}</button>
@@ -80,17 +82,19 @@
 				value={importing?.token ?? ''}
 				error={errorAmong(importing?.problems, 'token')}
 			/>
-			{#if fileAgain}<p class="notice" id="file-again">{m.setup_import_again()}</p>{/if}
-			<TextField
-				label={m.setup_import_file()}
-				name="file"
-				type="file"
-				required
-				accept=".grimoire-export"
-				aria-describedby={fileAgain ? 'file-again' : undefined}
-				autofocus={fileAgain ? true : undefined}
-				error={errorAmong(importing?.problems, 'file')}
-			/>
+			<div class="stacked">
+				<TextField
+					label={m.setup_import_file()}
+					name="file"
+					type="file"
+					required
+					accept=".grimoire-export"
+					aria-describedby={fileAgain ? 'file-again' : undefined}
+					autofocus={fileAgain ? true : undefined}
+					error={errorAmong(importing?.problems, 'file')}
+				/>
+				{#if fileAgain}<p class="hint" id="file-again">{m.setup_import_again()}</p>{/if}
+			</div>
 			<TextField
 				label={m.setup_import_passphrase()}
 				name="passphrase"
@@ -119,5 +123,13 @@
 	/* The shorter form does not spread over the height of the other. */
 	.ways form {
 		align-content: start;
+	}
+	.stacked {
+		display: grid;
+		gap: var(--s1);
+	}
+	.hint {
+		color: var(--muted);
+		font-size: var(--fs-3);
 	}
 </style>

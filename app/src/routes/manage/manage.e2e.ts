@@ -161,8 +161,9 @@ test('sets up the admin account with the token from the server log', async ({ pa
 	await create.getByLabel('Password').fill(PASSWORD);
 	await create.getByRole('button', { name: 'Create admin account' }).click();
 
-	await expect(page).toHaveURL('/manage');
+	await expect(page).toHaveURL('/manage?welcome');
 	await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+	await expect(page.getByText('Your admin account is ready.')).toBeVisible();
 	// Nothing to sync yet: the first step, not "every source is synced".
 	await expect(page.getByText('No sources yet.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'New source' })).toHaveAttribute(
@@ -193,6 +194,10 @@ test('logs out and back in, and rejects a wrong password', async ({ page }) => {
 	await expect(page.getByLabel('Password')).toHaveAccessibleDescription(
 		'Wrong email address or password.'
 	);
+	// Gone with the first change, from both fields.
+	await page.getByLabel('Password').press('x');
+	await expect(page.getByRole('alert')).toHaveCount(0);
+	await expect(page.locator('[aria-invalid]')).toHaveCount(0);
 
 	await logIn(page);
 	await expect(page).toHaveURL('/manage');
@@ -254,7 +259,7 @@ test('logs in through an identity provider, creating an account only where it ma
 	await page.goto('/account');
 	await expect(page).toHaveURL('/login?next=%2Faccount');
 	await expect(page.getByText('No account yet? An admin invites you')).toContainText(
-		'your first login with GitLab can create one too.'
+		'your first login with GitLab can create one too, if your address is allowed here.'
 	);
 	await logInThrough(page, 'GitLab', 'ada', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page).toHaveURL('/account');
@@ -275,15 +280,15 @@ test('logs in through an identity provider, creating an account only where it ma
 	// Only a verified address in an allowed domain learns that it has an account here.
 	await logInThrough(page, 'GitLab', 'mallory', { email: EMAIL, email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'GitLab: No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
+		'GitLab (admin@example.com): No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
 	);
 	await logInThrough(page, 'GitLab', 'mallory', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'GitLab: An account with this email address exists already. Log in with your password, then link the provider under Account. If your account has no password yet, set one.'
+		'GitLab (ada@e2e.example): An account with this email address exists already. Log in with your password, then link the provider under Account. If your account has no password yet, set one.'
 	);
 	await logInThrough(page, 'GitLab', 'eve', { email: 'eve@e2e.example', email_verified: false });
 	await expect(page.getByRole('alert')).toHaveText(
-		'GitLab: No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
+		'GitLab (eve@e2e.example): No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
 	);
 	await logInThrough(page, 'Microsoft', 'grace', {
 		email: 'grace@e2e.example',
@@ -1048,7 +1053,7 @@ test('leads through the management area with one navigation that marks the curre
 	await expect(page).toHaveURL('/manage/sources?overlaps=yes');
 	const missing = await page.goto('/manage/no/such/page');
 	expect(missing?.status()).toBe(404);
-	await expect(page.getByRole('heading', { name: 'This page does not exist.' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 	await expect(navigation).toBeVisible();
 	await expect(area(page, 'Management')).toHaveAttribute('aria-current', 'true');
 
@@ -1096,9 +1101,7 @@ test('shows the error page in the layout to a user without the role and on a fin
 
 	const setup = await page.goto('/setup');
 	expect(setup?.status()).toBe(404);
-	await expect(
-		page.getByRole('heading', { name: 'This instance is already set up.' })
-	).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Already set up' })).toBeVisible();
 	await expect(page).toHaveTitle('Already set up – grimoire');
 	await page.getByRole('link', { name: 'Log in' }).click();
 	await expect(page).toHaveURL('/login');
@@ -1108,9 +1111,11 @@ test('shows the error page in the layout to a user without the role and on a fin
 	const forbidden = await page.goto('/manage/settings');
 	expect(forbidden?.status()).toBe(403);
 	expect(forbidden?.headers()['x-robots-tag']).toBe('noindex, nofollow');
-	await expect(page.getByRole('heading', { name: 'You may not open this page.' })).toBeVisible();
-	await expect(page.getByText('It needs the admin role; ask an admin for it.')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'To your account' })).toHaveAttribute(
+	await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+	await expect(
+		page.getByText('This page needs the admin role; ask an admin for it.')
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'To your API keys' })).toHaveAttribute(
 		'href',
 		'/account/api-keys'
 	);
@@ -1360,7 +1365,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await page.getByLabel('Password').fill('writer battery horse');
 	await page.getByRole('button', { name: 'Create account' }).click();
 	await expect(page).toHaveURL('/account/api-keys?welcome');
-	await expect(page.getByText('Welcome to grimoire.')).toBeVisible();
+	await expect(page.getByText('Welcome to grimoire. Your account is ready.')).toBeVisible();
 
 	// The admin's source is internal: listed on the start page, but not open to manage.
 	await page.goto('/');
@@ -1643,7 +1648,7 @@ test('accepts an invitation through an identity provider for the invited address
 	// Cancelled at the provider: back to the invitation, which still stands.
 	await page.getByRole('button', { name: 'Continue with GitLab' }).click();
 	await cancelAtProvider(page);
-	await expect(notice(page)).toHaveText('GitLab: Login cancelled.');
+	await expect(notice(page)).toHaveText('GitLab: Cancelled. No account was created.');
 	await expect(page.getByLabel('Email address')).toHaveValue(partner);
 
 	await logInThrough(page, 'GitLab', 'partner', { email: 'p@elsewhere.example' });

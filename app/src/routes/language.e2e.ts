@@ -12,8 +12,8 @@ async function pageIn(browser: Browser, locale: string) {
 // A page that leads nowhere else: the start page leads to the setup until the admin account exists,
 // which another file creates at some point of the run.
 const PAGE = '/no/such/page';
-const GERMAN = 'Diese Seite gibt es nicht.';
-const ENGLISH = 'This page does not exist.';
+const GERMAN = 'Seite nicht gefunden';
+const ENGLISH = 'Page not found';
 
 test('shows the UI in the language the browser asks for', async ({ browser }) => {
 	const page = await pageIn(browser, 'de-DE');

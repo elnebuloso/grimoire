@@ -19,7 +19,7 @@
 		/** For machine strings such as slugs, paths and cron expressions. */
 		mono?: boolean;
 		/**
-		 * For a new secret, hidden as it is typed, with a button to show it (`static/show-typed.js`).
+		 * For a new secret, hidden as it is typed, with a button to show it (`static/fields.js`).
 		 * `passphrase` is for one that is no password of an account: browsers look for those in every
 		 * password field, whatever its `autocomplete`, and would offer to save it as one.
 		 */

@@ -75,7 +75,7 @@ export const actions = {
 		if (refused) return refuse([authRefusal(refused.error)]);
 		const result = await login(db, getClientAddress(), form);
 		if ('session' in result) cookies.set(SESSION_COOKIE, result.session, sessionCookieOptions);
-		redirect(303, '/manage');
+		redirect(303, '/manage?welcome');
 	},
 
 	// Instead of the first admin: the admins of the export log in with their own accounts.

@@ -21,6 +21,7 @@
 		'/login/forgot',
 		'/login/reset',
 		'/login/reset/[token]',
+		'/invite',
 		'/invite/[token]',
 		'/auth/oidc/[key]/callback'
 	];
