@@ -92,7 +92,7 @@ describe('the message that the server does not answer', () => {
 		const follower = follow();
 		follower.unanswered(since);
 		expect(message.current).toMatchObject({ at: 'page', failed: true });
-		expect(message.current!.text).toContain('Oct 29, 2026, 10:00 AM UTC');
+		expect(message.current!.text).toContain('Oct 29, 2026, 10:00\u00A0AM\u00A0UTC');
 
 		let during: unknown = 'not refreshed';
 		app.refresh = async () => {

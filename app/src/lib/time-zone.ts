@@ -24,15 +24,28 @@ export function parseTimeZone(value: string | undefined): string {
  * passed on to `Intl.DateTimeFormat` here, never a format string.
  */
 export function formatDateTime(iso: string, locale: string, timeZone: string): string {
-	return new Intl.DateTimeFormat(locale, {
-		timeZone,
-		year: 'numeric',
-		month: 'short',
-		day: 'numeric',
-		hour: 'numeric',
-		minute: '2-digit',
-		timeZoneName: 'short'
-	}).format(new Date(iso));
+	return withWholeTime(
+		new Intl.DateTimeFormat(locale, {
+			timeZone,
+			year: 'numeric',
+			month: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZoneName: 'short'
+		}),
+		iso
+	);
+}
+
+/** Formats `iso` so that no narrow cell parts the time from its "AM" or its zone. */
+function withWholeTime(format: Intl.DateTimeFormat, iso: string): string {
+	return format
+		.formatToParts(new Date(iso))
+		.map(({ value }, index, parts) =>
+			['dayPeriod', 'timeZoneName'].includes(parts[index + 1]?.type) ? '\u00A0' : value
+		)
+		.join('');
 }
 
 /** A shorter `formatDateTime` without the zone, for columns whose head names the zone. */
@@ -46,19 +59,16 @@ export function formatShortDateTime(iso: string, locale: string, timeZone: strin
 
 /** A `formatDateTime` without year and zone, for times of the last weeks below a head that names the zone. */
 export function formatRecentDateTime(iso: string, locale: string, timeZone: string): string {
-	return new Intl.DateTimeFormat(locale, {
-		timeZone,
-		month: 'short',
-		day: 'numeric',
-		hour: 'numeric',
-		minute: '2-digit'
-	})
-		.formatToParts(new Date(iso))
-		.map(({ value }, index, parts) =>
-			// A narrow column must not part a time from its "AM".
-			parts[index + 1]?.type === 'dayPeriod' ? '\u00A0' : value
-		)
-		.join('');
+	return withWholeTime(
+		new Intl.DateTimeFormat(locale, {
+			timeZone,
+			month: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit'
+		}),
+		iso
+	);
 }
 
 /** The calendar date, `YYYY-MM-DD`, of an instant in a time zone. */

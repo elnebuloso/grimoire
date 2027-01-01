@@ -175,7 +175,7 @@ describe('dead links page', () => {
 
 		expect((await list()).split('\n')).toEqual([
 			'Dead links in Platform auth (3)',
-			'Last sync: Oct 30, 2026, 1:00 PM GMT+1',
+			'Last sync: Oct 30, 2026, 1:00\u00A0PM\u00A0GMT+1',
 			'Repository: https://git.example.com/a (main)',
 			'- a.md → ../shared/caution.md (Outside the source)',
 			'- b.md → x (Page missing)',

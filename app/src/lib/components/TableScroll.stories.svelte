@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect } from 'storybook/test';
+	import { expect, waitFor } from 'storybook/test';
 	import TableScroll from './TableScroll.svelte';
 
 	const { Story } = defineMeta({ title: 'TableScroll', component: TableScroll });
@@ -31,6 +31,33 @@
 							<td>source path "archive/docs" does not exist in the repository</td>
 						</tr>
 					</tbody>
+				</table>
+			</TableScroll>
+		</div>
+	{/snippet}
+</Story>
+
+<Story
+	name="A tab stop only while it scrolls"
+	args={{ label: 'Totals' }}
+	play={async ({ canvas }) => {
+		const region = canvas.getByRole('region', { name: 'Totals' });
+		await waitFor(() => expect(region).not.toHaveAttribute('tabindex'));
+		region.parentElement!.style.width = '4rem';
+		await waitFor(() => expect(region).toHaveAttribute('tabindex', '0'));
+		region.parentElement!.style.width = '20rem';
+		await waitFor(() => expect(region).not.toHaveAttribute('tabindex'));
+		// The table grows, its room stays.
+		region.querySelector('td')!.textContent = 'documentation'.repeat(8);
+		await waitFor(() => expect(region).toHaveAttribute('tabindex', '0'));
+	}}
+>
+	{#snippet template(args)}
+		<div style="width: 20rem">
+			<TableScroll label={args.label}>
+				<table>
+					<thead><tr><th>Sources</th><th>Pages</th></tr></thead>
+					<tbody><tr><td>documentation</td><td>120</td></tr></tbody>
 				</table>
 			</TableScroll>
 		</div>

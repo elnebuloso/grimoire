@@ -27,8 +27,8 @@ describe('formatDateTime', () => {
 	const instant = '2026-10-29T18:06:56.148Z';
 
 	it('shows the time in the given zone, with the zone', () => {
-		expect(formatDateTime(instant, 'de', 'Europe/Berlin')).toBe('29. Okt. 2026, 19:06 MEZ');
-		expect(formatDateTime(instant, 'en', 'UTC')).toBe('Oct 29, 2026, 6:06 PM UTC');
+		expect(formatDateTime(instant, 'de', 'Europe/Berlin')).toBe('29. Okt. 2026, 19:06\u00A0MEZ');
+		expect(formatDateTime(instant, 'en', 'UTC')).toBe('Oct 29, 2026, 6:06\u00A0PM\u00A0UTC');
 	});
 
 	it('shows a short date and time without the zone', () => {
@@ -45,7 +45,7 @@ describe('formatDateTime', () => {
 
 	it('follows daylight saving time', () => {
 		expect(formatDateTime('2026-07-01T12:00:00Z', 'de', 'Europe/Berlin')).toBe(
-			'1. Juli 2026, 14:00 MESZ'
+			'1. Juli 2026, 14:00\u00A0MESZ'
 		);
 	});
 });
