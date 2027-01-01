@@ -1,9 +1,12 @@
 ---
 id: TASK-454.10
 title: 'Sources: Sync now and Pause in the row menu'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2027-01-01T18:32:55Z'
+updated_date: '2027-01-01T18:45:50Z'
+field_updated_at:
+  status: '2027-01-01T18:45:50.856Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-454
@@ -13,6 +16,9 @@ ordinal: 526000
 workflow_history:
   - at: '2027-01-01T18:32:56Z'
     status: To Do
+  - at: '2027-01-01T18:45:50Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
