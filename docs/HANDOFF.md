@@ -6,26 +6,28 @@
   expected). Until then two crashes stay in production: the search on Start since 1.10.0, the Management overview with
   overlapping sources since 0.14.0.
 - **Done:** cancelling a sync (TASK-442), the wide frame, Start and the list pages (TASK-448 to TASK-450), Impeccable
-  enabled for the repository with `docs/PRODUCT.md` and `docs/DESIGN.md` written by it (TASK-451, TASK-452).
+  with `docs/PRODUCT.md` and `docs/DESIGN.md` (TASK-451, TASK-452), the Impeccable rounds through all eight areas with the
+  three features the owner approved (TASK-454), the places that broke the design rules (TASK-453), the README.
+- **The last full run was green** on f5ae713: lint, 2050 tests, 37 e2e, benchmark.
 - **The logo is settled:** it stays, for recognising an open source project; registers were not searched.
 
 ## Next, in the owner's order
 
-1. **`/impeccable-rounds next`** (TASK-454): area by area in the order of the skill. "Sources" is done (TASK-454.1, three
-   rounds, no P0 or P1 left). The owner wants the other areas to follow without a new call for each, in one chat; every
-   step is noted in the subtask of its area, so a new chat goes on from there. Nothing is pushed.
-   - Images are in `.playwright-mcp/` (not committed): `compare-*.png` for Sources, `<area>-before-*.png` for the others.
-   - What the owner has to decide is collected in the notes of the subtasks, under "for the owner".
-2. **TASK-453** (three places that break `docs/DESIGN.md`): the agents found the two in Sources unaided, errors without "!"
-   and the hint beside an error. The first is fixed there; the rest belongs to Overview, API keys, Users and Start. Still do
-   not name them in a brief.
-3. **The release, on the owner's word:** `make image && make image-smoke` again (last run before the design changes), then
-   `make lint`, `make test`, `make e2e`. The summary has to say: the new menu and wide layout, language and theme in the
-   footer, sources in the panel and created in two steps, cancelling a sync, invitations with a role; dead links with their
-   line; admins now see which key and whose asked a question without a result; a source opens on its status, pausing
-   is a button only, and the list names duplicates and warnings; the migrations 0012 to 0016 (an older version
-   does not start with a migrated database, so back up first); sources with dead links are indexed again once after the
-   update; an exclusion that matches no page is now a sync warning, so existing sources may show up under "Housekeeping".
+1. **The release, on the owner's word.** A push to `main` releases by itself once CI is green. Before it: `make image`,
+   `make image-smoke`, `make lint`, `make test`, `make e2e`, `make benchmark` after the last change. Afterwards a short
+   summary stands on top of the release, the generated list folded below it (`<details>`); adjust
+   `.claude/memory/release-notes.md` to that.
+   The summary has to say:
+   - the new menu and wide layout, a white light scheme, language and theme in the footer
+   - sources in a panel, created in two steps, synced and paused from the row menu; cancelling a sync
+   - dead links with their line; admins see which key and whose asked a question without a result
+   - invitations with a role; the address is typed before a user with API keys is deleted
+   - API keys renamed, and filtered by expired, expiring soon and unused; answers with links to their hits
+   - a form sent after the session ended no longer reports success; a password set by a mailed link ends the wait after
+     wrong ones
+   - **Updating:** the migrations 0012 to 0016 (an older version does not start with a migrated database, so back up
+     first); sources with dead links are indexed again once; an exclusion that matches no page is now a sync warning
+2. **The backlog with the owner:** nine ideas of low priority, TASK-374 to TASK-377, TASK-393 to TASK-396 and TASK-420.
 
 ## Open decisions (owner)
 
@@ -46,6 +48,10 @@
 
 ## Decided, don't reopen
 
+- **The design decisions of the rounds** are in the notes of TASK-454 (numbers 1 to 21) and, for critics, in
+  `.impeccable/critique/ignore.md`. No area reached the 36 points wanted; the best was 32, none has a P0 or P1. The owner
+  wants no second pass.
+
 - **No page is skipped after an indexing crash**; the 1 MB skip (`MAX_PAGE_BYTES`) stays and counts a page with its includes.
 - **No own heap limit for the indexing child**: Node 24 sizes the heap to about half the cgroup limit; any future limit may
   only lower it.
@@ -54,6 +60,9 @@
 - **Language and theme are cookies of the browser**, not saved with the account.
 
 ## Watch out
+
+- **Not tried for the new interface:** a real screen reader, browsers other than Chrome, real identity providers (only a
+  mock), a real password manager, an instance without a mail server in the browser.
 
 - **`make dev` migrates the owner's own database** at its next start; going back to 1.16.0 then needs a backup.
 - **Paused sources keep dead links without a line** until "Sync now" or a new commit: the migration leaves them alone.
@@ -69,7 +78,7 @@
   real site; a site with `use_directory_urls: false` gets dead links (the handbook says so).
 - **Not measured:** a question of a limited key that misses something is searched a second time, for the record only
   (`agentQuery`).
-- **Not tested:** nothing with a screen reader; changing a key that already has a public source chosen.
+- **Not tested:** changing a key that already has a public source chosen.
 - **Not bugs, decided on purpose:** visitors see internal source names and page counts on Start (ADR 0016); "Did not fit" /
   "Not in any searched source" / "Found in other sources" come on top of the token budget; OIDC-only accounts need a password
   before linking, exporting or inviting and making admins; exclusions do not apply to includes; API keys need no password to
