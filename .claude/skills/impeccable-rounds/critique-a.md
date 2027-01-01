@@ -11,11 +11,11 @@ Read first:
 - .claude/memory/trying-by-hand.md: the running environment and its fixture data
 - the source of the target and the components it uses in app/src/lib/components/
 
-Do NOT read: .backlog/, docs/private/, docs/HANDOFF.md, .claude/skills/, the git history (no git log/diff/show/blame), other files in .impeccable/ or app/.impeccable/, images made by others in .playwright-mcp/, other files in the scratchpad.
+Do NOT read: .backlog/, docs/private/, docs/HANDOFF.md, .claude/skills/ (but for browser.mjs named below), the git history (no git log/diff/show/blame), other files in .impeccable/ or app/.impeccable/, images made by others in .playwright-mcp/, other files in the scratchpad.
 
 Live: http://localhost:5174, already running, never start `make dev`. Login at /login: agent@example.com / agent-password (admin), user@example.com / user-password (no role). Language and theme are switched in the footer. Look in dark first, then light, in German and English; 1440 px mainly, also 1024 and 1920. Nothing below 1024 px.
 
-Browser: the Playwright MCP tools (load with ToolSearch: browser_navigate, browser_take_screenshot, browser_snapshot, browser_run_code_unsafe, browser_click, browser_resize, browser_close). Fresh tab, never page.bringToFront(). Screenshots only in .playwright-mcp/ with your prefix. The dev server compiles a page on its first visit: open each once and wait about 3 s before clicking. Look at your screenshots, do not judge from code alone. Test with the keyboard too. Scripts finish in about a minute. Close the browser when you are done.
+Browser: a browser without a window, never the Playwright MCP tools, whose window takes the owner's screen and keyboard: scripts of your own (.mjs in the scratchpad, with your prefix) import `open` from /workspace/github.com/elnebuloso/grimoire/.claude/skills/impeccable-rounds/browser.mjs, whose head shows the usage, and run with node; it logs in and returns Playwright's `page`. Close it in a `finally`. Screenshots only in .playwright-mcp/ with your prefix. The dev server compiles a page on its first visit: open each once and wait about 3 s before clicking. Look at your screenshots, do not judge from code alone. Test with the keyboard too. Scripts finish in about a minute. Close the browser when you are done.
 
 You may operate the interface (a throwaway environment) but change no file of the repository. If you changed data, run `make agent-reset` from the root at the end. Do not commit, spawn no agents.
 
