@@ -17,6 +17,8 @@
 	import TextField from '#lib/components/TextField.svelte';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { say } from '#lib/message.svelte.js';
+	import { formatDate } from '#lib/time-zone.js';
+	import { deleteConsequence, passwordLinkTexts } from '#lib/user-actions.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { PageProps } from './$types';
@@ -30,6 +32,9 @@
 	const isAdmin = (user: { roles: string[] }) => user.roles.includes('admin');
 	const ago = (days: number) =>
 		new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' }).format(-days, 'day');
+
+	// In one piece: a narrow column must not part the day from its month.
+	const day = (date: string) => formatDate(date, getLocale()).replaceAll(' ', '\u00A0');
 
 	const canLogIn = (user: UserRow) =>
 		user.hasPassword || user.links.some((link) => link.configured);
@@ -307,11 +312,7 @@
 					action="?/passwordLink"
 					password={isAdmin(user)}
 					hasPassword={data.hasPassword}
-					title={m.users_password_link_title({ email: user.email })}
-					consequence={m.users_password_link_consequence({ email: user.email })}
-					confirmLabel={m.users_password_link_confirm()}
-					label={m.users_password_link()}
-					buttonLabel={m.users_password_link_named({ email: user.email })}
+					{...passwordLinkTexts(user, data.mailConfigured)}
 					success={passwordLinkSent}
 					onsuccess={(result) =>
 						result.type === 'success' && showLink('password', result.data?.passwordLink)}
@@ -336,7 +337,7 @@
 				<ConfirmAction
 					action="?/delete"
 					title={m.users_delete_title({ email: user.email })}
-					consequence={m.users_delete_consequence()}
+					consequence={deleteConsequence(user)}
 					danger
 					label={m.users_delete()}
 					buttonLabel={m.users_delete_named({ email: user.email })}
@@ -360,6 +361,11 @@
 			>{:else}{m.invitations_open({
 				when: ago(invitation.daysAgo)
 			})}{/if}
+		<p class="note">
+			{invitation.expired
+				? m.invitations_since({ date: day(invitation.expiresOn) })
+				: m.invitations_until({ date: day(invitation.expiresOn) })}
+		</p>
 		{#if invitation.roleLapsed}<p class="note">{m.invitations_role_lapsed()}</p>{/if}
 	</td>
 	<td class="num"></td>
@@ -369,6 +375,7 @@
 				<ConfirmAction
 					action="?/resend"
 					password={invitation.role === 'admin'}
+					hasPassword={data.hasPassword}
 					title={m.invitations_resend_title({ email: invitation.email })}
 					consequence={m.invitations_resend_consequence()}
 					label={m.invitations_resend()}
@@ -382,6 +389,7 @@
 				<ConfirmAction
 					action="?/resend"
 					password={invitation.role === 'admin'}
+					hasPassword={data.hasPassword}
 					title={m.invitations_new_link_title({ email: invitation.email })}
 					consequence={m.invitations_new_link_consequence()}
 					label={m.invitations_new_link()}
@@ -457,6 +465,7 @@
 			onclick={openInvite}>{m.invite_open()}</button
 		>
 	{/snippet}
+	<p>{m.users_lead()}</p>
 </PageHead>
 
 <section class="sheet only" aria-label={m.users_title()}>

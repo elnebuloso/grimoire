@@ -35,7 +35,7 @@ type User = Omit<UserSummary, 'issuers'> & { links: ReturnType<typeof describeLi
 /** A row of the list: an account, or an invitation nobody accepted yet. */
 type Row =
 	| ({ kind: 'user' } & User)
-	| ({ kind: 'invitation'; daysAgo: number; expired: boolean } & Invitation);
+	| ({ kind: 'invitation'; daysAgo: number; expired: boolean; expiresOn: string } & Invitation);
 
 const isAdminRow = (row: Row) =>
 	row.kind === 'user' ? row.roles.includes('admin') : row.role === 'admin';
@@ -59,7 +59,8 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		kind: 'invitation' as const,
 		...invitation,
 		daysAgo: calendarDays(new Date(invitation.sentAt), now),
-		expired: invitation.expiresAt <= now.toISOString()
+		expired: invitation.expiresAt <= now.toISOString(),
+		expiresOn: dateIn(TZ, new Date(invitation.expiresAt))
 	}));
 	const rows: Row[] = [...invitations, ...users];
 	return {

@@ -13,7 +13,11 @@ let db: DatabaseSync;
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
 vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
-vi.mock('$app/env/private', () => ({ INSTANCE_TITLE: 'Acme Docs', BASE_URL: '', TZ: 'UTC' }));
+vi.mock('$app/env/private', () => ({
+	INSTANCE_TITLE: 'Acme Docs',
+	BASE_URL: '',
+	TZ: 'Asia/Tokyo'
+}));
 
 const ADMIN = { id: 1, email: 'admin@example.com', roles: ['admin'] };
 const PASSWORD = 'correct horse battery';
@@ -79,6 +83,16 @@ describe('users page', () => {
 		expect(emails('?search=new')).toEqual(['new@example.com']);
 		// The address of the former tab.
 		expect(emails('?tab=invitations')).toHaveLength(4);
+	});
+
+	it('gives the last day of an invitation in the time zone of the instance', () => {
+		inviteUser(db, 'new@example.com', 1, new Date('2026-01-01T20:00:00Z'));
+		const loaded = page.load({
+			locals: { user: ADMIN },
+			url: new URL('https://grimoire.example/manage/users?search=new')
+		} as never);
+		// Seven days later it is the 8th in UTC.
+		expect(loaded).toMatchObject({ users: { rows: [{ expired: true, expiresOn: '2026-01-09' }] } });
 	});
 
 	it('tells of open invitations also where a search hides them', () => {

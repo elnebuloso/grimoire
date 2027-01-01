@@ -12,18 +12,18 @@
 {#snippet actions()}
 	<ConfirmAction
 		action="?/passwordLink"
-		label="Password link"
-		buttonLabel="Password link for ada@example.com"
-		title="Create a link to set the password of ada@example.com?"
+		label="Send password link"
+		buttonLabel="Send password link to ada@example.com"
+		title="Send ada@example.com a link to set the password?"
 		consequence="Whoever has the link can set the password and log in with it."
-		success="Link created."
+		success="Link to set the password sent to ada@example.com."
 	/>
 	<ConfirmAction
 		action="?/delete"
 		label="Delete"
 		buttonLabel="Delete ada@example.com"
 		title="Delete ada@example.com?"
-		consequence="Their API keys stop working at once. This cannot be undone."
+		consequence="The account and all its sessions end at once. This cannot be undone."
 		danger
 		success="ada@example.com deleted."
 	/>
@@ -46,7 +46,7 @@
 	play={async ({ canvas }) => {
 		await userEvent.click(canvas.getByRole('button', { name: 'Actions for ada@example.com' }));
 		await expect(
-			canvas.getByRole('button', { name: 'Password link for ada@example.com' })
+			canvas.getByRole('button', { name: 'Send password link to ada@example.com' })
 		).toBeVisible();
 		await expect(canvas.getByRole('button', { name: 'Delete ada@example.com' })).toBeVisible();
 	}}

@@ -109,7 +109,7 @@ all users stop matching:
 
 - users with a password log in with it and link the provider again under **Account**;
 - users without one set a password first, through **Forgot your password?** or, where grimoire sends no
-  mail, a **Password link** from an admin.
+  mail, a password link from an admin.
 
 ## Troubleshooting
 

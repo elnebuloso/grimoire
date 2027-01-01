@@ -42,7 +42,7 @@
 		password: true
 	}}
 	play={async ({ canvas }) => {
-		const field = canvas.getByLabelText('Current password');
+		const field = canvas.getByLabelText('Your current password');
 		await expect(field).toBeRequired();
 		await expect(field).toHaveAttribute('type', 'password');
 		await expect(field).toHaveAttribute('name', 'current');
@@ -62,7 +62,7 @@
 		hasPassword: false
 	}}
 	play={async ({ canvas }) => {
-		await expect(canvas.queryByLabelText('Current password')).toBeNull();
+		await expect(canvas.queryByLabelText('Your current password')).toBeNull();
 		await expect(canvas.getByRole('link', { name: 'Set one under Account' })).toHaveAttribute(
 			'href',
 			expect.stringMatching(/\/account$/)
@@ -141,7 +141,8 @@
 	name="Refused"
 	args={{
 		title: 'Remove the admin role of agent@example.com?',
-		consequence: 'They keep their account and their API keys.',
+		consequence:
+			'Management is closed to them at once. They keep their account and their API keys.',
 		confirmLabel: 'Remove admin role',
 		danger: true,
 		refusal: { error: 'The last admin keeps the role: make another user an admin first.' }
@@ -161,7 +162,7 @@
 		refusal: { error: 'Wrong current password.', field: 'current' }
 	}}
 	play={async ({ canvas }) => {
-		const field = canvas.getByLabelText('Current password');
+		const field = canvas.getByLabelText('Your current password');
 		await expect(field).toHaveAttribute('aria-invalid', 'true');
 		await expect(field).toHaveAccessibleDescription('Wrong current password.');
 		await expect(canvas.getAllByRole('alert')).toHaveLength(1);

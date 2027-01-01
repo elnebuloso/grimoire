@@ -175,9 +175,11 @@ decides that (see [Who gets an account](sso.md#who-gets-an-account)).
 
 ### Password link
 
-For a user who has no password, or forgot it where grimoire sends no mail, create a **Password link**.
-It works once and for 24 hours. Pass it on only to the owner of the account: whoever holds it can take
-the account over.
+For a user who has no password or forgot it, choose **Send password link** in the menu of their row:
+grimoire mails them the link. Where it sends no mail, the entry is called **Create password link** and
+shows you the link once, to pass on yourself; you also get it when the mail fails. The link works once
+and for 24 hours. Pass it on only to the owner of the account: whoever holds it can take the account
+over.
 
 ### Roles
 

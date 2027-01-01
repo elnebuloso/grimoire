@@ -94,7 +94,7 @@
 		const dialog = canvas.getByRole('dialog', { name: 'Make ada@example.com an admin?' });
 		const confirm = canvas.getAllByRole('button', { name: 'Make admin' }).at(-1)!;
 		await expect(dialog).toContainElement(confirm);
-		await userEvent.type(canvas.getByLabelText('Current password'), 'correct horse battery');
+		await userEvent.type(canvas.getByLabelText('Your current password'), 'correct horse battery');
 		await userEvent.click(confirm);
 		await waitFor(() => expect(submitted).toHaveBeenCalledOnce());
 	}}

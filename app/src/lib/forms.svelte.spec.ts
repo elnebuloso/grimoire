@@ -125,7 +125,7 @@ describe('submitWithMessage', () => {
 				type: 'failure',
 				status: 400,
 				location: '/manage/users',
-				data: { error: 'Enter an email address.', field: 'email' }
+				data: { error: 'Enter a complete email address, such as name@example.com.', field: 'email' }
 			}
 		);
 

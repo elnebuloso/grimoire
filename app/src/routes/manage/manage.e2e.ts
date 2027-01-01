@@ -1325,6 +1325,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	const first = page.getByRole('row').nth(2);
 	await expect(first).toContainText(writer);
 	await expect(first).toContainText('invited today, not accepted yet');
+	await expect(first).toContainText('link works until');
 
 	const link = await linkFromMail(writer, '/invite/');
 	await page.context().clearCookies();
@@ -1469,8 +1470,8 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	);
 	await page.getByRole('searchbox').fill('example.com');
 	await page.getByRole('button', { name: `Actions for ${editor}` }).click();
-	await page.getByRole('button', { name: `Password link for ${editor}` }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
+	await page.getByRole('button', { name: `Send password link to ${editor}` }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
 	await expect(copyLink).toBeFocused();
 	await expect(message(page)).toHaveCount(0);
 	await page.getByRole('searchbox').fill('hidden@');
@@ -1560,13 +1561,13 @@ test('accepts an invitation through an identity provider for the invited address
 
 	// Without any way to log in left, the admin sends a link to set a password.
 	await page.getByRole('button', { name: `Actions for ${partner}` }).click();
-	await page.getByRole('button', { name: `Password link for ${partner}` }).click();
+	await page.getByRole('button', { name: `Send password link to ${partner}` }).click();
 	// A refusal stays in the dialog.
 	await page.getByRole('dialog').getByLabel('Current password').fill('wrong password');
-	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
 	await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Wrong current password.');
 	await page.getByRole('dialog').getByLabel('Current password').fill(PASSWORD);
-	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
 	await expect(message(page)).toContainText(`Link to set the password sent to ${partner}.`);
 	const passwordLink = await linkFromMail(partner, '/login/reset/');
 	// Opened in the admin's browser: the link works whoever is logged in.

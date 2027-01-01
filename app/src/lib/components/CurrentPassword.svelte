@@ -22,7 +22,7 @@
 
 {#if hasPassword}
 	<TextField
-		label={m.password_current()}
+		label={m.password_current_own()}
 		name="current"
 		type="password"
 		{form}
