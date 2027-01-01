@@ -21,6 +21,9 @@ export const load: PageServerLoad = ({ url }) => {
 		)
 	);
 	const named = (slugs: string[] | null) => slugs && slugs.map(nameOf);
+	/** Without an ID the source is gone. */
+	const linked = (slugs: string[] | null) =>
+		slugs?.map((slug) => ({ id: ids.get(slug), name: nameOf(slug) }));
 	const all = listMissedQueries(db);
 	const queries = listPage(all, params, spec);
 	return {
@@ -30,15 +33,12 @@ export const load: PageServerLoad = ({ url }) => {
 				...query,
 				sources: named(query.sources),
 				readable: query.readable === 'all' ? query.readable : named(query.readable),
-				/** Without an ID the source is gone. */
-				otherSources: query.otherSources?.map((slug) => ({
-					id: ids.get(slug),
-					name: nameOf(slug)
-				})),
-				outsideSources: named(query.outsideSources)
+				otherSources: linked(query.otherSources),
+				outsideSources: linked(query.outsideSources)
 			}))
 		},
 		search: params.search,
+		outcome: params.filters.outcome,
 		/** When the latest of all was asked: what came later is not in the list yet. */
 		upTo: all[0]?.lastAskedAt ?? ''
 	};
@@ -52,11 +52,13 @@ export const actions = {
 	removeListed: async ({ request }) => {
 		const data = await request.formData();
 		const search = String(data.get('search') ?? '').trim();
-		// Without a search it would empty the whole list.
-		if (!search) error(400);
+		const outcome = String(data.get('outcome') ?? '');
+		// Without either it would empty the whole list.
+		if (!search && !outcome) error(400);
 		const upTo = String(data.get('upTo') ?? '');
 		const db = database();
-		const params = { search, filters: {}, sort: 'asked', descending: true, page: 1 };
+		const filters: Record<string, string> = outcome ? { outcome } : {};
+		const params = { search, filters, sort: 'asked', descending: true, page: 1 };
 		// An entry asked since the page was loaded stays: nobody has seen that.
 		const ids = listedRows(listMissedQueries(db), params, queryList(sourceNames(db)))
 			.filter((query) => query.lastAskedAt <= upTo)

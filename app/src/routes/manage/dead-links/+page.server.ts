@@ -17,6 +17,7 @@ export const load: PageServerLoad = ({ url }) => {
 		id: String(id),
 		slug,
 		name,
+		lastSync,
 		neverSynced: lastSync === null
 	}));
 	const offered = sources
@@ -35,6 +36,10 @@ export const load: PageServerLoad = ({ url }) => {
 		/** How many links of each source are listed, on all pages. */
 		counts: Object.fromEntries([...listed].map(([id, links]) => [id, links.length])),
 		options,
+		/** Since when the links of a source are as listed, by its ID. */
+		lastSync: Object.fromEntries(offered.map(({ id, lastSync }) => [id, lastSync])),
+		/** The sources whose links nobody checked, named where no dead link is left. */
+		unchecked: all.length > 0 ? [] : sources.filter(({ neverSynced }) => neverSynced),
 		/** The source of the filter: null for one that does not exist, undefined without a filter. */
 		source: chosen ? (source ?? null) : undefined,
 		search: params.search

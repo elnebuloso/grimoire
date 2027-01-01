@@ -1,4 +1,5 @@
 import { m } from '#lib/paraglide/messages.js';
+import type { SourceFields } from '#lib/source-fields.js';
 import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
 
 /** How an admin fixes each kind of sync error. */
@@ -29,6 +30,17 @@ export const SYNC_FIX_ACTION: Record<SyncErrorKind, () => string> = {
 	aborted: m.fix_action_narrow,
 	noPage: m.fix_action_pages,
 	unknown: m.fix_action_settings
+};
+
+/** The one field on Edit where a kind of sync error is fixed; the others may need several. */
+export const SYNC_FIX_FIELD: Partial<Record<SyncErrorKind, keyof SourceFields | 'token'>> = {
+	path: 'path',
+	branch: 'branch',
+	access: 'token',
+	unreachable: 'gitUrl',
+	redirect: 'gitUrl',
+	forbidden: 'gitUrl',
+	noAddress: 'gitUrl'
 };
 
 /** What each kind of sync error means, in the reader's language; `unknown` has no summary. */

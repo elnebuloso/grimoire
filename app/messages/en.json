@@ -518,10 +518,30 @@
 	"missed_unknown_words": "What was missing",
 	"missed_nothing_found": "Nothing found",
 	"missed_partly": "Answered in part, without:",
+	"missed_outcome": "Outcome",
+	"missed_answered_partly": "Answered in part",
 	"missed_found_in": "Found in",
 	"missed_found_elsewhere": ", where the agent did not search. Sharpen the short descriptions.",
-	"missed_found_outside": ", which this key does not read.",
-	"missed_ask_owner": "Ask its owner to add the source.",
+	"missed_found_outside": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": ", which this key does not read.",
+				"countPlural=other": ", which these keys do not read."
+			}
+		}
+	],
+	"missed_ask_owner": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ask the owner to add the source.",
+				"countPlural=other": "Ask the owners to add the source."
+			}
+		}
+	],
 	"missed_last_asked": "Last asked",
 	"source_history": "Sync history",
 	"source_history_none": "No sync has run yet.",
@@ -530,8 +550,18 @@
 	"source_history_unchanged": "unchanged",
 	"source_history_failed": "failed",
 	"source_history_cancelled": "cancelled",
-	"dead_links_lead": "Links in a page that lead to no page or heading of their source. A click opens the file at its line on the Git host; once a repaired link is synced, it leaves this list.",
+	"dead_links_lead": "Links in a page that lead to no page or heading of their source. The file name opens the file at its line on the Git host; once a repaired link is synced, it leaves this list.",
 	"dead_links_none": "No synced source has a dead link.",
+	"dead_links_unchecked": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} source has never been synced, so its links are not checked:",
+				"countPlural=other": "{count: number} sources have never been synced, so their links are not checked:"
+			}
+		}
+	],
 	"dead_links_none_in": "{name} has no dead link.",
 	"dead_links_never_synced": "{name} has never been synced, so its links are not checked.",
 	"dead_links_open_source": "Open the source",
@@ -885,12 +915,15 @@
 	"fix_action_settings": "Edit the source",
 	"source_filter_overlaps_yes": "Yes",
 	"source_filter_overlaps_no": "No",
-	"dead_links_search": "Filter by source, file or target",
+	"dead_links_search": "Filter by source, file, target or problem",
 	"dead_link_file": "In the file",
 	"dead_link_target": "Links to",
 	"dead_link_missing": "Problem",
 	"dead_link_page_missing": "Page missing",
 	"dead_link_section_missing": "Section missing",
+	"dead_link_page_hint": "Moved, deleted or mistyped. Correct the link or remove it.",
+	"dead_link_section_hint": "The page is there, its heading was probably renamed. Link to the new one.",
+	"dead_link_in_section": "in section",
 	"dead_link_outside": "Outside the source",
 	"dead_link_outside_hint": "Agents cannot follow it. Link to its web address, or widen the path of the source.",
 	"dead_links_outside_note": "Outside the source: agents cannot open these files. Link to their web address instead.",
@@ -898,17 +931,37 @@
 	"list_copy": "Copy list ({count: number})",
 	"dead_links_of": "Dead links in {name} ({count})",
 	"missed_question_hint": "Asked across all sources, unless a line says otherwise. Opens on Start.",
+	"missed_start_all": "Start searches all sources.",
 	"missed_searched": "Searched:",
-	"missed_searched_readable": "Searched all this key may read:",
+	"missed_searched_readable": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Searched all this key may read:",
+				"countPlural=other": "Searched all these keys may read:"
+			}
+		}
+	],
 	"missed_unknown_words_hint": "A missing topic, a typo, or another language than the documentation.",
-	"missed_key_reads": "The key reads:",
+	"missed_key_reads": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "The key reads:",
+				"countPlural=other": "The keys read:"
+			}
+		}
+	],
 	"missed_asked_with": "Asked with:",
 	"missed_key_revoked": "revoked",
+	"missed_key_no_owner": "no owner",
 	"missed_readable_unknown": "all sources the key could read",
 	"missed_remove": "Remove",
 	"missed_remove_named": "Remove {question}",
 	"missed_remove_title": "Remove \"{question}\" from the list?",
-	"missed_remove_consequence": "It comes back when an agent asks it again without a result.",
+	"missed_remove_consequence": "How often it was asked, and with which keys, is lost. It comes back when an agent asks it again without a result.",
 	"missed_removed": "Entry removed.",
 	"missed_remove_listed": "Remove the {count: number} listed",
 	"missed_remove_listed_title": [
@@ -921,7 +974,10 @@
 			}
 		}
 	],
-	"missed_remove_listed_consequence": "All entries that match \"{search}\", on all pages. One comes back when an agent asks it again without a result.",
+	"missed_remove_listed_search": "All entries that match \"{search}\", on all pages.",
+	"missed_remove_listed_outcome": "All entries with the outcome \"{outcome}\", on all pages.",
+	"missed_remove_listed_both": "All entries that match \"{search}\" and have the outcome \"{outcome}\", on all pages.",
+	"missed_remove_listed_consequence": "How often each was asked, and with which keys, is lost. One comes back when an agent asks it again without a result.",
 	"missed_removed_listed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -932,7 +988,7 @@
 			}
 		}
 	],
-	"missed_list_heading": "Questions the documentation did not answer, or only in part ({count: number})",
+	"missed_list_heading": "Questions the documentation in {name} did not answer, or only in part, in the 30 days up to {date} ({count: number})",
 	"missed_list_asked": [
 		{
 			"declarations": ["input count", "input question", "local countPlural = count: plural"],
@@ -946,6 +1002,8 @@
 	"missed_list_nothing": "nothing found",
 	"missed_list_partly": "answered in part, without: {words}",
 	"missed_list_only": "searched only: {names}",
+	"missed_list_elsewhere": "found where the agent did not search: {names}",
+	"missed_list_outside": "found where the agent may not read: {names}",
 	"settings_operator": "Set by the operator",
 	"settings_operator_lead": "These come from the environment grimoire was started with. To change one, set its variable and restart grimoire.",
 	"settings_schedule": "Global schedule",

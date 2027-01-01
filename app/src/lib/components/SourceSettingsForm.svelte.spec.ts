@@ -271,3 +271,30 @@ describe('the section where a sync error is fixed', () => {
 		}
 	);
 });
+
+describe('a field named by a link', () => {
+	it.each([
+		['description', 'description'],
+		['token', 'token'],
+		['gone', undefined],
+		['constructor', undefined]
+	])('%s: the focus goes to %s, in its opened section', async (name, focused) => {
+		const mounted = mount(SourceSettingsForm, {
+			target: document.body,
+			props: {
+				id: 'source',
+				values: { ...NEW_SOURCE_FIELDS, removeToken: false, encryptedToken: '' },
+				source: { name: 'Billing docs', visibility: 'internal', hasToken: false, schedule: null },
+				globalSchedule: '*/15 * * * *',
+				timeZone: 'UTC',
+				instanceTitle: 'Acme Docs'
+			}
+		});
+		form = mounted;
+		flushSync();
+		await mounted.showField(name);
+
+		expect(document.activeElement?.getAttribute('name') ?? undefined).toBe(focused);
+		expect(document.querySelectorAll('details[open]')).toHaveLength(focused ? 1 : 0);
+	});
+});

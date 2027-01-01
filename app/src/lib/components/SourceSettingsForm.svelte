@@ -137,6 +137,18 @@
 		savedFields = String(sent());
 	}
 
+	/** Opens the section of a field and puts the focus there. */
+	export async function showField(name: string) {
+		const section = SECTION_OF_FIELD[name];
+		if (!section) return;
+		opened[section] = true;
+		await tick();
+		const field = formElement?.elements.namedItem(name);
+		if (!(field instanceof HTMLElement)) return;
+		field.focus({ preventScroll: true });
+		field.scrollIntoView({ block: 'center' });
+	}
+
 	// The next step starts at its first field; the button that led there may be gone.
 	// svelte-ignore state_referenced_locally
 	let shownStep = step;
@@ -150,6 +162,7 @@
 	type Section = 'repository' | 'access' | 'schedule' | 'general';
 	const SECTION_OF_FIELD: Record<string, Section> = {
 		name: 'general',
+		description: 'general',
 		docsUrl: 'general',
 		gitUrl: 'repository',
 		branch: 'repository',

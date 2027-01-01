@@ -25,13 +25,15 @@ export function sourceListAddress(url: Address): string {
 	return resolve('/manage/sources') + listQuery(url);
 }
 
-/** A source open beside the list of sources, which stays as `url` shows it. */
+/** A source open beside the list of sources, which stays as `url` shows it. `field` names one of its settings to start at. */
 export function sourceAddress(
 	url: Address,
 	id: number | 'new',
-	{ tab, preview }: { tab?: SourceTab; preview?: string } = {}
+	{ tab, preview, field }: { tab?: SourceTab; preview?: string; field?: string } = {}
 ): string {
 	return (
-		resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(id), tab }) + listQuery(url, preview)
+		resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(id), tab }) +
+		listQuery(url, preview) +
+		(field ? `#${field}` : '')
 	);
 }

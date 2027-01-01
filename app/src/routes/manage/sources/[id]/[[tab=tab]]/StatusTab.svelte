@@ -11,6 +11,7 @@
 	import type { SyncProgress } from '#lib/server/sync/index-worker.js';
 	import type { SourceState } from '#lib/source-state.js';
 	import { listAddress, sourceAddress } from '#lib/source-address.js';
+	import { SYNC_FIX_FIELD } from '#lib/sync-fix.js';
 	import type { PageData } from './$types';
 
 	/** How a saved source is doing: what can be done, what is wrong, then the facts. */
@@ -84,10 +85,14 @@
 			paused={data.source.paused}
 		>
 			{#snippet link()}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
-				<a href={sourceAddress(listAddress(), data.source.id, { tab: 'settings' })}
-					>{m.source_fix_in_settings()}</a
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
+				<a
+					href={sourceAddress(listAddress(), data.source.id, {
+						tab: 'settings',
+						field: data.status.errorKind ? SYNC_FIX_FIELD[data.status.errorKind] : undefined
+					})}>{m.source_fix_in_settings()}</a
 				>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/snippet}
 		</SyncFailure>
 	{/if}

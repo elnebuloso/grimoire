@@ -6,7 +6,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { sourceAddress, sourceListAddress } from '#lib/source-address.js';
 	import { sourceFilterQuery } from '#lib/source-state.js';
-	import { SYNC_FIX, SYNC_FIX_ACTION } from '#lib/sync-fix.js';
+	import { SYNC_FIX, SYNC_FIX_ACTION, SYNC_FIX_FIELD } from '#lib/sync-fix.js';
 	import { formatDateTime } from '#lib/time-zone.js';
 	import type { Problem, ProblemGroup } from '#lib/server/admin/status.js';
 
@@ -65,10 +65,13 @@
 							</p>
 							<p class="muted">{SYNC_FIX[item.errorKind]()}</p>
 							{@const action = SYNC_FIX_ACTION[item.errorKind]()}
-							<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in open() -->
+							<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in sourceAddress() -->
 							<a
 								class="button"
-								href={open(item.kind, item.sourceId)}
+								href={sourceAddress(LIST.error, item.sourceId, {
+									tab: 'settings',
+									field: SYNC_FIX_FIELD[item.errorKind]
+								})}
 								aria-label="{action}: {item.name}">{action}</a
 							>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->

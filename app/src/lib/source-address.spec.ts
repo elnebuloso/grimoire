@@ -19,5 +19,8 @@ describe('the addresses beside the list of sources', () => {
 		expect(sourceAddress(new URL('https://grimoire.example/'), 3, { tab: 'settings' })).toBe(
 			'/manage/sources/3/settings'
 		);
+		expect(sourceAddress(url, 3, { tab: 'settings', field: 'description' })).toBe(
+			'/manage/sources/3/settings?status=error&page=2#description'
+		);
 	});
 });

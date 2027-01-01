@@ -147,7 +147,7 @@ export function sourceNames(db: DatabaseSync): (slug: string) => string {
 	return (slug) => names.get(slug) ?? slug;
 }
 
-/** How the list is searched and sorted; the search finds what a row shows, sources by slug too. */
+/** How the list is searched, filtered and sorted; the search finds what a row shows, sources by slug too. */
 export function queryList(nameOf: (slug: string) => string): ListSpec<MissedQuery> {
 	return {
 		search: (query) => {
@@ -166,6 +166,7 @@ export function queryList(nameOf: (slug: string) => string): ListSpec<MissedQuer
 				...query.keys.flatMap(({ name, owner }) => [name, owner ?? ''])
 			].join('\n');
 		},
+		filters: { outcome: (query) => (query.unknownWords ? 'partly' : 'nothing') },
 		sorts: {
 			question: (query) => query.question,
 			count: (query) => query.count,

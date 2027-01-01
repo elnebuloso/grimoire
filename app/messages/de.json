@@ -518,10 +518,30 @@
 	"missed_unknown_words": "Was fehlte",
 	"missed_nothing_found": "Nichts gefunden",
 	"missed_partly": "Teilweise beantwortet, ohne:",
+	"missed_outcome": "Ergebnis",
+	"missed_answered_partly": "Teilweise beantwortet",
 	"missed_found_in": "Steht in",
 	"missed_found_elsewhere": ", wo der Agent nicht gesucht hat. Schärfe die Kurzbeschreibungen.",
-	"missed_found_outside": ", was dieser Key nicht liest.",
-	"missed_ask_owner": "Bitte seinen Besitzer, die Quelle aufzunehmen.",
+	"missed_found_outside": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": ", was dieser Key nicht liest.",
+				"countPlural=other": ", was diese Keys nicht lesen."
+			}
+		}
+	],
+	"missed_ask_owner": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Bitte den Besitzer, die Quelle aufzunehmen.",
+				"countPlural=other": "Bitte die Besitzer, die Quelle aufzunehmen."
+			}
+		}
+	],
 	"missed_last_asked": "Zuletzt gefragt",
 	"source_history": "Sync-Verlauf",
 	"source_history_none": "Es lief noch kein Sync.",
@@ -530,8 +550,18 @@
 	"source_history_unchanged": "unverändert",
 	"source_history_failed": "fehlgeschlagen",
 	"source_history_cancelled": "abgebrochen",
-	"dead_links_lead": "Links in einer Seite, die zu keiner Seite und keiner Überschrift ihrer Quelle führen. Ein Klick öffnet die Datei an der Zeile beim Git-Host; ein reparierter Link verschwindet hier mit dem nächsten Sync.",
+	"dead_links_lead": "Links in einer Seite, die zu keiner Seite und keiner Überschrift ihrer Quelle führen. Der Dateiname öffnet die Datei an der Zeile beim Git-Host; ein reparierter Link verschwindet hier mit dem nächsten Sync.",
 	"dead_links_none": "Keine synchronisierte Quelle hat einen toten Link.",
+	"dead_links_unchecked": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Quelle wurde noch nie synchronisiert, ihre Links sind nicht geprüft:",
+				"countPlural=other": "{count: number} Quellen wurden noch nie synchronisiert, ihre Links sind nicht geprüft:"
+			}
+		}
+	],
 	"dead_links_none_in": "{name} hat keinen toten Link.",
 	"dead_links_never_synced": "{name} wurde noch nie synchronisiert, die Links der Quelle sind nicht geprüft.",
 	"dead_links_open_source": "Quelle öffnen",
@@ -885,12 +915,15 @@
 	"fix_action_settings": "Quelle bearbeiten",
 	"source_filter_overlaps_yes": "Ja",
 	"source_filter_overlaps_no": "Nein",
-	"dead_links_search": "Nach Quelle, Datei oder Ziel filtern",
+	"dead_links_search": "Nach Quelle, Datei, Ziel oder Problem filtern",
 	"dead_link_file": "In der Datei",
 	"dead_link_target": "Verlinkt auf",
 	"dead_link_missing": "Problem",
 	"dead_link_page_missing": "Seite fehlt",
 	"dead_link_section_missing": "Abschnitt fehlt",
+	"dead_link_page_hint": "Verschoben, gelöscht oder vertippt. Korrigiere oder entferne den Link.",
+	"dead_link_section_hint": "Die Seite gibt es, ihre Überschrift wurde wohl umbenannt. Verlinke die neue.",
+	"dead_link_in_section": "im Abschnitt",
 	"dead_link_outside": "Außerhalb der Quelle",
 	"dead_link_outside_hint": "Agents können ihm nicht folgen. Verlinke die Webadresse oder erweitere den Pfad der Quelle.",
 	"dead_links_outside_note": "Außerhalb der Quelle: Agents können diese Dateien nicht öffnen. Verlinke stattdessen ihre Webadresse.",
@@ -898,17 +931,37 @@
 	"list_copy": "Liste kopieren ({count: number})",
 	"dead_links_of": "Tote Links in {name} ({count})",
 	"missed_question_hint": "Ohne weitere Angabe über alle Quellen gefragt. Öffnet sich auf der Startseite.",
+	"missed_start_all": "Die Startseite durchsucht alle Quellen.",
 	"missed_searched": "Durchsucht:",
-	"missed_searched_readable": "Durchsucht, alles, was dieser Key lesen darf:",
+	"missed_searched_readable": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Alles durchsucht, was dieser Key lesen darf:",
+				"countPlural=other": "Alles durchsucht, was diese Keys lesen dürfen:"
+			}
+		}
+	],
 	"missed_unknown_words_hint": "Ein fehlendes Thema, ein Tippfehler oder eine andere Sprache als die der Dokumentation.",
-	"missed_key_reads": "Der Key liest:",
+	"missed_key_reads": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Der Key liest:",
+				"countPlural=other": "Die Keys lesen:"
+			}
+		}
+	],
 	"missed_asked_with": "Gefragt mit:",
 	"missed_key_revoked": "widerrufen",
+	"missed_key_no_owner": "ohne Besitzer",
 	"missed_readable_unknown": "alle Quellen, die der Key lesen durfte",
 	"missed_remove": "Entfernen",
 	"missed_remove_named": "Entfernen: {question}",
 	"missed_remove_title": "„{question}“ aus der Liste entfernen?",
-	"missed_remove_consequence": "Der Eintrag kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
+	"missed_remove_consequence": "Wie oft und mit welchen Keys gefragt wurde, geht verloren. Der Eintrag kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
 	"missed_removed": "Eintrag entfernt.",
 	"missed_remove_listed": "Die {count: number} gelisteten entfernen",
 	"missed_remove_listed_title": [
@@ -921,7 +974,10 @@
 			}
 		}
 	],
-	"missed_remove_listed_consequence": "Alle Einträge, die zu „{search}“ passen, auf allen Seiten. Einer kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
+	"missed_remove_listed_search": "Alle Einträge, die zu „{search}“ passen, auf allen Seiten.",
+	"missed_remove_listed_outcome": "Alle Einträge mit dem Ergebnis „{outcome}“, auf allen Seiten.",
+	"missed_remove_listed_both": "Alle Einträge, die zu „{search}“ passen und das Ergebnis „{outcome}“ haben, auf allen Seiten.",
+	"missed_remove_listed_consequence": "Wie oft und mit welchen Keys jeweils gefragt wurde, geht verloren. Ein Eintrag kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
 	"missed_removed_listed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -932,7 +988,7 @@
 			}
 		}
 	],
-	"missed_list_heading": "Fragen, die die Dokumentation nicht oder nur teilweise beantwortet hat ({count: number})",
+	"missed_list_heading": "Fragen, die die Dokumentation in {name} in den 30 Tagen bis zum {date} nicht oder nur teilweise beantwortet hat ({count: number})",
 	"missed_list_asked": [
 		{
 			"declarations": ["input count", "input question", "local countPlural = count: plural"],
@@ -946,6 +1002,8 @@
 	"missed_list_nothing": "nichts gefunden",
 	"missed_list_partly": "teilweise beantwortet, ohne: {words}",
 	"missed_list_only": "nur durchsucht: {names}",
+	"missed_list_elsewhere": "steht, wo der Agent nicht gesucht hat: {names}",
+	"missed_list_outside": "steht, wo der Agent nicht lesen darf: {names}",
 	"settings_operator": "Vom Betreiber eingestellt",
 	"settings_operator_lead": "Diese Werte kommen aus der Umgebung, mit der grimoire gestartet wurde. Um einen zu ändern, setze seine Variable und starte grimoire neu.",
 	"settings_schedule": "Globaler Zeitplan",

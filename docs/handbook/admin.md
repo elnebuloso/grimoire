@@ -96,9 +96,10 @@ done. Sources are indexed one after the other, so a large one delays the others.
 - **Would an agent find it?** Ask on the start page. Logged in, you search all sources and get what an
   agent gets; the search is not recorded.
 - **How was a page split?** Open it on the **Pages** tab of its source.
-- **Which links lead nowhere?** `Management > Dead links` lists them by source. Filter by source, file
-  or target; **Copy list** beside a source copies those of its links that are listed, on all pages, for
-  the people who own the documentation. A source that was never synced is not checked.
+- **Which links lead nowhere?** `Management > Dead links` lists them by source. Filter by source, file,
+  target or problem; **Copy list** beside a source copies those of its links that are listed, on all
+  pages, for the people who own the documentation. The time of its last sync tells whether a repair is
+  in already. A source that was never synced is not checked.
 
 ## Queries without results
 
@@ -108,22 +109,23 @@ search matches words, not synonyms, so the documentation lacks the topic or name
 1. Look at **What was missing**. "Nothing found" means the agent got no answer; "Answered in part,
    without:" names the words no searched source contains. A product name is usually a missing topic, a
    misspelling a typo of the agent, and a word in another language a question the agent has to repeat in
-   that of the documentation.
+   that of the documentation. **Outcome** beside the search lists only one of the two.
 2. Look whether the words were found in another source. If the agent did not search it, sharpen the short
    descriptions of both sources; the name of the source leads to its own. If the key does not read it,
    ask its owner, who is named below the question, to add the source to the key.
-3. Once the documentation has changed, open the question in the search to check it.
+3. Once the documentation has changed, open the question on Start to check it. Start searches all
+   sources, so it may find what the agent missed in those it searched.
 
 A question was asked across all sources, unless a line below it says what was searched. Questions that
 differ only in capitals or the closing mark count as one.
 
 The search looks at everything a row shows: question, missing words, sources, keys and their owners.
 
-- **Copy list** copies the questions listed, on all pages, with what was missing, for whoever writes the
-  documentation. It names neither keys nor owners.
-- **Remove the n listed** appears once a search lists more than one. It removes them for good, on all
-  pages; a question comes back when an agent asks it again without a result. The menu of a row removes
-  a single one.
+- **Copy list** copies the questions listed, on all pages, with what was missing and the sources that
+  hold the words, for whoever writes the documentation. It names neither keys nor owners.
+- **Remove the n listed** appears once a search or an outcome lists more than one. It removes them on all
+  pages, and how often and with which keys they were asked is lost; a question comes back when an agent
+  asks it again without a result. The menu of a row removes a single one.
 
 Questions are stored as agents sent them, up to 500 characters, and are deleted after 30 days.
 Questions asked without an API key are not recorded. Once a key is revoked, its name stays beside its

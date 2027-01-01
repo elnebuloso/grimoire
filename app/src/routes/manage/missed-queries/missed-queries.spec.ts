@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { recordMissedQuery } from '#lib/server/missed-queries.js';
@@ -11,6 +11,7 @@ let db: DatabaseSync;
 const ADMIN = { id: 1, email: 'admin@example.com', roles: ['admin'] };
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
+vi.mock('$app/env/private', () => ({ INSTANCE_TITLE: 'Acme Docs', TZ: 'Europe/Berlin' }));
 
 beforeEach(() => {
 	db = openDatabase(':memory:');
@@ -90,7 +91,7 @@ describe('queries without results page', () => {
 				{ id: 1, name: 'Platform docs' },
 				{ id: undefined, name: 'gone' }
 			],
-			outsideSources: ['Platform docs']
+			outsideSources: [{ id: 1, name: 'Platform docs' }]
 		});
 
 		await post('remove', { id: String(row.id) });
@@ -177,7 +178,11 @@ describe('search in the queries without results', () => {
 });
 
 describe('list of questions to copy', () => {
-	it('names the questions and what was missing, never the key or its owner', async () => {
+	// Another day in the time zone of the instance than in UTC.
+	beforeEach(() => void vi.useFakeTimers({ now: new Date('2026-10-30T23:30:00.000Z') }));
+	afterEach(() => void vi.useRealTimers());
+
+	it('names the questions, what was missing and where it is, never the key or its owner', async () => {
 		askWithLimitedKey();
 		for (const minutes of [1, 2]) {
 			recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, later(minutes));
@@ -185,15 +190,42 @@ describe('list of questions to copy', () => {
 
 		const text = await list();
 		expect(text.split('\n')).toEqual([
-			'Questions the documentation did not answer, or only in part (2)',
+			'Questions the documentation in Acme Docs did not answer, or only in part, in the 30 days up to Oct 31, 2026 (2)',
 			'- vpn (asked 2 times): nothing found',
-			'- refund window in days (asked once): answered in part, without: refund; searched only: Invoices'
+			'- refund window in days (asked once): answered in part, without: refund; searched only: Invoices; found where the agent may not read: Handbook'
 		]);
-		expect(text).not.toMatch(/laptop|ann@|example\.com|Handbook|platform-docs/);
+		expect(text).not.toMatch(/laptop|ann@|example\.com|platform-docs/);
 		// Found by its key, the text still does not name it.
 		const byKey = await list('?search=laptop');
 		expect(byKey).toContain('refund window');
 		expect(byKey).not.toContain('laptop');
+	});
+
+	it('names the sources nobody searched, a gone one by its slug', async () => {
+		askWithLimitedKey();
+		recordMissedQuery(
+			db,
+			{
+				question: 'invoice',
+				sources: ['platform-docs'],
+				readable: 'all',
+				otherSources: ['billing-docs', 'gone']
+			},
+			later(1)
+		);
+		expect((await list('?search=invoice')).split('\n')[1]).toBe(
+			'- invoice (asked once): nothing found; searched only: Handbook; found where the agent did not search: Invoices, gone'
+		);
+	});
+
+	it('holds what is listed for an outcome', async () => {
+		askWithLimitedKey();
+		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+
+		expect((await list('?outcome=nothing')).split('\n').slice(1)).toEqual([
+			'- vpn (asked once): nothing found'
+		]);
+		expect(await list('?outcome=partly')).not.toContain('vpn');
 	});
 
 	it('holds what is listed, on all pages and in its order', async () => {
@@ -239,9 +271,28 @@ describe('removing the entries listed', () => {
 		expect(load().queries.rows).toMatchObject([{ question: 'vpn new' }]);
 	});
 
-	it('removes nothing without a search or without the time of the list', async () => {
+	it('removes those of an outcome, alone or with a search', async () => {
+		for (const question of ['vpn partly', 'sso partly'])
+			recordMissedQuery(
+				db,
+				{ question, sources: null, readable: 'all', unknownWords: ['partly'] },
+				later(40)
+			);
 		const { upTo } = load();
-		await expect(post('removeListed', { search: '  ', upTo })).rejects.toMatchObject({
+		expect(load('?outcome=partly').queries.total).toBe(2);
+
+		expect(await post('removeListed', { search: 'vpn', outcome: 'partly', upTo })).toEqual({
+			removed: 1
+		});
+		expect(await post('removeListed', { outcome: 'nothing', upTo })).toEqual({ removed: 31 });
+		expect(load().queries.rows).toMatchObject([{ question: 'sso partly' }]);
+		// One the list does not know fits no entry.
+		expect(await post('removeListed', { outcome: 'gone', upTo })).toEqual({ removed: 0 });
+	});
+
+	it('removes nothing without a search, an outcome or the time of the list', async () => {
+		const { upTo } = load();
+		await expect(post('removeListed', { search: '  ', outcome: '', upTo })).rejects.toMatchObject({
 			status: 400
 		});
 		expect(await post('removeListed', { search: 'vpn' })).toEqual({ removed: 0 });

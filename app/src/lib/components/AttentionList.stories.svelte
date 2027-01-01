@@ -60,7 +60,7 @@
 		await canvas.findByRole('link', { name: 'Correct the path: Archive' });
 		await expect(fix).toHaveFocus();
 		await expect(fix).toHaveAccessibleName('Correct the path: Auth Service');
-		await expect(fix).toHaveAttribute('href', '/manage/sources/1/settings?status=error');
+		await expect(fix).toHaveAttribute('href', '/manage/sources/1/settings?status=error#path');
 	}}
 >
 	{#snippet template()}
@@ -121,7 +121,7 @@
 		);
 		await expect(
 			errors.getByRole('link', { name: 'Correct the path: Auth Service' })
-		).toHaveAttribute('href', '/manage/sources/1/settings?status=error');
+		).toHaveAttribute('href', '/manage/sources/1/settings?status=error#path');
 		await expect(canvas.getByRole('link', { name: '3 dead links' })).toHaveAttribute(
 			'href',
 			'/manage/dead-links?source=3'

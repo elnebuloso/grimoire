@@ -409,10 +409,12 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await expect(attention).toContainText('The path does not exist in the repository.');
 	await expect(attention).toContainText('source path "docs" does not exist');
 	await attention.getByRole('link', { name: 'Correct the path: Auth Service' }).click();
-	await expect(page.getByLabel('Path in the repository')).toBeVisible();
+	// The link means this field: its section is open and typing can start.
+	await expect(page.getByLabel('Path in the repository')).toBeFocused();
+	await expect(page.getByLabel('Path in the repository')).toBeInViewport();
 	await expect(page.getByRole('heading', { name: 'Auth Service' })).toBeVisible();
 	// The list behind it holds what is left to do.
-	await expect(page).toHaveURL(/\/settings\?status=error$/);
+	await expect(page).toHaveURL(/\/settings\?status=error#path$/);
 });
 
 test('opens a source beside the list, which keeps its place, and asks before changes are lost', async ({

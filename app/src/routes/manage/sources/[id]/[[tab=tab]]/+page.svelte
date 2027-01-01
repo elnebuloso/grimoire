@@ -155,6 +155,10 @@
 		step = 1;
 		focusTitle();
 	});
+	// The address may name one field, such as `#description`.
+	afterNavigate(({ to }) => {
+		if (data.tab === 'settings' && to?.url.hash) void settings?.showField(to.url.hash.slice(1));
+	});
 
 	// What the settings form shows: what was sent, after a refusal or a test, else what is stored.
 	const settingsForm = $derived({

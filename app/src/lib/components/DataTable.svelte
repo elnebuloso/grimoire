@@ -432,14 +432,17 @@
 		max-width: 20rem;
 	}
 	.actions {
+		flex: 1;
 		display: flex;
-		flex-wrap: wrap;
+		min-width: 0;
 		align-items: center;
 		gap: var(--s3);
 	}
-	/* After the last button: a message must not move one. */
+	/* Beside its button, in room kept for it: a message must not move the next one, nor the table when
+	it takes two lines. */
 	.actions > :global([role='status']) {
-		order: 1;
+		flex: 1;
+		margin-block: -1px;
 	}
 	/* A page may set the width, such as that of the table below. */
 	.search {
@@ -450,8 +453,10 @@
 	}
 	.sort {
 		display: inline-flex;
+		align-items: end;
 		gap: var(--s1);
 		padding: 0;
+		text-align: inherit;
 		color: inherit;
 		background: none;
 		border: 0;

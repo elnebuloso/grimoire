@@ -498,6 +498,31 @@
 </Story>
 
 <Story
+	name="What an action reports moves no other"
+	play={async ({ canvas }) => {
+		const last = canvas.getByRole('button', { name: 'Remove all' });
+		const report = canvas.getAllByRole('status')[1];
+		const before = last.getBoundingClientRect();
+		report.textContent = 'Could not copy. Open the list';
+		await expect(last.getBoundingClientRect()).toEqual(before);
+		const copy = canvas.getByRole('button', { name: 'Copy all' }).getBoundingClientRect();
+		await expect(report.getBoundingClientRect().left - copy.right).toBe(12);
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Members"
+			list={wholeList(['a1'])}
+			columns={[{ label: 'Name' }]}
+			key={(name) => name}
+			row={member}
+			actions={copyAndRemove}
+			empty={nobody}
+		/>
+	{/snippet}
+</Story>
+
+<Story
 	name="No actions for an empty list"
 	play={async ({ canvas }) => {
 		await expect(canvas.getByText('Nobody')).toBeVisible();
@@ -552,6 +577,8 @@
 {/snippet}
 {#snippet teamHead(name: string)}Team {name[0].toUpperCase()}
 	<button>Copy</button>{/snippet}
+{#snippet copyAndRemove()}<button>Copy all</button><span role="status"></span>
+	<button>Remove all</button>{/snippet}
 {#snippet copyAll()}<button>Copy all</button>{/snippet}
 {#snippet member(name: string)}<td>{name}</td>{/snippet}
 {#snippet nobody()}<p>Nobody</p>{/snippet}

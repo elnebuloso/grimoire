@@ -56,6 +56,16 @@
 />
 
 <Story
+	name="A label in the line that unfolds the rest"
+	args={{ sources: ['a', 'b', 'c', 'd'], names: true, label: 'The key reads:' }}
+	play={async ({ canvas }) => {
+		const summary = canvas.getByText(/The key reads:/);
+		await expect(summary.tagName).toBe('SUMMARY');
+		await expect(summary.textContent).toBe('The key reads: a, b, c, and 1 more');
+	}}
+/>
+
+<Story
 	name="Names instead of slugs"
 	args={{ sources: ['Billing docs', 'Platform docs'], names: true }}
 	play={async ({ canvas, canvasElement }) => {

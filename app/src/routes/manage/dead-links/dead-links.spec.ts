@@ -106,6 +106,15 @@ describe('dead links page', () => {
 		expect((load() as { source?: unknown }).source).toBeUndefined();
 	});
 
+	it('names the sources never synced only where no dead link is left, and since when a list is', () => {
+		const lastSync = '2026-10-30T12:00:00.000Z';
+		db.exec(`UPDATE sources SET last_synced_at = '${lastSync}' WHERE id = 1`);
+		expect(load()).toMatchObject({ unchecked: [{ id: '2', name: 'Billing docs' }] });
+
+		addDeadLink(1, 'a.md', 'x');
+		expect(load()).toMatchObject({ unchecked: [], lastSync: { 1: lastSync } });
+	});
+
 	it('copies what is listed, on all pages', async () => {
 		for (let link = 0; link < 30; link++) addDeadLink(1, `page-${link}.md`, `gone-${link}`);
 		addDeadLink(2, 'index.md', 'z');

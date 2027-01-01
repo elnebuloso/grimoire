@@ -15,7 +15,6 @@
 
 	let { data }: PageProps = $props();
 
-	// The start page searches everything the admin may read; the sources asked for narrow nothing.
 	const KEYS_SHOWN = 3;
 	const tryQuery = (question: string) => new URLSearchParams({ q: question }).toString();
 	const keyList = ({ name, owner }: AskingKey) =>
@@ -30,6 +29,20 @@
 		return `${characters.slice(0, NAME_LENGTH).join('').trimEnd()}…`;
 	}
 
+	const OUTCOMES: Record<string, () => string> = {
+		nothing: m.missed_nothing_found,
+		partly: m.missed_answered_partly
+	};
+	// What the entries to remove have in common, as the filters say it.
+	const listed = $derived.by(() => {
+		const search = short(data.search);
+		if (!data.outcome) return m.missed_remove_listed_search({ search });
+		const outcome = OUTCOMES[data.outcome]?.() ?? data.outcome;
+		return data.search
+			? m.missed_remove_listed_both({ search, outcome })
+			: m.missed_remove_listed_outcome({ outcome });
+	});
+
 	const removedListed = (result: ActionResult) =>
 		result.type === 'success'
 			? m.missed_removed_listed({ count: Number(result.data?.removed) })
@@ -42,17 +55,18 @@
 			({m.missed_key_revoked()}){:else}<a href="{resolve('/manage/api-keys')}?{keyList(key)}"
 				><code>{key.name}</code></a
 			>
-			({key.owner ?? m.apikeys_no_owner()}){/if}
+			({key.owner ?? m.missed_key_no_owner()}){/if}
 	{/each}
 {/snippet}
 
-<!-- To the tab with the short description. -->
-{#snippet editLinks(sources: { id?: number; name: string }[])}
+{#snippet sourceLinks(sources: { id?: number; name: string }[], toDescription = false)}
 	{#each sources as { id, name }, index (index)}{index > 0
 			? ', '
 			: ''}{#if id === undefined}{name}{:else}<a
-				href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(id), tab: 'settings' })}
-				>{name}</a
+				href="{resolve('/manage/sources/[id]/[[tab=tab]]', {
+					id: String(id),
+					tab: toDescription ? 'settings' : undefined
+				})}{toDescription ? '#description' : ''}">{name}</a
 			>{/if}{/each}
 {/snippet}
 
@@ -71,6 +85,13 @@
 		list={data.queries}
 		key={(query) => query.id}
 		search={m.missed_search()}
+		filters={[
+			{
+				name: 'outcome',
+				label: m.missed_outcome(),
+				options: Object.entries(OUTCOMES).map(([value, label]) => ({ value, label: label() }))
+			}
+		]}
 		columns={[
 			{ label: m.missed_question(), sort: 'question', hint: m.missed_question_hint() },
 			{ label: m.missed_unknown_words(), hint: m.missed_unknown_words_hint() },
@@ -84,41 +105,57 @@
 				href="{resolve('/manage/missed-queries/list')}{page.url.search}"
 				label={m.list_copy({ count: data.queries.total })}
 			/>
-			{#if data.search && data.queries.total > 1}
-				<ConfirmAction
-					action="?/removeListed"
-					title={m.missed_remove_listed_title({ count: data.queries.total })}
-					consequence={m.missed_remove_listed_consequence({ search: short(data.search) })}
-					label={m.missed_remove_listed({ count: data.queries.total })}
-					confirmLabel={m.missed_remove()}
-					success={removedListed}
-				>
-					<input type="hidden" name="search" value={data.search} />
-					<input type="hidden" name="upTo" value={data.upTo} />
-				</ConfirmAction>
+			{#if (data.search || data.outcome) && data.queries.total > 1}
+				<div class="remove">
+					<ConfirmAction
+						action="?/removeListed"
+						title={m.missed_remove_listed_title({ count: data.queries.total })}
+						consequence="{listed} {m.missed_remove_listed_consequence()}"
+						label={m.missed_remove_listed({ count: data.queries.total })}
+						confirmLabel={m.missed_remove()}
+						success={removedListed}
+					>
+						<input type="hidden" name="search" value={data.search} />
+						<input type="hidden" name="outcome" value={data.outcome ?? ''} />
+						<input type="hidden" name="upTo" value={data.upTo} />
+					</ConfirmAction>
+				</div>
 			{/if}
 		{/snippet}
 		{#snippet row(query)}
+			{@const keyCount = query.keys.length || 1}
+			{@const owners = new Set(query.keys.flatMap(({ owner }) => owner ?? [])).size}
+			{@const narrowed = query.sources !== null || query.readable !== 'all'}
 			<th scope="row" class="text">
-				<a class="question" href="{resolve('/')}?{tryQuery(query.question)}" title={query.question}
-					>{query.question}</a
+				<a
+					class="question"
+					href="{resolve('/')}?{tryQuery(query.question)}"
+					title={query.question}
+					aria-describedby={narrowed ? `start-${query.id}` : undefined}>{query.question}</a
 				>
 				{#if query.sources}
 					<div class="note">{m.missed_searched()} {query.sources.join(', ')}</div>
 					{#if query.readable && query.readable !== 'all'}
 						<div class="note">
-							{m.missed_key_reads()}
-							<KeyScope sources={query.readable} names />
+							<KeyScope
+								label={m.missed_key_reads({ count: keyCount })}
+								sources={query.readable}
+								names
+							/>
 						</div>
 					{/if}
 				{:else if !query.readable}
 					<div class="note">{m.missed_searched()} {m.missed_readable_unknown()}</div>
 				{:else if query.readable !== 'all'}
 					<div class="note">
-						{m.missed_searched_readable()}
-						<KeyScope sources={query.readable} names />
+						<KeyScope
+							label={m.missed_searched_readable({ count: keyCount })}
+							sources={query.readable}
+							names
+						/>
 					</div>
 				{/if}
+				{#if narrowed}<div class="note" id="start-{query.id}">{m.missed_start_all()}</div>{/if}
 				{#if query.keys.length > 0}
 					<div class="note">
 						{m.missed_asked_with()}
@@ -137,12 +174,12 @@
 					<code>{query.unknownWords.join(', ')}</code>{:else}{m.missed_nothing_found()}{/if}
 				{#if query.otherSources}<div class="note">
 						{m.missed_found_in()}
-						{@render editLinks(query.otherSources)}{m.missed_found_elsewhere()}
+						{@render sourceLinks(query.otherSources, true)}{m.missed_found_elsewhere()}
 					</div>{/if}
 				{#if query.outsideSources}<div class="note">
 						{m.missed_found_in()}
-						{query.outsideSources.join(', ')}{m.missed_found_outside()}
-						{#if query.keys.some((key) => key.owner)}{m.missed_ask_owner()}{/if}
+						{@render sourceLinks(query.outsideSources)}{m.missed_found_outside({ count: keyCount })}
+						{#if owners > 0}{m.missed_ask_owner({ count: owners })}{/if}
 					</div>{/if}
 			</td>
 			<td class="num">{query.count}</td>
@@ -163,7 +200,7 @@
 			</td>
 		{/snippet}
 		{#snippet empty()}<p class="muted">
-				{data.search ? m.list_no_match() : m.missed_none()}
+				{data.search || data.outcome ? m.list_no_match() : m.missed_none()}
 			</p>{/snippet}
 	</DataTable>
 </section>
@@ -204,5 +241,24 @@
 	.when {
 		color: var(--muted);
 		white-space: nowrap;
+	}
+
+	/* At the far end and without an edge: no twin of the button that copies. */
+	.remove {
+		margin-inline-start: auto;
+	}
+	.remove :global(form > button:not(:hover)) {
+		border-color: transparent;
+	}
+
+	/* The room goes to the question: the headings wrap, and the time stands below its date. */
+	@media (max-width: 77.5rem) {
+		.sheet :global(thead th),
+		.when {
+			white-space: normal;
+		}
+		.sheet :global(thead th:nth-child(n + 3)) {
+			width: 1px;
+		}
 	}
 </style>
