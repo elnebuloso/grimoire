@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T01:11:26Z'
+updated_date: '2027-01-01T03:01:08Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T01:11:26.053Z'
+  content: '2027-01-01T03:01:08.657Z'
 labels:
   - admin
 dependencies: []
@@ -46,4 +46,6 @@ Images before of all remaining areas, taken at 5bd3a58, German, 1440 px, full pa
 How to get the states again: scheme by page.emulateMedia; scrollbars hidden by CDP Emulation.setScrollbarsHidden; visitor: clear cookies, then PARAGLIDE_LOCALE=de. Answers: /?q=How+do+I+correct+an+invoice, /?q=Parkplatz+reservieren. missed: GET /query?q=… with the key of the fixture: Urlaubsantrag einreichen, Wireguard Zertifikat erneuern, Parkplatz reservieren, How do I create an invoice. keys-new: name claude-code, only certain sources, the first two; keys-created: submit it. users-invite: neu@example.com, role user; users-invited: send and reload; invite and reset: links from the mails at :5825 (reset for user@example.com); invalid: /invite/not-a-valid-token; notfound: /no-such-page. setup: git archive of HEAD in the scratchpad with linked node_modules, an empty database and GRIMOIRE_AGENT_DIR of its own on port 5199.
 
 Wanted by the owner: update README.md at the very end, after the last area (private sources and "My API keys" are out of date, the command as one line, and everything else the rounds changed; criterion 4 of TASK-453).
+
+Goal of the owner, 2027-01-01: 36 of 40 in the blind critique of every area, with a criterion to stop (in the skill under "Done"). Order: the remaining areas 5 to 8 as before, then a second pass over Sources (29), Overview (30), Start (27) and API keys (29). Heuristic 7, efficiency, stands at 2 everywhere: what is missing there are mostly the features collected for the owner.
 <!-- SECTION:NOTES:END -->

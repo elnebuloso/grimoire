@@ -84,8 +84,17 @@ round the scores, the number of findings by severity, what was fixed and what wa
    findings.
 
 **Done** when no P0 or P1 is left. Otherwise the next round starts at step 3 with the new report. After
-three rounds stop and say what stays open and why. The score shows a direction only: do not chase it,
-and never change something just to raise it.
+three rounds stop and say what stays open and why.
+
+**Goal of the owner, 2027-01-01: 36 of 40 in the blind critique of every area.** Once no P0 or P1 is left,
+go on with the findings that earn the next point of a heuristic, lowest heuristics first. Stop an area
+when one of these holds, and say which:
+- 36 is reached;
+- two critiques in a row did not beat the best score of the area by at least 1 point;
+- six critiques were made;
+- what is left needs a decision of the owner, a migration or breaks a rule of `docs/DESIGN.md`.
+Critics differ by a point or two: never change something only to please one of them, never tell a critic the
+goal, and never take a critique again just for a better number.
 
 ## Briefs
 
