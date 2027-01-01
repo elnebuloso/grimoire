@@ -7,18 +7,11 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 
-// Set by the agent environment (`make agent-start`): its dev server reads its own `.env` instead
-// of the developer's `app/.env`, and keeps generated files and the dependency cache apart, because
-// SvelteKit writes the loaded settings into the generated files and a second dev server in the
-// same directory would overwrite them.
-const agentDir = process.env.GRIMOIRE_AGENT_DIR;
-
 // Tests look for the English texts; Chromium would otherwise take the machine's language, and the
 // app would answer in German on a German desktop.
 const TEST_LOCALE = 'en-US';
 
 export default defineConfig({
-	cacheDir: agentDir ? `${agentDir}/vite` : undefined,
 	plugins: [
 		sveltekit({
 			compilerOptions: {
@@ -26,9 +19,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
-			env: { dir: agentDir ?? '' },
-			outDir: agentDir ? `${agentDir}/svelte-kit` : '.svelte-kit'
+			adapter: adapter()
 		}),
 		paraglideVitePlugin(paraglideOptions)
 	],

@@ -1,8 +1,8 @@
-// Resets the database of the agent environment to the fixture data: an admin and a user, a key each
+// Resets the database of `make dev` to the fixture data: an admin and a user, a key each
 // and sources in every state the admin area shows. The schema is built again from the migrations.
 // Safe while the server runs: the file is kept and rewritten in one transaction, so the server's
 // connection stays valid.
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 // Plain node runs this, without Vite: no `import.meta.glob`, so the migrations are read here, and
@@ -15,8 +15,14 @@ import { sha256 } from '../app/src/lib/server/sha256.ts';
 const FIXTURE_REPOSITORY = 'https://github.com/elnebuloso/grimoire-fixture-docs';
 const MIGRATIONS = join(import.meta.dirname, '../app/src/lib/server/db/migrations');
 
-const path = process.argv[2];
-if (!path) throw new Error('usage: node scripts/agent-seed.ts <database path>');
+const { DATABASE_PATH: path, BASE_URL } = process.env;
+if (!path) throw new Error('DATABASE_PATH is not set');
+if (process.argv.includes('--if-missing') && existsSync(path)) process.exit();
+// `app/.env` can also serve an instance with real data, which this would delete.
+if (!BASE_URL || new URL(BASE_URL).hostname !== 'localhost') {
+	console.error('Nothing written: fixture data needs a BASE_URL on localhost.');
+	process.exit(1);
+}
 
 mkdirSync(dirname(path), { recursive: true });
 const db = new DatabaseSync(path, { timeout: 5000 });

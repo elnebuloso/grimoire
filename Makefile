@@ -1,4 +1,4 @@
-.PHONY: help setup dev mail-catcher idp-mock build test benchmark benchmark-update e2e storybook lint format image image-smoke admin-grant handbook agent-start agent-stop agent-reset agent-many-sources
+.PHONY: help setup dev dev-stop dev-reset dev-many-sources build test benchmark benchmark-update e2e storybook lint format image image-smoke admin-grant handbook
 
 help: ## List all targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -6,18 +6,17 @@ help: ## List all targets
 setup: ## Prepare a fresh clone: check Node, create app/.env with a new key, install dependencies
 	scripts/setup.sh
 
-# Node loads app/.env into the environment, where the server reads the settings of each identity
-# provider; variables exported in the shell win. Not in the npm script: the agent environment
-# starts that one and must not see this file.
-dev: ## Start the dev server
-	cd app && node --env-file-if-exists=.env node_modules/vite/bin/vite.js dev
+dev: ## Start grimoire at http://localhost:5173 in the background with test data, mails at http://localhost:8025
+	scripts/dev-env.sh start
 
-# The e2e tests start their own on other ports, see app/playwright.config.ts.
-mail-catcher: ## Receive the mails of make dev at http://localhost:8025, SMTP on port 1025 (needs Docker)
-	docker run --rm --name grimoire-mail-catcher -p 1025:1025 -p 8025:8025 axllent/mailpit:v1.31.6
+dev-stop: ## Stop what make dev started
+	scripts/dev-env.sh stop
 
-idp-mock: ## Serve test identity providers for make dev at http://localhost:8090/<key>, any user and claims (needs Docker)
-	docker run --rm --name grimoire-idp-mock -p 8090:8080 ghcr.io/navikt/mock-oauth2-server:6.1.2
+dev-reset: ## Replace everything in the database of make dev by the test data, also while it runs
+	scripts/dev-env.sh reset
+
+dev-many-sources: ## Add 500 paused made-up sources to make dev; dev-reset removes them
+	scripts/dev-env.sh many-sources
 
 build: ## Build the production server into app/build
 	npm --prefix app run build
@@ -66,15 +65,3 @@ admin-grant: ## Make an existing account an admin: EMAIL=<address>, add PASSWORD
 handbook: ## Build the handbook site into site/, failing on a page missing from nav
 	uv run --python 3.12 --no-project scripts/check-handbook-nav.py
 	uvx --python 3.12 zensical==0.0.70 build --strict
-
-agent-start: ## Start the agent environment on port 5174 in the background, mails at http://localhost:5825
-	scripts/agent-env.sh start
-
-agent-stop: ## Stop the agent environment
-	scripts/agent-env.sh stop
-
-agent-reset: ## Reset the agent environment's database to the fixture data
-	scripts/agent-env.sh reset
-
-agent-many-sources: ## Add 500 paused made-up sources to the agent environment; agent-reset removes them
-	scripts/agent-env.sh many-sources

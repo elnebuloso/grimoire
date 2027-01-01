@@ -83,14 +83,18 @@ Without Docker, grimoire needs Node 24.22.1 or newer and `git`:
 
 ```bash
 make setup   # creates app/.env with a new ENCRYPTION_KEY, installs the dependencies
-make dev     # serves http://localhost:5173, to try it or to work on it
+make dev     # serves http://localhost:5173 in the background, to try it or to work on it
 ```
 
-To run it for others, use `make build`, then `node --env-file=.env build` in `app/`. Like the container,
+`make dev` fills a new database with test data and prints the logins. With Docker it also starts a mail
+catcher and two test identity providers.
+
+To run it for others, replace the values in `app/.env`, which are those of `make dev`, by your own
+([Configuration](https://elnebuloso.github.io/grimoire/configuration/)). Use `make build`, then `node --env-file=.env build` in `app/`. Like the container,
 this needs a [reverse proxy](https://elnebuloso.github.io/grimoire/docker/#reverse-proxy) in front:
 opened directly over HTTP, its forms are refused.
 
-Open grimoire: it leads to the setup, which asks for the setup token from the log and creates the admin
+Open such an instance: it leads to the setup, which asks for the setup token from the log and creates the admin
 account. Then add a source under **Management** > **Sources** and create a key under **API keys**.
 
 All environment variables are under [Configuration](https://elnebuloso.github.io/grimoire/configuration/);
@@ -104,16 +108,17 @@ the volume for the SQLite file, the encryption key and backups under
 | Target | Does |
 |---|---|
 | `make setup` | Checks Node, creates `app/.env` with a new `ENCRYPTION_KEY`, installs the dependencies |
-| `make dev` | Dev server at `http://localhost:5173` |
+| `make dev` | Dev server at `http://localhost:5173` with test data, in the background; its mails are at `http://localhost:8025` |
+| `make dev-stop` | Stops it |
+| `make dev-reset` | Replaces everything in its database by the test data |
 | `make test` | Unit tests and component stories; `TEST=<file>` runs one file |
 | `make e2e` | Browser tests against the production build with a fresh database; `E2E=<file>` runs one file |
 | `make lint` | Formatting, lint rules and types; `make format` fixes the formatting |
 | `make storybook` | Component catalog at `http://localhost:6006` |
-| `make mail-catcher` | Receives the mails of `make dev` at `http://localhost:8025` (see `app/.env.example`) |
 | `make image` | Builds the image `grimoire:latest` from the checkout |
 
-`make test` and `make e2e` download Chromium on first use. `make e2e`, `make mail-catcher` and
-`make image` need Docker. How components and their stories are written:
+`make test` and `make e2e` download Chromium on first use. `make e2e` and `make image` need
+Docker. How components and their stories are written:
 [.claude/rules/ui-components.md](.claude/rules/ui-components.md).
 
 ### Design

@@ -13,11 +13,11 @@ Read first:
 
 Do NOT read: .backlog/, docs/private/, docs/HANDOFF.md, .claude/skills/ (but for browser.mjs named below), the git history (no git log/diff/show/blame), other files in .impeccable/ or app/.impeccable/, images made by others in .playwright-mcp/, other files in the scratchpad.
 
-Live: http://localhost:5174, already running, never start `make dev`. Login at /login: agent@example.com / agent-password (admin), user@example.com / user-password (no role). Language and theme are switched in the footer. Look in dark first, then light, in German and English; 1440 px mainly, also 1024 and 1920. Nothing below 1024 px.
+Live: http://localhost:5173, already running, never stop, restart or reset it: the developer uses it too. Login at /login: agent@example.com / agent-password (admin), user@example.com / user-password (no role). Language and theme are switched in the footer. Look in dark first, then light, in German and English; 1440 px mainly, also 1024 and 1920. Nothing below 1024 px.
 
 Browser: a browser without a window, never the Playwright MCP tools, whose window takes the owner's screen and keyboard: scripts of your own (.mjs in the scratchpad, with your prefix) import `open` from /workspace/github.com/elnebuloso/grimoire/.claude/skills/impeccable-rounds/browser.mjs, whose head shows the usage, and run with node; it logs in and returns Playwright's `page`. Close it in a `finally`. Screenshots only in .playwright-mcp/ with your prefix. The dev server compiles a page on its first visit: open each once and wait about 3 s before clicking. Look at your screenshots, do not judge from code alone. Test with the keyboard too. Scripts finish in about a minute. Close the browser when you are done.
 
-You may operate the interface (a throwaway environment) but change no file of the repository. If you changed data, run `make agent-reset` from the root at the end. Do not commit, spawn no agents.
+You may operate the interface (it holds test data only) but change no file of the repository. If you changed data, say what in the report. Do not commit, spawn no agents.
 
 Evaluate:
 1. Design specificity verdict: grounded in this product, or could an unrelated one use it unchanged?

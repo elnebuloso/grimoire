@@ -53,8 +53,8 @@ round the scores, the number of findings by severity, what was fixed and what wa
 
 ## Before a round
 
-- Clean working tree, the agent environment running with fresh data (`make agent-reset`,
-  `make agent-start`), at least 10 GB free on `/mnt/d`.
+- Clean working tree, the local instance running with fresh data (`make dev-reset`, `make dev`; tell the
+  developer first, who works with the same one), at least 10 GB free on `/mnt/d`.
 - The task of the area in progress.
 - An agent took the images "before" of every page of the area, in dark and light.
 
@@ -112,7 +112,8 @@ environment, and:
 - It measures what the user complained about, not a stand-in for it: the row that was clicked, not the head
   of its table.
 - Independent test runs start side by side, at most three, none beside an open browser. `make lint` and a
-  test run can leave the agent environment answering 500: `make agent-stop && make agent-start`.
+  test run can leave the local instance answering 500: `make dev-stop && make dev`. Agents never reset or
+  restart it; you do, once none of them has it open.
 
 The two critics get [critique-a.md](critique-a.md) and [critique-b.md](critique-b.md) as they are, with the
 target, its pages and a prefix for images and report: the same measure for every area and round.

@@ -33,7 +33,7 @@ paths:
 - `redirect()` to another origin throws unless it names it:
   `redirect(303, url, { external: [origin] })`.
 - Param matchers are not files in `src/params/`: they live in `app/src/params.ts`, declared with
-  `defineParams` from `@sveltejs/kit/params`. A running dev server (also the agent environment)
+  `defineParams` from `@sveltejs/kit/params`. A running dev server
   sees a new matcher only after a restart; until then every page answers 500
   `param_matcher_missing`.
 - `goto` options: `replace` (not `replaceState`) and `reset: false` (instead of `keepFocus` and

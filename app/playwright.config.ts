@@ -78,7 +78,7 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	webServer: [
 		// Receives the mails the server sends; tests read them at http://localhost:4825/api/v1.
-		// Ports beside those of `make mail-catcher`, so both can run at once.
+		// Ports beside those of `make dev`, so both can run at once.
 		{
 			// Removes a container an aborted run left behind, which would hold the name and ports.
 			command:

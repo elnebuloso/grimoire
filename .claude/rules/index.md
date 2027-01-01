@@ -23,14 +23,14 @@ all of them. What each run costs is in `.claude/memory/testing.md`.
   `index-worker.ts`, `index-source.ts` and `index-pages.ts`, which the sync loads in a process
   outside Vite: name that spec too.
 - **A component or its stories:** `make test TEST=<Component>.stories.svelte`. Look at it in the
-  agent environment in light and dark; axe runs in the stories.
+  local instance in light and dark; axe runs in the stories.
 - **A server module with specs:** its spec file, or `--changed`. In `src/lib/server/sync/`, run
   `sync-logic.spec.ts` for what a sync decides and `sync.spec.ts`, the slowest file, only when the
   change reaches Git, the indexing process or the database it writes. One failing test, by one
   word of its name (a space breaks the filter):
   `make test TEST="<spec file> -t <word>"`.
-- **A page, a load or a form action:** its route spec if there is one, then try it in the agent
-  environment with curl or the browser (see Agent environment below). Run the e2e file
+- **A page, a load or a form action:** its route spec if there is one, then try it in the local
+  instance with curl or the browser (see Local instance below). Run the e2e file
   covering the page when the change alters a flow the e2e tests walk through.
 - **A message text:** search the old text in `*.e2e.ts`, `*.spec.ts` and `*.stories.svelte`; only
   files that assert it need to run.
@@ -56,12 +56,14 @@ Work in batches of a few related tasks. Before the push that ships a batch: `mak
 not stand in for them. What they find is fixed in a commit of its own, never by amending, and then
 all three run again.
 
-## Agent environment
+## Local instance
 
-Try changes by hand in the agent environment (`http://localhost:5174`), never in `make dev`: that
-one is the developer's, with their `app/.env` and their database. `make agent-start` starts it,
-`make agent-stop` stops it. Run `make agent-reset` after anything that changed its data or the
-schema. Read `.claude/memory/trying-by-hand.md` first.
+The developer and the agent work with the same instance, `make dev` at `http://localhost:5173`, with the
+settings of `app/.env` and the same admin login, so the developer sees what the agent sees. `make dev`
+starts it in the background and `make dev-stop` stops it. Run `make dev-reset` after anything that
+changed its data or the schema, and **tell the developer before**: it deletes what they entered and logs
+them out. A subagent never resets, restarts or stops it; it reports what it changed. Read
+`.claude/memory/trying-by-hand.md` first.
 
 Look at pages through `open` of `.claude/skills/impeccable-rounds/browser.mjs`, which keeps to
 `browser.md`; the Playwright MCP browser does so only with `PLAYWRIGHT_MCP_HEADLESS=true`.
@@ -97,7 +99,7 @@ before working in its area.
 | `.claude/memory/sveltekit-server.md` | hooks, login, OIDC, CSRF, adapter-node or a `csr = false` page |
 | `.claude/memory/runtime.md` | the image, child processes or code in `scripts/` |
 | `.claude/memory/testing.md` | choosing, running or writing tests, specs that mock modules, e2e files, the benchmark |
-| `.claude/memory/trying-by-hand.md` | the agent environment, its fixture data, curl, the Playwright MCP browser, `docker exec` |
+| `.claude/memory/trying-by-hand.md` | the local instance, its fixture data, curl, the Playwright MCP browser, `docker exec` |
 | `.claude/memory/ui.md` | messages, components or stories |
 | `.claude/memory/database.md` | a schema change, `/setup`, export or import |
 | `.claude/memory/sync-and-search.md` | the sync, the indexing process or the search index |

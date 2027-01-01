@@ -28,6 +28,8 @@ Every spec, story and e2e file also passes on its own.
 - `make test` prints a "JavaScript heap out of memory" crash even when everything passes:
   `sync.spec.ts` runs an indexing child out of memory on purpose. Only the summary at the end
   counts.
+- Nothing beside `make benchmark` and `make e2e`: time limits fail under load, also that of other
+  projects. Rerun a failed one alone before believing it.
 - Do not run the three test projects at the same time: the server project was killed once, probably
   for memory. Two at a time went well.
 - Run vitest through `make test`: it keeps that crash from writing a core dump, about 8 s each.
@@ -66,6 +68,8 @@ Every spec, story and e2e file also passes on its own.
   4125/4825 (mail catcher) and 4580 (OIDC mock).
 - `getByRole('button', { name: 'Log in' })` also matches the provider buttons
   (`Log in with GitLab`); use `exact: true`.
+- `getByLabel(/^Text/)` finds no checkbox or radio of `ChoiceField`, whose label starts with white
+  space: use `getByRole('radio', { name: /^Text/ })`.
 - A run keeps the server's log and database in `$TMPDIR/grimoire-e2e-*` (the newest directory is
   the last run); `app/test-results` is overwritten by the next run. After a failure, look there
   before rerunning.

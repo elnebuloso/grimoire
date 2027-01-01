@@ -5,7 +5,7 @@
 //   try { ... await page.screenshot({ path: '<absolute path>' }) ... } finally { await close(); }
 // user: 'agent' (admin), 'user' (no role) or null (visitor). Everything of Playwright works on `page`.
 import { chromium } from '../../../app/node_modules/playwright/index.mjs';
-const BASE = 'http://localhost:5174';
+const BASE = 'http://localhost:5173';
 export async function open({ user = 'agent', locale = 'de', scheme = 'dark', width = 1440, height = 900 } = {}) {
 	// With scrollbars, as people see them: they take room, and a page moves when they come or go.
 	const browser = await chromium.launch({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] });
@@ -13,7 +13,7 @@ export async function open({ user = 'agent', locale = 'de', scheme = 'dark', wid
 		permissions: ['clipboard-read', 'clipboard-write'] });
 	await context.addCookies([{ name: 'PARAGLIDE_LOCALE', value: locale, url: BASE }]);
 	const page = await context.newPage();
-	// Blocked after five wrong passwords: `make agent-stop && make agent-start` clears the count.
+	// Blocked after five wrong passwords: `make dev-stop && make dev` clears the count.
 	if (user) {
 		await page.goto('/login');
 		await page.locator('input[type=email]').fill(`${user}@example.com`);

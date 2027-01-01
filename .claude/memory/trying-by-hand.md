@@ -1,11 +1,15 @@
 # Trying things by hand
 
-## Agent environment
+## Local instance
 
-- A dev server with its own settings, database and generated files in `app/.agent/` (not
-  committed).
-- Its log is `app/.agent/server.log`. `make agent-reset` rebuilds the database from the migrations
-  and fills in the fixture data below, whether the server runs or not.
+- `make dev` starts it at `http://localhost:5173` in the background, for the developer and the agent
+  alike. Settings come from `app/.env`, which is not committed: a new setting goes into
+  `app/.env.example` and by hand into `app/.env`, both with the same structure and comments. A change
+  takes effect after `make dev-stop && make dev`.
+- Its log is `app/data/dev-server.log`, its database `app/data/grimoire.db`. `make dev` fills in the
+  fixture data below when the database is missing. `make dev-reset` rebuilds it from the migrations at
+  any time, whether the server runs or not; everyone has to log in again. It refuses to run unless
+  `BASE_URL` is on localhost.
 - Sources sync from `https://github.com/elnebuloso/grimoire-fixture-docs` and need network. Its
   `README.md` lists the pages, snippet IDs and dead links each source path produces.
 
@@ -28,25 +32,26 @@
 
 ## Mail
 
-`make agent-start` also starts a mail catcher (`axllent/mailpit`), SMTP on port 5125, and
-`make agent-stop` stops it. Invitations and password reset links land in its inbox at
-`http://localhost:5825`, also readable as JSON at `http://localhost:5825/api/v1/messages`.
+`make dev` also starts a mail catcher (`axllent/mailpit`), SMTP on port 1025, and
+`make dev-stop` stops it. Invitations and password reset links land in its inbox at
+`http://localhost:8025`, also readable as JSON at `http://localhost:8025/api/v1/messages`.
 
 ## Identity providers
 
-`make agent-start` also starts an OIDC mock (`ghcr.io/navikt/mock-oauth2-server`) at
-`http://localhost:5580`; `make agent-stop` stops it. Every path is its own issuer:
+`make dev` also starts an OIDC mock (`ghcr.io/navikt/mock-oauth2-server`) at
+`http://localhost:8090`; `make dev-stop` stops it. Every path is its own issuer:
 
 | Provider key | Issuer | Login button | Rule |
 |---|---|---|---|
-| `gitlab` | `http://localhost:5580/gitlab` | GitLab | sign-up for verified addresses at `example.com` |
-| `entra` | `http://localhost:5580/entra` | Microsoft | every login needs the claim `hd=example.com`; no sign-up |
+| `gitlab` | `http://localhost:8090/gitlab` | GitLab | sign-up for verified addresses at `example.com` |
+| `entra` | `http://localhost:8090/entra` | Microsoft | every login needs the claim `hd=example.com`; no sign-up |
 
 The mock's login form takes a `username`, which becomes the subject (`sub`), and the claims as JSON,
 e.g. `{"email": "new@example.com", "email_verified": true}`. The same username at the same
 provider is the same identity. The mock overwrites `tid` with the path, so test required claims
-with another claim. The per-provider variables are exported by `scripts/agent-env.sh`, not
-written to `.env`: SvelteKit reads only declared variables from there.
+with another claim. The per-provider variables are in `app/.env`, which
+`scripts/dev-env.sh` loads with `node --env-file`: SvelteKit itself reads only declared variables from
+there.
 
 The dev server runs over plain `http`, so curl needs no `X-Forwarded-Proto` header here; the
 curl notes below apply otherwise.
@@ -72,14 +77,19 @@ curl notes below apply otherwise.
   ignored by git), not in the scratchpad.
 - A dev server started before an update can run old server code against a newer indexing
   worker, which is read from disk at every sync: after a pull that touches `sync/`, restart
-  `make dev` or the agent environment (`make agent-stop && make agent-start`).
+  it (`make dev-stop && make dev`).
 - Open no browser with a window: it comes to the front and takes the keyboard from the user. Scripts
   use `open` of `.claude/skills/impeccable-rounds/browser.mjs`; the Playwright MCP browser runs without a
   window only when the session was started with `PLAYWRIGHT_MCP_HEADLESS=true`.
 - A hung page in the Playwright MCP browser blocks every later call until `browser_close`.
-- Never click a destructive action with the Playwright MCP browser outside the agent environment.
-- Sources added to the agent database by hand with made-up Git URLs are synced by its scheduler
-  within seconds and end with a sync error; reset afterwards. `make agent-many-sources` adds 500
-  paused ones, which the scheduler leaves alone; `make agent-reset` removes them.
+- Never click a destructive action with the Playwright MCP browser outside the local instance.
+- Sources added to the database by hand with made-up Git URLs are synced by its scheduler
+  within seconds and end with a sync error; reset afterwards. `make dev-many-sources` adds 500
+  paused ones, which the scheduler leaves alone; `make dev-reset` removes them.
 - A Playwright click on a button that opens a dialog does nothing before hydration: load the page
   with `waitUntil: 'networkidle'` first.
+- After a start the dev server compiles a page on its first visit, for several seconds. A click before
+  that does nothing: open each page once and wait about 3 s before scripting clicks.
+- `make lint`, `make test`, a build and a message change rewrite the Paraglide files: the running dev
+  server reloads once per file, hangs for a minute and drops running syncs. Restart it instead of
+  looking for a bug.
