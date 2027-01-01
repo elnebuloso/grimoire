@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:41Z'
-updated_date: '2027-01-01T00:51:49Z'
+updated_date: '2027-01-01T02:50:01Z'
 field_updated_at:
   status: '2026-12-31T23:54:11.518Z'
   assignee: '2026-12-31T23:54:11.518Z'
-  content: '2027-01-01T00:51:49.347Z'
+  content: '2027-01-01T02:50:01.680Z'
 labels:
   - admin
 dependencies: []
@@ -23,6 +23,8 @@ workflow_history:
   - at: '2026-12-31T23:54:11Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T02:50:01Z'
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -33,8 +35,8 @@ Rounds of the skill impeccable-rounds for /account/api-keys and /manage/api-keys
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The last critique names no P0 and no P1
-- [ ] #2 Images before and after in dark and light are there for the owner
+- [x] #1 The last critique names no P0 and no P1
+- [x] #2 Images before and after in dark and light are there for the owner
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -57,4 +59,18 @@ Answered in the place of the owner:
 - "Expires soon" from 14 days before the last day.
 - The command is one line that works in POSIX shells, PowerShell and cmd; claude mcp remove stands below it for who is connected already, as Claude Code has no command that changes a header.
 For the owner: renaming a key (F6), a filter for expired or unused keys (F13), README still speaks of private sources and "My API keys" (TASK-453).
+
+Round 1, harden: fixed H1 to H10. Open text: after a lost answer a retry can make a second key of the same name; say so in clarify. Next: ak-fix1-layout.md.
+
+Round 1, layout: fixed L1 to L9. Accepted: in windows higher than about 960 px the search field of the picker still moves up, as dialogs are centred. Next: ak-fix1-clarify.md.
+
+Round 1, clarify: fixed C1 to C13 but the README; the command was run with Claude Code in a configuration of its own: connected, also after replacing the key. Next: polish, critique.
+
+Round 1, polish: six small fixes. For the owner, from TASK-453 and for every form: docs/DESIGN.md wants an error in place of the hint, the forms show both. Recommended: change the code where the message says all that is needed, and name the exception for hints that hold what is needed to correct the value. Next: second critique, blind.
+
+Round 1, second critique (blind): A 29/40 (before 27), no P0, no P1, 9 P2, 17 P3. Closing step: F2, F4, F6, F7, F11, F12, F15, F17. Kept in the place of the owner: the key stays the filled button, not the command (F1), as other clients need the key itself. For the owner: filter and sort for unused and expired keys (F8), renaming (F20), sources without pages marked in the picker (F5).
+
+Round 1, closing step: fixed F2, F4, F6, F7, F11, F12, F15, F17. A key keeps an empty choice only if it has none left and is the user's own (spec, both ways). Next: B measures, images after, document, full runs.
+
+Round 1, second critique, B: detector clean, no P0, no P1, 1 P2, 10 P3. Images: .playwright-mcp/compare-keys{,-new,-created,-all}-{dark,light}.png. Left: at 1024 px the column Reads is narrow (M1), paging by key leaves the button out of view (decided on the list of sources), hints below errors (M8, for the owner).
 <!-- SECTION:NOTES:END -->
