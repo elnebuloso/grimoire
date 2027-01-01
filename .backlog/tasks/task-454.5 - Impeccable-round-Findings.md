@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T05:36:55Z'
+updated_date: '2027-01-01T05:44:14Z'
 field_updated_at:
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T05:36:55.192Z'
+  content: '2027-01-01T05:44:14.797Z'
 labels:
   - admin
 dependencies: []
@@ -70,4 +70,6 @@ Round 2, third critique (blind): A 30/40, no P0, no P1, 7 P2, 16 P3, all others 
 Answered in the place of the owner: one row per question, with the sum of the asks and what the keys could read below it; missing words filter the list; F2 left (login needs https or localhost, where the clipboard exists); F12 left (the title is the name used everywhere); F16 left (an undo needs a state of its own).
 
 Round 3 committed: 7092010 (questions listed once with all outcomes, dead links), 1716d15 (overview counts queries without results). Open for the closing fixes: the bulk removal filtered by an outcome removes a question with two outcomes whole, and its dialog does not say so. Next: fourth blind critique; below 31 points the stop rule applies.
+
+Fourth blind critique: 31/40 (26, 30, 30, 31), no P0 or P1, 3 P2, 15 P3. One point above the best, so the stop rule does not apply; a fifth critique follows the fixes. Fixed next: F1, F3 to F13, F15, F17, F18 and the dialog of the bulk removal. Left out: F2 (missing words of Nothing found need a column of their own, so a migration: owner decides, recommended yes), F14 (row menu is the pattern of every table), F16 (the words are links on purpose), opening sort by most asked (owner decides).
 <!-- SECTION:NOTES:END -->
