@@ -44,12 +44,11 @@
 <!-- A source that fails or is paused gets no next sync, which a repaired link waits for. -->
 {#snippet synced(id: string, listed = false)}
 	{@const { lastSync, state } = data.synced[id]}
+	{@const waiting = state === 'error' || state === 'paused'}
 	{#if lastSync}
-		<div class="fact">
+		<div class="fact" title={listed && waiting ? m.dead_links_await_sync() : undefined}>
 			{m.source_last_sync()}: <DateTime value={lastSync} timeZone={data.timeZone} />
-			{#if state === 'error' || state === 'paused'}<a class="state" href={sourcePage(id)}
-					><StatusBadge {state} /></a
-				>{#if listed}
+			{#if waiting}<a class="state" href={sourcePage(id)}><StatusBadge {state} /></a>{#if listed}
 					{m.dead_links_await_sync()}{/if}{/if}
 		</div>
 	{/if}
@@ -256,6 +255,7 @@
 		white-space: nowrap;
 	}
 	.state {
+		display: inline-flex;
 		margin-inline: var(--s1);
 	}
 	.repository {

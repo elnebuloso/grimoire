@@ -413,6 +413,7 @@
 	.question {
 		display: -webkit-box;
 		width: fit-content;
+		min-height: 24px;
 		overflow: hidden;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 4;
