@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T11:11:21Z'
+updated_date: '2027-01-01T11:14:56Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T11:11:21.201Z'
+  content: '2027-01-01T11:14:56.445Z'
 labels:
   - admin
 dependencies: []
@@ -77,4 +77,6 @@ Round 5 committed (8b1430b button, c0f33b0 users): F1 (owner), F2 to F4, F6, F7,
 Sixth blind critique: 32/40 (25, 29, 30, 31, 31, 32), no P0 or P1, 2 P2, 14 P3. Six critiques are made, so the stop rule ends the area at 32 of the 36 wanted. Closing fixes: F1, F2, F4 to F6, F9. Left out: F3 (what needs the database waits for the password on purpose), F7, F10 (taken back before), F11, F14, F16. For the owner: F8, showing when an account was made or last used (needs a migration; recommended the day of the last login only, as it finds stale accounts); F12 and F15, the invitation mail could name who invites and follow a chosen language; F13 as noted before.
 
 Closing fixes committed (4dc6afc): F1, F2 (proved by a request), F4 to F6, F9. A sweep of the agent over 44 other German imperatives (Korrigier, Ignorier, Ergänz) was taken back: too colloquial, and not asked for. For document: a typed address ignores case and spaces, a typed slug is exact. Next: measuring critique with audit, after images, document, full run.
+
+docs/DESIGN.md refreshed (aff75d0); only additions. A date within a sentence in a cell may break before its time at any width, a date in a cell of its own only up to 1240 px: both rules stand.
 <!-- SECTION:NOTES:END -->
