@@ -28,6 +28,7 @@ follows the table; a term not listed is chosen once and added here.
 | query without results | Abfrage ohne Treffer | |
 | question (the text of a query) | Frage | Abfrage for the text |
 | outcome (of a query, a sync) | Ergebnis | |
+| only similar words found (outcome of a query) | nur ähnliche Wörter gefunden | |
 | words not found (of a query) | nicht gefundene Wörter | unbekannte Wörter |
 | owner (of a key) | Besitzer | Owner |
 | operator (who runs grimoire) | Betreiber | Betrieb, die Person, die grimoire betreibt |
