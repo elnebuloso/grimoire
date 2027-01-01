@@ -54,7 +54,10 @@
 				{#if link.anchor}<code class="section">#{link.anchor}</code>{/if}
 			</th>
 			<td><code>{link.written ?? link.target}</code></td>
-			<td>{MISSING[link.missing]()}</td>
+			<td>
+				{MISSING[link.missing]()}
+				{#if link.missing === 'outside'}<div class="hint">{m.dead_link_outside_hint()}</div>{/if}
+			</td>
 		{/snippet}
 		{#snippet empty()}
 			<p class="muted">
@@ -80,7 +83,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
 		gap: var(--s3);
 	}
 	.copy {
@@ -88,6 +90,8 @@
 		flex-direction: row-reverse;
 		align-items: center;
 		gap: var(--s3);
+		/* Here the button keeps its place on a line of its own too, whatever is said beside it. */
+		margin-inline-start: auto;
 	}
 	th[scope='row'] {
 		font-weight: 400;
@@ -100,6 +104,10 @@
 		color: var(--muted);
 		font-size: var(--fs-3);
 		overflow-wrap: anywhere;
+	}
+	.hint {
+		color: var(--muted);
+		font-size: var(--fs-3);
 	}
 	.section {
 		display: block;

@@ -37,6 +37,7 @@ export function linkListText(links: DeadLink[]): string {
 		...links.map((link) => {
 			const at = link.href ? `\n  ${link.href}` : '';
 			return `- ${place(link)} → ${link.written ?? link.target} (${MISSING[link.missing]()})${at}`;
-		})
+		}),
+		...(links.some((link) => link.missing === 'outside') ? [m.dead_links_outside_note()] : [])
 	].join('\n');
 }

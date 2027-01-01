@@ -210,6 +210,7 @@
 		class="tools"
 		class:gathered
 		class:alone={filters.length === 0}
+		class:labelled
 		role="search"
 		aria-label={search ?? m.list_filters()}
 		onsubmit={(event) => event.preventDefault()}
@@ -270,7 +271,7 @@
 {/if}
 
 {#if list.total === 0}
-	{@render empty()}
+	<div class="empty">{@render empty()}</div>
 {:else}
 	{#if actions}<div class="actions">{@render actions()}</div>{/if}
 	<TableScroll {label}>
@@ -359,6 +360,11 @@
 	.alone button {
 		flex: none;
 	}
+	/* The search gives way first, so "Clear filters" stays in the row beside a long choice. */
+	.labelled .search {
+		flex: 1 1 12rem;
+		max-width: var(--search-width, 20rem);
+	}
 	.field {
 		display: grid;
 		gap: var(--s1);
@@ -428,6 +434,9 @@
 	/* A page may set the width, such as that of the table below. */
 	.search {
 		width: var(--search-width, 20rem);
+	}
+	.empty {
+		max-width: 60ch;
 	}
 	.sort {
 		display: inline-flex;

@@ -30,7 +30,8 @@ become dead links. A heading with a fixed anchor, `## Rolling back a deploy {#ro
 when it is renamed.
 
 Relative links between pages, such as `deploy.md#rollback`, become IDs an agent can follow. A link that
-leaves the path of the source is a dead link.
+leaves the path of the source is a dead link, even where the file exists, as agents cannot open it; link
+to its web address instead. So is a link to a page an exclusion leaves out.
 
 ## MkDocs and Zensical syntax
 

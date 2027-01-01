@@ -70,7 +70,13 @@ describe('queries without results page', () => {
 			VALUES ('platform-docs', 'Platform docs', 'https://git.example/x.git', 'main', '')`);
 		recordMissedQuery(
 			db,
-			{ question: 'vpn', sources: null, readable: ['gone'], outsideSources: ['platform-docs'] },
+			{
+				question: 'vpn',
+				sources: null,
+				readable: ['gone'],
+				otherSources: ['platform-docs', 'gone'],
+				outsideSources: ['platform-docs']
+			},
 			new Date()
 		);
 		const load = () =>
@@ -78,7 +84,14 @@ describe('queries without results page', () => {
 				url: new URL('https://grimoire.example/manage/missed-queries')
 			} as never) as { queries: { rows: { id: number }[] } };
 		const [row] = load().queries.rows;
-		expect(row).toMatchObject({ readable: ['gone'], outsideSources: ['Platform docs'] });
+		expect(row).toMatchObject({
+			readable: ['gone'],
+			otherSources: [
+				{ id: 1, name: 'Platform docs' },
+				{ id: undefined, name: 'gone' }
+			],
+			outsideSources: ['Platform docs']
+		});
 
 		await post('remove', { id: String(row.id) });
 		expect(load().queries.rows).toEqual([]);

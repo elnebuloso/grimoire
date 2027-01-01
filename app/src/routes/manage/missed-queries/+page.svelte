@@ -46,7 +46,24 @@
 	{/each}
 {/snippet}
 
-<PageHead title={m.missed_title()}><p>{m.missed_intro()}</p></PageHead>
+<!-- To the tab with the short description. -->
+{#snippet editLinks(sources: { id?: number; name: string }[])}
+	{#each sources as { id, name }, index (index)}{index > 0
+			? ', '
+			: ''}{#if id === undefined}{name}{:else}<a
+				href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(id), tab: 'settings' })}
+				>{name}</a
+			>{/if}{/each}
+{/snippet}
+
+<PageHead title={m.missed_title()}
+	><p>
+		{m.missed_intro()}
+		<a href="https://elnebuloso.github.io/grimoire/admin/#queries-without-results"
+			>{m.missed_handbook_link()}</a
+		>
+	</p></PageHead
+>
 
 <section class="sheet only" aria-label={m.missed_title()}>
 	<DataTable
@@ -83,23 +100,25 @@
 		{/snippet}
 		{#snippet row(query)}
 			<th scope="row" class="text">
-				<a href="{resolve('/')}?{tryQuery(query.question)}">{query.question}</a>
-				<div class="note">
-					{m.missed_searched()}
-					{#if query.sources}
-						{query.sources.join(', ')}
-						{#if query.readable && query.readable !== 'all'}
-							<div>{m.missed_key_reads()} <KeyScope sources={query.readable} names /></div>
-						{/if}
-					{:else if query.readable === 'all'}
-						{m.missed_all_sources()}
-					{:else if query.readable}
-						<KeyScope sources={query.readable} names />
-						<div>{m.missed_all_readable()}</div>
-					{:else}
-						{m.missed_readable_unknown()}
+				<a class="question" href="{resolve('/')}?{tryQuery(query.question)}" title={query.question}
+					>{query.question}</a
+				>
+				{#if query.sources}
+					<div class="note">{m.missed_searched()} {query.sources.join(', ')}</div>
+					{#if query.readable && query.readable !== 'all'}
+						<div class="note">
+							{m.missed_key_reads()}
+							<KeyScope sources={query.readable} names />
+						</div>
 					{/if}
-				</div>
+				{:else if !query.readable}
+					<div class="note">{m.missed_searched()} {m.missed_readable_unknown()}</div>
+				{:else if query.readable !== 'all'}
+					<div class="note">
+						{m.missed_searched_readable()}
+						<KeyScope sources={query.readable} names />
+					</div>
+				{/if}
 				{#if query.keys.length > 0}
 					<div class="note">
 						{m.missed_asked_with()}
@@ -114,14 +133,16 @@
 				{/if}
 			</th>
 			<td class="text">
-				{#if query.unknownWords}<code>{query.unknownWords.join(', ')}</code>{:else}<span
-						class="muted">{m.missed_nothing_found()}</span
-					>{/if}
+				{#if query.unknownWords}{m.missed_partly()}
+					<code>{query.unknownWords.join(', ')}</code>{:else}{m.missed_nothing_found()}{/if}
 				{#if query.otherSources}<div class="note">
-						{m.missed_found_elsewhere({ sources: query.otherSources.join(', ') })}
+						{m.missed_found_in()}
+						{@render editLinks(query.otherSources)}{m.missed_found_elsewhere()}
 					</div>{/if}
 				{#if query.outsideSources}<div class="note">
-						{m.missed_found_outside({ sources: query.outsideSources.join(', ') })}
+						{m.missed_found_in()}
+						{query.outsideSources.join(', ')}{m.missed_found_outside()}
+						{#if query.keys.some((key) => key.owner)}{m.missed_ask_owner()}{/if}
 					</div>{/if}
 			</td>
 			<td class="num">{query.count}</td>
@@ -157,9 +178,22 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Else one long question fills the window; its link opens all of it. */
+	.question {
+		display: -webkit-box;
+		width: fit-content;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+	}
+
 	.note {
 		color: var(--muted);
 		font-size: var(--fs-3);
+	}
+	.note code {
+		font-size: var(--fs-2);
 	}
 
 	.when {

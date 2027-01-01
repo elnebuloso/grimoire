@@ -15,6 +15,11 @@ export const load: PageServerLoad = ({ url }) => {
 	const nameOf = sourceNames(db);
 	const spec = queryList(nameOf);
 	const params = readListParams(url, spec);
+	const ids = new Map(
+		(db.prepare('SELECT slug, id FROM sources').all() as { slug: string; id: number }[]).map(
+			({ slug, id }) => [slug, id]
+		)
+	);
 	const named = (slugs: string[] | null) => slugs && slugs.map(nameOf);
 	const all = listMissedQueries(db);
 	const queries = listPage(all, params, spec);
@@ -25,7 +30,11 @@ export const load: PageServerLoad = ({ url }) => {
 				...query,
 				sources: named(query.sources),
 				readable: query.readable === 'all' ? query.readable : named(query.readable),
-				otherSources: named(query.otherSources),
+				/** Without an ID the source is gone. */
+				otherSources: query.otherSources?.map((slug) => ({
+					id: ids.get(slug),
+					name: nameOf(slug)
+				})),
 				outsideSources: named(query.outsideSources)
 			}))
 		},

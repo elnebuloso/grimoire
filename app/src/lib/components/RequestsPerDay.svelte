@@ -13,10 +13,10 @@
 </script>
 
 {#if days.length === 0}
-	<span class="muted">{count(0)}</span>
+	<span class="total muted">{count(0)}</span>
 {:else}
 	<details>
-		<summary>{count(total)}</summary>
+		<summary class="total">{count(total)}</summary>
 		<div class="days">
 			<TableScroll label={m.requests_per_day()}>
 				<table>
@@ -42,6 +42,9 @@
 {/if}
 
 <style>
+	.total {
+		font-variant-numeric: tabular-nums;
+	}
 	/* As wide as the days it opens to, so no column moves; a narrow window has no room to spare. */
 	@media (min-width: 77.5rem) {
 		details {

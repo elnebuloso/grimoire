@@ -442,7 +442,7 @@ details > summary {
 	cursor: pointer;
 }
 /* In a cell it reads like the cells beside it. */
-td > details > summary {
+:is(td, tbody th) details > summary {
 	padding-block: 0;
 	font-weight: 400;
 }
