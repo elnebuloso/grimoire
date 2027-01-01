@@ -43,7 +43,8 @@
 	.below-title:not(:global(.sr-only)) {
 		position: sticky;
 		top: var(--head);
-		z-index: 1;
+		/* Above the menus of the rows that scroll below it. */
+		z-index: 2;
 		padding: var(--s2) var(--s3);
 		background: var(--selected);
 	}

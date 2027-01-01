@@ -9,11 +9,26 @@
 	 * `ConfirmAction`s, one below the other, a destructive one last. One not available is
 	 * `aria-disabled`, with the reason right behind it.
 	 */
-	let { label, children }: { label: string; children: Snippet } = $props();
+	let {
+		label,
+		ontoggle,
+		children
+	}: {
+		label: string;
+		/** Told whether the menu is open, for actions that must not change under the pointer meanwhile. */
+		ontoggle?: (open: boolean) => void;
+		children: Snippet;
+	} = $props();
 
 	const menuId = $props.id();
 	let button = $state<HTMLButtonElement>();
 	let menu = $state<HTMLElement>();
+	// The second one of a double click falls on what lay under the menu, such as the link of another row.
+	function dropSecondClick(event: MouseEvent) {
+		if (event.detail < 2) return;
+		event.preventDefault();
+		event.stopPropagation();
+	}
 	const onfocusout = (event: FocusEvent) => closeOnLeave(event, button, menu);
 </script>
 
@@ -31,10 +46,13 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 	class="menu"
 	popover="auto"
 	onbeforetoggle={(event) => placePopover(event, button, menu, 4)}
+	ontoggle={(event) => ontoggle?.(event.newState === 'open')}
 	{onfocusout}
 	onclick={(event) => {
 		const unavailable = '[aria-disabled="true"], [aria-disabled="true"] + *';
-		if (!(event.target as Element).closest(unavailable)) menu?.hidePopover();
+		if ((event.target as Element).closest(unavailable)) return;
+		menu?.hidePopover();
+		document.addEventListener('click', dropSecondClick, { capture: true, once: true });
 	}}
 >
 	{@render children()}
