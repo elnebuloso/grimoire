@@ -244,7 +244,7 @@ describe('start page', () => {
 		});
 
 		it('names a section that did not fit once, and only from sources the viewer reads', () => {
-			const filler = 'Some words that nobody asks for.\n\n'.repeat(900);
+			const filler = 'Some words that nobody asks for.\n\n'.repeat(450);
 			const page = `# Guide\n\n## Certificates\n\n${filler}`;
 			addSourceWithPage('guide', page, true);
 			addSourceWithPage('secret', page, false);
