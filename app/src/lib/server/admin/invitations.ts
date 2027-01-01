@@ -135,6 +135,25 @@ function grantedRoles(db: DatabaseSync, role: Role | null, invitedBy: number | n
 	return role !== null && invitedBy !== null && isAdmin(db, invitedBy) ? [role] : [];
 }
 
+/**
+ * How many invitations still open give a role only while the user who sent them is an admin, by the
+ * ID of that user.
+ */
+export function vouchedInvitations(db: DatabaseSync, now = new Date()): Map<number, number> {
+	const rows = db
+		.prepare(
+			`SELECT role, invited_by AS invitedBy FROM invitations
+			WHERE role IS NOT NULL AND invited_by IS NOT NULL AND expires_at > ?`
+		)
+		.all(now.toISOString()) as { role: Role; invitedBy: number }[];
+	const counts = new Map<number, number>();
+	for (const { role, invitedBy } of rows) {
+		if (grantedRoles(db, role, invitedBy).length === 0) continue;
+		counts.set(invitedBy, (counts.get(invitedBy) ?? 0) + 1);
+	}
+	return counts;
+}
+
 /** Uses up the link, inside the caller's transaction, so two submits of it create one account. */
 function takeInvitation(
 	db: DatabaseSync,

@@ -75,7 +75,7 @@ beforeEach(() => {
 describe('inviting', () => {
 	it('mails the link and shows no link to the admin', async () => {
 		expect(await inviteForm('writer@example.com')).toEqual({
-			invited: { email: 'writer@example.com', sent: true }
+			invited: { email: 'writer@example.com', sent: true, role: 'user' }
 		});
 		expect(send).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -99,7 +99,8 @@ describe('inviting', () => {
 		expect(await inviteForm('writer@example.com')).toEqual({
 			invited: {
 				email: 'writer@example.com',
-				link: expect.stringMatching(/^https:\/\/grimoire\.example\/invite\/[\w-]{43}$/)
+				link: expect.stringMatching(/^https:\/\/grimoire\.example\/invite\/[\w-]{43}$/),
+				role: 'user'
 			}
 		});
 

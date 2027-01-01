@@ -38,7 +38,8 @@ describe('listUsers', () => {
 				roles: ['admin'],
 				hasPassword: true,
 				issuers: [],
-				keys: 0
+				keys: 0,
+				passwordLinkUntil: null
 			},
 			{
 				id: 2,
@@ -46,9 +47,20 @@ describe('listUsers', () => {
 				roles: [],
 				hasPassword: false,
 				issuers: ['https://gitlab.example.com'],
-				keys: 1
+				keys: 1,
+				passwordLinkUntil: null
 			}
 		]);
+	});
+
+	it('tells until when a password link works, never the link', () => {
+		const until = (now: string) =>
+			listUsers(db, new Date(now)).map((user) => user.passwordLinkUntil);
+		db.exec(`INSERT INTO password_resets VALUES ('reset-hash', 2, '2026-11-04T09:00:00.000Z')`);
+
+		expect(until('2026-11-04T08:59:59.999Z')).toEqual([null, '2026-11-04T09:00:00.000Z']);
+		expect(until('2026-11-04T09:00:00.000Z')).toEqual([null, null]);
+		expect(JSON.stringify(listUsers(db, new Date(0)))).not.toContain('reset-hash');
 	});
 });
 

@@ -674,7 +674,16 @@
 	"invite_heading": "Nutzer einladen",
 	"invite_button": "Einladung senden",
 	"invite_button_unmailed": "Einladungslink erzeugen",
-	"invite_sent": "Einladung an {email} gesendet. Der Link gilt 7 Tage.",
+	"invite_sent": [
+		{
+			"declarations": ["input email", "input role"],
+			"selectors": ["role"],
+			"match": {
+				"role=admin": "Einladung als Admin an {email} gesendet. Der Link gilt 7 Tage.",
+				"role=*": "Einladung als Nutzer an {email} gesendet. Der Link gilt 7 Tage."
+			}
+		}
+	],
 	"invite_link_only": "Es ist kein Mailserver eingerichtet: Schicke {email} diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage.",
 	"invite_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schicke diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage.",
 	"invite_error_no_answer": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Die Einladung kann trotzdem schon bestehen und die Mail unterwegs sein. Schließ diesen Dialog und sieh in der Liste nach, bevor du es noch einmal versuchst.",
@@ -683,6 +692,11 @@
 	"users_actions": "Aktionen",
 	"users_role_admin": "Admin",
 	"users_role_user": "Nutzer",
+	"users_role_lapsed": "wird nicht vergeben",
+	"users_state": "Status",
+	"users_state_open": "Offene Einladungen",
+	"users_state_expired": "Abgelaufene Einladungen",
+	"users_state_no_login": "Keine Anmeldung möglich",
 	"users_promote": "Zum Admin machen",
 	"users_promote_named": "{email} zum Admin machen",
 	"users_demote": "Admin-Rolle entziehen",
@@ -714,11 +728,12 @@
 	],
 	"users_unlink_consequence_last": "Das ist der einzige Anmeldeweg dieses Nutzers: Danach geht es nur noch über einen Passwort-Link von einem Admin. Alle Sitzungen enden.",
 	"users_unlink_consequence_last_mailed": "Das ist der einzige Anmeldeweg dieses Nutzers: Danach geht es nur noch mit einem neuen Passwort, über einen Link von einem Admin oder über „Passwort vergessen?“ auf der Anmeldeseite. Alle Sitzungen enden.",
-	"users_unlink_consequence_unconfigured": "Dieser Anmeldedienst wird hier nicht mehr angeboten, niemand meldet sich darüber an. Alle Sitzungen enden.",
+	"users_unlink_consequence_unconfigured": "Dieser Anmeldedienst, {issuer}, wird hier nicht mehr angeboten, niemand meldet sich darüber an. Alle Sitzungen enden.",
 	"invitations_new_link": "Neuen Link erzeugen",
 	"invitations_new_link_named": "Neuen Link für {email} erzeugen",
 	"invitations_new_link_title": "Neuen Einladungslink für {email} erzeugen?",
-	"invitations_new_link_consequence": "Er ersetzt den zuvor erzeugten Link: Danach funktioniert nur noch der neue. Es ist kein Mailserver eingerichtet: Gib ihn selbst weiter.",
+	"invitations_new_link_consequence": "Er ersetzt den zuvor erzeugten Link, der sofort nicht mehr funktioniert, und gilt 7 Tage. Es ist kein Mailserver eingerichtet: Gib ihn selbst weiter.",
+	"invitations_new_link_consequence_expired": "Der zuvor erzeugte Link ist abgelaufen. Der neue gilt 7 Tage. Es ist kein Mailserver eingerichtet: Gib ihn selbst weiter.",
 	"error_source_duplicate": "Diese Dokumentation ist schon als „{name}“ angelegt: gleiches Repository, gleicher Pfad. Eine Quelle folgt einem Branch; ändere dort den Branch, statt eine weitere Quelle anzulegen.",
 	"warning_source_overlap": "Der Pfad überschneidet sich mit {names}: Einer liegt im anderen, Seiten unter dem inneren Pfad würden doppelt indexiert. Schließ den inneren Ordner in der äußeren Quelle aus oder speichere trotzdem.",
 	"field_confirm_overlap": "Trotzdem speichern, obwohl Seiten doppelt indexiert werden",
@@ -750,7 +765,7 @@
 	"account_providers_lead": "Melde dich über einen Anmeldedienst an statt mit deinem Passwort. Das Verknüpfen fragt nach deinem Passwort; nach dem Verknüpfen oder Entfernen bist du überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"account_provider_linked": "{provider} ist mit deinem Account verknüpft.",
 	"account_provider_unlinked": "Die Verknüpfung wurde entfernt. Überall sonst bist du jetzt abgemeldet, hier bleibst du angemeldet.",
-	"account_provider_unconfigured": "(hier nicht mehr angeboten)",
+	"account_provider_unconfigured": "(früherer Anmeldedienst)",
 	"account_provider_unlink": "{provider} entfernen",
 	"account_provider_password": "Dein Passwort, zur Bestätigung",
 	"account_provider_link": "{provider} verknüpfen",
@@ -772,8 +787,10 @@
 	"users_sign_in_password": "Passwort",
 	"users_sign_in_none": "keine Anmeldung möglich",
 	"users_sign_in_none_hint": "Ein Passwort-Link hilft.",
+	"users_sign_in_none_link": "Ein Passwort-Link wurde erzeugt. Er gilt bis {date}.",
 	"users_unlink": "Entfernen",
-	"users_unlink_named": "{provider} entfernen: {email}",
+	"users_unlink_login": "Anmeldung mit {provider} entfernen",
+	"users_unlink_named": "Anmeldung mit {provider} entfernen: {email}",
 	"apikeys_revoked": "Key {name} widerrufen.",
 	"source_created": "Quelle {name} angelegt. Der erste Sync läuft.",
 	"source_created_syncs_paused": "Quelle {name} angelegt. Alle Syncs sind pausiert: „Jetzt synchronisieren“ startet den ersten.",
@@ -784,7 +801,16 @@
 	"source_sync_started": "Sync von {name} gestartet.",
 	"source_deleted": "Quelle {name} gelöscht.",
 	"invitations_withdrawn": "Einladung an {email} zurückgezogen.",
-	"invitations_link_created": "Neuer Einladungslink für {email} erzeugt.",
+	"invitations_link_created": [
+		{
+			"declarations": ["input email", "input role"],
+			"selectors": ["role"],
+			"match": {
+				"role=admin": "Neuer Einladungslink für {email} erzeugt, Rolle: Admin.",
+				"role=*": "Neuer Einladungslink für {email} erzeugt, Rolle: Nutzer."
+			}
+		}
+	],
 	"users_promoted": "{email} ist jetzt Admin.",
 	"users_demoted": "{email} ist kein Admin mehr.",
 	"users_identity_unlinked": "Verknüpfung von {email} mit {provider} entfernt.",
@@ -813,12 +839,34 @@
 	"apikeys_revoke_title": "Key {name} widerrufen?",
 	"invitations_withdraw_title": "Einladung an {email} zurückziehen?",
 	"invitations_withdraw_consequence": "Sie verschwindet aus der Liste, und ihr Link funktioniert nicht mehr.",
+	"invitations_withdraw_consequence_expired": "Sie verschwindet aus der Liste. Ihr Link ist schon abgelaufen.",
 	"invitations_resend_title": "Einladung an {email} erneut senden?",
-	"invitations_resend_consequence": "Ein neuer Link ersetzt den zuvor gesendeten: Danach funktioniert nur noch der neue.",
+	"invitations_resend_consequence": "Ein neuer Link ersetzt den zuvor gesendeten, der sofort nicht mehr funktioniert. Der neue gilt 7 Tage.",
+	"invitations_resend_consequence_expired": "Der zuvor gesendete Link ist abgelaufen. Ein neuer wird gesendet, er gilt 7 Tage.",
 	"users_promote_title": "{email} zum Admin machen?",
 	"users_promote_consequence": "Admins verwalten die Quellen, Nutzer, alle API-Keys und die Einstellungen dieser Instanz.",
 	"users_demote_title": "{email} die Admin-Rolle entziehen?",
 	"users_demote_consequence": "Das Management ist sofort für diesen Nutzer geschlossen. Account und API-Keys bleiben.",
+	"users_lapsing_invitations": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} offene Admin-Einladung dieses Nutzers vergibt die Admin-Rolle nicht mehr, bis ein anderer Admin sie erneut sendet.",
+				"countPlural=other": "{count: number} offene Admin-Einladungen dieses Nutzers vergeben die Admin-Rolle nicht mehr, bis ein anderer Admin sie erneut sendet."
+			}
+		}
+	],
+	"users_lapsing_invitations_own": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} offene Admin-Einladung von dir vergibt die Admin-Rolle nicht mehr, bis ein anderer Admin sie erneut sendet.",
+				"countPlural=other": "{count: number} offene Admin-Einladungen von dir vergeben die Admin-Rolle nicht mehr, bis ein anderer Admin sie erneut sendet."
+			}
+		}
+	],
 	"users_unlink_title": "Die Verknüpfung von {email} mit {provider} entfernen?",
 	"users_unlink_consequence": "Bis zur erneuten Verknüpfung ist keine Anmeldung darüber möglich, und jede Sitzung endet.",
 	"users_delete_title": "{email} löschen?",
@@ -836,6 +884,7 @@
 	"users_delete_provider": "Darf der Anmeldedienst hier Accounts anlegen, entsteht bei der nächsten Anmeldung darüber ein neuer, leerer: Lass die Person auch dort sperren.",
 	"account_unlink_title": "Verknüpfung mit {provider} entfernen?",
 	"account_unlink_consequence": "Bis zur erneuten Verknüpfung kannst du dich nicht mehr über {provider} anmelden. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
+	"account_unlink_consequence_unconfigured": "Dieser Anmeldedienst, {issuer}, wird hier nicht mehr angeboten, niemand meldet sich darüber an. Du wirst überall sonst abgemeldet, hier bleibst du angemeldet.",
 	"source_delete_title": "Quelle {name} löschen?",
 	"source_delete_consequence": "Ihr Index wird mit gelöscht: Agents finden ihre Seiten und Snippets nicht mehr. API-Keys, für die diese Quelle ausgewählt ist, verlieren sie. Das lässt sich nicht rückgängig machen.",
 	"slug_change_title": "Slug von {name} in {slug} ändern?",
@@ -855,7 +904,7 @@
 	"users_password_link_send_title": "{email} einen Link zum Setzen des Passworts senden?",
 	"users_password_link_send_mailed": "Der Link geht sofort per Mail an {email}.",
 	"users_password_link_send_confirm": "Link senden",
-	"password_link_sent": "Link zum Setzen des Passworts an {email} gesendet.",
+	"password_link_sent": "Link zum Setzen des Passworts an {email} gesendet. Er funktioniert einmal, innerhalb von 24 Stunden.",
 	"password_link_only": "Es ist kein Mailserver eingerichtet: Schick {email} diesen Link selbst. Er wird nur jetzt angezeigt und funktioniert einmal, innerhalb von 24 Stunden.",
 	"password_link_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schick diesen Link selbst. Er wird nur jetzt angezeigt und funktioniert einmal, innerhalb von 24 Stunden.",
 	"account_password_link_mail_failed": "Die Mail an {email} konnte nicht gesendet werden. Versuch es später noch einmal oder bitte einen Admin um einen Passwort-Link.",
@@ -952,8 +1001,9 @@
 	"users_you": "(du)",
 	"invitations_open": "{when} eingeladen, noch nicht angenommen",
 	"invitations_until": "Link gilt bis {date}",
-	"invitations_role_lapsed": "Ohne Admin-Rolle: Wer eingeladen hat, ist kein Admin mehr. Sende die Einladung erneut, um die Rolle zu vergeben.",
-	"invitations_role_lapsed_unmailed": "Ohne Admin-Rolle: Wer eingeladen hat, ist kein Admin mehr. Erzeuge einen neuen Link, um die Rolle zu vergeben.",
+	"invitations_role_lapsed": "Ohne Admin-Rolle",
+	"invitations_role_lapsed_mailed": "Wer eingeladen hat, ist kein Admin mehr. Sende die Einladung erneut, um die Rolle zu vergeben.",
+	"invitations_role_lapsed_unmailed": "Wer eingeladen hat, ist kein Admin mehr. Erzeuge einen neuen Link, um die Rolle zu vergeben.",
 	"invite_role_user": "Nutzer: liest die Quellen und legt eigene API-Keys an",
 	"invite_role_admin": "Admin: verwaltet auch Quellen, Nutzer, alle API-Keys und die Einstellungen",
 	"users_give_up": "Admin-Rolle abgeben",

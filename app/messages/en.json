@@ -674,7 +674,16 @@
 	"invite_heading": "Invite a user",
 	"invite_button": "Send invitation",
 	"invite_button_unmailed": "Create invitation link",
-	"invite_sent": "Invitation sent to {email}. The link works for 7 days.",
+	"invite_sent": [
+		{
+			"declarations": ["input email", "input role"],
+			"selectors": ["role"],
+			"match": {
+				"role=admin": "Invitation as an admin sent to {email}. The link works for 7 days.",
+				"role=*": "Invitation as a user sent to {email}. The link works for 7 days."
+			}
+		}
+	],
 	"invite_link_only": "No mail server is set up: send {email} this link yourself. It is shown only now and works for 7 days.",
 	"invite_mail_failed": "The mail to {email} could not be sent: send this link yourself. It is shown only now and works for 7 days.",
 	"invite_error_no_answer": "The server did not answer or reported an error. The invitation may exist all the same, and its mail may be on its way. Before you try again, close this dialog and look for it in the list.",
@@ -683,6 +692,11 @@
 	"users_actions": "Actions",
 	"users_role_admin": "Admin",
 	"users_role_user": "User",
+	"users_role_lapsed": "not granted",
+	"users_state": "State",
+	"users_state_open": "Open invitations",
+	"users_state_expired": "Expired invitations",
+	"users_state_no_login": "No way to log in",
 	"users_promote": "Make admin",
 	"users_promote_named": "Make admin: {email}",
 	"users_demote": "Remove admin role",
@@ -714,11 +728,12 @@
 	],
 	"users_unlink_consequence_last": "It is their only way to log in: afterwards they get in only through a password link from an admin. Every session of theirs ends.",
 	"users_unlink_consequence_last_mailed": "It is their only way to log in: afterwards they get in only by setting a password, through a link from an admin or \"Forgot your password?\" on the login page. Every session of theirs ends.",
-	"users_unlink_consequence_unconfigured": "This identity provider is no longer offered here, so nobody logs in through it. Every session of theirs ends.",
+	"users_unlink_consequence_unconfigured": "This identity provider, {issuer}, is no longer offered here, so nobody logs in through it. Every session of theirs ends.",
 	"invitations_new_link": "Create new link",
 	"invitations_new_link_named": "Create new link for {email}",
 	"invitations_new_link_title": "Create a new invitation link for {email}?",
-	"invitations_new_link_consequence": "It replaces the link created before: from then on only the new one works. No mail server is set up: pass it on yourself.",
+	"invitations_new_link_consequence": "It replaces the link created before, which stops working at once, and works for 7 days. No mail server is set up: pass it on yourself.",
+	"invitations_new_link_consequence_expired": "The link created before has expired. The new one works for 7 days. No mail server is set up: pass it on yourself.",
 	"error_source_duplicate": "This documentation is already registered as \"{name}\": same repository and path. A source follows one branch; change the branch there instead of adding another source.",
 	"warning_source_overlap": "The path overlaps with {names}: one lies inside the other, so pages under the inner path would be indexed twice. Exclude the inner folder in the outer source, or save anyway.",
 	"field_confirm_overlap": "Save anyway, although pages are indexed twice",
@@ -750,7 +765,7 @@
 	"account_providers_lead": "Log in through an identity provider instead of your password. Linking one asks for your password; after linking or removing one you are logged out everywhere else and stay logged in here.",
 	"account_provider_linked": "{provider} is linked to your account.",
 	"account_provider_unlinked": "The link was removed. Your sessions in other browsers have ended; this one stays logged in.",
-	"account_provider_unconfigured": "(no longer offered here)",
+	"account_provider_unconfigured": "(former identity provider)",
 	"account_provider_unlink": "Remove {provider}",
 	"account_provider_password": "Your password, to confirm",
 	"account_provider_link": "Link {provider}",
@@ -772,8 +787,10 @@
 	"users_sign_in_password": "Password",
 	"users_sign_in_none": "no way to log in",
 	"users_sign_in_none_hint": "A password link lets them in.",
+	"users_sign_in_none_link": "A password link was created. It works until {date}.",
 	"users_unlink": "Remove",
-	"users_unlink_named": "Remove {provider} from {email}",
+	"users_unlink_login": "Remove login with {provider}",
+	"users_unlink_named": "Remove login with {provider} from {email}",
 	"apikeys_revoked": "Key {name} revoked.",
 	"source_created": "Source {name} created. The first sync is running.",
 	"source_created_syncs_paused": "Source {name} created. All syncs are paused: \"Sync now\" starts the first one.",
@@ -784,7 +801,16 @@
 	"source_sync_started": "Sync of {name} started.",
 	"source_deleted": "Source {name} deleted.",
 	"invitations_withdrawn": "Invitation to {email} withdrawn.",
-	"invitations_link_created": "New invitation link for {email} created.",
+	"invitations_link_created": [
+		{
+			"declarations": ["input email", "input role"],
+			"selectors": ["role"],
+			"match": {
+				"role=admin": "New invitation link for {email} created, role: admin.",
+				"role=*": "New invitation link for {email} created, role: user."
+			}
+		}
+	],
 	"users_promoted": "{email} is now an admin.",
 	"users_demoted": "{email} is no longer an admin.",
 	"users_identity_unlinked": "Link of {email} to {provider} removed.",
@@ -813,12 +839,34 @@
 	"apikeys_revoke_title": "Revoke the key {name}?",
 	"invitations_withdraw_title": "Withdraw the invitation to {email}?",
 	"invitations_withdraw_consequence": "It leaves the list, and its link no longer works.",
+	"invitations_withdraw_consequence_expired": "It leaves the list. Its link has expired already.",
 	"invitations_resend_title": "Send the invitation to {email} again?",
-	"invitations_resend_consequence": "A new link replaces the one sent before: from then on only the new one works.",
+	"invitations_resend_consequence": "A new link replaces the one sent before, which stops working at once. The new one works for 7 days.",
+	"invitations_resend_consequence_expired": "The link sent before has expired. A new one is sent, which works for 7 days.",
 	"users_promote_title": "Make {email} an admin?",
 	"users_promote_consequence": "Admins manage the sources, users, all API keys and the settings of this instance.",
 	"users_demote_title": "Remove the admin role of {email}?",
 	"users_demote_consequence": "Management is closed to them at once. They keep their account and their API keys.",
+	"users_lapsing_invitations": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} open admin invitation of theirs no longer gives the admin role, until another admin sends it again.",
+				"countPlural=other": "{count: number} open admin invitations of theirs no longer give the admin role, until another admin sends them again."
+			}
+		}
+	],
+	"users_lapsing_invitations_own": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} open admin invitation of yours no longer gives the admin role, until another admin sends it again.",
+				"countPlural=other": "{count: number} open admin invitations of yours no longer give the admin role, until another admin sends them again."
+			}
+		}
+	],
 	"users_unlink_title": "Remove the link of {email} to {provider}?",
 	"users_unlink_consequence": "They can no longer log in through it until they link it again, and every session of theirs ends.",
 	"users_delete_title": "Delete {email}?",
@@ -836,6 +884,7 @@
 	"users_delete_provider": "If the identity provider may create accounts here, the next login through it creates a new, empty one: have this user blocked there too.",
 	"account_unlink_title": "Remove the link to {provider}?",
 	"account_unlink_consequence": "You can no longer log in through {provider} until you link it again. Your sessions in other browsers end; this one stays logged in.",
+	"account_unlink_consequence_unconfigured": "This identity provider, {issuer}, is no longer offered here, so nobody logs in through it. Your sessions in other browsers end; this one stays logged in.",
 	"source_delete_title": "Delete the source {name}?",
 	"source_delete_consequence": "Its index goes with it: agents no longer find its pages and snippets. API keys with this source selected lose it. This cannot be undone.",
 	"slug_change_title": "Change the slug of {name} to {slug}?",
@@ -855,7 +904,7 @@
 	"users_password_link_send_title": "Send {email} a link to set the password?",
 	"users_password_link_send_mailed": "The link is mailed to {email} at once.",
 	"users_password_link_send_confirm": "Send link",
-	"password_link_sent": "Link to set the password sent to {email}.",
+	"password_link_sent": "Link to set the password sent to {email}. It works once, within 24 hours.",
 	"password_link_only": "No mail server is set up: send {email} this link yourself. It is shown only now and works once, within 24 hours.",
 	"password_link_mail_failed": "The mail to {email} could not be sent: send this link yourself. It is shown only now and works once, within 24 hours.",
 	"account_password_link_mail_failed": "The mail to {email} could not be sent. Try again later, or ask an admin for a password link.",
@@ -952,8 +1001,9 @@
 	"users_you": "(you)",
 	"invitations_open": "invited {when}, not accepted yet",
 	"invitations_until": "link works until {date}",
-	"invitations_role_lapsed": "Admin role not granted: whoever invited is no longer an admin. Send the invitation again to grant it.",
-	"invitations_role_lapsed_unmailed": "Admin role not granted: whoever invited is no longer an admin. Create a new link to grant it.",
+	"invitations_role_lapsed": "Admin role not granted",
+	"invitations_role_lapsed_mailed": "Whoever invited is no longer an admin. Send the invitation again to grant it.",
+	"invitations_role_lapsed_unmailed": "Whoever invited is no longer an admin. Create a new link to grant it.",
 	"invite_role_user": "User: reads the sources and creates own API keys",
 	"invite_role_admin": "Admin: also manages sources, users, all API keys and the settings",
 	"users_give_up": "Give up admin role",

@@ -9,6 +9,7 @@ import {
 	listInvitations,
 	resendInvitation,
 	revokeInvitation,
+	vouchedInvitations,
 	type InvitationLink
 } from './invitations';
 
@@ -246,6 +247,16 @@ describe('an invitation with the role admin', () => {
 		db.exec('DELETE FROM users WHERE id = 1');
 		await acceptInvitation(db, token, PASSWORD, NOW);
 		expect(newcomer()).toMatchObject({ roles: 0 });
+	});
+
+	it('counts for who sent it while it is open and they are an admin', () => {
+		invite('new@example.com', NOW, 'admin');
+		invite('boss@example.com', NOW, 'admin');
+		invite('writer@example.com');
+		invite('late@example.com', new Date(NOW.getTime() - 7 * 86_400_000), 'admin');
+		expect([...vouchedInvitations(db, NOW)]).toEqual([[ADMIN, 2]]);
+		db.exec('DELETE FROM user_roles');
+		expect([...vouchedInvitations(db, NOW)]).toEqual([]);
 	});
 
 	it('is vouched for by the admin who sends it again', async () => {

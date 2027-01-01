@@ -13,6 +13,7 @@
 		label,
 		buttonLabel,
 		main = false,
+		focused = main,
 		describedBy,
 		oncopied
 	}: {
@@ -24,6 +25,8 @@
 		buttonLabel?: string;
 		/** The main action where it stands: it looks so and takes the focus. */
 		main?: boolean;
+		/** Takes the focus once shown, also where another action is the main one. */
+		focused?: boolean;
 		/** The ID of what to read with the button. */
 		describedBy?: string;
 		oncopied?: () => void;
@@ -40,7 +43,7 @@
 	onMount(async () => {
 		available = navigator.clipboard !== undefined;
 		await tick();
-		if (main) button?.focus();
+		if (focused) button?.focus();
 	});
 
 	async function fetchText(from: string) {

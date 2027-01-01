@@ -11,6 +11,8 @@ export interface UserSummary {
 	issuers: string[];
 	/** How many API keys the user owns. */
 	keys: number;
+	/** Until when a link to set the password works; null without one. */
+	passwordLinkUntil: string | null;
 }
 
 /**
@@ -19,22 +21,25 @@ export interface UserSummary {
  */
 export type UserRefusal = { error: 'last-admin' } | { error: 'self' } | { error: 'unknown-user' };
 
-export function listUsers(db: DatabaseSync): UserSummary[] {
+export function listUsers(db: DatabaseSync, now = new Date()): UserSummary[] {
 	const rows = db
 		.prepare(
 			`SELECT id, email, password_hash IS NOT NULL AS has_password,
 				(SELECT json_group_array(role) FROM user_roles WHERE user_id = users.id) AS roles,
 				(SELECT json_group_array(issuer) FROM user_identities WHERE user_id = users.id) AS issuers,
-				(SELECT count(*) FROM api_keys WHERE owner_id = users.id) AS keys
+				(SELECT count(*) FROM api_keys WHERE owner_id = users.id) AS keys,
+				(SELECT max(expires_at) FROM password_resets
+					WHERE user_id = users.id AND expires_at > ?) AS passwordLinkUntil
 			FROM users ORDER BY email`
 		)
-		.all() as {
+		.all(now.toISOString()) as {
 		id: number;
 		email: string;
 		has_password: number;
 		roles: string;
 		issuers: string;
 		keys: number;
+		passwordLinkUntil: string | null;
 	}[];
 	return rows.map((row) => ({
 		id: row.id,
@@ -42,7 +47,8 @@ export function listUsers(db: DatabaseSync): UserSummary[] {
 		roles: JSON.parse(row.roles) as Role[],
 		hasPassword: row.has_password === 1,
 		issuers: JSON.parse(row.issuers) as string[],
-		keys: row.keys
+		keys: row.keys,
+		passwordLinkUntil: row.passwordLinkUntil
 	}));
 }
 

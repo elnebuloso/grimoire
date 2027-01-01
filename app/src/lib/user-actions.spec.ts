@@ -1,31 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { deleteConsequence, passwordLinkTexts, unlinkConsequence } from './user-actions';
+import {
+	deleteConsequence,
+	demoteConsequence,
+	passwordLinkTexts,
+	unlinkConsequence
+} from './user-actions';
 
 describe('deleteConsequence', () => {
 	const ENDS = 'The account and all its sessions end at once. This cannot be undone.';
 
 	it('names neither keys nor a provider where there are none', () => {
-		expect(deleteConsequence({ keys: 0, links: [] })).toBe(ENDS);
+		expect(deleteConsequence({ keys: 0, links: [], adminInvitations: 0 })).toBe(ENDS);
 		// Nobody logs in through a provider no longer offered.
-		expect(deleteConsequence({ keys: 0, links: [{ configured: false }] })).toBe(ENDS);
+		expect(
+			deleteConsequence({ keys: 0, links: [{ configured: false }], adminInvitations: 0 })
+		).toBe(ENDS);
 	});
 
 	it('counts the keys, and warns of a provider that may create the account again', () => {
-		expect(deleteConsequence({ keys: 1, links: [] })).toBe(
+		expect(deleteConsequence({ keys: 1, links: [], adminInvitations: 0 })).toBe(
 			`${ENDS} 1 API key of this user is deleted too: agents using it lose access at once.`
 		);
 		const all = deleteConsequence({
 			keys: 2,
-			links: [{ configured: false }, { configured: true }]
+			links: [{ configured: false }, { configured: true }],
+			adminInvitations: 1
 		});
 		expect(all).toContain('2 API keys of this user are deleted too');
 		expect(all).toContain('the next login through it creates a new, empty one');
+		expect(all).toContain('1 open admin invitation of theirs no longer gives the admin role');
+	});
+});
+
+describe('demoteConsequence', () => {
+	it('counts the admin invitations that lose the role, where there are some', () => {
+		expect(demoteConsequence({ adminInvitations: 0 }, false)).not.toContain('invitation');
+		expect(demoteConsequence({ adminInvitations: 2 }, false)).toContain(
+			'2 open admin invitations of theirs no longer give the admin role'
+		);
+		expect(demoteConsequence({ adminInvitations: 1 }, true)).toContain(
+			'1 open admin invitation of yours no longer gives the admin role'
+		);
 	});
 });
 
 describe('unlinkConsequence', () => {
-	const gitlab = { configured: true };
-	const former = { configured: false };
+	const gitlab = { configured: true, issuer: 'https://gitlab.example.com' };
+	const former = { configured: false, issuer: 'https://old.example.com/realms/a' };
 
 	it('tells the only way to log in from one of several', () => {
 		const only = { hasPassword: false, links: [gitlab, former] };
@@ -33,7 +54,9 @@ describe('unlinkConsequence', () => {
 		expect(unlinkConsequence({ ...only, hasPassword: true }, gitlab, true)).toContain(
 			'no longer log in through it'
 		);
-		expect(unlinkConsequence(only, former, true)).toContain('no longer offered here');
+		expect(unlinkConsequence(only, former, true)).toContain(
+			'https://old.example.com/realms/a, is no longer offered here'
+		);
 	});
 
 	it('names the way back in by mail only where there is a mail server', () => {

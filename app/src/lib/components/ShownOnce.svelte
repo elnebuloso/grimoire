@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import CopyButton from './CopyButton.svelte';
 
 	/** A secret shown only once, such as a new API key or an invitation link, to select or copy. */
@@ -7,29 +7,36 @@
 		value,
 		copyLabel,
 		main = false,
+		focused = main,
 		describedBy,
-		oncopied
+		oncopied,
+		children
 	}: {
 		value: string;
 		copyLabel: string;
 		/** Copying it is the main action where it stands. */
 		main?: boolean;
+		/** Takes the focus once shown, also where another action is the main one. */
+		focused?: boolean;
 		/** The ID of what to read with it, such as that it is not shown again. */
 		describedBy?: string;
 		oncopied?: () => void;
+		/** Buttons beside the one that copies. */
+		children?: Snippet;
 	} = $props();
 
 	let output = $state<HTMLOutputElement>();
 	// Without https the browser offers no clipboard, so there is no button to take the focus.
 	onMount(() => {
-		if (main && !navigator.clipboard) output?.focus();
+		if (focused && !navigator.clipboard) output?.focus();
 	});
 </script>
 
 <!-- Sunk in a well, dashed: it is not stored anywhere it could be shown again. -->
 <div class="secret">
 	<output bind:this={output} tabindex="-1" aria-describedby={describedBy}>{value}</output>
-	<CopyButton {value} label={copyLabel} {main} {describedBy} {oncopied} />
+	<CopyButton {value} label={copyLabel} {main} {focused} {describedBy} {oncopied} />
+	{@render children?.()}
 </div>
 
 <style>
@@ -41,6 +48,7 @@
 	}
 	/* A line of its own that always stands there, so "Copied." moves nothing. */
 	.secret > :global([role='status']) {
+		order: 1;
 		flex-basis: 100%;
 		min-height: 1lh;
 	}

@@ -1319,7 +1319,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
 	await asAdmin(page);
 	await invite(page, writer);
-	await expect(message(page)).toContainText(`Invitation sent to ${writer}.`);
+	await expect(message(page)).toContainText(`Invitation as a user sent to ${writer}.`);
 	// Open invitations stand above the accounts, each under a head.
 	await expect(page.getByRole('row').nth(1)).toHaveText('Invitations');
 	const first = page.getByRole('row').nth(2);
@@ -1458,20 +1458,50 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	await openInvite.click();
 	await dialog.getByLabel('Email address').fill('Hidden@example.com');
 	await dialog.getByRole('button', { name: 'Send invitation' }).click();
-	await expect(message(page)).toContainText('Invitation sent to hidden@example.com.');
+	await expect(message(page)).toContainText('Invitation as a user sent to hidden@example.com.');
 	await message(page).getByRole('link', { name: 'Show it in the list' }).click();
 	await expect(page).toHaveURL('/manage/users?search=hidden%40example.com');
 	const actions = page.getByRole('button', { name: 'Actions for hidden@example.com' });
+	// Followed, it is gone; the message stays.
+	await expect(message(page).getByRole('link')).toHaveCount(0);
+	await expect(message(page)).toContainText('sent to hidden@example.com.');
+	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
+	// Refused for the invitation waiting, it leads there too.
+	await page.goto('/manage/users?state=expired', { waitUntil: 'networkidle' });
+	await openInvite.click();
+	await dialog.getByLabel('Email address').fill('Hidden@example.com');
+	await dialog.getByRole('button', { name: 'Send invitation' }).click();
+	await dialog.getByRole('link', { name: 'Show it in the list' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page).toHaveURL('/manage/users?search=hidden%40example.com');
+	await expect(actions).toBeVisible();
 
 	// A link of a row stays through a search, and until it is dismissed.
 	const editor = 'editor@example.com';
-	await page.route('**/*?/passwordLink', (route) =>
-		route.fulfill(mailFailed('passwordLink', editor))
-	);
+	let sent = () => {};
+	const sending = new Promise<void>((resolve) => (sent = resolve));
+	let requests = 0;
+	await page.route('**/*?/passwordLink', async (route) => {
+		requests++;
+		await sending;
+		await route.fulfill(mailFailed('passwordLink', editor));
+	});
 	await page.getByRole('searchbox').fill('example.com');
 	await page.getByRole('button', { name: `Actions for ${editor}` }).click();
 	await page.getByRole('button', { name: `Send password link to ${editor}` }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
+	// While it is sent, nothing closes the dialog or sends it again, and the button keeps the focus.
+	const sendLink = page.getByRole('dialog').getByRole('button', { name: 'Send link' });
+	await sendLink.click();
+	await expect(page.getByRole('dialog').getByRole('button', { name: 'Cancel' })).toBeDisabled();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Escape');
+	await expect(sendLink).toBeFocused();
+	await page.mouse.click(5, 5);
+	await expect(sendLink).toBeVisible();
+	expect(requests).toBe(1);
+	sent();
 	await expect(copyLink).toBeFocused();
 	await expect(message(page)).toHaveCount(0);
 	await page.getByRole('searchbox').fill('hidden@');
@@ -1523,7 +1553,7 @@ test('accepts an invitation through an identity provider for the invited address
 	await fetch(`${MAIL_API}/messages`, { method: 'DELETE' });
 	await asAdmin(page);
 	await invite(page, partner, true);
-	await expect(message(page)).toContainText(`Invitation sent to ${partner}.`);
+	await expect(message(page)).toContainText(`Invitation as an admin sent to ${partner}.`);
 
 	const link = await linkFromMail(partner, '/invite/');
 	await page.context().clearCookies();
@@ -1552,7 +1582,7 @@ test('accepts an invitation through an identity provider for the invited address
 	await expect(signIn).not.toContainText('Password');
 	const partnerActions = page.getByRole('button', { name: `Actions for ${partner}` });
 	await partnerActions.click();
-	await page.getByRole('button', { name: `Remove GitLab from ${partner}` }).click();
+	await page.getByRole('button', { name: `Remove login with GitLab from ${partner}` }).click();
 	await expect(page.getByRole('dialog')).toContainText('It is their only way to log in');
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
 	await expect(signIn).not.toContainText('GitLab');
@@ -1569,6 +1599,7 @@ test('accepts an invitation through an identity provider for the invited address
 	await page.getByRole('dialog').getByLabel('Current password').fill(PASSWORD);
 	await page.getByRole('dialog').getByRole('button', { name: 'Send link' }).click();
 	await expect(message(page)).toContainText(`Link to set the password sent to ${partner}.`);
+	await expect(signIn).toContainText('A password link was created. It works until');
 	const passwordLink = await linkFromMail(partner, '/login/reset/');
 	// Opened in the admin's browser: the link works whoever is logged in.
 	await page.goto(passwordLink);

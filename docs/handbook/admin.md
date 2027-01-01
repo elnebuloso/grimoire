@@ -163,6 +163,9 @@ A key ends with the account it belongs to. Create keys for machines in an accoun
 
 ## Users
 
+The list shows invitations above the accounts. Filter it by role or by state: accounts, open
+invitations, expired invitations, or accounts with no way to log in.
+
 ### Inviting
 
 An invitation works once and for 7 days. Where grimoire sends no mail, or the mail fails, it shows you
@@ -170,8 +173,12 @@ the link once, to pass on yourself. An expired invitation is replaced when you i
 the new one has the role you choose then.
 
 An invitation as an admin makes the person an admin only if whoever sent it last still is one when it
-is accepted. Users of an identity provider may get an account without an invitation; the operator
-decides that (see [Who gets an account](sso.md#who-gets-an-account)).
+is accepted. Otherwise the list says `Admin role not granted`: send the invitation again to vouch for it
+yourself. Before an admin loses the role or is deleted, the dialog says how many of their open
+invitations this concerns.
+
+Users of an identity provider may get an account without an invitation; the operator decides that (see
+[Who gets an account](sso.md#who-gets-an-account)).
 
 ### Password link
 
@@ -191,7 +198,8 @@ last admin cannot give up the role.
 
 The menu of a user's row removes their login through an identity provider, which ends all their
 sessions. Without a password or another provider, the list then says `no way to log in`: a password
-link lets them in. You remove a login of your own under **Account**, which keeps the last one.
+link lets them in, and once one is created, the list says until when it works. You remove a login of
+your own under **Account**, which keeps the last one.
 
 ### Deleting a user
 

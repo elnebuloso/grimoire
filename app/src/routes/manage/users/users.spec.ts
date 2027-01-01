@@ -16,6 +16,7 @@ vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
 vi.mock('$app/env/private', () => ({
 	INSTANCE_TITLE: 'Acme Docs',
 	BASE_URL: '',
+	OIDC_PROVIDERS: '',
 	TZ: 'Asia/Tokyo'
 }));
 
@@ -85,6 +86,87 @@ describe('users page', () => {
 		expect(emails('?tab=invitations')).toHaveLength(4);
 	});
 
+	it('filters by state, together with the role', () => {
+		inviteUser(db, 'new@example.com', 1);
+		inviteUser(db, 'late@example.com', 1, new Date(Date.now() - 8 * 86_400_000), 'admin');
+		db.exec(`INSERT INTO users (id, email) VALUES (3, 'locked@example.com');
+			INSERT INTO user_identities VALUES (3, 'https://old.example.com/realms/a', '42')`);
+		const emails = (search: string) => {
+			const loaded = page.load({
+				locals: { user: ADMIN },
+				url: new URL(`https://grimoire.example/manage/users${search}`)
+			} as never) as { users: { rows: { email: string }[] } };
+			return loaded.users.rows.map((row) => row.email);
+		};
+
+		expect(emails('?state=account')).toEqual([
+			'admin@example.com',
+			'locked@example.com',
+			'writer@example.com'
+		]);
+		expect(emails('?state=open')).toEqual(['new@example.com']);
+		expect(emails('?state=expired')).toEqual(['late@example.com']);
+		expect(emails('?state=no-login')).toEqual(['locked@example.com']);
+		expect(emails('?state=account&role=admin')).toEqual(['admin@example.com']);
+		expect(emails('?state=&role=')).toHaveLength(5);
+	});
+
+	it('tells of a password link only for who cannot log in, and nothing of the link itself', async () => {
+		db.exec(`INSERT INTO users (id, email) VALUES (3, 'locked@example.com');
+			INSERT INTO user_identities VALUES (3, 'https://old.example.com/realms/a', '42')`);
+		const links = [await action('passwordLink', 2), await action('passwordLink', 3)] as {
+			passwordLink: { link: string };
+		}[];
+		const loaded = page.load({
+			locals: { user: ADMIN },
+			url: new URL('https://grimoire.example/manage/users')
+		} as never);
+
+		expect(loaded).toMatchObject({
+			users: {
+				rows: [
+					{ email: 'admin@example.com', passwordLinkUntil: null },
+					{
+						email: 'locked@example.com',
+						passwordLinkUntil: expect.stringMatching(/^\d{4}-/),
+						links: [
+							{
+								issuer: 'https://old.example.com/realms/a',
+								label: 'old.example.com',
+								configured: false
+							}
+						]
+					},
+					{ email: 'writer@example.com', passwordLinkUntil: null }
+				]
+			}
+		});
+		const hashes = db.prepare('SELECT token_hash AS hash FROM password_resets').all();
+		const secrets = [
+			...links.map(({ passwordLink }) => passwordLink.link.split('/login/reset/')[1]),
+			...hashes.map(({ hash }) => String(hash))
+		];
+		expect(secrets).toHaveLength(4);
+		for (const secret of secrets) expect(JSON.stringify(loaded)).not.toContain(secret);
+	});
+
+	it('refuses an address that is none before the password, and nothing else', async () => {
+		const asAdmin = (email: string) => action('invite', 0, { email, role: 'admin' });
+		expect(await asAdmin('foo')).toMatchObject({ status: 400, data: { field: 'email' } });
+		// Whether there is an account is told only with the password.
+		expect(await asAdmin('writer@example.com')).toMatchObject({ data: { field: 'current' } });
+	});
+
+	it('names the row that stands in the way of an invitation', async () => {
+		inviteUser(db, 'new@example.com', 1);
+		for (const email of ['New@example.com ', 'writer@example.com']) {
+			expect(await action('invite', 0, { email })).toMatchObject({
+				status: 400,
+				data: { field: 'email', listed: email.trim().toLowerCase() }
+			});
+		}
+	});
+
 	it('gives the last day of an invitation in the time zone of the instance', () => {
 		inviteUser(db, 'new@example.com', 1, new Date('2026-01-01T20:00:00Z'));
 		const loaded = page.load({
@@ -145,7 +227,10 @@ describe('users page', () => {
 		expect(role).toBe('admin');
 		// Without a mail server the new link shows on the page.
 		expect(await action('resend', id)).toMatchObject({ status: 400, data: { field: 'current' } });
-		expect(await action('resend', id, { current: PASSWORD })).toHaveProperty('invited');
+		expect(await action('resend', id, { current: PASSWORD })).toHaveProperty(
+			'invited.role',
+			'admin'
+		);
 	});
 
 	it('leads an admin who gives up the own role out of the management area', async () => {

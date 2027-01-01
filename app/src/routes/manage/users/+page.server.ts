@@ -3,13 +3,20 @@ import type { Actions, PageServerLoad } from './$types';
 import { INSTANCE_TITLE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { authRefusal } from '#lib/server/auth/auth-messages.js';
-import { checkCurrentPassword, hasPassword, SESSION_COOKIE } from '#lib/server/auth/auth.js';
+import {
+	checkCurrentPassword,
+	hasPassword,
+	looksLikeEmail,
+	normalizeEmail,
+	SESSION_COOKIE
+} from '#lib/server/auth/auth.js';
 import {
 	invitationRole,
 	inviteUser,
 	listInvitations,
 	resendInvitation,
 	revokeInvitation,
+	vouchedInvitations,
 	type Invitation,
 	type InvitationLink
 } from '#lib/server/admin/invitations.js';
@@ -29,9 +36,14 @@ import { removeIdentity } from '#lib/server/oidc/identities.js';
 import { publicOrigin } from '#lib/server/public-origin.js';
 import { m } from '#lib/paraglide/messages.js';
 import { dateIn } from '#lib/time-zone.js';
+import { canLogIn } from '#lib/user-actions.js';
 import { listPage, readListParams, type ListSpec } from '#lib/list.js';
 
-type User = Omit<UserSummary, 'issuers'> & { links: ReturnType<typeof describeLinks> };
+type User = Omit<UserSummary, 'issuers'> & {
+	links: ReturnType<typeof describeLinks>;
+	/** Open invitations that give the admin role only while this user has it. */
+	adminInvitations: number;
+};
 /** A row of the list: an account, or an invitation nobody accepted yet. */
 type Row =
 	| ({ kind: 'user' } & User)
@@ -42,7 +54,13 @@ const isAdminRow = (row: Row) =>
 
 const USER_LIST: ListSpec<Row> = {
 	search: (row) => row.email,
-	filters: { role: (row) => (isAdminRow(row) ? 'admin' : 'user') },
+	filters: {
+		role: (row) => (isAdminRow(row) ? 'admin' : 'user'),
+		state: (row) => {
+			if (row.kind === 'invitation') return row.expired ? 'expired' : 'open';
+			return canLogIn(row) ? 'account' : ['account', 'no-login'];
+		}
+	},
 	sorts: { email: (row) => row.email },
 	first: (row) => row.kind === 'invitation'
 };
@@ -50,11 +68,18 @@ const USER_LIST: ListSpec<Row> = {
 export const load: PageServerLoad = ({ locals, url }) => {
 	const db = database();
 	const now = new Date();
-	const users = listUsers(db).map(({ issuers, ...user }) => ({
-		kind: 'user' as const,
-		...user,
-		links: describeLinks(issuers)
-	}));
+	const vouched = vouchedInvitations(db, now);
+	const users = listUsers(db, now).map(({ issuers, passwordLinkUntil, ...user }) => {
+		const links = describeLinks(issuers);
+		return {
+			kind: 'user' as const,
+			...user,
+			links,
+			// Only where it is the way in: nobody else's link is the page's business.
+			passwordLinkUntil: canLogIn({ ...user, links }) ? null : passwordLinkUntil,
+			adminInvitations: vouched.get(user.id) ?? 0
+		};
+	});
 	const invitations = listInvitations(db).map((invitation) => ({
 		kind: 'invitation' as const,
 		...invitation,
@@ -73,6 +98,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		lastAdmin: users.filter((user) => user.roles.includes('admin')).length === 1,
 		// Without one, the page says so in place of asking for it.
 		hasPassword: hasPassword(db, locals.user!.id),
+		timeZone: TZ,
 		// Only whether there is one: the page names its actions after it.
 		mailConfigured: mailer() !== undefined
 	};
@@ -148,25 +174,34 @@ export const actions = {
 		const data = await request.formData();
 		const email = String(data.get('email') ?? '');
 		const role = data.get('role') === 'admin' ? 'admin' : null;
+		// Before the password, which it has nothing to do with; what needs the database waits for it.
+		if (!looksLikeEmail(normalizeEmail(email))) return fail(400, authRefusal('email-invalid'));
 		if (role) {
 			const refusal = await passwordRefusal(data, cookies, getClientAddress());
 			if (refusal) return refusal;
 		}
 		const invited = inviteUser(database(), email, locals.user!.id, new Date(), role);
-		if ('error' in invited) return fail(400, authRefusal(invited.error));
-		return { invited: await deliverInvitation(invited, url) };
+		if ('error' in invited) {
+			const listed = ['account-exists', 'invitation-exists'].includes(invited.error);
+			return fail(400, {
+				...authRefusal(invited.error),
+				listed: listed ? normalizeEmail(email) : undefined
+			});
+		}
+		return { invited: { ...(await deliverInvitation(invited, url)), role: role ?? 'user' } };
 	},
 	resend: async ({ request, locals, url, cookies, getClientAddress }) => {
 		const data = await request.formData();
 		const id = Number(data.get('id'));
 		// The new link may be shown here, and whoever opens it becomes an admin.
-		if (invitationRole(database(), id) === 'admin') {
+		const role = invitationRole(database(), id);
+		if (role === 'admin') {
 			const refusal = await passwordRefusal(data, cookies, getClientAddress());
 			if (refusal) return refusal;
 		}
 		const resent = resendInvitation(database(), id, locals.user!.id);
 		if (!resent) return gone(m.invitations_error_gone());
-		return { invited: await deliverInvitation(resent, url) };
+		return { invited: { ...(await deliverInvitation(resent, url)), role: role ?? 'user' } };
 	},
 	withdraw: async ({ request }) => {
 		if (!revokeInvitation(database(), await idOf(request))) {

@@ -45,6 +45,29 @@
 </Story>
 
 <Story
+	name="Beside another button, not the main action"
+	args={{ value: 'grimoire_secret', copyLabel: 'Copy link', focused: true }}
+	play={async ({ canvas }) => {
+		const copy = canvas.getByRole('button', { name: 'Copy link' });
+		const done = canvas.getByRole('button', { name: 'Done' });
+		await waitFor(() => expect(copy).toHaveFocus());
+		await expect(copy).not.toHaveClass('primary');
+		const place = () => [copy, done].map((button) => button.getBoundingClientRect().top);
+		const [top] = place();
+		await expect(place()).toEqual([top, top]);
+		await userEvent.click(copy);
+		await waitFor(() =>
+			expect(copy.parentElement!.querySelector('[role="status"]')).not.toBeEmptyDOMElement()
+		);
+		await expect(place()).toEqual([top, top]);
+	}}
+>
+	{#snippet template(args)}
+		<ShownOnce {...args}><button type="button">Done</button></ShownOnce>
+	{/snippet}
+</Story>
+
+<Story
 	name="Without a clipboard"
 	args={{ value: 'grimoire_secret', copyLabel: 'Copy key', main: true }}
 	beforeEach={() => {

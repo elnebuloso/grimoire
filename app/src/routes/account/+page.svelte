@@ -112,14 +112,17 @@
 				{#each data.links as link (link.issuer)}
 					<li>
 						<span>
-							{link.label}
-							{#if !link.configured}<span class="muted">{m.account_provider_unconfigured()}</span
-								>{/if}
+							{#if link.configured}{link.label}{:else}
+								<span title={link.issuer}>{link.label}</span>
+								<span class="muted">{m.account_provider_unconfigured()}</span>
+							{/if}
 						</span>
 						<ConfirmAction
 							action="?/unlink"
 							title={m.account_unlink_title({ provider: link.label })}
-							consequence={m.account_unlink_consequence({ provider: link.label })}
+							consequence={link.configured
+								? m.account_unlink_consequence({ provider: link.label })
+								: m.account_unlink_consequence_unconfigured({ issuer: link.issuer })}
 							danger
 							label={m.account_provider_unlink({ provider: link.label })}
 							success={m.account_provider_unlinked()}

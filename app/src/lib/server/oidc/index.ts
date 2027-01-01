@@ -25,13 +25,17 @@ export function providerByIssuer(issuer: string): OidcProvider | undefined {
 }
 
 /**
- * A user's links as the pages show them. A link to a provider no longer configured is listed by its
- * issuer, so it can be removed.
+ * A user's links as the pages show them. A link to a provider no longer configured is listed by
+ * the host of its issuer, so it can be removed.
  */
 export function describeLinks(issuers: string[]) {
 	return issuers.map((issuer) => {
 		const provider = providerByIssuer(issuer);
-		return { issuer, label: provider?.label ?? issuer, configured: provider !== undefined };
+		return {
+			issuer,
+			label: provider?.label ?? URL.parse(issuer)?.host ?? issuer,
+			configured: provider !== undefined
+		};
 	});
 }
 

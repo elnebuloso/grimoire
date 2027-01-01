@@ -4,12 +4,30 @@ import { m } from '#lib/paraglide/messages.js';
 export function deleteConsequence(user: {
 	keys: number;
 	links: { configured: boolean }[];
+	adminInvitations: number;
 }): string {
 	return [
 		m.users_delete_consequence(),
 		...(user.keys > 0 ? [m.users_delete_keys({ count: user.keys })] : []),
-		...(user.links.some((link) => link.configured) ? [m.users_delete_provider()] : [])
+		...(user.links.some((link) => link.configured) ? [m.users_delete_provider()] : []),
+		...lapsing(user.adminInvitations)
 	].join(' ');
+}
+
+/** What taking the admin role away means, or giving up the `own` one. */
+export function demoteConsequence(user: { adminInvitations: number }, own: boolean): string {
+	return [
+		own ? m.users_give_up_consequence() : m.users_demote_consequence(),
+		...lapsing(user.adminInvitations, own)
+	].join(' ');
+}
+
+/** Invitations give the admin role only while who sent them is an admin. */
+function lapsing(count: number, own = false): string[] {
+	if (count === 0) return [];
+	return [
+		own ? m.users_lapsing_invitations_own({ count }) : m.users_lapsing_invitations({ count })
+	];
 }
 
 type Link = { configured: boolean };
@@ -22,11 +40,11 @@ export const canLogIn = (user: { hasPassword: boolean; links: Link[] }) =>
  * (`mailed`), who has no other login can still have a link to set a password sent to them.
  */
 export function unlinkConsequence(
-	user: { hasPassword: boolean; links: Link[] },
-	link: Link,
+	user: { hasPassword: boolean; links: (Link & { issuer: string })[] },
+	link: Link & { issuer: string },
 	mailed: boolean
 ): string {
-	if (!link.configured) return m.users_unlink_consequence_unconfigured();
+	if (!link.configured) return m.users_unlink_consequence_unconfigured({ issuer: link.issuer });
 	const others = user.links.filter((other) => other !== link);
 	if (canLogIn({ ...user, links: others })) return m.users_unlink_consequence();
 	return mailed ? m.users_unlink_consequence_last_mailed() : m.users_unlink_consequence_last();
