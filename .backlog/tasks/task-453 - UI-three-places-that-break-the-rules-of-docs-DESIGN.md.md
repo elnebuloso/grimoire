@@ -1,12 +1,13 @@
 ---
 id: TASK-453
 title: 'UI: three places that break the rules of docs/DESIGN.md'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T12:05:15Z'
-updated_date: '2027-01-01T18:34:29Z'
+updated_date: '2027-01-01T20:18:00Z'
 field_updated_at:
   content: '2027-01-01T18:34:29.236Z'
+  status: '2027-01-01T20:18:00.438Z'
 labels:
   - admin
 dependencies: []
@@ -18,6 +19,9 @@ workflow_history:
     status: To Do
   - at: '2027-01-01T18:34:29Z'
     checked: {ac: [2]}
+  - at: '2027-01-01T20:18:00Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
