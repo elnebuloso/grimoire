@@ -20,6 +20,8 @@
    - dead links with their line; admins see which key and whose asked a question without a result
    - invitations with a role; the address is typed before a user with API keys is deleted
    - API keys renamed and filtered; answers begin with links to their hits
+   - `DEFAULT_LANGUAGE` and `DEFAULT_THEME` set both for browsers in which nobody picked one; a browser that visited
+     before keeps the language stored then
    - a form sent after the session ended no longer reports success; a password set by a mailed link ends the wait
    - **Updating:** migrations 0012 to 0016, back up first, as 1.16.0 does not start with a migrated database; sources with
      dead links are indexed again once; an exclusion that matches no page is now a sync warning

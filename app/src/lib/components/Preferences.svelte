@@ -6,7 +6,7 @@
 	import type { Theme } from '#lib/theme.js';
 
 	/** The language and theme switches, each applying its choice at once. */
-	let { theme }: { theme: Theme | 'system' } = $props();
+	let { theme }: { theme: Theme } = $props();
 
 	// Each language is named in itself, so a reader finds theirs whatever the page is in.
 	const languageName = (locale: string) =>

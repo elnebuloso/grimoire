@@ -5,10 +5,17 @@ import {
 	type ServerInit
 } from '@sveltejs/kit/hooks';
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
-import { LOG_FORMAT, LOG_LEVEL, MIGRATE_ONLY } from '$app/env/private';
+import {
+	DEFAULT_LANGUAGE,
+	DEFAULT_THEME,
+	LOG_FORMAT,
+	LOG_LEVEL,
+	MIGRATE_ONLY
+} from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { configureLog, log, routeConsoleToLog } from '#lib/server/log.js';
 import { logRefusedSources, startSyncPolling } from '#lib/server/sync/index.js';
+import { setDefaultLanguage } from '#lib/server/default-language.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { checkOidcProviders } from '#lib/server/oidc/index.js';
 import { accessRedirect } from '#lib/server/auth/access.js';
@@ -20,7 +27,7 @@ import {
 	touchSession
 } from '#lib/server/auth/auth.js';
 import { REFRESH_COOKIE } from '#lib/refresh-cookie.js';
-import { THEME_COOKIE, themeAttribute } from '#lib/theme.js';
+import { THEME_COOKIE, themeAttribute, themeFrom } from '#lib/theme.js';
 import { getTextDirection } from '#lib/paraglide/runtime.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 
@@ -129,6 +136,8 @@ function loginReturningTo({ url, request, route }: RequestEvent): string {
 	return `/login?next=${encodeURIComponent(page)}&ended`;
 }
 
+setDefaultLanguage(DEFAULT_LANGUAGE);
+
 // Sets the language of the request, so pages and the messages of form actions use it.
 const handleLanguage: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) =>
@@ -143,11 +152,14 @@ const handleLanguage: Handle = ({ event, resolve }) =>
 		)
 	);
 
-// Renders the picked scheme into the page itself, so it paints in it from the start, script or not.
+// Renders the scheme into the page itself, so it paints in it from the start, script or not.
 const handleTheme: Handle = ({ event, resolve }) =>
 	resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html.replace('%grimoire.theme%', themeAttribute(event.cookies.get(THEME_COOKIE)))
+			html.replace(
+				'%grimoire.theme%',
+				themeAttribute(themeFrom(event.cookies.get(THEME_COOKIE), DEFAULT_THEME))
+			)
 	});
 
 export const handle = sequence(handleHeaders, handleAccess, handleLanguage, handleTheme);

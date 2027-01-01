@@ -6,7 +6,8 @@ import { isTheme, THEME_COOKIE } from '#lib/theme.js';
 // 400 days, the longest a browser keeps a cookie.
 const THEME_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 
-// Stores the scheme picked with the switch, or forgets it for "System", and goes back.
+// Stores the scheme picked with the switch and goes back. "System" is stored too: the default of the
+// instance may be another.
 export const POST: RequestHandler = async ({ request, cookies, url }) => {
 	const data = await request.formData();
 	const theme = data.get('theme');
@@ -17,8 +18,6 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
 			httpOnly: true,
 			sameSite: 'lax'
 		});
-	} else if (theme === 'system') {
-		cookies.delete(THEME_COOKIE, { path: '/' });
 	}
 	redirect(303, pathOnThisSite(String(data.get('redirectTo') ?? '/'), url));
 };

@@ -13,6 +13,8 @@ let logged: () => string[];
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
 vi.mock('#lib/server/sync/index.js', () => ({ startSyncPolling: () => {} }));
 vi.mock('$app/env/private', () => ({
+	DEFAULT_LANGUAGE: '',
+	DEFAULT_THEME: 'system',
 	MIGRATE_ONLY: false,
 	LOG_FORMAT: 'ecs',
 	LOG_LEVEL: 'info',

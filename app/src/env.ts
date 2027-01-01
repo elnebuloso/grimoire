@@ -4,9 +4,12 @@ import { parseEncryptionKey } from '#lib/server/secret-encryption.js';
 import { parseSchedule } from '#lib/server/sync/schedule.js';
 import { parseAllowedOrigins } from '#lib/server/sync/url-include.js';
 import { parseAllowedHosts } from '#lib/server/sync/connection-policy.js';
-import { parseLogFormat, parseLogLevel } from '#lib/server/log.js';
+import { oneOf, parseLogFormat, parseLogLevel } from '#lib/server/log.js';
+import { THEMES } from '#lib/theme.js';
 import { parseTimeZone } from '#lib/time-zone.js';
 import { parseBaseUrl, parseSmtpPort } from '#lib/server/mail/smtp.js';
+// Not from Paraglide's runtime, which is generated later than this file is read in a fresh clone.
+import { locales } from '../project.inlang/settings.json';
 
 export const variables = defineEnvVars({
 	DATABASE_PATH: {
@@ -124,6 +127,16 @@ export const variables = defineEnvVars({
 		description:
 			'Title the instance shows to people: page titles, start page heading, mails; default `grimoire`',
 		schema: (value) => value?.trim() || 'grimoire'
+	},
+	DEFAULT_LANGUAGE: {
+		description:
+			'Language of a browser in which none was picked: `en` or `de`; empty: the language the browser asks for, else English',
+		schema: (value) => (value ? oneOf('DEFAULT_LANGUAGE', value, locales) : '')
+	},
+	DEFAULT_THEME: {
+		description:
+			'Colour scheme of a browser in which none was picked: `system`, `light` or `dark`; default `system`',
+		schema: (value) => oneOf('DEFAULT_THEME', value || 'system', THEMES)
 	},
 	LOG_LEVEL: {
 		description: 'Lowest level that is written: `error`, `warn`, `info` or `debug`; default `info`',

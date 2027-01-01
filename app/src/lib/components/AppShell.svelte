@@ -31,7 +31,7 @@
 		area?: Area;
 		/** A page of getting in: one card, or a wide page with cards of its own. */
 		auth?: 'card' | 'wide';
-		theme: Theme | 'system';
+		theme: Theme;
 		instanceTitle: string;
 		version: string;
 		/** A login that leads back to what is in view. */

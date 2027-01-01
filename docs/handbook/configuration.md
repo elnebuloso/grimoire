@@ -18,6 +18,8 @@ Every setting of the container is an environment variable, read at the start.
 | `BASE_URL` | none | Where grimoire is reached, such as `https://grimoire.example.com`. Required for mail and for identity providers. Links in mails, in `llms.txt` and in the `claude mcp add` command use it. |
 | `INSTANCE_TITLE` | `grimoire` | Title people see in the pages and in mails, such as `Acme Docs`. |
 | `INSTANCE_NAME` | `grimoire` | Name agents see: the MCP server and its instructions, such as `acme-docs`. Changing it breaks no connection or key. |
+| `DEFAULT_LANGUAGE` | the browser's | Language for everyone who has not picked one in the footer: `en` or `de`. Without it, the language the browser asks for, else English. |
+| `DEFAULT_THEME` | `system` | Colour scheme for everyone who has not picked one in the footer: `system`, `light` or `dark`. |
 | `TZ` | UTC | IANA time zone, such as `Europe/Berlin`, for schedules, the times shown and the expiry of API keys. |
 | `PORT` | `3000` | Port the server listens on. |
 | `MIGRATE_ONLY` | `false` | `true`: update the database schema and exit. |

@@ -20,6 +20,9 @@
   `getByRole('textbox', { name: 'Name' })`.
 - **`ConfirmDialog` with `password`** renders the field only while the dialog is open: a hidden
   required field of the form would fail the validity check that opens the dialog.
+- **Paraglide in the browser takes the language from `<html lang>`** (`app/src/hooks.client.ts`). Its own
+  `getLocale` decides again and stores the result in `PARAGLIDE_LOCALE` on the first visit, as if it had
+  been picked. On the server it asks custom strategies before the cookie, whatever `strategy` says.
 - **A new language is data, not code:** `app/messages/<locale>.json` with every key, and the locale
   in `locales` of `app/project.inlang/settings.json`. The switch in the header lists it on its own.
 

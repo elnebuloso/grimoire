@@ -11,7 +11,7 @@ const LEVELS = ['error', 'warn', 'info', 'debug'] as const;
 export type LogFormat = (typeof FORMATS)[number];
 export type LogLevel = (typeof LEVELS)[number];
 
-function oneOf<T extends string>(name: string, value: string, allowed: readonly T[]): T {
+export function oneOf<T extends string>(name: string, value: string, allowed: readonly T[]): T {
 	if ((allowed as readonly string[]).includes(value)) return value as T;
 	throw new Error(`${name} "${value}" is not one of ${allowed.join(', ')}`);
 }
