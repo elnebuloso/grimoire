@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T07:40:18Z'
+updated_date: '2027-01-01T08:01:16Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T07:40:18.225Z'
+  content: '2027-01-01T08:01:16.557Z'
 labels:
   - admin
 dependencies: []
@@ -47,4 +47,6 @@ First blind critique: 25/40, P1 2 (own only login can be removed; an admin witho
 Measured: detector 0, audit 17/20, 5 P2, 6 P3. Decided for the orders: no removal of a login in the own row (Account does it), removal of a login moves into the row menu, a link shown once stays until dismissed, group heads for invitations and accounts, an expired invitation is replaced by a new one, menus open upwards without room below (shared code). Left out: F23 invite another, F33 role of an open invitation. Next: an independent agent checks and merges the findings.
 
 Findings checked: P1 2 confirmed (the last login of an admin could really be removed), most P2 confirmed, three orders: harden, layout, clarify. Dropped: F23, F33, F34, M11 (shared Dialog: for the owner, should a dialog keep its top edge when it grows, recommended yes).
+
+Round 1, harden committed (44461ef): H1 to H10. Server checks of the password and the last admin untouched. Checked by the agent: --changed 237 passed, manage.e2e.ts 31, lint clean; H1 and H6 specs fail without their fix. Known rest: for 'Password link' and 'Send again' the list refreshes before the link is taken over, so a refresh that fails just then loses it; a new one can be created. For document: a link shown once on a page stays until dismissed and asks first if not copied; an unavailable menu entry carries its reason below it; 'no way to log in' in the attention colour. Next: layout, clarify.
 <!-- SECTION:NOTES:END -->
