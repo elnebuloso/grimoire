@@ -9,7 +9,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { fieldError, focusRefusal, submitWithMessage, type Forgettable } from '#lib/forms.js';
-	import { say } from '#lib/message.svelte.js';
+	import { clearMessage, say } from '#lib/message.svelte.js';
 	import { canLogIn } from '#lib/user-actions.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
@@ -51,12 +51,21 @@
 
 	// The provider the browser is leaving for.
 	let leavingFor = $state('');
-	function link(event: SubmitEvent) {
+	async function link(event: SubmitEvent) {
 		const { value } = event.submitter as HTMLButtonElement;
 		if (leavingFor || !value) event.preventDefault();
 		if (leavingFor) return;
-		if (value) leavingFor = value;
-		else problem = { error: m.account_provider_choose() };
+		clearMessage();
+		if (value) {
+			leavingFor = value;
+			return;
+		}
+		// Out of the page for a moment: the same message again would not be announced.
+		problem = undefined;
+		await tick();
+		problem = { error: m.account_provider_choose() };
+		await tick();
+		linkForm?.scrollIntoView({ block: 'nearest' });
 	}
 	$effect(() => {
 		if (!data.linked && !data.problem) return;

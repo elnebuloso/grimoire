@@ -164,3 +164,16 @@ it('says that no answer came, and points to the log only after an error', async 
 	await expect.poll(alert).toContain('the operator finds the reason');
 	fetched.mockRestore();
 });
+
+it('brings the button back into view with a refusal that concerns no field', async () => {
+	show({});
+	const submit = button('Download export')!;
+	submit.closest('section')!.style.marginTop = '200vh';
+	const fetched = vi.spyOn(window, 'fetch').mockRejectedValueOnce(new TypeError('Failed to fetch'));
+	submit.focus({ preventScroll: true });
+	submit.click();
+	await expect.poll(() => document.querySelector('[role="alert"]')).not.toBeNull();
+	await expect.poll(() => document.activeElement).toBe(submit);
+	expect(submit.getBoundingClientRect().bottom).toBeLessThan(innerHeight);
+	fetched.mockRestore();
+});

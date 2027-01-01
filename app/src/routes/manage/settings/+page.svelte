@@ -86,6 +86,8 @@
 			// Disabling the button dropped the focus; a field that took it meanwhile keeps it.
 			await tick();
 			if (document.activeElement === document.body) exportButton?.focus({ preventScroll: true });
+			if (document.activeElement === exportButton)
+				exportButton?.scrollIntoView({ block: 'nearest' });
 		}
 	}
 
@@ -240,6 +242,10 @@
 	.notice,
 	.sheet {
 		max-width: 40rem;
+	}
+	/* Scrolled to after a refusal: its focus ring is not cut by the edge of the window. */
+	.primary {
+		scroll-margin-block: var(--s5);
 	}
 	/* A reading measure, narrower than the fields and notes. */
 	.sheet > .muted,

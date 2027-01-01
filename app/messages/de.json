@@ -307,9 +307,7 @@
 	"source_section_repository_lead": "Woher grimoire die Dokumentation liest: der Branch und darin der Ordner mit den Markdown-Dateien.",
 	"source_section_access": "Zugang",
 	"source_section_access_lead": "Nur für ein nicht öffentliches Repository: ein Token des Git-Hosts mit Leserechten, nie ein Passwort.",
-	"source_token_gitlab": "Deploy-Token mit dem Scope",
-	"source_token_github": "Fine-grained Personal Access Token für das Repository,",
-	"source_token_forgejo": "Zugriffstoken mit Lesezugriff auf Repositories",
+	"source_token_handbook": "Welcher Benutzername und welches Token (englisch, neuer Tab)",
 	"source_section_schedule": "Zeitplan und Sichtbarkeit",
 	"source_next_check": "Nächste Prüfung:",
 	"source_create": "Quelle anlegen",
@@ -509,6 +507,7 @@
 	"picker_matches": "Passende Quellen",
 	"picker_no_match": "Keine Quelle passt zum Filter.",
 	"picker_more": "{shown} von {count} angezeigt. Grenze den Filter ein, um die anderen zu finden.",
+	"picker_no_pages": "noch keine Seiten",
 	"apikeys_edit": "Ändern",
 	"apikeys_edit_named": "Ändern: {name}",
 	"apikeys_edit_title": "Key {name} ändern",
@@ -623,10 +622,12 @@
 	"copy_open_list": "Liste öffnen",
 	"apikeys_copy": "Key kopieren",
 	"error_not_found": "Diese Seite gibt es nicht.",
+	"error_source_gone": "Diese Quelle gibt es nicht mehr.",
 	"error_forbidden": "Diese Seite darfst du nicht öffnen.",
 	"error_unexpected": "Etwas ist schiefgegangen. Versuch es später noch einmal.",
 	"error_server_failed": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Versuch es noch einmal.",
 	"error_start_page": "Zur Startseite",
+	"error_sources": "Zu den Quellen",
 	"error_forbidden_admins": "Diese Seite ist Admins vorbehalten.",
 	"error_account": "Zu deinem Account",
 	"auth_reset_link_invalid_ask_admin": "Dieser Link ist ungültig, schon benutzt oder abgelaufen. Bitte einen Admin um einen neuen.",
@@ -961,6 +962,17 @@
 	"switch_failed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es noch einmal.",
 	"quoted_name": "„{name}“",
 	"field_path_changed": "Jede Snippet-ID enthält den Pfad der Datei unterhalb dieses Ordners. Wo er sich ändert, funktionieren IDs, die Agents gespeichert haben, mit dem nächsten Sync nicht mehr.",
+	"field_visibility_withdrawn": "Ohne API-Key kann diese Quelle dann niemand mehr lesen.",
+	"field_visibility_withdrawn_keys": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Auch {count: number} API-Key, der nur ausgewählte Quellen liest, verliert den Zugriff.",
+				"countPlural=other": "Auch {count: number} API-Keys, die nur ausgewählte Quellen lesen, verlieren den Zugriff."
+			}
+		}
+	],
 	"field_path_hint": "Der Ordner mit der Dokumentation, zum Beispiel docs. Leer heißt das ganze Repository, das können sehr viele Seiten sein.",
 	"field_name_hint": "Höchstens {max} Zeichen. Der Slug steht mit dem Anlegen fest: Ein späteres Umbenennen ändert ihn nicht.",
 	"source_step_repository": "Schritt 1 von 2: Repository",

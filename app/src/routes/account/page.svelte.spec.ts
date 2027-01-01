@@ -1,5 +1,6 @@
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { message, say } from '#lib/message.svelte.js';
 import Account from './+page.svelte';
 
 vi.mock('$app/forms', () => ({ enhance: () => {} }));
@@ -141,7 +142,7 @@ describe('linking a provider', () => {
 		expect(submitted.mock.results.map(({ value }) => value)).toEqual(['google', false]);
 	});
 
-	it('lets Enter in the password field start one only where there is no choice', () => {
+	it('lets Enter in the password field start one only where there is no choice', async () => {
 		// The first submit button of the form, which Enter presses.
 		const pressed = () =>
 			document.querySelector<HTMLButtonElement>('form[action$="link"] button:not([type])')!;
@@ -151,14 +152,30 @@ describe('linking a provider', () => {
 		pressed().click();
 		flushSync();
 		expect(submitted.mock.results.map(({ value }) => value)).toEqual([false]);
-		expect(document.querySelector('[role="alert"]')?.textContent).toContain(
-			'Choose the identity provider'
-		);
+		const alert = () => document.querySelector('[role="alert"]');
+		await expect.poll(() => alert()?.textContent).toContain('Choose the identity provider');
 		button('Link Google').click();
 		done();
 		expect(submitted.mock.results.at(-1)!.value).toBe('google');
 		unmount(account);
 		show({ linkable: linkable.slice(0, 1) });
 		expect(pressed().value).toBe('entra');
+	});
+
+	it('shows the refusal in view, anew each time, in place of an earlier success', async () => {
+		show({ linkable });
+		say('Password changed.', { at: 'password' });
+		const form = document.querySelector<HTMLFormElement>('form[action$="/account/link"]')!;
+		form.style.marginTop = '200vh';
+		const press = () => form.querySelector<HTMLButtonElement>('button:not([type])')!.click();
+		const alert = () => form.querySelector('[role="alert"]');
+		press();
+		await expect.poll(alert).not.toBeNull();
+		expect(message.current).toBeUndefined();
+		await expect.poll(() => form.getBoundingClientRect().bottom <= innerHeight).toBe(true);
+
+		const before = alert();
+		press();
+		await expect.poll(() => alert() !== null && alert() !== before).toBe(true);
 	});
 });

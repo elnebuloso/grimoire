@@ -307,9 +307,7 @@
 	"source_section_repository_lead": "Where grimoire reads the documentation from: the branch, and in it the folder that holds the Markdown files.",
 	"source_section_access": "Access",
 	"source_section_access_lead": "Only for a repository that is not public: a read-only token of the Git host, never a password.",
-	"source_token_gitlab": "Deploy token with the scope",
-	"source_token_github": "Fine-grained personal access token for the repository,",
-	"source_token_forgejo": "Access token with read access to repositories",
+	"source_token_handbook": "Which username and which token (new tab)",
 	"source_section_schedule": "Schedule and visibility",
 	"source_next_check": "Next check:",
 	"source_create": "Create source",
@@ -509,6 +507,7 @@
 	"picker_matches": "Matching sources",
 	"picker_no_match": "No source matches the filter.",
 	"picker_more": "{shown} of {count} shown. Narrow the filter to find the others.",
+	"picker_no_pages": "no pages yet",
 	"apikeys_edit": "Change",
 	"apikeys_edit_named": "Change {name}",
 	"apikeys_edit_title": "Change the key {name}",
@@ -623,10 +622,12 @@
 	"copy_open_list": "Open the list",
 	"apikeys_copy": "Copy key",
 	"error_not_found": "This page does not exist.",
+	"error_source_gone": "This source no longer exists.",
 	"error_forbidden": "You may not open this page.",
 	"error_unexpected": "Something went wrong. Try again later.",
 	"error_server_failed": "The server did not answer or reported an error. Try again.",
 	"error_start_page": "To the start page",
+	"error_sources": "To the sources",
 	"error_forbidden_admins": "This page is for admins only.",
 	"error_account": "To your account",
 	"auth_reset_link_invalid_ask_admin": "This link is invalid, used or expired. Ask an admin for a new one.",
@@ -961,6 +962,17 @@
 	"switch_failed": "Your choice could not be saved. Try again.",
 	"quoted_name": "\"{name}\"",
 	"field_path_changed": "Every snippet ID holds the path of its file below this folder. Where that changes, IDs that agents have stored stop working with the next sync.",
+	"field_visibility_withdrawn": "Then nobody can read this source without an API key any more.",
+	"field_visibility_withdrawn_keys": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} API key that reads only certain sources loses access too.",
+				"countPlural=other": "{count: number} API keys that read only certain sources lose access too."
+			}
+		}
+	],
 	"field_path_hint": "The folder of the documentation, such as docs. Empty means the whole repository, which can be a great many pages.",
 	"field_name_hint": "At most {max} characters. The slug is fixed on creation: renaming the source later keeps it.",
 	"source_step_repository": "Step 1 of 2: repository",
