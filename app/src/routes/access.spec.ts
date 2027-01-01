@@ -157,7 +157,6 @@ describe('setup action', () => {
 			data: {
 				problems: [{ error: expect.stringMatching(/^Wrong setup token\./), field: 'token' }],
 				token: undefined,
-				again: true,
 				email: 'admin@example.com'
 			}
 		});

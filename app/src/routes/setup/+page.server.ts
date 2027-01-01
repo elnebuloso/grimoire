@@ -60,8 +60,7 @@ export const actions = {
 		const wrongToken = checkSetupToken(db, form.token);
 		const refuse = (problems: Refusal[]) => {
 			const token = wrongToken ? undefined : acceptedToken(form.token, setHeaders);
-			// A password is not sent back.
-			return fail(400, { problems, token, email: form.email, again: form.password !== '' });
+			return fail(400, { problems, token, email: form.email });
 		};
 		// Everything the form lacks at once.
 		const problems: Refusal[] = [];

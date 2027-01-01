@@ -88,7 +88,6 @@
 	"setup_new_lead": "Für eine neue Instanz: Du legst den ersten Admin-Account an und danach die Quellen.",
 	"setup_token": "Setup-Token",
 	"setup_submit": "Admin-Account anlegen",
-	"setup_password_again": "Gib das Passwort noch einmal ein: Die Seite behält es nicht.",
 	"password_title": "Passwort ändern",
 	"password_lead": "Danach bist du überall sonst abgemeldet, hier bleibst du angemeldet. Deine API-Keys bleiben gültig.",
 	"password_changed": "Passwort geändert. Überall sonst bist du jetzt abgemeldet.",

@@ -88,7 +88,6 @@
 	"setup_new_lead": "For a new instance: you create the first admin account and add the sources afterwards.",
 	"setup_token": "Setup token",
 	"setup_submit": "Create admin account",
-	"setup_password_again": "Enter the password again: the page does not keep it.",
 	"password_title": "Change password",
 	"password_lead": "Afterwards you are logged out everywhere else; here you stay logged in. Your API keys stay valid.",
 	"password_changed": "Password changed. You are now logged out everywhere else.",

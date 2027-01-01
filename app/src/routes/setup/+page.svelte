@@ -11,10 +11,7 @@
 	// Of one of the two forms; what concerns no field is about the instance.
 	const creating = $derived(form?.import ? undefined : form);
 	const importing = $derived(form?.import ? form : undefined);
-	// Not where the field itself was refused, or where another try cannot help.
-	const passwordAgain = $derived(
-		creating?.again && !errorAmong(creating.problems) && !errorAmong(creating.problems, 'password')
-	);
+	// Not where another try cannot help.
 	const fileAgain = $derived(importing?.again && !errorAmong(importing.problems));
 	const passphraseError = $derived(errorAmong(importing?.problems, 'passphrase'));
 	// The focus is at the file first: what is wrong with the passphrase is read out with it.
@@ -55,18 +52,14 @@
 				value={form?.email ?? ''}
 				error={errorAmong(creating?.problems, 'email')}
 			/>
-			<div class="stacked">
-				<TextField
-					label={m.field_new_password()}
-					name="password"
-					secret="password"
-					required
-					minlength={data.minPasswordLength}
-					aria-describedby={passwordAgain ? 'password-again' : undefined}
-					error={errorAmong(creating?.problems, 'password')}
-				/>
-				{#if passwordAgain}<p class="hint" id="password-again">{m.setup_password_again()}</p>{/if}
-			</div>
+			<TextField
+				label={m.field_new_password()}
+				name="password"
+				secret="password"
+				required
+				minlength={data.minPasswordLength}
+				error={errorAmong(creating?.problems, 'password')}
+			/>
 			{#if errorAmong(creating?.problems)}<Outcome alert>{errorAmong(creating?.problems)}</Outcome
 				>{/if}
 			<button class="primary">{m.setup_submit()}</button>
