@@ -18,30 +18,36 @@
 
 - **Git is the source of truth.** People and agents write Markdown in Git repositories (GitLab,
   GitHub, Forgejo, Gitea …). History, review and permissions come from Git.
-- **grimoire only reads.** It syncs the repositories, splits every page into snippets along its
-  headings and keeps them in a full-text index. MkDocs and Zensical syntax (admonitions, tabs,
-  snippet includes) is understood.
+- **grimoire only reads.** It syncs the repositories over HTTPS, splits every page into snippets
+  along its headings and keeps them in a full-text index. MkDocs and Zensical syntax (admonitions,
+  tabs, snippet includes) is understood.
 - **Agents get little context.** A query returns only the matching sections within a token
   budget. Each snippet carries its ID, to read more, and the repository, branch and file, to edit
   it.
 - **Humans read the docs where they already do**, for example in MkDocs or Zensical.
+- **The web interface is for running it.** Admins add sources, invite users, and see which syncs fail,
+  which links are dead and which questions of agents found nothing. Users create API keys and try a
+  search.
 
 ## Connecting agents
 
-Without an API key, agents read and search the public sources. A key adds the internal sources and
-its owner's private ones: send it as `Authorization: Bearer <key>`. Every user creates their own
-keys in the management area under **My API keys**; a key opens all of these or a selection.
+Without an API key, agents read and search the public sources. A key adds the internal ones, all of
+them or a selection. Every user creates their own keys under **API keys** in the top menu. An agent
+sends its key as `Authorization: Bearer <YOUR_API_KEY>`.
 
 ### MCP
 
 The MCP server lives at `/mcp` (Streamable HTTP) and offers the tools `sources`, `index`,
 `query` and `read`. Its instructions tell the agent how to use them. The API key goes in a header,
-without OAuth, so any client that can send one works, for example Claude Code:
+without OAuth, so any client that can send one works. For Claude Code, the page **API keys** has the
+command with the address of your instance:
 
 ```bash
-claude mcp add --transport http --scope user grimoire https://grimoire.example/mcp \
-  --header "Authorization: Bearer <key>"
+claude mcp add --transport http --scope user grimoire https://grimoire.example.com/mcp --header "Authorization: Bearer <YOUR_API_KEY>"
 ```
+
+Replacing a key, other clients and checking the connection are under
+[Connecting agents](https://elnebuloso.github.io/grimoire/agents/).
 
 ### HTTP
 
@@ -51,40 +57,45 @@ For agents without MCP, the same operations answer in Markdown, so `curl` or `We
 |---|---|
 | `GET /instructions` | How agents use grimoire |
 | `GET /sources` | Sources with their short description |
-| `GET /query?q=<terms>&tokens=<budget>` | Matching snippets from all sources, default budget 3000; `&source=<source>`, repeatable, to search only those |
+| `GET /query?q=<terms>&tokens=<budget>` | Matching snippets from all sources the key reads, default budget 3000; `&source=<source>`, repeatable, to search only those |
 | `GET /sources/<source>` | Pages and sections of a source with their IDs |
 | `GET /sources/<source>/llms.txt` | The pages of a source as [llms.txt](https://llmstxt.org) |
 | `GET /p/<source>/<page>` | A whole page; `?section=<anchor>` for one section |
 
-An agent without MCP needs one line in its `CLAUDE.md` or `AGENTS.md`:
+An agent without MCP needs this in its `CLAUDE.md` or `AGENTS.md`:
 
 ```markdown
 ## grimoire
-Internal knowledge: read `curl -H "Authorization: Bearer $GRIMOIRE_KEY" https://grimoire.example/instructions`
+Internal knowledge: read `curl -H "Authorization: Bearer $GRIMOIRE_KEY" https://grimoire.example.com/instructions`
 once per session and follow it.
 ```
+
+Errors and examples are under [MCP and HTTP interface](https://elnebuloso.github.io/grimoire/agent-api/).
 
 ## Running
 
 With Docker: the image of every release is `elnebuloso/grimoire:<version>` (no `latest`). It
 expects a reverse proxy in front; the handbook has a ready
-[Docker Compose setup](https://elnebuloso.github.io/grimoire/docker/#docker-compose), the
-environment variables and notes for Kubernetes.
+[Docker Compose setup](https://elnebuloso.github.io/grimoire/docker/#docker-compose) and a
+[Kubernetes manifest](https://elnebuloso.github.io/grimoire/docker/#kubernetes).
 
 Without Docker, grimoire needs Node 24.22.1 or newer and `git`:
 
 ```bash
 make setup   # creates app/.env with a new ENCRYPTION_KEY, installs the dependencies
-make dev     # or: make build, then in app/: node --env-file=.env build
+make dev     # serves http://localhost:5173, to try it or to work on it
 ```
 
-Open `/manage`, set up the admin account with the setup token from the log, add a source and
-create an API key under **API keys**.
+To run it for others, use `make build`, then `node --env-file=.env build` in `app/`. Like the container,
+this needs a [reverse proxy](https://elnebuloso.github.io/grimoire/docker/#reverse-proxy) in front:
+opened directly over HTTP, its forms are refused.
 
-The container and the reverse proxy are described in
-[docs/handbook/docker.md](docs/handbook/docker.md), the environment variables in
-[docs/handbook/configuration.md](docs/handbook/configuration.md); the volume for the SQLite file, the
-encryption key and backups in [docs/handbook/database.md](docs/handbook/database.md).
+Open grimoire: it leads to the setup, which asks for the setup token from the log and creates the admin
+account. Then add a source under **Management** > **Sources** and create a key under **API keys**.
+
+All environment variables are under [Configuration](https://elnebuloso.github.io/grimoire/configuration/);
+the volume for the SQLite file, the encryption key and backups under
+[Database](https://elnebuloso.github.io/grimoire/database/).
 
 ## Development
 
@@ -116,7 +127,8 @@ claude plugin marketplace add pbakaus/impeccable
 claude plugin install impeccable@impeccable --scope project
 ```
 
-Its hooks then run on your machine after every edit of a UI file. To work without it, set
+Its hooks then run on your machine when a session starts, after edits and when Claude finishes. To
+work without it, set
 `"enabledPlugins": { "impeccable@impeccable": false }` in `.claude/settings.local.json`.
 
 ### Schema changes
@@ -127,8 +139,9 @@ migration is never edited: it has already run on every installation.
 ### Commits and releases
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org). On every push to
-`main`, the `CI` workflow runs lint, unit and browser tests and then cuts a release from the
-commits: `feat` raises the minor version, `fix` the patch version, other types release nothing.
+`main`, the `CI` workflow runs lint, unit and browser tests, builds the handbook and the image, and then
+cuts a release from the commits since the last one: a breaking change raises the major version, `feat`
+the minor, `fix` and `perf` the patch version. `docs`, `chore` and the like release nothing by themselves.
 Pull requests run the same checks without releasing.
 
 ## License
