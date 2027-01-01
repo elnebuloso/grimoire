@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T03:35:11Z'
+updated_date: '2027-01-01T05:36:55Z'
 field_updated_at:
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T03:35:11.902Z'
+  content: '2027-01-01T05:36:55.192Z'
 labels:
   - admin
 dependencies: []
@@ -54,4 +54,20 @@ Answered in the place of the owner, two of them new functions:
 - Remove the n listed: only while a search is set, with a confirmation that names the number, and only entries the list had when it was loaded. Entries expire after 30 days anyway, and one comes back when it is asked again.
 - Counts and dates sort descending on the first click, except Valid until: the key that ends next comes first.
 - Spellings of one question (case, a question mark at its end) count as one entry.
+
+Round 1, harden: fixed H1 to H10; removing 9,000 of 10,000 entries takes about 0.45 s. Also for the next step, measured on the way: one shared Intl.Collator in lib/list.ts cuts searching and sorting 10,000 rows from 119 to 17 ms. Next: fi-fix1-layout.md.
+
+Round 1, layout and texts: fixed L1 to L9, the collator and the select. Next: polish, critique.
+
+Round 1, polish: five fixes. Next: second critique, blind; from here on the goal of 36 holds.
+
+Round 1, second critique (blind): A 30/40 (before 26), every heuristic at 3, no P0, no P1, 6 P2, 15 P3. Round 2 for the goal of 36: one agent checks and fixes F1 to F6 and F8 to F21.
+Answered in the place of the owner: a filter by outcome (nothing found / answered in part) on the questions, as the one labelled select beside the search; the order stays the latest first; Start is not limited to sources by its address, the row says that it searches all.
+
+Round 2: fixed F1 to F7 and F9 to F21; F8 was covered. The overview counts dead links per index generation, which differs from the list only after editing the database by hand. Next: third critique, blind.
+
+Round 2, third critique (blind): A 30/40, no P0, no P1, 7 P2, 16 P3, all others than before. First critique without progress. Round 3: F1, F3 to F9, F11, F13 to F15, F17 to F21, F23; F7 is the approved feature of the Overview.
+Answered in the place of the owner: one row per question, with the sum of the asks and what the keys could read below it; missing words filter the list; F2 left (login needs https or localhost, where the clipboard exists); F12 left (the title is the name used everywhere); F16 left (an undo needs a state of its own).
+
+Round 3 committed: 7092010 (questions listed once with all outcomes, dead links), 1716d15 (overview counts queries without results). Open for the closing fixes: the bulk removal filtered by an outcome removes a question with two outcomes whole, and its dialog does not say so. Next: fourth blind critique; below 31 points the stop rule applies.
 <!-- SECTION:NOTES:END -->
