@@ -65,7 +65,10 @@
 <style>
 	dialog {
 		width: min(32rem, calc(100vw - 2 * var(--s4)));
-		max-height: calc(100dvh - 2 * var(--s4));
+		/* Not centred: a dialog that grows while it is filled in keeps its place. */
+		--top: 15dvh;
+		margin-block: var(--top) auto;
+		max-height: calc(100dvh - var(--top) - var(--s4));
 		padding: 0;
 		color: var(--ink);
 		background: var(--page);

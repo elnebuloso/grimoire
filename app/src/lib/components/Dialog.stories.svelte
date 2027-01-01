@@ -10,6 +10,7 @@
 <script lang="ts">
 	let open = $state(true);
 	let asked = 0;
+	let more = $state(false);
 </script>
 
 <Story
@@ -65,6 +66,28 @@
 				<label>Field {number} <input /></label>
 			{/each}
 			{#snippet actions()}<button class="primary">Create key</button>{/snippet}
+		</Dialog>
+	{/snippet}
+</Story>
+
+<Story
+	name="Grows downwards"
+	play={async ({ canvas }) => {
+		more = false;
+		const dialog = canvas.getByRole('dialog');
+		await waitFor(() => expect(dialog).toBeVisible());
+		const before = dialog.getBoundingClientRect();
+		await userEvent.click(canvas.getByRole('checkbox', { name: 'Admin' }));
+		const after = dialog.getBoundingClientRect();
+		await expect(after.height).toBeGreaterThan(before.height);
+		await expect(after.top).toBe(before.top);
+	}}
+>
+	{#snippet template()}
+		<Dialog open title="Invite a user">
+			<label><input type="checkbox" bind:checked={more} /> Admin</label>
+			{#if more}<label>Your current password <input type="password" /></label>{/if}
+			{#snippet actions()}<button class="primary">Send invitation</button>{/snippet}
 		</Dialog>
 	{/snippet}
 </Story>
