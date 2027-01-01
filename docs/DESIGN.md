@@ -566,9 +566,10 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   forms of a source, an API key, an invitation, the account and the export, and on the pages of getting in.
 - **What a form lacks** is refused all at once, each at its field, as in the setup, in the export and when
   changing the password. The current password is checked only once nothing is missing.
-- **What a page does not keep** after a refusal, such as a password or a chosen file, is said in a hint at
-  its field: "Enter the password again: the page does not keep it." What was accepted and is hard to get
-  again, such as the setup token, stays filled in.
+- **What a page does not keep** after a refusal is said only where it is easily overlooked, such as a chosen
+  file, in a hint at its field that also names what was entered beside it: "Choose the file and enter the
+  passphrase again: the page keeps neither." An empty password field needs no word. What was accepted and is
+  hard to get again, such as the setup token, stays filled in.
 - **A stored value that cannot be read,** such as an access token, is said in the label and in an error text
   below the field, without the error edge: nothing was refused, and an error would take the focus from who
   opens the form. It goes once the value is replaced or removed.
