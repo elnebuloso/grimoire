@@ -32,10 +32,9 @@
 		<TextField
 			label={m.field_new_password()}
 			name="password"
-			type="password"
+			secret="password"
 			required
 			minlength={data.minPasswordLength}
-			autocomplete="new-password"
 			error={fieldError(form, 'password')}
 		/>
 		<FormError message={form?.field ? undefined : form?.error} />

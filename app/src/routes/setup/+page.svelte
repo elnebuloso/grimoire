@@ -42,10 +42,9 @@
 			<TextField
 				label={m.field_new_password()}
 				name="password"
-				type="password"
+				secret="password"
 				required
 				minlength={data.minPasswordLength}
-				autocomplete="new-password"
 				error={fieldError(creating, 'password')}
 			/>
 			<FormError message={creating?.field ? undefined : creating?.error} />
@@ -76,9 +75,8 @@
 			<TextField
 				label={m.setup_import_passphrase()}
 				name="passphrase"
-				type="password"
+				secret="passphrase"
 				required
-				autocomplete="off"
 				error={fieldError(importing, 'passphrase')}
 			/>
 			<FormError message={importing?.field ? undefined : importing?.error} />
