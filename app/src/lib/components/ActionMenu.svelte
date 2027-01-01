@@ -6,7 +6,8 @@
 	/**
 	 * The rare and destructive actions of one row, behind a button. A native popover: Escape and a
 	 * click beside it close it and focus returns to the button. `children` are the actions, such as
-	 * `ConfirmAction`s, one below the other, a destructive one last.
+	 * `ConfirmAction`s, one below the other, a destructive one last. One not available is
+	 * `aria-disabled`, with the reason right behind it.
 	 */
 	let { label, children }: { label: string; children: Snippet } = $props();
 
@@ -20,7 +21,8 @@
 </button>
 
 <!-- Picking an action closes the menu before its dialog opens, so the dialog gives the focus back to
-the button above. The clicks, by key too, are those of the actions inside. -->
+the button above. The clicks, by key too, are those of the actions inside. A click on an
+action not available, or on its reason, leaves the menu open: the reason is there to be read. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	bind:this={menu}
@@ -28,7 +30,10 @@ the button above. The clicks, by key too, are those of the actions inside. -->
 	class="menu"
 	popover="auto"
 	onbeforetoggle={(event) => placeBelow(event, button, menu, 4)}
-	onclick={() => menu?.hidePopover()}
+	onclick={(event) => {
+		const unavailable = '[aria-disabled="true"], [aria-disabled="true"] + *';
+		if (!(event.target as Element).closest(unavailable)) menu?.hidePopover();
+	}}
 >
 	{@render children()}
 </div>
@@ -86,7 +91,7 @@ the button above. The clicks, by key too, are those of the actions inside. -->
 		border-radius: var(--r-mark);
 		font-weight: 400;
 	}
-	.menu > :global(button:hover),
+	.menu > :global(button:not([aria-disabled='true']):hover),
 	.menu > :global(form) > :global(button:hover) {
 		background: var(--hover);
 	}

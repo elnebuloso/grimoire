@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { fieldError, type Refusal } from '#lib/forms.js';
+	import CurrentPassword from './CurrentPassword.svelte';
 	import Dialog from './Dialog.svelte';
 	import FormError from './FormError.svelte';
 	import TextField from './TextField.svelte';
@@ -9,7 +10,7 @@
 	 * Asks before an action: its question, what follows from it, and a button named after it. With
 	 * `typed`, the button stays locked until that text is typed, for actions that destroy data or
 	 * break what others use. With `password`, it asks for the current password, for actions an open
-	 * session left behind must not take. The button submits the form `formId` names, or calls
+	 * session left behind must not take; the button stays locked for an account that has none. The button submits the form `formId` names, or calls
 	 * `onconfirm`.
 	 */
 	let {
@@ -20,6 +21,7 @@
 		danger = false,
 		typed,
 		password = false,
+		hasPassword = true,
 		formId,
 		onconfirm,
 		busy = false,
@@ -34,6 +36,8 @@
 		typed?: { value: string; label: string };
 		/** Asks for the current password, posted as `current`. */
 		password?: boolean;
+		/** Whether the account that is asked has one. */
+		hasPassword?: boolean;
 		formId?: string;
 		onconfirm?: () => void;
 		/** The action is running. */
@@ -47,14 +51,16 @@
 	let box = $state<HTMLDivElement>();
 	const typedError = $derived(typed && fieldError(refusal, 'confirmation'));
 	const passwordError = $derived(password ? fieldError(refusal, 'current') : undefined);
-	const locked = $derived(typed !== undefined && typedValue !== typed.value);
+	const locked = $derived(
+		(typed !== undefined && typedValue !== typed.value) || (password && !hasPassword)
+	);
 
 	// Every opening starts empty, with new fields, and on the safe choice: cancel, or the first field
 	// to type into.
 	$effect(() => {
 		if (!open) return;
 		typedValue = '';
-		queueMicrotask(() => (typed || password ? box?.querySelector('input') : cancel)?.focus());
+		queueMicrotask(() => (box?.querySelector('input') ?? cancel)?.focus());
 	});
 </script>
 
@@ -77,16 +83,7 @@
 		{/if}
 		<!-- Only while open: each opening starts with an empty field. -->
 		{#if password && open}
-			<TextField
-				label={m.password_current()}
-				name="current"
-				type="password"
-				form={formId}
-				required
-				autocomplete="current-password"
-				value=""
-				error={passwordError}
-			/>
+			<CurrentPassword {hasPassword} form={formId} error={passwordError} />
 		{/if}
 		<FormError message={typedError || passwordError ? undefined : refusal?.error} />
 	</div>

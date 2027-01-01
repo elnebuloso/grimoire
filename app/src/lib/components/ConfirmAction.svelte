@@ -1,13 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { enhance, type ActionResult } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import { submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { say } from '#lib/message.svelte.js';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	/**
 	 * A form action that asks first. Its button opens a `ConfirmDialog`; confirmed, the form posts,
-	 * the dialog shows a refusal or closes and a `Message` reports success. `children` are the form's
-	 * hidden inputs.
+	 * the dialog shows a refusal or closes and a `Message` reports success. A refusal marked `gone`, as
+	 * what the action is for no longer exists, closes the dialog too: the page is refreshed and the
+	 * `Message` says it. `children` are the form's hidden inputs.
 	 */
 	let {
 		action,
@@ -19,6 +22,7 @@
 		danger = false,
 		typed,
 		password = false,
+		hasPassword,
 		success,
 		at,
 		onsuccess,
@@ -36,12 +40,14 @@
 		typed?: { value: string; label: string };
 		/** Asks for the current password in the dialog, posted as `current`. */
 		password?: boolean;
+		/** Whether the account that is asked has one; if not, the dialog says so and stays locked. */
+		hasPassword?: boolean;
 		/** What to say after the action succeeded, or how to tell it from the answer. */
 		success: string | ((result: ActionResult) => string | undefined);
 		/** The `Message` that says it, by default the one below the page's title. */
 		at?: string;
-		/** Runs once the dialog closed after a success, before that is said. */
-		onsuccess?: () => unknown;
+		/** Runs once the dialog closed after a success, before that is said, with the answer. */
+		onsuccess?: (result: ActionResult) => unknown;
 		children?: Snippet;
 	} = $props();
 
@@ -63,11 +69,14 @@
 		submitWithMessage({
 			at,
 			success: (result) => (typeof success === 'string' ? success : success(result)),
-			onsuccess: () => {
+			onsuccess: (result) => {
 				open = false;
-				return onsuccess?.();
+				return onsuccess?.(result);
 			},
-			onfailure: (data) => (refusal = data)
+			onfailure: (data) => {
+				if (data?.gone) open = false;
+				else refusal = data;
+			}
 		})
 	);
 </script>
@@ -89,6 +98,10 @@
 		return async (output) => {
 			try {
 				if (typeof done === 'function') await done(output);
+				if (output.result.type === 'failure' && output.result.data?.gone) {
+					await invalidateAll();
+					say(String(output.result.data.error), { at, failed: true });
+				}
 			} finally {
 				busy = false;
 			}
@@ -117,6 +130,7 @@
 	{danger}
 	{typed}
 	{password}
+	{hasPassword}
 	{formId}
 	{busy}
 	{refusal}

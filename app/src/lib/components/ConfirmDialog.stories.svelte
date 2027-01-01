@@ -52,6 +52,27 @@
 />
 
 <Story
+	name="Asks for a password the account does not have"
+	args={{
+		title: 'Make anna@example.com an admin?',
+		consequence:
+			'Admins manage the sources, users, all API keys and the settings of this instance.',
+		confirmLabel: 'Make admin',
+		password: true,
+		hasPassword: false
+	}}
+	play={async ({ canvas }) => {
+		await expect(canvas.queryByLabelText('Current password')).toBeNull();
+		await expect(canvas.getByRole('link', { name: 'Set one under Account' })).toHaveAttribute(
+			'href',
+			expect.stringMatching(/\/account$/)
+		);
+		await expect(canvas.getByRole('button', { name: 'Make admin' })).toBeDisabled();
+		await waitFor(() => expect(canvas.getByRole('button', { name: 'Cancel' })).toHaveFocus());
+	}}
+/>
+
+<Story
 	name="Cancelled"
 	args={{
 		title: 'Make anna@example.com an admin?',

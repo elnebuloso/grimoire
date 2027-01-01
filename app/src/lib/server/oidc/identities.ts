@@ -114,21 +114,15 @@ export function unlinkIdentity(
 
 /**
  * Removes a link of the user on an admin's behalf, the last way in too: the admin removes it on
- * purpose, such as after the provider changed. The user's sessions end, except `keepSession`: the
- * admin's own, when they remove a link of their own account.
+ * purpose, such as after the provider changed. Every session of the user ends.
  */
-export function removeIdentity(
-	db: DatabaseSync,
-	userId: number,
-	issuer: string,
-	keepSession?: string
-): boolean {
+export function removeIdentity(db: DatabaseSync, userId: number, issuer: string): boolean {
 	return inTransaction(db, () => {
 		const { changes } = db
 			.prepare('DELETE FROM user_identities WHERE user_id = ? AND issuer = ?')
 			.run(userId, issuer);
 		if (changes === 0) return false;
-		endSessions(db, userId, keepSession);
+		endSessions(db, userId);
 		return true;
 	});
 }

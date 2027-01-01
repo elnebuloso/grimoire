@@ -71,3 +71,28 @@
 >
 	{#snippet template(args)}<ActionMenu label={args.label}>{@render actions()}</ActionMenu>{/snippet}
 </Story>
+
+<Story
+	name="An action not available leaves the menu open, and says why"
+	{args}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByRole('button', { name: 'Actions for ada@example.com' }));
+		const entry = canvas.getByRole('button', { name: 'Give up admin role' });
+		await expect(entry).toHaveAccessibleDescription('You are the last admin.');
+		await userEvent.click(entry);
+		await userEvent.click(canvas.getByText('You are the last admin.'));
+		await expect(entry).toBeVisible();
+		await userEvent.click(canvas.getByRole('button', { name: 'Delete ada@example.com' }));
+		await expect(canvas.queryByRole('button', { name: 'Give up admin role' })).toBeNull();
+	}}
+>
+	{#snippet template(args)}
+		<ActionMenu label={args.label}>
+			<button type="button" aria-disabled="true" aria-describedby="reason"
+				>Give up admin role</button
+			>
+			<p id="reason">You are the last admin.</p>
+			{@render actions()}
+		</ActionMenu>
+	{/snippet}
+</Story>

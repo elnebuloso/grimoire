@@ -17,6 +17,8 @@ vi.mock('$app/env/private', () => ({ INSTANCE_TITLE: 'Acme Docs', BASE_URL: '', 
 
 const ADMIN = { id: 1, email: 'admin@example.com', roles: ['admin'] };
 const PASSWORD = 'correct horse battery';
+/** The answer when what the action is for went in another window. */
+const GONE = { status: 404, data: { gone: true } };
 let session: string;
 
 function action(name: keyof typeof page.actions, id: number, fields: Record<string, string> = {}) {
@@ -63,6 +65,8 @@ describe('users page', () => {
 				]
 			},
 			me: 1,
+			lastAdmin: true,
+			hasPassword: true,
 			mailConfigured: false
 		});
 		expect(emails('?sort=-email')).toEqual([
@@ -75,6 +79,32 @@ describe('users page', () => {
 		expect(emails('?search=new')).toEqual(['new@example.com']);
 		// The address of the former tab.
 		expect(emails('?tab=invitations')).toHaveLength(4);
+	});
+
+	it('tells the last admin and one without a password, whatever the list shows', () => {
+		const load = () =>
+			page.load({
+				locals: { user: ADMIN },
+				url: new URL('https://grimoire.example/manage/users?search=writer')
+			} as never);
+		expect(load()).toMatchObject({ lastAdmin: true, hasPassword: true });
+		db.exec(`INSERT INTO user_roles VALUES (2, 'admin');
+			UPDATE users SET password_hash = NULL WHERE id = 1`);
+		expect(load()).toMatchObject({ lastAdmin: false, hasPassword: false });
+	});
+
+	it('replaces an expired invitation by one as an admin only with the current password', async () => {
+		inviteUser(db, 'boss@example.com', 1, new Date(Date.now() - 8 * 86_400_000));
+		const [old] = listInvitations(db);
+		const invited = { email: 'boss@example.com', role: 'admin' };
+
+		expect(await action('invite', 0, invited)).toMatchObject({
+			status: 400,
+			data: { field: 'current' }
+		});
+		expect(listInvitations(db)).toEqual([old]);
+		expect(await action('invite', 0, { ...invited, current: PASSWORD })).toHaveProperty('invited');
+		expect(listInvitations(db)).toMatchObject([{ role: 'admin' }]);
 	});
 
 	it('invites an admin only with the current password, also when sending again', async () => {
@@ -103,8 +133,7 @@ describe('users page', () => {
 	it('sends an invitation again with a new link, which voids the old one', async () => {
 		const first = inviteUser(db, 'new@example.com', 1) as { token: string };
 		const [{ id }] = listInvitations(db);
-		const result = (await action('resend', id)) as { invited: { link: string }; resent: true };
-		expect(result.resent).toBe(true);
+		const result = (await action('resend', id)) as { invited: { link: string } };
 
 		const token = result.invited.link.split('/invite/')[1];
 		expect(invitedEmail(db, token)).toBe('new@example.com');
@@ -123,8 +152,7 @@ describe('users page', () => {
 			result.passwordLink.link.split('/login/reset/')[1];
 		expect(resetLinkValid(db, token(second))).toBe(true);
 		expect(resetLinkValid(db, token(first))).toBe(false);
-		const thrown = await action('passwordLink', 99).catch((error) => error);
-		expect(isHttpError(thrown) && thrown.status).toBe(404);
+		expect(await action('passwordLink', 99)).toMatchObject(GONE);
 	});
 
 	it('refuses a password link for the own account, also when sent without the page', async () => {
@@ -138,16 +166,26 @@ describe('users page', () => {
 		const { token } = inviteUser(db, 'new@example.com', 1) as { token: string };
 		await action('withdraw', listInvitations(db)[0].id);
 		expect(invitedEmail(db, token)).toBeUndefined();
-		expect(isHttpError(await action('resend', 1).catch((error) => error))).toBe(true);
-		expect(isHttpError(await action('withdraw', 1).catch((error) => error), 404)).toBe(true);
+		expect(await action('resend', 1)).toMatchObject(GONE);
+		expect(await action('withdraw', 1)).toMatchObject(GONE);
 	});
 
-	it('removes a link of a user, and answers 404 for one already gone', async () => {
+	it('removes a link of a user, and says when it is already gone', async () => {
 		db.exec("INSERT INTO user_identities VALUES (2, 'https://gitlab.example.com', '42')");
 		const unlink = () => action('unlink', 2, { issuer: 'https://gitlab.example.com' });
 
 		await unlink();
-		expect(isHttpError(await unlink().catch((error) => error), 404)).toBe(true);
+		expect(await unlink()).toMatchObject(GONE);
+	});
+
+	it('removes no link of the own account, which only the account page keeps a way into', async () => {
+		db.exec("INSERT INTO user_identities VALUES (1, 'https://gitlab.example.com', '42')");
+		const thrown = await action('unlink', ADMIN.id, {
+			issuer: 'https://gitlab.example.com'
+		}).catch((error) => error);
+
+		expect(isHttpError(thrown) && thrown.status).toBe(403);
+		expect(listUsers(db)[0].issuers).toEqual(['https://gitlab.example.com']);
 	});
 
 	it('makes a user an admin and takes the role away, but not from the last admin', async () => {
@@ -169,6 +207,12 @@ describe('users page', () => {
 		expect(await action('promote', 2, { current: 'wrong password' })).toMatchObject({
 			status: 400,
 			data: { error: 'Wrong current password.', field: 'current' }
+		});
+		// An admin without a password has none to confirm it with.
+		db.exec('UPDATE users SET password_hash = NULL WHERE id = 1');
+		expect(await action('promote', 2, { current: PASSWORD })).toMatchObject({
+			status: 400,
+			data: { field: 'current' }
 		});
 		expect(listUsers(db)[1].roles).toEqual([]);
 	});
@@ -193,6 +237,6 @@ describe('users page', () => {
 		});
 		await action('delete', 2);
 		expect(listUsers(db).map((user) => user.email)).toEqual(['admin@example.com']);
-		expect(isHttpError(await action('delete', 2).catch((error) => error))).toBe(true);
+		expect(await action('delete', 2)).toMatchObject(GONE);
 	});
 });

@@ -165,8 +165,9 @@ A key ends with the account it belongs to. Create keys for machines in an accoun
 
 ### Inviting
 
-An invitation works once and for 7 days. Where grimoire sends no mail, it shows you the link once, to
-pass on yourself.
+An invitation works once and for 7 days. Where grimoire sends no mail, or the mail fails, it shows you
+the link once, to pass on yourself. An expired invitation is replaced when you invite the address again;
+the new one has the role you choose then.
 
 An invitation as an admin makes the person an admin only if whoever sent it last still is one when it
 is accepted. Users of an identity provider may get an account without an invitation; the operator
@@ -183,6 +184,12 @@ the account over.
 An admin can do everything described on this page. Making someone an admin asks for your own password;
 without one, set it first (see [Setting a first password](users.md#setting-a-first-password)). The
 last admin cannot give up the role.
+
+### Removing a login
+
+Removing a user's login through an identity provider ends all their sessions. Without a password or
+another provider, the list then says `no way to log in`: a password link lets them in. You remove a
+login of your own under **Account**, which keeps the last one.
 
 ### Deleting a user
 

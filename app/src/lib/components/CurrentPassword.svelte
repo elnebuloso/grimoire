@@ -1,0 +1,39 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { m } from '#lib/paraglide/messages.js';
+	import TextField from './TextField.svelte';
+
+	/**
+	 * Asks for the current password, posted as `current`. An account without one, which logs in
+	 * through an identity provider, is told where to set it instead.
+	 */
+	let {
+		hasPassword,
+		form,
+		error
+	}: {
+		hasPassword: boolean;
+		/** The ID of the form it belongs to, when it stands outside. */
+		form?: string;
+		/** Why the password was refused. */
+		error?: string;
+	} = $props();
+</script>
+
+{#if hasPassword}
+	<TextField
+		label={m.password_current()}
+		name="current"
+		type="password"
+		{form}
+		required
+		autocomplete="current-password"
+		value=""
+		{error}
+	/>
+{:else}
+	<p class="notice warn">
+		{m.password_needed()}
+		<a href={resolve('/account')}>{m.password_needed_link()}</a>
+	</p>
+{/if}

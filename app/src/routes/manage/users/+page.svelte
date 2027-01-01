@@ -1,9 +1,14 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
+	import { enhance, type ActionResult, type SubmitFunction } from '$app/forms';
+	import { beforeNavigate, goto, invalidateAll } from '$app/navigation';
 	import ActionMenu from '#lib/components/ActionMenu.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import CurrentPassword from '#lib/components/CurrentPassword.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import FormError from '#lib/components/FormError.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
@@ -11,11 +16,12 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { say } from '#lib/message.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 
 	type Row = PageProps['data']['users']['rows'][number];
 	type UserRow = Extract<Row, { kind: 'user' }>;
@@ -25,77 +31,252 @@
 	const ago = (days: number) =>
 		new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' }).format(-days, 'day');
 
-	// A link shown once may come from a row far up or down the page: bring it into view.
-	let shownLink = $state<HTMLElement>();
-	$effect(() => shownLink?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+	const canLogIn = (user: UserRow) =>
+		user.hasPassword || user.links.some((link) => link.configured);
 
-	type Invited =
+	/** What removing the login through `link` means for `user`. */
+	function unlinkConsequence(user: UserRow, link: UserRow['links'][number]) {
+		if (!link.configured) return m.users_unlink_consequence_unconfigured();
+		const others = user.links.filter((other) => other !== link);
+		return canLogIn({ ...user, links: others })
+			? m.users_unlink_consequence()
+			: m.users_unlink_consequence_last();
+	}
+
+	/** What an action answers: the link was mailed, or is to be passed on and shown only now. */
+	type Delivered =
 		{ email: string; sent: true } | { email: string; link: string; mailFailed?: boolean };
+	type LinkKind = 'password' | 'invitation';
+	interface ShownLink {
+		kind: LinkKind;
+		email: string;
+		link: string;
+		mailFailed?: boolean;
+		copied: boolean;
+	}
+
+	const mailedTo = (result: ActionResult, field: 'passwordLink' | 'invited') => {
+		const answer = result.type === 'success' ? (result.data?.[field] as Delivered) : undefined;
+		return answer && 'sent' in answer ? answer.email : undefined;
+	};
+	const passwordLinkSent = (result: ActionResult) => {
+		const email = mailedTo(result, 'passwordLink');
+		return email && m.password_link_sent({ email });
+	};
+	const invitationSent = (result: ActionResult) => {
+		const email = mailedTo(result, 'invited');
+		return email && m.invite_sent({ email });
+	};
+
+	// Links of the actions in the list, the newest first. Not in `form`, which every navigation
+	// clears, such as a search.
+	let links = $state<ShownLink[]>([]);
+
+	/** Drops the link for `email`, which no longer works. */
+	function dropLink(kind: LinkKind, email: string) {
+		links = links.filter((shown) => shown.kind !== kind || shown.email !== email);
+	}
+
+	/** Takes the answer to a new link: it voids the one before, mailed or not. */
+	function showLink(kind: LinkKind, answer: Delivered) {
+		dropLink(kind, answer.email);
+		if ('link' in answer) links = [{ kind, ...answer, copied: false }, ...links];
+	}
+
+	const resent = (result: ActionResult) => {
+		if (result.type === 'success') showLink('invitation', result.data?.invited);
+	};
+
+	/** Takes a link off the page; the button pressed for it goes with it. */
+	async function dismiss(shown: ShownLink) {
+		links = links.filter((other) => other !== shown);
+		await tick();
+		document.querySelector('h1')?.focus();
+	}
+
+	function noteOf({ kind, email, mailFailed }: Omit<ShownLink, 'copied'>) {
+		if (kind === 'password') {
+			return mailFailed ? m.password_link_mail_failed({ email }) : m.password_link_only({ email });
+		}
+		return mailFailed ? m.invite_mail_failed({ email }) : m.invite_link_only({ email });
+	}
+
+	// Its note is above the button that takes the focus, and would stay below the top menu.
+	const intoView = (element: HTMLElement) => element.scrollIntoView({ block: 'nearest' });
+
+	// Asks before a link not copied yet is lost, in the dialog and on the page.
+	let askClose = $state(false);
+	let closeAnyway = () => {};
+	function ask(close: () => void) {
+		closeAnyway = close;
+		askClose = true;
+	}
 
 	// Each opening starts a fresh form.
 	let opened = $state(0);
 	let inviting = $state(false);
+	let inviteButton = $state<HTMLButtonElement>();
 	let inviteRefusal = $state<Refusal>();
 	let inviteAdmin = $state(false);
-	let invited = $state<Exclude<Invited, { sent: true }>>();
+	let invited = $state<Omit<ShownLink, 'kind'>>();
+	/** An invitation is being created: it may exist already, so the dialog waits for the answer. */
+	let busy = $state(false);
+	// The list lacks a new invitation, or one that may exist although no answer came.
+	let listStale = false;
 
 	function openInvite() {
-		inviteRefusal = undefined;
-		inviteAdmin = false;
-		invited = undefined;
-		opened++;
+		if (!busy) {
+			inviteRefusal = undefined;
+			inviteAdmin = false;
+			invited = undefined;
+			opened++;
+		}
 		inviting = true;
 	}
 
+	let wasInviting = false;
+	$effect(() => {
+		if (wasInviting && !inviting) void afterInvite();
+		wasInviting = inviting;
+	});
+
+	async function afterInvite() {
+		const email = invited?.email;
+		// The link leaves the page with its dialog.
+		invited = undefined;
+		await keepFocus();
+		if (listStale) {
+			// A server out of reach would replace the page by the error page.
+			const answer = await fetch(page.url.href, { method: 'HEAD' }).catch(() => undefined);
+			if (answer?.ok) {
+				listStale = false;
+				await invalidateAll();
+			}
+		}
+		if (email) await sayInvited(m.invitations_link_created({ email }), email);
+	}
+
+	/** Closed after the question, the dialog gives the focus to a button that is gone with it. */
+	async function keepFocus() {
+		await tick();
+		const focused = document.activeElement;
+		// A button in the closed dialog keeps the focus until the browser next renders.
+		if (focused && focused !== document.body && focused.checkVisibility()) return;
+		inviteButton?.focus();
+	}
+
+	/** Says what became of an invitation, with the way to its row where the list does not show it. */
+	async function sayInvited(text: string, email: string) {
+		await tick();
+		const listed = data.users.rows.some((row) => row.email === email);
+		const search = new URLSearchParams({ search: email }).toString();
+		say(text, {
+			link: listed
+				? undefined
+				: { href: `${resolve('/manage/users')}?${search}`, label: m.apikeys_created_show() }
+		});
+	}
+
+	/** Whether the dialog may close: a link not copied yet would be lost, so that is asked first. */
+	function mayCloseInvite(): boolean {
+		if (busy) return false;
+		if (invited && !invited.copied) ask(() => (inviting = false));
+		return !askClose;
+	}
+	const closeInvite = () => {
+		if (mayCloseInvite()) inviting = false;
+	};
+
+	beforeNavigate((navigation) => {
+		const inDialog = invited !== undefined && !invited.copied;
+		if (!busy && !inDialog && links.every((shown) => shown.copied)) return;
+		// Search, filters, sorting and paging stay on this page, and the links with them.
+		if (navigation.from?.route.id === navigation.to?.route.id) return;
+		navigation.cancel();
+		// Closing the browser tab or loading another site: only the browser itself can ask.
+		if (busy || navigation.type === 'leave') return;
+		if (inDialog) return ask(() => (inviting = false));
+		ask(() => {
+			links = [];
+			if (navigation.type === 'popstate') history.go(navigation.delta);
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- where the user was going
+			else if (navigation.to) void goto(navigation.to.url);
+		});
+	});
+
 	// Mailed, the invitation reports on the page and the dialog closes; a link to pass on stays in
 	// the dialog, shown only now.
-	const invite = submitWithMessage({
-		success: (result) =>
-			result.type === 'success' && result.data?.invited && 'sent' in result.data.invited
-				? m.invite_sent({ email: String(result.data.invited.email) })
-				: undefined,
+	const sendInvite = submitWithMessage({
+		noAnswer: m.invite_error_no_answer(),
 		onfailure: (answer) => (inviteRefusal = answer),
-		onsuccess: (result) => {
-			if (result.type !== 'success') return;
-			const answer = result.data?.invited as Invited | undefined;
-			if (!answer || 'sent' in answer) inviting = false;
-			else invited = answer;
+		onsuccess: async (result) => {
+			inviting = false;
+			const email = mailedTo(result, 'invited');
+			if (!email) return;
+			dropLink('invitation', email);
+			await sayInvited(m.invite_sent({ email }), email);
 		}
 	});
+	const invite: SubmitFunction = (input) => {
+		const done = sendInvite(input);
+		if (typeof done !== 'function') return;
+		busy = true;
+		return async (output) => {
+			const { result } = output;
+			busy = false;
+			// A browser may close a dialog in spite of `cancel`.
+			inviting = true;
+			listStale ||= result.type === 'error';
+			const answer = result.type === 'success' ? (result.data?.invited as Delivered) : undefined;
+			if (!answer || 'sent' in answer) return done(output);
+			// The list waits until the dialog closes: a refresh that fails would replace the page, and
+			// the link with it.
+			listStale = true;
+			dropLink('invitation', answer.email);
+			output.formElement.closest('dialog')?.scrollTo(0, 0);
+			invited = { ...answer, copied: false };
+		};
+	};
 </script>
 
 {#snippet userCells(user: UserRow)}
 	{@const own = user.id === data.me}
-	{@const onlyLogin = !user.hasPassword && user.links.length === 1}
-	<th scope="row">{user.email}</th>
+	<th scope="row"
+		>{user.email}{#if own}&nbsp;<span class="note">{m.users_you()}</span>{/if}</th
+	>
 	<td>{isAdmin(user) ? m.users_role_admin() : m.users_role_user()}</td>
 	<td>
+		{#if !canLogIn(user)}
+			<p class="no-way-in">{m.users_sign_in_none()}</p>
+			{#if !own}<p class="note">{m.users_sign_in_none_hint()}</p>{/if}
+		{/if}
 		<ul class="sign-in">
 			{#if user.hasPassword}<li>{m.users_sign_in_password()}</li>{/if}
 			{#each user.links as link (link.issuer)}
 				<li>
 					{link.label}
 					{#if !link.configured}<span class="muted">{m.account_provider_unconfigured()}</span>{/if}
-					<ConfirmAction
-						action="?/unlink"
-						title={m.users_unlink_title({ provider: link.label, email: user.email })}
-						consequence={onlyLogin
-							? m.users_unlink_consequence_last()
-							: m.users_unlink_consequence()}
-						danger
-						label={m.users_unlink()}
-						buttonLabel={m.users_unlink_named({
-							provider: link.label,
-							email: user.email
-						})}
-						success={m.users_identity_unlinked({
-							provider: link.label,
-							email: user.email
-						})}
-					>
-						<input type="hidden" name="id" value={user.id} />
-						<input type="hidden" name="issuer" value={link.issuer} />
-					</ConfirmAction>
+					<!-- Of the own account only under Account, which keeps the last way in. -->
+					{#if !own}
+						<ConfirmAction
+							action="?/unlink"
+							title={m.users_unlink_title({ provider: link.label, email: user.email })}
+							consequence={unlinkConsequence(user, link)}
+							danger
+							label={m.users_unlink()}
+							buttonLabel={m.users_unlink_named({
+								provider: link.label,
+								email: user.email
+							})}
+							success={m.users_identity_unlinked({
+								provider: link.label,
+								email: user.email
+							})}
+						>
+							<input type="hidden" name="id" value={user.id} />
+							<input type="hidden" name="issuer" value={link.issuer} />
+						</ConfirmAction>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -108,7 +289,12 @@
 	</td>
 	<td class="action">
 		<ActionMenu label={m.users_actions_named({ email: user.email })}>
-			{#if isAdmin(user)}
+			{#if own && data.lastAdmin}
+				<button type="button" aria-disabled="true" aria-describedby="last-admin"
+					>{m.users_give_up()}</button
+				>
+				<p class="note reason" id="last-admin">{m.users_give_up_last()}</p>
+			{:else if isAdmin(user)}
 				<ConfirmAction
 					action="?/demote"
 					title={own ? m.users_give_up_title() : m.users_demote_title({ email: user.email })}
@@ -123,6 +309,7 @@
 				<ConfirmAction
 					action="?/promote"
 					password
+					hasPassword={data.hasPassword}
 					title={m.users_promote_title({ email: user.email })}
 					consequence={m.users_promote_consequence()}
 					label={m.users_promote()}
@@ -136,17 +323,15 @@
 				<ConfirmAction
 					action="?/passwordLink"
 					password={isAdmin(user)}
+					hasPassword={data.hasPassword}
 					title={m.users_password_link_title({ email: user.email })}
 					consequence={m.users_password_link_consequence({ email: user.email })}
 					confirmLabel={m.users_password_link_confirm()}
 					label={m.users_password_link()}
 					buttonLabel={m.users_password_link_named({ email: user.email })}
-					success={(result) =>
-						result.type === 'success' &&
-						result.data?.passwordLink &&
-						'sent' in result.data.passwordLink
-							? m.password_link_sent({ email: user.email })
-							: m.password_link_created({ email: user.email })}
+					success={passwordLinkSent}
+					onsuccess={(result) =>
+						result.type === 'success' && showLink('password', result.data?.passwordLink)}
 				>
 					<input type="hidden" name="id" value={user.id} />
 				</ConfirmAction>
@@ -158,6 +343,7 @@
 					label={m.users_delete()}
 					buttonLabel={m.users_delete_named({ email: user.email })}
 					success={m.users_deleted({ email: user.email })}
+					onsuccess={() => dropLink('password', user.email)}
 				>
 					<input type="hidden" name="id" value={user.id} />
 				</ConfirmAction>
@@ -189,10 +375,8 @@
 					consequence={m.invitations_resend_consequence()}
 					label={m.invitations_resend()}
 					buttonLabel={m.invitations_resend_named({ email: invitation.email })}
-					success={(result) =>
-						result.type === 'success' && result.data?.invited && 'sent' in result.data.invited
-							? m.invite_sent({ email: invitation.email })
-							: m.invitations_link_created({ email: invitation.email })}
+					success={invitationSent}
+					onsuccess={resent}
 				>
 					<input type="hidden" name="id" value={invitation.id} />
 				</ConfirmAction>
@@ -204,7 +388,8 @@
 					consequence={m.invitations_new_link_consequence()}
 					label={m.invitations_new_link()}
 					buttonLabel={m.invitations_new_link_named({ email: invitation.email })}
-					success={m.invitations_link_created({ email: invitation.email })}
+					success={invitationSent}
+					onsuccess={resent}
 				>
 					<input type="hidden" name="id" value={invitation.id} />
 				</ConfirmAction>
@@ -217,6 +402,7 @@
 				label={m.invitations_withdraw()}
 				buttonLabel={m.invitations_withdraw_named({ email: invitation.email })}
 				success={m.invitations_withdrawn({ email: invitation.email })}
+				onsuccess={() => dropLink('invitation', invitation.email)}
 			>
 				<input type="hidden" name="id" value={invitation.id} />
 			</ConfirmAction>
@@ -224,35 +410,65 @@
 	</td>
 {/snippet}
 
+{#snippet linkOnce(
+	noteId: string,
+	shown: Omit<ShownLink, 'copied'>,
+	main: boolean,
+	oncopied: () => void
+)}
+	<p class="notice warn" id={noteId}>{noteOf(shown)}</p>
+	<!-- Copied by hand counts too: without https the browser offers no button. -->
+	<div
+		role="group"
+		oncopy={() => {
+			if (getSelection()?.toString().includes(shown.link)) oncopied();
+		}}
+	>
+		<ShownOnce
+			value={shown.link}
+			copyLabel={shown.kind === 'password' ? m.password_link_copy() : m.invite_copy()}
+			describedBy={noteId}
+			{main}
+			{oncopied}
+		/>
+	</div>
+{/snippet}
+
+<!-- A browser may keep the page as it was for its back button. -->
+<svelte:window
+	onpagehide={() => {
+		links = [];
+		invited = undefined;
+		inviting = false;
+	}}
+/>
+
 <PageHead title={m.users_title()}>
 	{#snippet action()}
-		<button type="button" class="primary" aria-haspopup="dialog" onclick={openInvite}
-			>{m.invite_open()}</button
+		<button
+			bind:this={inviteButton}
+			type="button"
+			class="primary"
+			aria-haspopup="dialog"
+			onclick={openInvite}>{m.invite_open()}</button
 		>
 	{/snippet}
 </PageHead>
 
 <section class="sheet only" aria-label={m.users_title()}>
-	{#if form?.passwordLink && !('sent' in form.passwordLink)}
-		<div class="shown-link" bind:this={shownLink}>
-			<p class="notice warn">
-				{form.passwordLink.mailFailed
-					? m.password_link_mail_failed({ email: form.passwordLink.email })
-					: m.password_link_only({ email: form.passwordLink.email })}
-			</p>
-			<ShownOnce value={form.passwordLink.link} copyLabel={m.password_link_copy()} />
+	{#each links as shown, index (shown.link)}
+		<div class="shown-link" {@attach intoView}>
+			{@render linkOnce(`link-${index}`, shown, index === 0, () => (shown.copied = true))}
+			<div>
+				<button
+					type="button"
+					aria-describedby="link-{index}"
+					onclick={() => (shown.copied ? dismiss(shown) : ask(() => dismiss(shown)))}
+					>{m.dialog_done()}</button
+				>
+			</div>
 		</div>
-	{/if}
-	{#if form?.resent && !('sent' in form.invited)}
-		<div class="shown-link" bind:this={shownLink}>
-			<p class="notice warn">
-				{form.invited.mailFailed
-					? m.invite_mail_failed({ email: form.invited.email })
-					: m.invite_link_only({ email: form.invited.email })}
-			</p>
-			<ShownOnce value={form.invited.link} copyLabel={m.invite_copy()} />
-		</div>
-	{/if}
+	{/each}
 	<DataTable
 		label={m.users_list()}
 		list={data.users}
@@ -287,17 +503,28 @@
 	</DataTable>
 </section>
 
-<Dialog bind:open={inviting} title={m.invite_heading()}>
+<Dialog bind:open={inviting} title={m.invite_heading()} mayClose={mayCloseInvite}>
 	{#if invited}
-		<p class="notice warn" role="status">
-			{invited.mailFailed
-				? m.invite_mail_failed({ email: invited.email })
-				: m.invite_link_only({ email: invited.email })}
-		</p>
-		<ShownOnce value={invited.link} copyLabel={m.invite_copy()} />
+		{@const shown = invited}
+		<div class="shown-link">
+			{@render linkOnce('invited-link', { kind: 'invitation', ...shown }, true, () => {
+				shown.copied = true;
+			})}
+		</div>
 	{:else}
 		{#key opened}
-			<form id="invite-user" method="post" action="?/invite" novalidate use:enhance={invite}>
+			<form
+				id="invite-user"
+				method="post"
+				action="?/invite"
+				novalidate
+				use:enhance={invite}
+				oninput={(event) => {
+					// A refusal goes once the field it is about changes.
+					const { name } = event.target as HTMLInputElement;
+					if (name && name === inviteRefusal?.field) inviteRefusal = undefined;
+				}}
+			>
 				<TextField
 					label={m.field_email()}
 					name="email"
@@ -326,12 +553,8 @@
 					/>
 				</fieldset>
 				{#if inviteAdmin}
-					<TextField
-						label={m.password_current()}
-						name="current"
-						type="password"
-						required
-						autocomplete="current-password"
+					<CurrentPassword
+						hasPassword={data.hasPassword}
 						error={fieldError(inviteRefusal, 'current')}
 					/>
 				{/if}
@@ -341,15 +564,27 @@
 	{/if}
 	{#snippet actions()}
 		{#if invited}
-			<button type="button" class="primary" onclick={() => (inviting = false)}
-				>{m.dialog_done()}</button
-			>
+			<button type="button" onclick={closeInvite}>{m.dialog_done()}</button>
 		{:else}
-			<button type="button" onclick={() => (inviting = false)}>{m.dialog_cancel()}</button>
-			<button class="primary" form="invite-user">{m.invite_button()}</button>
+			<button type="button" disabled={busy} onclick={closeInvite}>{m.dialog_cancel()}</button>
+			<button class="primary" form="invite-user" disabled={inviteAdmin && !data.hasPassword}
+				>{m.invite_button()}</button
+			>
 		{/if}
 	{/snippet}
 </Dialog>
+
+<ConfirmDialog
+	bind:open={askClose}
+	title={m.apikeys_uncopied_title()}
+	consequence={m.link_uncopied_consequence()}
+	confirmLabel={m.apikeys_uncopied_confirm()}
+	danger
+	onconfirm={() => {
+		askClose = false;
+		closeAnyway();
+	}}
+/>
 
 <style>
 	form,
@@ -364,9 +599,21 @@
 		color: var(--muted);
 		font-size: var(--fs-3);
 	}
+	.no-way-in {
+		color: var(--attention);
+		font-weight: 500;
+	}
+	/* As wide as the menu is without it, in line with the label above. */
+	.reason {
+		max-width: 16rem;
+		padding: 0 14px var(--s2);
+	}
 	.shown-link {
 		display: grid;
 		gap: var(--s3);
+	}
+	.sheet > .shown-link {
+		margin-bottom: var(--s3);
 	}
 	.sign-in {
 		display: grid;

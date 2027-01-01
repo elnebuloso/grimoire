@@ -71,6 +71,24 @@ describe('inviteUser', () => {
 		});
 		expect(listInvitations(db)).toHaveLength(1);
 	});
+
+	it('replaces an expired invitation, without its role, its link or who sent it', async () => {
+		db.exec(`INSERT INTO users (id, email) VALUES (2, 'ops@example.com');
+			INSERT INTO user_roles VALUES (2, 'admin')`);
+		const old = invite('writer@example.com', NOW, 'admin');
+		const lastMoment = new Date(NOW.getTime() + 7 * 86_400_000 - 1);
+		expect(inviteUser(db, 'writer@example.com', 2, lastMoment)).toEqual({
+			error: 'invitation-exists'
+		});
+
+		const expired = new Date(NOW.getTime() + 7 * 86_400_000);
+		const fresh = inviteUser(db, 'Writer@example.com', 2, expired) as InvitationLink;
+		expect(listInvitations(db)).toMatchObject([{ email: 'writer@example.com', role: null }]);
+		expect(db.prepare('SELECT invited_by FROM invitations').get()).toEqual({ invited_by: 2 });
+		expect(invitedEmail(db, old.token, NOW)).toBeUndefined();
+		await acceptInvitation(db, fresh.token, PASSWORD, expired);
+		expect(users().at(-1)).toEqual({ email: 'writer@example.com', roles: 0 });
+	});
 });
 
 describe('acceptInvitation', () => {

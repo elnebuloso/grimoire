@@ -49,7 +49,8 @@ function newLink(now: Date) {
 
 /**
  * Invites `email` on behalf of `invitedBy`, to an account with `role`. Refused for an address that is not one, that already
- * has an account, or that has an invitation waiting: that one is sent again instead.
+ * has an account, or that has an invitation waiting: that one is sent again instead. An expired one
+ * is replaced, and nothing of it is kept, its role least of all.
  */
 export function inviteUser(
 	db: DatabaseSync,
@@ -64,6 +65,10 @@ export function inviteUser(
 		if (accountExists(db, address)) {
 			return { error: 'account-exists' as const };
 		}
+		db.prepare('DELETE FROM invitations WHERE email = ? AND expires_at <= ?').run(
+			address,
+			now.toISOString()
+		);
 		if (db.prepare('SELECT 1 FROM invitations WHERE email = ?').get(address)) {
 			return { error: 'invitation-exists' as const };
 		}

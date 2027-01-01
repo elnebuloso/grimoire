@@ -1364,17 +1364,145 @@ test('invites a user who reads internal sources with their own key, but manages 
 		(await page.request.get('/sources', { headers: { Authorization: `Bearer ${key}` } })).status()
 	).toBe(401);
 
-	// A refused action answers in its dialog, which stays open.
+	// The last admin cannot give up the role, and reads why where the action would be.
 	await page.getByRole('button', { name: `Actions for ${EMAIL}` }).click();
-	await page.getByRole('button', { name: 'Give up admin role' }).click();
-	const dialog = page.getByRole('dialog');
-	await expect(dialog).toContainText('Management is closed to you at once');
-	await dialog.getByRole('button', { name: 'Give up admin role' }).click();
-	await expect(dialog.getByRole('alert')).toHaveText(
-		'The last admin keeps the role: make another user an admin first.'
+	const giveUp = page.getByRole('button', { name: 'Give up admin role' });
+	// Forced: Playwright waits for a disabled button to be enabled.
+	await giveUp.click({ force: true });
+	await expect(giveUp).toHaveAccessibleDescription(
+		'You are the last admin: make another user an admin first.'
 	);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+// The mail server of the run works: the answer of a mail that failed is given in its place.
+test('keeps a link to pass on until it is copied, and says what the list does not show', async ({
+	page
+}) => {
+	const dialog = page.getByRole('dialog', { name: 'Invite a user' });
+	const question = page.getByRole('dialog', { name: 'Close without copying?' });
+	const link = 'http://localhost/passed-on-by-hand';
+	const mailFailed = (field: string, email: string) => ({
+		json: {
+			type: 'success',
+			status: 200,
+			data: JSON.stringify([
+				{ [field]: 1 },
+				{ email: 2, link: 3, mailFailed: 4 },
+				email,
+				link,
+				true
+			])
+		}
+	});
+	const copyLink = page.getByRole('button', { name: 'Copy link' });
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+	await asAdmin(page);
+	// Within the app, so that the back button asks the page and not the browser.
+	await sidebar(page).getByRole('link', { name: 'Users' }).click();
+	await expect(page).toHaveURL('/manage/users');
+	const openInvite = page.getByRole('button', { name: 'Invite user' });
+
+	// A refusal goes once the address changes. While the request runs, nothing closes the dialog.
+	await openInvite.click();
+	await dialog.getByRole('button', { name: 'Send invitation' }).click();
+	await expect(dialog.getByRole('alert')).toBeVisible();
+	await dialog.getByLabel('Email address').fill('byhand@example.com');
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
+	let answer = () => {};
+	const held = new Promise<void>((resolve) => (answer = resolve));
+	await page.route('**/*?/invite', async (route) => {
+		await held;
+		await route.fulfill(mailFailed('invited', 'byhand@example.com'));
+	});
+	await dialog.getByRole('button', { name: 'Send invitation' }).click();
+	await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await page.mouse.click(5, 5);
+	await expect(dialog).toBeVisible();
+	answer();
+
+	// Not copied yet: every way out asks first.
+	await expect(dialog.locator('output')).toHaveText(link);
+	await expect(copyLink).toBeFocused();
+	for (const leave of [
+		() => page.keyboard.press('Escape'),
+		() => dialog.getByRole('button', { name: 'Done' }).click(),
+		() => page.goBack()
+	]) {
+		await leave();
+		await expect(question).toBeVisible();
+		await question.getByRole('button', { name: 'Cancel' }).click();
+		await expect(question).toBeHidden();
+		await expect(dialog).toBeVisible();
+	}
+	await page.keyboard.press('Escape');
+	await question.getByRole('button', { name: 'Close anyway' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(openInvite).toBeFocused();
+	await page.unroute('**/*?/invite');
+
+	// Without an answer the invitation may exist.
+	await page.route('**/*?/invite', (route) => route.abort());
+	await openInvite.click();
+	await dialog.getByLabel('Email address').fill('byhand@example.com');
+	await dialog.getByRole('button', { name: 'Send invitation' }).click();
+	await expect(dialog.getByRole('alert')).toContainText('The invitation may exist all the same');
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
-	await expect(page.getByRole('row', { name: new RegExp(EMAIL) })).toContainText('admin');
+	await page.unroute('**/*?/invite');
+
+	// Invited while a filter hides it: the message leads to it.
+	await page.goto('/manage/users?role=admin', { waitUntil: 'networkidle' });
+	await openInvite.click();
+	await dialog.getByLabel('Email address').fill('Hidden@example.com');
+	await dialog.getByRole('button', { name: 'Send invitation' }).click();
+	await expect(message(page)).toContainText('Invitation sent to hidden@example.com.');
+	await message(page).getByRole('link', { name: 'Show it in the list' }).click();
+	await expect(page).toHaveURL('/manage/users?search=hidden%40example.com');
+	const actions = page.getByRole('button', { name: 'Actions for hidden@example.com' });
+
+	// A link of a row stays through a search, and until it is dismissed.
+	const editor = 'editor@example.com';
+	await page.route('**/*?/passwordLink', (route) =>
+		route.fulfill(mailFailed('passwordLink', editor))
+	);
+	await page.getByRole('searchbox').fill('example.com');
+	await page.getByRole('button', { name: `Actions for ${editor}` }).click();
+	await page.getByRole('button', { name: `Password link for ${editor}` }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
+	await expect(copyLink).toBeFocused();
+	await expect(message(page)).toHaveCount(0);
+	await page.getByRole('searchbox').fill('hidden@');
+	await expect(page).toHaveURL('/manage/users?search=hidden%40');
+	await expect(page.locator('output')).toHaveText(link);
+	await page.getByRole('button', { name: 'Done' }).click();
+	await question.getByRole('button', { name: 'Cancel' }).click();
+	// Leaving the page asks too.
+	await sidebar(page).getByRole('link', { name: 'Settings' }).click();
+	await question.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page).toHaveURL('/manage/users?search=hidden%40');
+	await copyLink.click();
+	await page.getByRole('button', { name: 'Done' }).click();
+	await expect(copyLink).toHaveCount(0);
+	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
+	// Withdrawn in another window: the message says so, and the list stays.
+	const other = await page.context().newPage();
+	await other.goto('/manage/users', { waitUntil: 'networkidle' });
+	await other.getByRole('button', { name: 'Actions for hidden@example.com' }).click();
+	await other.getByRole('button', { name: 'Withdraw the invitation to hidden@' }).click();
+	await other.getByRole('dialog').getByRole('button', { name: 'Withdraw' }).click();
+	await expect(message(other)).toContainText('withdrawn');
+	await other.close();
+	await actions.click();
+	await page.getByRole('button', { name: 'Send again to hidden@example.com' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Send again' }).click();
+	await expect(message(page)).toHaveText(
+		'This invitation was accepted or withdrawn in the meantime.'
+	);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(actions).toHaveCount(0);
+	await expect(page.getByRole('searchbox')).toHaveValue('hidden@');
 });
 
 test('accepts an invitation through an identity provider for the invited address', async ({
@@ -1416,10 +1544,15 @@ test('accepts an invitation through an identity provider for the invited address
 	await expect(page.getByRole('dialog')).toContainText('It is their only way to log in');
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
 	await expect(signIn).not.toContainText('GitLab');
+	await expect(signIn).toContainText('no way to log in');
 
 	// Without any way to log in left, the admin sends a link to set a password.
 	await page.getByRole('button', { name: `Actions for ${partner}` }).click();
 	await page.getByRole('button', { name: `Password link for ${partner}` }).click();
+	// A refusal stays in the dialog.
+	await page.getByRole('dialog').getByLabel('Current password').fill('wrong password');
+	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
+	await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Wrong current password.');
 	await page.getByRole('dialog').getByLabel('Current password').fill(PASSWORD);
 	await page.getByRole('dialog').getByRole('button', { name: 'Create link' }).click();
 	await expect(message(page)).toContainText(`Link to set the password sent to ${partner}.`);

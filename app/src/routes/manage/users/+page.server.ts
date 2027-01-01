@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { INSTANCE_TITLE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { authRefusal } from '#lib/server/auth/auth-messages.js';
-import { checkCurrentPassword, SESSION_COOKIE } from '#lib/server/auth/auth.js';
+import { checkCurrentPassword, hasPassword, SESSION_COOKIE } from '#lib/server/auth/auth.js';
 import {
 	invitationRole,
 	inviteUser,
@@ -66,6 +66,10 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		users: listPage(rows, readListParams(url, USER_LIST), USER_LIST),
 		// The own account offers no delete: an admin cannot delete themselves.
 		me: locals.user!.id,
+		// Counted over all users, not those listed; the page is an admin's, so the last one is its reader.
+		lastAdmin: users.filter((user) => user.roles.includes('admin')).length === 1,
+		// Without one, the page says so in place of asking for it.
+		hasPassword: hasPassword(db, locals.user!.id),
 		// Only whether there is one: the page names its actions after it.
 		mailConfigured: mailer() !== undefined
 	};
@@ -81,9 +85,12 @@ const REFUSALS: Record<Exclude<UserRefusal['error'], 'unknown-user'>, () => stri
 	self: m.users_error_self
 };
 
-/** The answer to a refused change of a user; a user deleted in another window is a 404. */
+/** What the action was for went in another window: `gone` tells the page that its list is out of date. */
+const gone = (text: string) => fail(404, { error: text, gone: true });
+
+/** The answer to a refused change of a user. */
 function refused(refusal: UserRefusal) {
-	if (refusal.error === 'unknown-user') error(404);
+	if (refusal.error === 'unknown-user') return gone(m.users_error_gone());
 	return fail(400, { error: REFUSALS[refusal.error]() });
 }
 
@@ -155,14 +162,13 @@ export const actions = {
 			if (refusal) return refusal;
 		}
 		const resent = resendInvitation(database(), id, locals.user!.id);
-		// Accepted or withdrawn in another window: the list no longer shows it.
-		if (!resent) error(404);
-		// Told apart from a new invitation: its link shows on the list, not in the invite dialog.
-		return { invited: await deliverInvitation(resent, url), resent: true };
+		if (!resent) return gone(m.invitations_error_gone());
+		return { invited: await deliverInvitation(resent, url) };
 	},
 	withdraw: async ({ request }) => {
-		// Accepted or withdrawn in another window.
-		if (!revokeInvitation(database(), await idOf(request))) error(404);
+		if (!revokeInvitation(database(), await idOf(request))) {
+			return gone(m.invitations_error_gone());
+		}
 	},
 	promote: async ({ request, cookies, getClientAddress }) => {
 		const data = await request.formData();
@@ -178,11 +184,13 @@ export const actions = {
 		// The own role given up closes this page to its user.
 		if (id === locals.user!.id) redirect(303, '/');
 	},
-	unlink: async ({ request, cookies }) => {
+	unlink: async ({ request, locals }) => {
 		const data = await request.formData();
 		const id = Number(data.get('id'));
 		const issuer = String(data.get('issuer') ?? '');
-		if (!removeIdentity(database(), id, issuer, cookies.get(SESSION_COOKIE))) error(404);
+		// Only the account page keeps the last way in: here admins could lock themselves out.
+		if (id === locals.user!.id) error(403);
+		if (!removeIdentity(database(), id, issuer)) return gone(m.users_error_link_gone());
 	},
 	passwordLink: async ({ request, locals, url, cookies, getClientAddress }) => {
 		const data = await request.formData();
@@ -195,7 +203,7 @@ export const actions = {
 			if (refusal) return refusal;
 		}
 		const link = createPasswordLink(database(), id);
-		if (!link) error(404);
+		if (!link) return gone(m.users_error_gone());
 		log.info(`password link for user ${id} created by user ${locals.user!.id}`);
 		const passwordLink = await deliver(link.to, `/login/reset/${link.token}`, url, (address) => ({
 			subject: m.mail_password_link_subject({ name: INSTANCE_TITLE }),

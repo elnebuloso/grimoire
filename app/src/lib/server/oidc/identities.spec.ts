@@ -62,18 +62,6 @@ describe('changing the ways in', () => {
 		expect(sessionUser(db, other)).toBeUndefined();
 		expect(resetLinks(1)).toEqual({ n: 1 });
 	});
-
-	it('keeps the session of an admin who removes a link of their own account', () => {
-		linkIdentity(db, 1, GITLAB, '42');
-		const admin = createSession(db, 1, new Date());
-		const other = createSession(db, 1, new Date());
-		createPasswordLink(db, 1);
-
-		removeIdentity(db, 1, GITLAB, admin);
-		expect(sessionUser(db, admin)).toBeDefined();
-		expect(sessionUser(db, other)).toBeUndefined();
-		expect(resetLinks(1)).toEqual({ n: 1 });
-	});
 });
 
 describe('unlinkIdentity', () => {
