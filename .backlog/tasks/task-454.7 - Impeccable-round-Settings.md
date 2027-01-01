@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T15:00:21Z'
+updated_date: '2027-01-01T15:15:04Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T15:00:21.051Z'
+  content: '2027-01-01T15:15:04.609Z'
 labels:
   - admin
 dependencies: []
@@ -69,4 +69,6 @@ docs/DESIGN.md refreshed (cfb3e72); only additions, and the example 'Hilfe (engl
 Measured: detector 0, audit 19/20, 1 P2, 3 P3 (M1 to M4), fixed together with the owner's decisions 1, 3, 4, 6, 7. Images: .playwright-mcp/compare-settings-{dark,light}.png, compare-account-{dark,light}.png. Full run after that.
 
 M1 to M4 and the owner's decisions 1, 3, 4, 6, 7 committed (12201cf, 39d91f0). Checked by the agent: --changed 435 passed, stories 62, manage.e2e.ts 31, lint clean. Next: decisions 8, 10, 11, 13, then the full run.
+
+Owner's decisions 8, 13, 11 and 10 committed (9e23a81, 83f2a6b, 2bc5dcd). Checked by the agent: --changed 425 passed, storybook 452, manage.e2e.ts 31, lint clean. For document: a dialog keeps a fixed distance from the top and grows downwards. Full run started.
 <!-- SECTION:NOTES:END -->
