@@ -16,19 +16,24 @@
 	} = $props();
 </script>
 
-{#if lastUsedAt}
-	<DateTime value={lastUsedAt} {timeZone} short />
-{:else}
-	{m.apikeys_never_used()}
-	<div>
-		{m.apikeys_created_on({
-			date: formatDate(dateIn(timeZone, new Date(createdAt)), getLocale())
-		})}
-	</div>
-{/if}
+<div class="use">
+	{#if lastUsedAt}
+		<DateTime value={lastUsedAt} {timeZone} short />
+	{:else}
+		{m.apikeys_never_used()}
+		<div class="created">
+			{m.apikeys_created_on({
+				date: formatDate(dateIn(timeZone, new Date(createdAt)), getLocale())
+			})}
+		</div>
+	{/if}
+</div>
 
 <style>
-	div {
+	.use {
+		white-space: nowrap;
+	}
+	.created {
 		color: var(--muted);
 		font-size: var(--fs-3);
 	}

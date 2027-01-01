@@ -174,6 +174,8 @@
 			// the dialog closes, since a refresh that fails would replace the page and the key with it.
 			// `update` would also keep the key in `page.form`.
 			copied = false;
+			// A long form was scrolled down to its end: the key starts with its title.
+			output.formElement.closest('dialog')?.scrollTo(0, 0);
 			created = result.data?.created as typeof created;
 		};
 	};
@@ -339,7 +341,7 @@
 {#if data.total > 0}
 	<section class="sheet" aria-labelledby="connect">
 		<h2 id="connect">{m.apikeys_connect_heading()}</h2>
-		<ConnectAgent origin={data.origin} mcpName={data.mcpName} apiKey="<YOUR_API_KEY>" />
+		<ConnectAgent origin={data.origin} mcpName={data.mcpName} />
 	</section>
 {/if}
 

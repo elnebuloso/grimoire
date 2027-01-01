@@ -22,7 +22,7 @@
 {#if validUntil === null}
 	{m.apikeys_no_expiry()}
 {:else}
-	{formatDate(validUntil, getLocale())}
+	<span>{formatDate(validUntil, getLocale())}</span>
 	{#if daysLeft < 0}
 		<div class="expired">{m.apikeys_expired_short()}</div>
 	{:else if daysLeft <= SOON_DAYS}
@@ -31,9 +31,12 @@
 {/if}
 
 <style>
+	span,
+	div {
+		white-space: nowrap;
+	}
 	div {
 		font-weight: 500;
-		white-space: nowrap;
 	}
 	.expired {
 		color: var(--error);

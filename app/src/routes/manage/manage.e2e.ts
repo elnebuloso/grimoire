@@ -1146,7 +1146,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	await expect(dialog.getByRole('button', { name: 'Copy key' })).toBeFocused();
 	await expect(dialog.getByRole('button', { name: 'Create key' })).toHaveCount(0);
 	// Not copied yet: every way out asks first, Escape also a second time.
-	const created = page.getByRole('dialog', { name: 'ci is created' });
+	const created = page.getByRole('dialog', { name: 'Key ci created' });
 	const question = page.getByRole('dialog', { name: 'Close without copying?' });
 	for (const leave of [
 		() => page.keyboard.press('Escape'),
@@ -1230,8 +1230,17 @@ test('creates an API key that works for its source until it is revoked', async (
 	await dialog.getByRole('textbox', { name: 'Name' }).fill('lost');
 	// A server that fails right after creating it takes the page away only once the key was seen.
 	await page.route('**/__data.json*', (route) => route.abort());
+	// In a low window the form is scrolled to its end; what takes its place starts with the title.
+	const size = page.viewportSize()!;
+	await page.setViewportSize({ width: size.width, height: 400 });
+	await dialog.evaluate((element) => element.scrollTo(0, element.scrollHeight));
 	await dialog.getByRole('button', { name: 'Create key' }).click();
 	await expect(dialog.locator('output')).toHaveText(/^grimoire_/);
+	await expect(dialog.getByRole('button', { name: 'Copy key' })).toBeFocused();
+	await expect(dialog.getByRole('heading', { name: 'Key lost created' })).toBeInViewport({
+		ratio: 1
+	});
+	await page.setViewportSize(size);
 	await page.unroute('**/__data.json*');
 	await page.getByRole('button', { name: 'Done' }).click();
 	await question.getByRole('button', { name: 'Close anyway' }).click();

@@ -12,16 +12,21 @@
 	}: {
 		origin: string;
 		mcpName: string;
-		/** The key in the command, or a placeholder for it. */
-		apiKey: string;
+		/** The key in the command; without it, a placeholder the reader replaces. */
+		apiKey?: string;
 		oncopied?: () => void;
 	} = $props();
 
-	const command = $derived(connectCommand(origin, mcpName, apiKey));
+	const PLACEHOLDER = '<YOUR_API_KEY>';
+	const command = $derived(connectCommand(origin, mcpName, apiKey ?? PLACEHOLDER));
 </script>
 
 <div class="connect">
-	<p>{m.apikeys_connect_run({ name: mcpName })}</p>
+	<p>
+		{apiKey
+			? m.apikeys_connect_run({ name: mcpName })
+			: m.apikeys_connect_run_own({ name: mcpName, placeholder: PLACEHOLDER })}
+	</p>
 	<pre><code>{command}</code></pre>
 	<div class="copy"><CopyButton value={command} label={m.start_connect_copy()} {oncopied} /></div>
 	<div class="more">
@@ -31,7 +36,7 @@
 		</p>
 		<p>
 			{m.apikeys_connect_other()}
-			<code>{origin}/mcp</code>, <code>Authorization: Bearer &lt;key&gt;</code>.
+			<code>{origin}/mcp</code>, <code>Authorization: Bearer {PLACEHOLDER}</code>.
 			<!-- In a tab of its own: a key shown above would be gone with the page. -->
 			<a href="https://elnebuloso.github.io/grimoire/agents/" target="_blank"
 				>{m.apikeys_connect_handbook()}</a
@@ -58,5 +63,9 @@
 		color: var(--muted);
 		font-size: var(--fs-3);
 		overflow-wrap: anywhere;
+	}
+	/* On a line of its own before it breaks, or "--scope" splits after its hyphens. */
+	.more code {
+		display: inline-block;
 	}
 </style>

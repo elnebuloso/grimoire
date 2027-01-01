@@ -158,8 +158,9 @@
 	}
 	.remove {
 		flex: none;
-		padding: 0 var(--s2);
-		line-height: 1.4;
+		min-width: 34px;
+		min-height: 34px;
+		padding: 0;
 	}
 	label {
 		display: flex;
