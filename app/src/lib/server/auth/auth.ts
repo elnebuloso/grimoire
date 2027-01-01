@@ -95,6 +95,11 @@ function takeAttempt(client: string, email: string, now: Date): boolean {
  */
 function attemptSucceeded(client: string, email: string) {
 	failedLogins.giveBack(clientKey(client));
+	forgetFailures(client, email);
+}
+
+/** Forgets the failures of `client` for this account. Those of other clients stay: they may guess. */
+export function forgetFailures(client: string, email: string) {
 	failedAccountLogins.forget(accountKey(client, email));
 }
 

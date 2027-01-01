@@ -13,6 +13,7 @@ let db: DatabaseSync;
 const EMAIL = 'admin@example.com';
 const PASSWORD = 'correct horse battery';
 const NEW_PASSWORD = 'staple battery horse';
+const CLIENT = 'client';
 const NOW = new Date('2026-10-30T12:00:00Z');
 const minutesLater = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
@@ -78,14 +79,52 @@ describe('requestPasswordReset', () => {
 });
 
 describe('resetPassword', () => {
+	describe('after too many wrong passwords', () => {
+		const login = (client: string, password: string, email = EMAIL) =>
+			auth.login(db, client, { email, password }, NOW);
+
+		async function block(client: string, email = EMAIL) {
+			for (let attempt = 0; attempt < 5; attempt++) await login(client, 'wrong password', email);
+			expect(await login(client, PASSWORD, email)).toEqual({ error: 'blocked' });
+		}
+
+		it('lets the client that set the new password log in at once', async () => {
+			await block(CLIENT);
+
+			await reset.resetPassword(db, CLIENT, tokenFor(), NEW_PASSWORD, NOW);
+
+			expect(await login(CLIENT, NEW_PASSWORD)).toHaveProperty('session');
+		});
+
+		it('keeps blocking another client, and the same one for another account', async () => {
+			await createUser(db, { email: 'other@example.com', password: PASSWORD, roles: [] });
+			await block('guesser');
+			await block(CLIENT, 'other@example.com');
+
+			await reset.resetPassword(db, CLIENT, tokenFor(), NEW_PASSWORD, NOW);
+
+			expect(await login('guesser', NEW_PASSWORD)).toEqual({ error: 'blocked' });
+			expect(await login(CLIENT, PASSWORD, 'other@example.com')).toEqual({ error: 'blocked' });
+		});
+
+		it('keeps blocking when the password was not set', async () => {
+			await block(CLIENT);
+
+			await reset.resetPassword(db, CLIENT, 'guess', NEW_PASSWORD, NOW);
+			await reset.resetPassword(db, CLIENT, tokenFor(), 'short', NOW);
+
+			expect(await login(CLIENT, PASSWORD)).toEqual({ error: 'blocked' });
+		});
+	});
+
 	it('sets the new password once; the link is void afterwards', async () => {
 		const token = tokenFor();
 
-		expect(await reset.resetPassword(db, token, NEW_PASSWORD, NOW)).toBeUndefined();
+		expect(await reset.resetPassword(db, CLIENT, token, NEW_PASSWORD, NOW)).toBeUndefined();
 		expect(await logsIn(NEW_PASSWORD)).toBe(true);
 		expect(await logsIn(PASSWORD)).toBe(false);
 		expect(reset.resetLinkValid(db, token, NOW)).toBe(false);
-		expect(await reset.resetPassword(db, token, 'another long password', NOW)).toEqual({
+		expect(await reset.resetPassword(db, CLIENT, token, 'another long password', NOW)).toEqual({
 			error: 'reset-link-invalid'
 		});
 	});
@@ -94,8 +133,8 @@ describe('resetPassword', () => {
 		const token = tokenFor();
 
 		const results = await Promise.all([
-			reset.resetPassword(db, token, NEW_PASSWORD, NOW),
-			reset.resetPassword(db, token, 'another long password', NOW)
+			reset.resetPassword(db, CLIENT, token, NEW_PASSWORD, NOW),
+			reset.resetPassword(db, CLIENT, token, 'another long password', NOW)
 		]);
 
 		expect(results).toContainEqual({ error: 'reset-link-invalid' });
@@ -107,10 +146,10 @@ describe('resetPassword', () => {
 
 		expect(reset.resetLinkValid(db, token, minutesLater(59))).toBe(true);
 		expect(reset.resetLinkValid(db, token, minutesLater(60))).toBe(false);
-		expect(await reset.resetPassword(db, token, NEW_PASSWORD, minutesLater(60))).toEqual({
+		expect(await reset.resetPassword(db, CLIENT, token, NEW_PASSWORD, minutesLater(60))).toEqual({
 			error: 'reset-link-invalid'
 		});
-		expect(await reset.resetPassword(db, 'guess', NEW_PASSWORD, NOW)).toEqual({
+		expect(await reset.resetPassword(db, CLIENT, 'guess', NEW_PASSWORD, NOW)).toEqual({
 			error: 'reset-link-invalid'
 		});
 		expect(await logsIn(PASSWORD)).toBe(true);
@@ -119,7 +158,7 @@ describe('resetPassword', () => {
 	it('keeps the link for a password that is too short', async () => {
 		const token = tokenFor();
 
-		expect(await reset.resetPassword(db, token, 'short', NOW)).toEqual({
+		expect(await reset.resetPassword(db, CLIENT, token, 'short', NOW)).toEqual({
 			error: 'password-too-short'
 		});
 		expect(reset.resetLinkValid(db, token, NOW)).toBe(true);
@@ -131,7 +170,7 @@ describe('resetPassword', () => {
 		const first = tokenFor(EMAIL, 'a');
 		const second = tokenFor(EMAIL, 'b');
 
-		await reset.resetPassword(db, second, NEW_PASSWORD, NOW);
+		await reset.resetPassword(db, CLIENT, second, NEW_PASSWORD, NOW);
 
 		expect(auth.sessionUser(db, session.session, NOW)).toBeUndefined();
 		expect(reset.resetLinkValid(db, first, NOW)).toBe(false);
@@ -144,7 +183,7 @@ describe('an account without a password', () => {
 	it('cannot log in or change a password, but sets a first one with a reset link', async () => {
 		expect(await logsIn(PASSWORD)).toBe(false);
 		expect(await logsIn('')).toBe(false);
-		expect(await reset.resetPassword(db, tokenFor(), NEW_PASSWORD, NOW)).toBeUndefined();
+		expect(await reset.resetPassword(db, CLIENT, tokenFor(), NEW_PASSWORD, NOW)).toBeUndefined();
 		expect(await logsIn(NEW_PASSWORD)).toBe(true);
 		expect(auth.hasPassword(db, 1)).toBe(true);
 	});
@@ -175,7 +214,7 @@ describe('createPasswordLink', () => {
 		const { token } = reset.createPasswordLink(db, userId(), NOW)!;
 		expect(await logsIn(PASSWORD)).toBe(true);
 
-		await reset.resetPassword(db, token, NEW_PASSWORD, NOW);
+		await reset.resetPassword(db, CLIENT, token, NEW_PASSWORD, NOW);
 
 		expect(await logsIn(PASSWORD)).toBe(false);
 		expect(await logsIn(NEW_PASSWORD)).toBe(true);

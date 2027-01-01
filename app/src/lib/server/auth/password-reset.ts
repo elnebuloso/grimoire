@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { inTransaction } from '../db/transaction.ts';
 import {
+	forgetFailures,
 	hashPassword,
 	MIN_PASSWORD_LENGTH,
 	normalizeEmail,
@@ -93,10 +94,12 @@ export function resetLinkValid(db: DatabaseSync, token: string, now = new Date()
 
 /**
  * Sets the password of the user `token` was issued for, ends all their sessions and voids their
- * other reset links. Returns why when nothing was changed.
+ * other reset links. Returns why when nothing was changed. The link proves that `client` is the
+ * user, so what it guessed wrong before no longer keeps it from logging in.
  */
 export async function resetPassword(
 	db: DatabaseSync,
+	client: string,
 	token: string,
 	password: string,
 	now = new Date()
@@ -105,15 +108,19 @@ export async function resetPassword(
 	if (password.length < MIN_PASSWORD_LENGTH) return { error: 'password-too-short' };
 	// Hashed before the transaction: other requests share the connection while it is awaited.
 	const passwordHash = await hashPassword(password);
-	return inTransaction(db, () => {
+	const email = inTransaction(db, () => {
 		// Taken inside the transaction, so two requests with the same link cannot both use it.
 		const used = db
 			.prepare(
 				'DELETE FROM password_resets WHERE token_hash = ? AND expires_at > ? RETURNING user_id'
 			)
 			.get(sha256(token), now.toISOString()) as { user_id: number } | undefined;
-		if (!used) return { error: 'reset-link-invalid' };
+		if (!used) return undefined;
 		setPasswordHash(db, used.user_id, passwordHash);
-		return undefined;
+		const user = db.prepare('SELECT email FROM users WHERE id = ?').get(used.user_id);
+		return (user as { email: string }).email;
 	});
+	if (email === undefined) return { error: 'reset-link-invalid' };
+	forgetFailures(client, email);
+	return undefined;
 }

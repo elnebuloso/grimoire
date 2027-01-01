@@ -22,9 +22,9 @@ export const load: PageServerLoad = ({ params, setHeaders }) => {
 };
 
 export const actions = {
-	default: async ({ request, params }) => {
+	default: async ({ request, params, getClientAddress }) => {
 		const password = String((await request.formData()).get('password') ?? '');
-		const refused = await resetPassword(database(), params.token, password);
+		const refused = await resetPassword(database(), getClientAddress(), params.token, password);
 		if (refused) {
 			return fail(400, {
 				...authRefusal(refused.error),
