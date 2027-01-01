@@ -118,8 +118,8 @@ describe('dead links page', () => {
 		expect(load('?search=page-1')).toMatchObject({ links: { total: 11 }, counts: { 1: 11 } });
 		const found = (await list('?source=1&search=page-1')).split('\n');
 		expect(found[0]).toBe('Dead links in Platform auth (11)');
-		expect(found).toContain('- page-17.md → gone-17 (page missing)');
-		expect(found).not.toContain('- page-7.md → gone-7 (page missing)');
+		expect(found).toContain('- page-17.md → gone-17 (Page missing)');
+		expect(found).not.toContain('- page-7.md → gone-7 (Page missing)');
 	});
 
 	it('copies several sources one below the other, and says when nothing is left', async () => {
@@ -129,8 +129,8 @@ describe('dead links page', () => {
 
 		expect(await list()).toBe(
 			[
-				'Dead links in Billing docs (1)\n- index.md → z (page missing)',
-				'Dead links in Platform auth (1)\n- a.md → x (page missing)'
+				'Dead links in Billing docs (1)\n- index.md → z (Page missing)',
+				'Dead links in Platform auth (1)\n- a.md → x (Page missing)'
 			].join('\n\n')
 		);
 	});
@@ -142,8 +142,8 @@ describe('dead links page', () => {
 
 		expect(await list()).toBe(
 			[
-				'Dead links in Billing docs (1)\n- index.md → z (page missing)',
-				'Dead links in Platform auth (2)\n- a.md → ../shared/caution.md (outside the source)\n- b.md → x (page missing)\nOutside the source: agents cannot open these files. Link to their web address instead.'
+				'Dead links in Billing docs (1)\n- index.md → z (Page missing)',
+				'Dead links in Platform auth (2)\n- a.md → ../shared/caution.md (Outside the source)\n- b.md → x (Page missing)\nOutside the source: agents cannot open these files. Link to their web address instead.'
 			].join('\n\n')
 		);
 	});
@@ -156,8 +156,8 @@ describe('dead links page', () => {
 			WHERE target = 'lost'`);
 
 		expect((await list('?source=1')).split('\n').slice(1)).toEqual([
-			'- a.md:7 → ./gone.md (page missing)',
-			'- shared/note.md:2, included in b.md → lost.md (page missing)'
+			'- a.md:7 → ./gone.md (Page missing)',
+			'- shared/note.md:2, included in b.md → lost.md (Page missing)'
 		]);
 		expect((load('?search=./gone') as Loaded).links.total).toBe(1);
 		expect((load('?search=shared/note') as Loaded).links.total).toBe(1);

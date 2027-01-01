@@ -473,6 +473,31 @@
 </Story>
 
 <Story
+	name="The line with the hits stays beside actions on several pages"
+	play={async ({ canvas }) => {
+		const hits = canvas.getByRole('status');
+		await expect(hits).toHaveTextContent('1 to 1 of 2');
+		await expect(hits.closest('.sr-only')).toBeNull();
+		await expect(hits.parentElement).toContainElement(
+			canvas.getByRole('button', { name: 'Copy all' })
+		);
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Members"
+			list={{ rows: ['a1'], total: 2, page: 1, pageCount: 2 }}
+			columns={[{ label: 'Name' }]}
+			key={(name) => name}
+			row={member}
+			search="Filter by name"
+			actions={copyAll}
+			empty={nobody}
+		/>
+	{/snippet}
+</Story>
+
+<Story
 	name="No actions for an empty list"
 	play={async ({ canvas }) => {
 		await expect(canvas.getByText('Nobody')).toBeVisible();

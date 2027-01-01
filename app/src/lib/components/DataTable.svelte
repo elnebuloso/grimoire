@@ -61,7 +61,9 @@
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
 		current?: string;
-		/** What can be done with all that is listed, above the table; not shown when nothing is. */
+		/**
+		 * What can be done with all that is listed, in the line with the hits; not shown when nothing is.
+		 */
 		actions?: Snippet;
 		/** Shown in place of the table when nothing is listed. */
 		empty: Snippet;
@@ -252,11 +254,15 @@
 			{@render clear()}
 		{/if}
 	</form>
+{/if}
+{#if search || filters.length > 0 || (actions && list.total > 0)}
 	<!-- The number is said after each change. Without filters it is seen only where neither the range
-	nor the empty text tells it; with them the line always stands, so the table keeps its place. -->
+	nor the empty text tells it; with them or actions the line always stands, so the table keeps its
+	place. -->
 	<div
 		class="hits"
-		class:sr-only={filters.length === 0 && (list.pageCount > 1 || list.total === 0)}
+		class:acting={actions && list.total > 0}
+		class:sr-only={filters.length === 0 && (list.total === 0 || (list.pageCount > 1 && !actions))}
 	>
 		<p class="muted" role="status">
 			{list.pageCount > 1 ? range : m.list_count({ count: list.total })}
@@ -267,13 +273,13 @@
 				</p>{/if}
 			{@render clear()}
 		{/if}
+		{#if actions && list.total > 0}<div class="actions">{@render actions()}</div>{/if}
 	</div>
 {/if}
 
 {#if list.total === 0}
 	<div class="empty">{@render empty()}</div>
 {:else}
-	{#if actions}<div class="actions">{@render actions()}</div>{/if}
 	<TableScroll {label}>
 		<table class:opens={current !== undefined}>
 			<thead bind:this={head}>
@@ -405,6 +411,10 @@
 	}
 	.hits p {
 		white-space: nowrap;
+	}
+	/* As high as the buttons, which may come only once the page runs. */
+	.acting {
+		min-height: 40px;
 	}
 	.chosen {
 		min-width: 0;

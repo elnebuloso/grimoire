@@ -132,7 +132,7 @@
 					</div>
 				{/if}
 			</th>
-			<td class="text">
+			<td class="text missing">
 				{#if query.unknownWords}{m.missed_partly()}
 					<code>{query.unknownWords.join(', ')}</code>{:else}{m.missed_nothing_found()}{/if}
 				{#if query.otherSources}<div class="note">
@@ -176,6 +176,11 @@
 	/* A question may hold a word without a place to break, such as a checksum. */
 	.text {
 		overflow-wrap: anywhere;
+	}
+
+	/* Else a long question leaves it too little to read. */
+	.missing {
+		width: 28%;
 	}
 
 	/* Else one long question fills the window; its link opens all of it. */

@@ -54,7 +54,7 @@
 				{#if link.anchor}<code class="section">#{link.anchor}</code>{/if}
 			</th>
 			<td><code>{link.written ?? link.target}</code></td>
-			<td>
+			<td class="problem">
 				{MISSING[link.missing]()}
 				{#if link.missing === 'outside'}<div class="hint">{m.dead_link_outside_hint()}</div>{/if}
 			</td>
@@ -104,6 +104,10 @@
 		color: var(--muted);
 		font-size: var(--fs-3);
 		overflow-wrap: anywhere;
+	}
+	/* Else a hint takes the room of the paths. */
+	.problem {
+		width: 28%;
 	}
 	.hint {
 		color: var(--muted);
