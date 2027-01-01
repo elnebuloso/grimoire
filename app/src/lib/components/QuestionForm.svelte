@@ -2,7 +2,6 @@
 	import { afterNavigate, beforeNavigate, goto, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
 	import { errorAttributes, type Refusal, fieldError } from '#lib/forms.js';
-	import { clearMessage, say } from '#lib/message.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 
@@ -12,7 +11,8 @@
 		refusal,
 		sources,
 		total,
-		publicOnly
+		publicOnly,
+		noteHeight = $bindable(0)
 	}: {
 		question: string;
 		refusal?: Refusal;
@@ -22,6 +22,8 @@
 		total: number;
 		/** The viewer reads the public ones only. */
 		publicOnly: boolean;
+		/** How high the note below the form is, which comes and goes. */
+		noteHeight?: number;
 	} = $props();
 
 	// The search reads no more.
@@ -53,7 +55,7 @@
 	// and the list beside it leave the field alone: more may have been typed meanwhile.
 	afterNavigate(({ type }) => {
 		if (type !== 'link' && type !== 'popstate') return;
-		clearMessage();
+		failed = false;
 		outdated = false;
 		if (field) field.value = question;
 	});
@@ -62,6 +64,8 @@
 	let asking = $state<string>();
 	/** The answer in view belongs to `question`, not to the one asked last. */
 	let outdated = $state(false);
+	/** The question asked last got no answer. */
+	let failed = $state(false);
 	// A usual answer is faster: the note does not flicker between two of them.
 	const SLOW = 400;
 	// Who moves on meanwhile is not called back by the answer; the list beside it is no moving on.
@@ -75,7 +79,7 @@
 		const asked = field.value;
 		const url = new URL(page.url.pathname, page.url.href);
 		url.searchParams.set('q', asked);
-		clearMessage();
+		failed = false;
 		asking = asked;
 		// Without a question answered, the sources are in view, which are nobody's answer.
 		const other = question.trim() !== '' && question.trim() !== asked.trim();
@@ -88,7 +92,7 @@
 			if (asking !== asked) return;
 			if (result.type === 'error' || (result.type === 'loaded' && result.status >= 500)) {
 				outdated = other;
-				say(m.error_server_failed(), { failed: true });
+				failed = true;
 				return;
 			}
 			const again = url.href === page.url.href;
@@ -122,13 +126,17 @@
 		{...errorAttributes(error, errorId)}
 	/>
 	<FieldError message={error} id={errorId} />
-	<div class="bar">
-		<span>{scope}</span>
-		<button class="primary" aria-busy={asking !== undefined}>{m.query_submit()}</button>
+	<div>
+		<div class="bar">
+			<span>{scope}</span>
+			<button class="primary" aria-busy={asking !== undefined}>{m.query_submit()}</button>
+		</div>
+		<!-- Present while empty: a live region announces only what is added to one already in the page. -->
+		<div class="note" role="status" bind:offsetHeight={noteHeight}>
+			{#if failed}<p class="failed">{m.error_server_failed()}</p>{/if}
+			{#if outdated}<p>{m.query_outdated({ question: question.trim() })}</p>{/if}
+		</div>
 	</div>
-	<p role="status" class:sr-only={!outdated}>
-		{#if outdated}{m.query_outdated({ question: question.trim() })}{/if}
-	</p>
 </form>
 
 <style>
@@ -161,6 +169,17 @@
 	}
 	p {
 		overflow-wrap: anywhere;
+	}
+	.note p {
+		padding-top: var(--s3);
+	}
+	.failed {
+		color: var(--error);
+		font-weight: 500;
+	}
+	/* So that a failure is not told by its colour alone. */
+	.failed::before {
+		content: '! ' / '';
 	}
 	.bar {
 		display: flex;

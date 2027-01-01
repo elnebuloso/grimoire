@@ -275,7 +275,7 @@
 			/>
 			<p>{m.apikeys_connect_intro()}</p>
 			<pre><code>{command}</code></pre>
-			<div>
+			<div class="copy">
 				<CopyButton
 					value={command}
 					label={m.start_connect_copy()}
@@ -363,6 +363,12 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s4);
+	}
+	.copy {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s2) var(--s3);
 	}
 	.action {
 		width: 1%;

@@ -24,6 +24,9 @@
 	const command = $derived(connectCommand(data.origin, data.mcpName, null));
 
 	let askHeight = $state(0);
+	let noteHeight = $state(0);
+	// Without the note: the field and its button stay where they are when it comes.
+	const stickyHeight = $derived(askHeight - noteHeight);
 
 	// The link back to the sources goes with the answer, and the focus with it.
 	let sourcesHeading = $state<HTMLHeadingElement>();
@@ -38,7 +41,7 @@
 	<div
 		class="ask"
 		bind:offsetHeight={askHeight}
-		style:--ask-height={askHeight ? `${askHeight}px` : undefined}
+		style:--ask-height={askHeight ? `${stickyHeight}px` : undefined}
 	>
 		{#snippet lead()}<p>{m.start_lead()}</p>{/snippet}
 		<PageHead
@@ -54,6 +57,7 @@
 				sources={data.searched}
 				total={data.readable}
 				publicOnly={visitor}
+				bind:noteHeight
 			/>
 		{:else if data.total > 0}
 			<p class="muted">
@@ -81,7 +85,7 @@
 					<!-- The public sources need no key, so the command works as it stands. -->
 					<p>{m.start_connect_visitor()}</p>
 					<pre><code>{command}</code></pre>
-					<div><CopyButton value={command} label={m.start_connect_copy()} /></div>
+					<div class="copy"><CopyButton value={command} label={m.start_connect_copy()} /></div>
 				{/if}
 				<p>
 					{m.start_connect_other()}
@@ -167,13 +171,22 @@
 		letter-spacing: -0.025em;
 		text-wrap: balance;
 	}
+	.ask :global(.lead) {
+		margin-top: var(--s2);
+	}
 	.found h2:focus {
 		outline: none;
 	}
 	.connect {
 		gap: var(--s3);
-		margin-top: var(--s7);
+		margin-top: var(--s6);
 		color: var(--muted);
+	}
+	.copy {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s2) var(--s3);
 	}
 	.connect h2,
 	.connect pre {

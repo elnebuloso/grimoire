@@ -107,7 +107,7 @@
 		publicOnly: { loginHref: '/login?next=%2F%3Fq%3Dkubernetes' }
 	}}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByText(/Only public sources were searched/)).toBeVisible();
+		await expect(canvas.getByText(/No internal source was searched/)).toBeVisible();
 		await expect(canvas.getByRole('link', { name: 'Log in and search all' })).toHaveAttribute(
 			'href',
 			'/login?next=%2F%3Fq%3Dkubernetes'

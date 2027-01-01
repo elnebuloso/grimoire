@@ -818,7 +818,7 @@ test('answers a visitor from the public sources and leads through the login back
 		await expect(page).toHaveURL('/?q=kubernetes');
 		await expect(page).toHaveTitle('kubernetes – grimoire');
 		await expect(page.getByRole('heading', { name: 'Nothing found' })).toBeInViewport();
-		await expect(page.getByText('Only public sources were searched.')).toBeInViewport();
+		await expect(page.getByText('No internal source was searched.')).toBeInViewport();
 		await expect(ask).toHaveValue('kubernetes');
 
 		await expect(page.getByRole('link', { name: 'Log in', exact: true })).toHaveAttribute(
@@ -830,7 +830,7 @@ test('answers a visitor from the public sources and leads through the login back
 		await page.getByLabel('Password').fill(PASSWORD);
 		await page.getByRole('button', { name: 'Log in', exact: true }).click();
 		await expect(page).toHaveURL('/?q=kubernetes');
-		await expect(page.getByText('Only public sources were searched.')).toHaveCount(0);
+		await expect(page.getByText('No internal source was searched.')).toHaveCount(0);
 		await page.getByRole('link', { name: 'Show all sources' }).click();
 		await expect(page.getByRole('link', { name: 'Open Docs' })).toHaveAttribute(
 			'href',
@@ -858,6 +858,7 @@ test('keeps the question and its answer together, however slow or broken the ser
 		await ask.press('Enter');
 		await expect(answer).toBeFocused();
 
+		const failure = page.getByRole('search').getByText('The server did not answer');
 		// While another question runs or after it failed, the page says whose answer stands beside it.
 		const older = page.getByText('The answer shown is still the one to "kubernetes".');
 		let fail = () => {};
@@ -870,12 +871,13 @@ test('keeps the question and its answer together, however slow or broken the ser
 		await ask.press('Enter');
 		await expect(older).toBeVisible();
 		fail();
-		await expect(page.getByText('The server did not answer or reported an error.')).toBeVisible();
+		await expect(failure).toBeVisible();
 		await expect(older).toBeVisible();
 		await page.unroute('**/__data.json*');
 		await ask.press('Enter');
 		await expect(page).toHaveURL('/?q=terraform');
 		await expect(older).toHaveCount(0);
+		await expect(failure).toHaveCount(0);
 		await page.goBack();
 		await expect(page).toHaveURL('/?q=kubernetes');
 		await ask.fill('terraform');
@@ -892,8 +894,14 @@ test('keeps the question and its answer together, however slow or broken the ser
 			ratio: 1
 		});
 
+		await page.route('**/__data.json*', (route) => route.abort());
+		await ask.fill('terraform');
+		await ask.press('Enter');
+		await expect(failure).toBeVisible();
+		await page.unroute('**/__data.json*');
 		await page.getByRole('link', { name: 'Show all sources' }).click();
 		await expect(page.getByRole('heading', { name: 'Sources' })).toBeFocused();
+		await expect(failure).toHaveCount(0);
 		await expect(ask).toHaveValue('');
 
 		// Refused twice: the second time nothing is loaded anew.
@@ -909,7 +917,7 @@ test('keeps the question and its answer together, however slow or broken the ser
 		await page.route('**/__data.json*', (route) => route.abort());
 		await ask.fill('helm');
 		await submit.click();
-		await expect(page.getByText('The server did not answer or reported an error.')).toBeVisible();
+		await expect(failure).toBeVisible();
 		await expect(page).toHaveURL('/?q=');
 		await expect(ask).toHaveValue('helm');
 		await page.unroute('**/__data.json*');

@@ -437,7 +437,7 @@
 			}
 		}
 	],
-	"query_public_only": "Only public sources were searched.",
+	"query_public_only": "No internal source was searched.",
 	"query_log_in": "Log in and search all",
 	"query_show_sources": "Show all sources",
 	"query_unknown": "Not in any source:",

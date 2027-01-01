@@ -437,7 +437,7 @@
 			}
 		}
 	],
-	"query_public_only": "Durchsucht wurden nur öffentliche Quellen.",
+	"query_public_only": "Keine interne Quelle wurde durchsucht.",
 	"query_log_in": "Anmelden und alle durchsuchen",
 	"query_show_sources": "Alle Quellen zeigen",
 	"query_unknown": "In keiner Quelle:",
