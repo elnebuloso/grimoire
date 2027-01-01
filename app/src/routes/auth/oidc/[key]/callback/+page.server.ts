@@ -2,7 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { ENCRYPTION_KEY } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
-import { homeOf, WELCOME_PAGE } from '#lib/server/auth/access.js';
+import { homeOf, mayOpen, WELCOME_PAGE } from '#lib/server/auth/access.js';
 import { clientKey, createAttemptLimit } from '#lib/server/auth/attempt-limit.js';
 import { accountExists, type AuthProblem } from '#lib/server/auth/auth.js';
 import {
@@ -27,6 +27,7 @@ import {
 	unavailableMessage
 } from '#lib/server/oidc/flow.js';
 import { createLinkedUser, linkedUser } from '#lib/server/oidc/identities.js';
+import { refusedAddress } from '#lib/server/oidc/refusal.js';
 
 // A plain page: it only forwards, and must not run its load a second time in the browser.
 export const csr = false;
@@ -49,11 +50,9 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 	cookies.delete(FLOW_COOKIE, flowCookieOptions);
 	// Back or reload after a login: the page stays in the history, its flow is gone.
 	if ('problem' in opened && locals.user) redirect(303, homeOf(locals.user));
-	const linking = 'flow' in opened ? opened.flow.link : opened.expired?.link;
+	const started = 'flow' in opened ? opened.flow : opened.expired;
 	const refuse = (problem: AuthProblem) => ({
-		next: linking
-			? `/account?problem=${problem}&provider=${provider.key}`
-			: `/login?problem=${problem}`
+		next: refusedAddress(started, provider.key, problem)
 	});
 	const client = clientKey(getClientAddress());
 	if (!answers.take(client, now)) {
@@ -84,7 +83,7 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 			return refuse('oidc-misconfigured');
 		}
 		log.info(message);
-		return refuse('oidc-failed');
+		return refuse(cause === 'cancelled' && !flow.link ? 'oidc-cancelled' : 'oidc-failed');
 	}
 
 	const db = database();
@@ -140,6 +139,9 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 	const session = createSession(db, userId, now);
 	cookies.set(SESSION_COOKIE, session, sessionCookieOptions);
 	answers.giveBack(client);
-	const home = isNewAccount ? WELCOME_PAGE : homeOf(sessionUser(db, session, now)!);
-	return { next: flow.next || home };
+	const user = sessionUser(db, session, now)!;
+	if (!isNewAccount) return { next: flow.next || homeOf(user) };
+	// A new account is welcomed rather than turned away from a page it has no role for.
+	const open = flow.next && mayOpen(user, new URL(flow.next, url).pathname);
+	return { next: open ? flow.next : WELCOME_PAGE };
 };

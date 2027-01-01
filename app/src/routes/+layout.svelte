@@ -19,12 +19,14 @@
 	const AUTH_ROUTES = [
 		'/login',
 		'/login/forgot',
+		'/login/reset',
 		'/login/reset/[token]',
 		'/invite/[token]',
 		'/auth/oidc/[key]/callback'
 	];
 	function authKind(route: string | null) {
-		if (route === '/setup') return 'wide';
+		// Its error, once the setup is done, is one narrow text.
+		if (route === '/setup') return page.error ? 'card' : 'wide';
 		if (AUTH_ROUTES.includes(route ?? '')) return 'card';
 		return undefined;
 	}

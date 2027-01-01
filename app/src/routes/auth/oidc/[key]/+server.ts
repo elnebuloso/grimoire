@@ -19,18 +19,14 @@ export const POST: RequestHandler = async ({ params, request, cookies, url }) =>
 	const next = String(data.get('next') ?? '');
 	const invite = String(data.get('invite') ?? '') || undefined;
 	if (invite && !invitedEmail(database(), invite))
-		redirect(303, '/login?problem=invite-link-invalid');
+		// Says itself that the invitation is not valid, and what to do.
+		redirect(303, `/invite/${encodeURIComponent(invite)}`);
 	// Whoever logs in through a provider becomes whoever the provider says, not the user before:
 	// the session of this browser ends, but only once that login succeeded, not on a cancel.
 	const session = cookies.get(SESSION_COOKIE);
-	return redirectToProvider(
-		provider,
-		cookies,
-		{
-			next: next ? pathOnThisSite(next, url) : '',
-			invite,
-			replaces: session ? sha256(session) : undefined
-		},
-		'/login'
-	);
+	return redirectToProvider(provider, cookies, {
+		next: next ? pathOnThisSite(next, url) : '',
+		invite,
+		replaces: session ? sha256(session) : undefined
+	});
 };

@@ -151,9 +151,38 @@ describe('setup action', () => {
 
 		expect(result).toMatchObject({
 			status: 400,
-			data: { error: 'Wrong setup token. It is in the server log.', email: 'admin@example.com' }
+			data: {
+				problems: [{ error: 'Wrong setup token. It is in the server log.', field: 'token' }],
+				token: undefined,
+				email: 'admin@example.com'
+			}
 		});
 		expect(cookies.calls).toEqual([]);
+	});
+
+	it('names every field refused at once, and sends back the right token, but no password', async () => {
+		const token = setupToken();
+		const setHeaders = vi.fn();
+		const refusedAs = async (sent: string) =>
+			(
+				(await admin.setup({
+					request: formRequest('/setup', { token: sent, email: 'admin', password: 'too short' }),
+					cookies: fakeCookies(),
+					getClientAddress: () => 'client',
+					setHeaders
+				} as never)) as unknown as { data: { problems: { field: string }[]; token?: string } }
+			).data;
+
+		const wrong = await refusedAs('guess');
+		expect(wrong.problems.map(({ field }) => field)).toEqual(['token', 'email', 'password']);
+		expect(JSON.stringify(wrong)).not.toContain('guess');
+		expect(setHeaders).not.toHaveBeenCalled();
+
+		const right = await refusedAs(` ${token} `);
+		expect(right.problems.map(({ field }) => field)).toEqual(['email', 'password']);
+		expect(right.token).toBe(token);
+		expect(JSON.stringify(right)).not.toContain('too short');
+		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
 	});
 });
 
@@ -235,7 +264,10 @@ describe('login action', () => {
 
 		expect(result).toMatchObject({
 			status: 400,
-			data: { error: 'Wrong email address or password.', email: 'admin@example.com' }
+			data: {
+				problems: [{ error: 'Wrong email address or password.' }],
+				email: 'admin@example.com'
+			}
 		});
 		expect(cookies.calls).toEqual([]);
 	});
@@ -267,7 +299,10 @@ describe('logout', () => {
 			admin.logout({ request: formRequest('/logout', {}), cookies } as never)
 		);
 
-		expect(isRedirect(result) && [result.status, result.location]).toEqual([303, '/login']);
+		expect(isRedirect(result) && [result.status, result.location]).toEqual([
+			303,
+			'/login?logged-out'
+		]);
 		expect(admin.auth.sessionUser(db, session)).toBeUndefined();
 		expect(cookies.calls).toEqual([
 			{ name: 'grimoire_session', options: SESSION_OPTIONS, deleted: true }

@@ -118,10 +118,8 @@ async function invite(page: Page, email: string, asAdminRole = false) {
 	await expect(dialog).toBeHidden();
 }
 
-test('leads from the empty start page through the login action to the setup', async ({ page }) => {
+test('leads from the start page to the setup while there is no admin', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByText('No sources yet.')).toBeVisible();
-	await page.getByRole('link', { name: 'Log in', exact: true }).click();
 	await expect(page).toHaveURL('/setup');
 });
 
@@ -149,8 +147,16 @@ test('sets up the admin account with the token from the server log', async ({ pa
 	await create.getByRole('button', { name: 'Create admin account' }).click();
 	await expect(create.getByLabel('Setup token')).toHaveAttribute('aria-invalid', 'true');
 	await expect(create.getByLabel('Email address')).not.toHaveAttribute('aria-invalid');
+	await expect(create.getByLabel('Setup token')).toHaveValue('');
 
-	await create.getByLabel('Setup token').fill(setupToken());
+	// As copied from a log, with a space; the right one stays in the form that is refused.
+	await create.getByLabel('Setup token').fill(`${setupToken()} `);
+	await create.getByLabel('Email address').fill('admin');
+	await create.getByLabel('Password').fill('too short');
+	await create.getByRole('button', { name: 'Create admin account' }).click();
+	await expect(create.getByLabel('Password')).toHaveAttribute('aria-invalid', 'true');
+	await expect(create.getByLabel('Email address')).toBeFocused();
+	await expect(create.getByLabel('Setup token')).toHaveValue(setupToken());
 	await create.getByLabel('Email address').fill(EMAIL);
 	await create.getByLabel('Password').fill(PASSWORD);
 	await create.getByRole('button', { name: 'Create admin account' }).click();
@@ -171,7 +177,9 @@ test('logs out and back in, and rejects a wrong password', async ({ page }) => {
 	await expect(page).toHaveURL('/manage');
 
 	await logOut(page);
-	await expect(page).toHaveURL('/login');
+	await expect(page).toHaveURL('/login?logged-out');
+	await expect(notice(page)).toHaveText('You are logged out.');
+	await expect(notice(page)).toBeFocused();
 	await page.goto('/manage');
 	await expect(page).toHaveURL('/login?next=%2Fmanage');
 
@@ -224,13 +232,25 @@ async function logInThrough(page: Page, provider: string, user: string, claims: 
 	await page.getByRole('button', { name: 'Sign-in' }).click();
 }
 
+/** Comes back from the mock as after a cancel there, which it offers no button for. */
+async function cancelAtProvider(page: Page) {
+	await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:4580\/gitlab\/authorize/);
+	const authorize = new URL(page.url()).searchParams;
+	const cancelled = new URL(authorize.get('redirect_uri')!);
+	cancelled.search = new URLSearchParams({
+		error: 'access_denied',
+		state: authorize.get('state')!
+	}).toString();
+	await page.evaluate((url) => (location.href = url), cancelled.href);
+}
+
 test('logs in through an identity provider, creating an account only where it may', async ({
 	page
 }) => {
 	await page.goto('/account');
 	await expect(page).toHaveURL('/login?next=%2Faccount');
-	await expect(page.getByText('There is no sign-up: an admin invites you.')).toContainText(
-		'Some identity providers below also create your account on your first login.'
+	await expect(page.getByText('No account yet? An admin invites you')).toContainText(
+		'some identity providers also create one on your first login.'
 	);
 	await logInThrough(page, 'GitLab', 'ada', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page).toHaveURL('/account');
@@ -251,22 +271,22 @@ test('logs in through an identity provider, creating an account only where it ma
 	// Only a verified address in an allowed domain learns that it has an account here.
 	await logInThrough(page, 'GitLab', 'mallory', { email: EMAIL, email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
+		'GitLab: No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
 	);
 	await logInThrough(page, 'GitLab', 'mallory', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through "Forgot your password?".'
+		'GitLab: An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through "Forgot your password?".'
 	);
 	await logInThrough(page, 'GitLab', 'eve', { email: 'eve@e2e.example', email_verified: false });
 	await expect(page.getByRole('alert')).toHaveText(
-		'No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
+		'GitLab: No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
 	);
 	await logInThrough(page, 'Microsoft', 'grace', {
 		email: 'grace@e2e.example',
 		email_verified: true
 	});
 	await expect(page.getByRole('alert')).toHaveText(
-		'Your account at the identity provider may not log in here. Ask an admin which accounts may.'
+		'Microsoft: Your account at the identity provider may not log in here. Ask an admin which accounts may.'
 	);
 	// Still logged out: no user menu in the header.
 	await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
@@ -718,7 +738,7 @@ test('imports the export on the setup page of an empty instance with another key
 		'true'
 	);
 
-	await importing.getByLabel('Setup token').fill(setupToken('import-server.log'));
+	await expect(importing.getByLabel('Setup token')).toHaveValue(setupToken('import-server.log'));
 	await importing.getByLabel('Export file').setInputFiles(exportPath);
 	await importing.getByLabel('Passphrase of the export').fill(EXPORT_PASSPHRASE);
 	await importing.getByRole('button', { name: 'Import' }).click();
@@ -1606,15 +1626,25 @@ test('accepts an invitation through an identity provider for the invited address
 	const link = await linkFromMail(partner, '/invite/');
 	await page.context().clearCookies();
 	await page.goto(link);
+
+	// Cancelled at the provider: back to the invitation, which still stands.
+	await page.getByRole('button', { name: 'Log in with GitLab' }).click();
+	await cancelAtProvider(page);
+	await expect(notice(page)).toHaveText('GitLab: Login cancelled.');
+	await expect(page.getByLabel('Email address')).toHaveValue(partner);
+
 	await logInThrough(page, 'GitLab', 'partner', { email: 'p@elsewhere.example' });
 	await expect(page).toHaveURL('/account/api-keys?welcome');
 	await expect(page.getByRole('button', { name: partner })).toBeVisible();
 
 	await page.context().clearCookies();
 	await page.goto(link);
-	await expect(page.getByRole('alert')).toContainText('This invitation link is not valid');
+	await expect(page.getByRole('heading', { name: 'Invitation not valid' })).toBeVisible();
+	await expect(page.getByRole('alert')).toContainText(
+		'If you already created your account, log in.'
+	);
 	// Only the way out, not the lead of a valid invitation.
-	await expect(page.getByText('Choose a password for your account.')).toHaveCount(0);
+	await expect(page.getByText('Choose a password for your account')).toHaveCount(0);
 	await page.getByRole('link', { name: 'Log in', exact: true }).click();
 	await expect(page).toHaveURL('/login');
 
@@ -1666,7 +1696,8 @@ test('accepts an invitation through an identity provider for the invited address
 	await page.goto(passwordLink);
 	await page.getByLabel('Password').fill('partner password 2026');
 	await page.getByRole('button', { name: 'Set password' }).click();
-	await expect(notice(page)).toContainText('Password set.');
+	await expect(page).toHaveURL('/login/reset?done');
+	await expect(page.getByRole('heading', { name: 'Password set' })).toBeVisible();
 	await page.context().clearCookies();
 	await logIn(page, 'partner password 2026', partner);
 	// Where admins start.
@@ -1688,14 +1719,7 @@ test('links a provider to an existing account with its password, and removes it 
 	// cookie, and the user lands on the account page still logged in.
 	await password.fill(PASSWORD);
 	await page.getByRole('button', { name: 'Link GitLab' }).click();
-	await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:4580\/gitlab\/authorize/);
-	const authorize = new URL(page.url()).searchParams;
-	const cancelled = new URL(authorize.get('redirect_uri')!);
-	cancelled.search = new URLSearchParams({
-		error: 'access_denied',
-		state: authorize.get('state')!
-	}).toString();
-	await page.evaluate((url) => (location.href = url), cancelled.href);
+	await cancelAtProvider(page);
 	// The page drops `?problem=` from the address once it shows the message.
 	await expect(page).toHaveURL(/\/account(\?problem=oidc-failed&provider=gitlab)?$/);
 	await expect(
@@ -1810,7 +1834,8 @@ test('sets a forgotten password through the link in the mail', async ({ page }) 
 	await page.goto(link);
 	await page.getByLabel('Password').fill(newPassword);
 	await page.getByRole('button', { name: 'Set password' }).click();
-	await expect(notice(page)).toContainText('Password set.');
+	await expect(page).toHaveURL('/login/reset?done');
+	await expect(page.getByRole('heading', { name: 'Password set' })).toBeVisible();
 
 	await logIn(page, newPassword);
 	await expect(page).toHaveURL('/manage');

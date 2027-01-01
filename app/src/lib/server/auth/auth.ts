@@ -41,6 +41,7 @@ export const FAILED_LOGIN_MINUTES = 15;
  */
 export type AuthProblem =
 	| 'admin-exists'
+	| 'setup-token-missing'
 	| 'wrong-setup-token'
 	| 'email-invalid'
 	| 'password-too-short'
@@ -62,6 +63,7 @@ export type AuthProblem =
 	| 'oidc-not-allowed'
 	| 'oidc-unavailable'
 	| 'oidc-misconfigured'
+	| 'oidc-cancelled'
 	| 'oidc-failed'
 	| 'oidc-identity-taken'
 	| 'oidc-blocked'
@@ -227,6 +229,7 @@ export function checkSetupToken(
 	token: string
 ): { error: AuthProblem } | undefined {
 	if (checkAdminAccount(db)) return { error: 'admin-exists' };
+	if (!token) return { error: 'setup-token-missing' };
 	if (!setupTokenValue || !sameText(token, setupTokenValue)) return { error: 'wrong-setup-token' };
 	return undefined;
 }

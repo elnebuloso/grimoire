@@ -6,6 +6,7 @@ import { REQUEST_WINDOW_MINUTES } from './password-reset';
 
 const MESSAGES: Record<AuthProblem, () => string> = {
 	'admin-exists': () => m.auth_admin_exists(),
+	'setup-token-missing': () => m.auth_setup_token_missing(),
 	'wrong-setup-token': () => m.auth_wrong_setup_token(),
 	'email-invalid': () => m.auth_email_invalid(),
 	'password-too-short': () => m.auth_password_too_short({ min: MIN_PASSWORD_LENGTH }),
@@ -23,11 +24,13 @@ const MESSAGES: Record<AuthProblem, () => string> = {
 	'account-exists': () => m.auth_account_exists(),
 	'invitation-exists': () => m.auth_invitation_exists(),
 	'oidc-claims': () => m.auth_oidc_claims(),
-	'oidc-email-taken': () => m.auth_oidc_email_taken(),
+	'oidc-email-taken': () =>
+		mailer() ? m.auth_oidc_email_taken() : m.auth_oidc_email_taken_ask_admin(),
 	'oidc-no-email': () => m.auth_oidc_no_email(),
 	'oidc-not-allowed': () => m.auth_oidc_not_allowed(),
 	'oidc-unavailable': () => m.auth_oidc_unavailable(),
 	'oidc-misconfigured': () => m.auth_oidc_misconfigured(),
+	'oidc-cancelled': () => m.auth_oidc_cancelled(),
 	'oidc-failed': () => m.auth_oidc_failed(),
 	'oidc-identity-taken': () => m.auth_oidc_identity_taken(),
 	'oidc-blocked': () => m.auth_oidc_blocked(),
@@ -44,8 +47,14 @@ export function authMessage(problem: AuthProblem): string {
 	return MESSAGES[problem]();
 }
 
+/** The message of a refusal by `provider`, by its name: several are offered, and the browser was at another site. */
+export function providerMessage(reason: string, provider?: { label: string }): string {
+	return provider ? m.account_provider_refused({ provider: provider.label, reason }) : reason;
+}
+
 // The field of the account forms each refusal is about; the others concern the whole form.
 const FIELDS: Partial<Record<AuthProblem, string>> = {
+	'setup-token-missing': 'token',
 	'wrong-setup-token': 'token',
 	'email-invalid': 'email',
 	'account-exists': 'email',

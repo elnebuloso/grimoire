@@ -8,3 +8,9 @@ export function pathOnThisSite(target: string, url: URL): string {
 	if (resolved?.origin !== url.origin || resolved.pathname.startsWith('//')) return '/';
 	return resolved.pathname + resolved.search + resolved.hash;
 }
+
+/** The page the query of `url` asks to return to, only if it is on this site; empty for none. */
+export function returnPath(url: URL): string {
+	const next = url.searchParams.get('next');
+	return next ? pathOnThisSite(next, url) : '';
+}

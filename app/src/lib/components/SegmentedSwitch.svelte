@@ -92,6 +92,15 @@
 		background: var(--selected);
 		font-weight: 500;
 	}
+	/* Forced colours drop the ground that marks the picked one. */
+	@media (forced-colors: active) {
+		button[aria-pressed='true'] {
+			forced-color-adjust: none;
+			color: HighlightText;
+			background: Highlight;
+			outline-color: CanvasText;
+		}
+	}
 	p {
 		color: var(--error);
 		font-size: var(--fs-3);

@@ -704,6 +704,7 @@ describe('changePassword', () => {
 describe('accessRedirect', () => {
 	it('sends everything to the setup while there is no admin', async () => {
 		expect(access.accessRedirect(db, '/manage', undefined)).toBe('/setup');
+		expect(access.accessRedirect(db, '/', undefined)).toBe('/setup');
 		expect(access.accessRedirect(db, '/login', undefined)).toBe('/setup');
 		expect(access.accessRedirect(db, '/account', undefined)).toBe('/setup');
 		expect(access.accessRedirect(db, '/setup', undefined)).toBeUndefined();
@@ -716,6 +717,7 @@ describe('accessRedirect', () => {
 		);
 
 		expect(access.accessRedirect(db, '/setup', auth.sessionUser(db, session))).toBe('not-found');
+		expect(access.accessRedirect(db, '/', undefined)).toBeUndefined();
 		expect(access.accessRedirect(db, '/manage', undefined)).toBe('/login');
 		expect(access.accessRedirect(db, '/logout', auth.sessionUser(db, 'forged'))).toBe('/login');
 		expect(access.accessRedirect(db, '/account', undefined)).toBe('/login');
@@ -749,7 +751,7 @@ describe('accessRedirect', () => {
 
 describe('pages outside the account and management pages', () => {
 	it('are served whatever the state, even before the setup', async () => {
-		for (const path of ['/', '/sources', '/query', '/manage-tools', '/accounting']) {
+		for (const path of ['/sources', '/query', '/manage-tools', '/accounting']) {
 			expect(access.accessRedirect(db, path, undefined)).toBeUndefined();
 		}
 	});

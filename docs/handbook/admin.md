@@ -8,7 +8,7 @@
 
 ## First start
 
-Open `/manage`. While no admin exists, it leads to the setup, which asks for the setup token: the
+Open grimoire. While no admin exists, it leads to the setup, which asks for the setup token: the
 operator finds it in the server log (see [Setup token](docker.md#setup-token)). A restart of the server
 voids it.
 

@@ -48,7 +48,8 @@ instance without users and sources. Then import it in one of two ways.
 ### On the setup page
 
 1. Take the [setup token](docker.md#setup-token) from the log of the new instance.
-2. Open `/setup` and fill in **Move an instance here**.
+2. Open `/setup` and fill in **Move an instance here**. After a refusal the right token stays in the form;
+   choose the file and enter the passphrase again.
 3. Log in with an account from the export.
 
 An export over 512 KB is refused with status `413`: set `BODY_SIZE_LIMIT=10M` on the new instance, or

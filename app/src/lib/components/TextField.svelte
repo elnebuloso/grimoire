@@ -106,6 +106,12 @@
 		color: var(--muted);
 		border: 0;
 	}
+	/* Without JavaScript it could show nothing. */
+	@media (scripting: none) {
+		button {
+			display: none;
+		}
+	}
 	button:hover {
 		color: var(--ink);
 	}

@@ -143,18 +143,21 @@ const isUnavailableStatus = (status: number) => status >= 500 || status === 429;
 /**
  * What the log says about a failed login, without the client secret: the OAuth error with its HTTP
  * status and description where the provider sent them. `cause` tells a provider that is down
- * (another try later may succeed), a configuration error the operator must fix, and everything
- * else, such as a user who cancelled at the provider.
+ * (another try later may succeed), a configuration error the operator must fix, a user who
+ * cancelled at the provider, and everything else.
  */
 export function classifyLoginFailure(failure: unknown): {
 	text: string;
-	cause: 'provider' | 'configuration' | 'login';
+	cause: 'provider' | 'configuration' | 'cancelled' | 'login';
 } {
 	const oauth = oauthError(failure);
 	if (oauth) {
 		const { error, description, status } = oauth;
 		const text = `${error}${status ? ` (HTTP ${status})` : ''}${description ? `: ${description}` : ''}`;
 		if (status !== undefined && isUnavailableStatus(status)) return { text, cause: 'provider' };
+		if (failure instanceof client.AuthorizationResponseError && error === 'access_denied') {
+			return { text, cause: 'cancelled' };
+		}
 		// RFC 6749 answers only a failed client authentication with 401, whatever the error says.
 		const misconfigured = CONFIGURATION_ERRORS.includes(error) || status === 401;
 		return { text, cause: misconfigured ? 'configuration' : 'login' };

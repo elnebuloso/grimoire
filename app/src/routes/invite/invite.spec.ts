@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import type { Mailer } from '#lib/server/mail/index.js';
-import { login } from '#lib/server/auth/auth.js';
+import { createSession, login, sessionUser } from '#lib/server/auth/auth.js';
 import { listInvitations } from '#lib/server/admin/invitations.js';
 import * as users from '../manage/users/+page.server';
 import * as invite from './[token]/+page.server';
@@ -36,8 +36,17 @@ function inviteForm(email: string) {
 	} as never) as Promise<Record<string, unknown>>;
 }
 
-function accept(token: string, password: string) {
-	const cookies = { set: vi.fn() };
+function open(token: string, user?: { email: string }, search = '') {
+	return invite.load({
+		params: { token },
+		setHeaders: vi.fn(),
+		locals: { user },
+		url: new URL(`https://grimoire.example/invite/${token}${search}`)
+	} as never);
+}
+
+function accept(token: string, password: string, session?: string) {
+	const cookies = { get: () => session, set: vi.fn() };
 	const run = invite.actions.default({
 		request: new Request(`https://grimoire.example/invite/${token}`, {
 			method: 'POST',
@@ -124,10 +133,12 @@ describe('accepting', () => {
 	it('shows the invited address, creates the account, logs it in and welcomes it at its API keys', async () => {
 		await inviteForm('writer@example.com');
 		const token = mailedToken();
-		expect(invite.load({ params: { token }, setHeaders: vi.fn() } as never)).toEqual({
+		expect(open(token)).toEqual({
 			email: 'writer@example.com',
 			providers: [],
 			token,
+			loggedInAs: undefined,
+			problem: undefined,
 			minPasswordLength: 12
 		});
 
@@ -171,11 +182,33 @@ describe('accepting', () => {
 			status: 400,
 			data: { linkInvalid: true }
 		});
-		expect(invite.load({ params: { token }, setHeaders: vi.fn() } as never)).toEqual({
+		expect(open(token)).toEqual({
 			email: undefined,
 			providers: [],
 			token,
+			loggedInAs: undefined,
+			problem: undefined,
 			minPasswordLength: 12
+		});
+	});
+
+	it('names who is logged in, whose session ends once the account is created', async () => {
+		await inviteForm('writer@example.com');
+		const token = mailedToken();
+		const session = createSession(db, ADMIN.id, new Date());
+		expect(open(token, ADMIN)).toMatchObject({ loggedInAs: 'admin@example.com' });
+
+		expect(await accept(token, 'short', session).run).toMatchObject({ status: 400 });
+		expect(sessionUser(db, session)).toBeDefined();
+		await thrown(accept(token, PASSWORD, session).run);
+		expect(sessionUser(db, session)).toBeUndefined();
+	});
+
+	it('says why a provider refused, on the page of the invitation', async () => {
+		await inviteForm('writer@example.com');
+		expect(open(mailedToken(), undefined, '?problem=oidc-cancelled')).toMatchObject({
+			email: 'writer@example.com',
+			problem: { message: 'Login cancelled.', cancelled: true }
 		});
 	});
 });

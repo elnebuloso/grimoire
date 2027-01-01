@@ -8,7 +8,9 @@
 ## Accepting the invitation
 
 Open the link you got and choose a password, or log in through an identity provider if one is offered.
-The link works once and for 7 days; if it is no longer valid, ask an admin to send it again.
+Is somebody else logged in in this browser, the page says so: creating the account logs them out.
+The link works once and for 7 days. If it is no longer valid, log in if you already created your account,
+else ask an admin to send it again.
 
 ## Logging in
 
@@ -18,12 +20,14 @@ nothing: the login page says so and leads back to the page.
 
 `Too many wrong passwords.`: after 5 wrong passwords for one account within 15 minutes, at the login or
 where a page asks for your current password, even the right one is refused. Wait up to 15 minutes. Setting a new password through a mailed link
-([Forgot your password?](#forgot-your-password)) ends the wait on the computer you set it on.
+([Forgot your password?](#forgot-your-password)) ends the wait on the computer you set it on; where
+grimoire sends mail, the login page offers that link with the refusal.
 
 ## Forgot your password?
 
-The link is mailed to you, works once and for one hour. If the login page does not offer it, grimoire
-sends no mail: ask an admin for a password link.
+The link is mailed to you, works once and for one hour. The page says the same whether the address has
+an account or not: if no mail comes, look in the spam folder and check the address. If the login page
+tells you to ask an admin, grimoire sends no mail: ask for a password link.
 
 Logged in, enter any current password under **Account**: once it is refused, **Send me a link** mails you
 the same link, also during the wait after too many wrong passwords.
@@ -32,7 +36,9 @@ Setting a new password logs you out everywhere.
 
 ## Logging in through an identity provider
 
-A provider logs you in to the account it is linked to. If the login is refused:
+A provider logs you in to the account it is linked to. If the login is refused, the login page names the
+provider and the reason, and still leads to the page you wanted. An invitation you accept through a
+provider shows the reason itself and stays valid.
 
 | Message | What to do |
 |---|---|
@@ -40,6 +46,7 @@ A provider logs you in to the account it is linked to. If the login is refused:
 | `No account can be created for this address.` | If you have an account, log in with your password and link the provider. Otherwise ask an admin for an invitation. |
 | `The identity provider sent no email address, so no account can be created.` | Ask an admin for an invitation. |
 | `Your account at the identity provider may not log in here.` | Use the account of your organisation, or ask an admin which accounts may log in. |
+| `Login cancelled.` | You cancelled at the provider. Start again, or log in another way. |
 | `The login at the identity provider did not complete.` | Start again, and finish within 10 minutes. |
 | `Too many logins through the identity provider from your network did not complete.` | Wait a few minutes, or log in with your password. |
 

@@ -27,6 +27,21 @@
 />
 
 <Story
+	name="More than a login"
+	args={{
+		providers: [{ key: 'gitlab', label: 'GitLab' }],
+		lead: 'Or create the account without a password:'
+	}}
+	play={async ({ canvas }) => {
+		const lead = canvas.getByText('Or create the account without a password:');
+		const button = canvas.getByRole('button');
+		await expect(lead.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			button.getBoundingClientRect().top
+		);
+	}}
+/>
+
+<Story
 	name="Without providers"
 	args={{ providers: [] }}
 	play={async ({ canvas }) => {

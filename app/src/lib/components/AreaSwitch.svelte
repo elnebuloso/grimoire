@@ -4,7 +4,7 @@
 	import type { Area } from '#lib/areas.js';
 
 	/** The areas the viewer may enter; the bookmark hangs above the current one. */
-	let { current, loggedIn, mayManage }: { current: Area; loggedIn: boolean; mayManage: boolean } =
+	let { current, loggedIn, mayManage }: { current?: Area; loggedIn: boolean; mayManage: boolean } =
 		$props();
 
 	const areas = $derived([

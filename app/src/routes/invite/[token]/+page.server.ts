@@ -4,6 +4,7 @@ import { database } from '#lib/server/db/index.js';
 import { WELCOME_PAGE } from '#lib/server/auth/access.js';
 import {
 	createSession,
+	deleteSession,
 	MIN_PASSWORD_LENGTH,
 	SESSION_COOKIE,
 	sessionCookieOptions
@@ -11,11 +12,12 @@ import {
 import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import { acceptInvitation, invitedEmail } from '#lib/server/admin/invitations.js';
 import { oidcProviders } from '#lib/server/oidc/index.js';
+import { refusedLogin } from '#lib/server/oidc/refusal.js';
 
 // A plain form needs no JavaScript; hydrating it would reset what was typed before it finished.
 export const csr = false;
 
-export const load: PageServerLoad = ({ params, setHeaders }) => {
+export const load: PageServerLoad = ({ params, setHeaders, locals, url }) => {
 	// The token is in the URL; a link to another site must not carry it along. Not `no-referrer`:
 	// with it the browser sends the form with `Origin: null`, which the CSRF check refuses.
 	setHeaders({ 'referrer-policy': 'same-origin' });
@@ -24,6 +26,9 @@ export const load: PageServerLoad = ({ params, setHeaders }) => {
 		providers: oidcProviders().map(({ key, label }) => ({ key, label })),
 		// Sent along by the provider buttons: holding the link is what proves the invitation.
 		token: params.token,
+		// The account this browser is logged in to, which it leaves for the new one.
+		loggedInAs: locals.user?.email,
+		problem: refusedLogin(url),
 		minPasswordLength: MIN_PASSWORD_LENGTH
 	};
 };
@@ -39,6 +44,8 @@ export const actions = {
 				linkInvalid: accepted.error !== 'password-too-short'
 			});
 		}
+		const previous = cookies.get(SESSION_COOKIE);
+		if (previous) deleteSession(db, previous);
 		cookies.set(
 			SESSION_COOKIE,
 			createSession(db, accepted.userId, new Date()),

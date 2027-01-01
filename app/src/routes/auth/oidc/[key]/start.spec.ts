@@ -25,8 +25,15 @@ vi.mock('#lib/server/oidc/flow.js', async (original) => ({
 	startFlow: (...args: unknown[]) => startFlow(...args)
 }));
 
+vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
+vi.mock('#lib/server/admin/invitations.js', () => ({
+	invitedEmail: (_: unknown, token: string) =>
+		token === 'open-invitation' ? 'partner@example.com' : undefined
+}));
+
 async function start(
-	cookies: unknown = { get: () => undefined, set: vi.fn(), delete: vi.fn() }
+	cookies: unknown = { get: () => undefined, set: vi.fn(), delete: vi.fn() },
+	fields: Record<string, string> = {}
 ): Promise<string> {
 	const { POST } = await import('./+server');
 	try {
@@ -34,7 +41,7 @@ async function start(
 			params: { key: 'gitlab' },
 			request: new Request('https://grimoire.example/auth/oidc/gitlab', {
 				method: 'POST',
-				body: new URLSearchParams()
+				body: new URLSearchParams(fields)
 			}),
 			cookies,
 			url: new URL('https://grimoire.example/auth/oidc/gitlab')
@@ -59,12 +66,33 @@ describe('starting a login before setup', () => {
 describe('starting a login at a provider that cannot be used', () => {
 	it('asks to try later when the provider is down', async () => {
 		startFlow.mockRejectedValue(new ProviderUnavailable('discovery failed: HTTP 503'));
-		expect(await start()).toBe('/login?problem=oidc-unavailable');
+		expect(await start()).toBe('/login?problem=oidc-unavailable&provider=gitlab');
 	});
 
 	it('asks to tell an admin when its settings are wrong', async () => {
 		startFlow.mockRejectedValue(new ProviderMisconfigured('discovery failed: issuer mismatch'));
-		expect(await start()).toBe('/login?problem=oidc-misconfigured');
+		expect(await start()).toBe('/login?problem=oidc-misconfigured&provider=gitlab');
+	});
+
+	it('leads back to where it was started, and never to another site', async () => {
+		startFlow.mockRejectedValue(new ProviderUnavailable('discovery failed: HTTP 503'));
+		expect(await start(undefined, { next: '/account?a=1&b=2' })).toBe(
+			'/login?problem=oidc-unavailable&provider=gitlab&next=%2Faccount%3Fa%3D1%26b%3D2'
+		);
+		expect(await start(undefined, { next: 'https://evil.example/' })).toBe(
+			'/login?problem=oidc-unavailable&provider=gitlab&next=%2F'
+		);
+		expect(await start(undefined, { invite: 'open-invitation' })).toBe(
+			'/invite/open-invitation?problem=oidc-unavailable&provider=gitlab'
+		);
+	});
+
+	it('leads an invitation that is no longer valid back to its page, without a flow', async () => {
+		startFlow.mockClear();
+		expect(await start(undefined, { invite: 'used/../invitation' })).toBe(
+			'/invite/used%2F..%2Finvitation'
+		);
+		expect(startFlow).not.toHaveBeenCalled();
 	});
 });
 

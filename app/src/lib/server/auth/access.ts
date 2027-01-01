@@ -32,8 +32,10 @@ export function homeOf(user: SessionUser): string {
 }
 
 /**
- * Where a request must go instead: the setup while there is no admin, the login without a user, `'not-found'` for the setup once it is done, `'forbidden'` for a page whose role the
- * user lacks; undefined to serve it. Pages that are neither account pages nor guarded by a role
+ * Where a request must go instead: the setup while there is no admin, the login without a user,
+ * `'not-found'` for the setup once it is done, `'forbidden'` for a page whose role the user lacks;
+ * undefined to serve it. The start page leads to the setup too: whoever starts an instance opens
+ * that first. Pages that are neither account pages nor guarded by a role
  * are always served. Login, logout and the own account stay open to every user, so one without
  * a role can leave and log in as someone else. `pathname` is the matched route ID (such as
  * `/manage/sources/[id]`), never the raw request path, whose percent-escapes the router decodes.
@@ -43,6 +45,7 @@ export function accessRedirect(
 	pathname: string,
 	user: SessionUser | undefined
 ): string | 'not-found' | 'forbidden' | undefined {
+	if (pathname === '/') return checkAdminAccount(db) ? undefined : '/setup';
 	const guarded = PAGE_ROLES.some(([prefix]) => isUnder(pathname, prefix));
 	if (!guarded && !ACCOUNT_PAGES.some((page) => isUnder(pathname, page))) return undefined;
 	if (!checkAdminAccount(db)) return pathname === '/setup' ? undefined : '/setup';

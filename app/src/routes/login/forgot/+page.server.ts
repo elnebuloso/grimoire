@@ -6,14 +6,17 @@ import { requestPasswordReset, withdrawPasswordReset } from '#lib/server/auth/pa
 import { looksLikeEmail, normalizeEmail } from '#lib/server/auth/auth.js';
 import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import { mailer } from '#lib/server/mail/index.js';
+import { returnPath } from '#lib/server/path-on-this-site.js';
 import { m } from '#lib/paraglide/messages.js';
 
 // A plain form needs no JavaScript; hydrating it would reset what was typed before it finished.
 export const csr = false;
 
 // Without SMTP there is no way to send the link, so the page does not exist.
-export const load: PageServerLoad = () => {
+export const load: PageServerLoad = ({ url }) => {
 	if (!mailer()) error(404);
+	// The page the login was meant to end on.
+	return { next: returnPath(url) };
 };
 
 export const actions = {
@@ -41,6 +44,6 @@ export const actions = {
 					if (!sent) withdrawPasswordReset(database(), result);
 				});
 		}
-		return { sent: true };
+		return { sent: email.trim() };
 	}
 } satisfies Actions;

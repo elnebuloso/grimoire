@@ -1,4 +1,4 @@
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { database } from '#lib/server/db/index.js';
 import { resetLinkValid, resetPassword } from '#lib/server/auth/password-reset.js';
@@ -31,6 +31,7 @@ export const actions = {
 				linkInvalid: refused.error === 'reset-link-invalid'
 			});
 		}
-		return { done: true };
+		// Loaded again, as by the language switch, this address would call the used link invalid.
+		redirect(303, '/login/reset?done');
 	}
 } satisfies Actions;

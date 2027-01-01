@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
-import { isHttpError } from '@sveltejs/kit';
+import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import type { Mailer } from '#lib/server/mail/index.js';
 import { createUser } from '#lib/server/auth/test-user.js';
@@ -30,6 +30,7 @@ async function load() {
 		login: await import('./+page.server'),
 		forgot: await import('./forgot/+page.server'),
 		reset: await import('./reset/[token]/+page.server'),
+		done: await import('./reset/+page.server'),
 		account: await import('../account/+page.server')
 	};
 }
@@ -99,11 +100,13 @@ describe('without SMTP', () => {
 			resetByMail: false,
 			minPasswordLength: 12
 		});
-		expect(
-			await pages.reset.actions.default(
+		const set = await result(() =>
+			pages.reset.actions.default(
 				event(`/login/reset/${token}`, { password: 'a new password 2026' }, { token })
 			)
-		).toEqual({ done: true });
+		);
+		// An address of its own, which can be loaded again and does not carry the token.
+		expect(isRedirect(set) && set.location).toBe('/login/reset?done');
 	});
 });
 
@@ -181,7 +184,9 @@ describe('with SMTP', () => {
 
 		const known = await pages.forgot.actions.default(event('/login/forgot', { email: EMAIL }));
 
-		expect(known).toEqual(unknown);
+		// What was typed is named in both, and nothing else differs.
+		expect(unknown).toEqual({ sent: 'nobody@example.com' });
+		expect(known).toEqual({ sent: EMAIL });
 		expect(send).toHaveBeenCalledWith({
 			to: EMAIL,
 			subject: 'Set a new password for Acme Docs',
@@ -202,16 +207,31 @@ describe('with SMTP', () => {
 		expect((page as { setHeaders: ReturnType<typeof vi.fn> }).setHeaders).toHaveBeenCalledWith({
 			'referrer-policy': 'same-origin'
 		});
-		expect(
-			await pages.reset.actions.default(
+		const set = await result(() =>
+			pages.reset.actions.default(
 				event(`/login/reset/${token}`, { password: 'staple battery horse' }, { token })
 			)
-		).toEqual({ done: true });
+		);
+		expect(isRedirect(set) && set.location).toBe('/login/reset?done');
 		expect(await pages.reset.load(event(`/login/reset/${token}`, undefined, { token }))).toEqual({
 			valid: false,
 			resetByMail: true,
 			minPasswordLength: 12
 		});
+	});
+
+	it('claims no new password for a link that lost its token on the way', async () => {
+		const at = (path: string) => result(() => pages.done.load(event(path)));
+		const thrown = await at('/login/reset');
+		expect(isHttpError(thrown) && thrown.status).toBe(404);
+		expect(await at('/login/reset?done')).toBeUndefined();
+	});
+
+	it('takes only a page of this site along', async () => {
+		expect(await pages.forgot.load(event('/login/forgot?next=https%3A%2F%2Fevil.example'))).toEqual(
+			{ next: '/' }
+		);
+		expect(await pages.forgot.load(event('/login/forgot'))).toEqual({ next: '' });
 	});
 
 	it('marks a used or unknown link so the page offers a new one', async () => {

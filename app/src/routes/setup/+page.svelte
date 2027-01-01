@@ -1,8 +1,8 @@
 <script lang="ts">
-	import FormError from '#lib/components/FormError.svelte';
+	import Outcome from '#lib/components/Outcome.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { fieldError } from '#lib/forms.js';
+	import { errorAmong } from '#lib/forms.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -14,7 +14,12 @@
 </script>
 
 <PageHead title={m.setup_title({ name: data.instanceTitle })} namesInstance
-	><p>{m.setup_intro()}</p></PageHead
+	><p>
+		{m.setup_intro()}
+		<a href="https://elnebuloso.github.io/grimoire/docker/#setup-token" target="_blank"
+			>{m.setup_token_handbook()}</a
+		>
+	</p></PageHead
 >
 
 <div class="ways">
@@ -28,7 +33,8 @@
 				required
 				autocomplete="off"
 				mono
-				error={fieldError(creating, 'token')}
+				value={creating?.token ?? ''}
+				error={errorAmong(creating?.problems, 'token')}
 			/>
 			<TextField
 				label={m.field_email()}
@@ -37,7 +43,7 @@
 				required
 				autocomplete="username"
 				value={form?.email ?? ''}
-				error={fieldError(creating, 'email')}
+				error={errorAmong(creating?.problems, 'email')}
 			/>
 			<TextField
 				label={m.field_new_password()}
@@ -45,9 +51,10 @@
 				secret="password"
 				required
 				minlength={data.minPasswordLength}
-				error={fieldError(creating, 'password')}
+				error={errorAmong(creating?.problems, 'password')}
 			/>
-			<FormError message={creating?.field ? undefined : creating?.error} />
+			{#if errorAmong(creating?.problems)}<Outcome alert>{errorAmong(creating?.problems)}</Outcome
+				>{/if}
 			<button class="primary">{m.setup_submit()}</button>
 		</form>
 	</section>
@@ -56,13 +63,15 @@
 		<h2 id="import-title">{m.setup_import_title()}</h2>
 		<p class="muted">{m.setup_import_lead()}</p>
 		<form method="post" action="?/import" enctype="multipart/form-data" novalidate>
+			{#if importing?.again}<p class="notice">{m.setup_import_again()}</p>{/if}
 			<TextField
 				label={m.setup_token()}
 				name="token"
 				required
 				autocomplete="off"
 				mono
-				error={fieldError(importing, 'token')}
+				value={importing?.token ?? ''}
+				error={errorAmong(importing?.problems, 'token')}
 			/>
 			<TextField
 				label={m.setup_import_file()}
@@ -70,16 +79,17 @@
 				type="file"
 				required
 				accept=".grimoire-export"
-				error={fieldError(importing, 'file')}
+				error={errorAmong(importing?.problems, 'file')}
 			/>
 			<TextField
 				label={m.setup_import_passphrase()}
 				name="passphrase"
 				secret="passphrase"
 				required
-				error={fieldError(importing, 'passphrase')}
+				error={errorAmong(importing?.problems, 'passphrase')}
 			/>
-			<FormError message={importing?.field ? undefined : importing?.error} />
+			{#if errorAmong(importing?.problems)}<Outcome alert>{errorAmong(importing?.problems)}</Outcome
+				>{/if}
 			<button class="primary">{m.setup_import_submit()}</button>
 		</form>
 	</section>

@@ -12,7 +12,8 @@ const pageColor = (page: Page) =>
 const theme = (page: Page) => page.getByRole('form', { name: 'Theme' });
 
 test('follows the system scheme until one is picked, and again after System', async ({ page }) => {
-	await page.goto('/');
+	// These pages lead nowhere else, whether or not the admin account exists yet.
+	await page.goto('/no/such/other');
 	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 	await expect(theme(page).getByRole('button', { name: 'System' })).toHaveAttribute(
 		'aria-pressed',
@@ -24,12 +25,11 @@ test('follows the system scheme until one is picked, and again after System', as
 	await page.emulateMedia({ colorScheme: 'dark' });
 
 	await theme(page).getByRole('button', { name: 'Light' }).click();
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/no/such/other');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	await expect.poll(() => pageColor(page)).toBe(LIGHT_PAGE);
 
-	// Kept on another page and on the next visit, over the dark system scheme. The not-found page
-	// leads nowhere else, whether or not the admin account exists yet.
+	// Kept on another page and on the next visit, over the dark system scheme.
 	await page.goto('/no/such/page');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	await page.reload();

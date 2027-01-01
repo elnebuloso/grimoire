@@ -41,6 +41,11 @@ export function fieldError(
 	return refusal?.field === field ? refusal.error : undefined;
 }
 
+/** The message for `field` among several refusals; without one, the message about the whole form. */
+export function errorAmong(refusals: Refusal[] | undefined, field?: string): string | undefined {
+	return refusals?.find((refusal) => refusal.field === field)?.error;
+}
+
 /**
  * The attributes of a field with the message `error` below it, read before the field's own hint.
  * `autofocus` is for the pages without JavaScript, which come back as a new page.

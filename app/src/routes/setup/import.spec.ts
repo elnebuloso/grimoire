@@ -27,6 +27,8 @@ const FIXTURE = readFileSync(
 );
 const PASSPHRASE = 'fixture passphrase 2026';
 
+const setHeaders = vi.fn();
+
 let importAction: (event: never) => Promise<unknown>;
 let token: string;
 
@@ -38,6 +40,7 @@ beforeAll(() => import('./+page.server'), 60_000);
 // test, and the token read from what they log.
 beforeEach(async () => {
 	db = openDatabase(':memory:');
+	setHeaders.mockClear();
 	vi.resetModules();
 	const logged = (await import('#lib/server/capture-log.js')).captureLog().messages;
 	const auth = await import('#lib/server/auth/auth.js');
@@ -60,7 +63,8 @@ function submit(fields: { token?: string; passphrase?: string; file?: Buffer }) 
 	if (fields.file)
 		body.set('file', new File([new Uint8Array(fields.file)], 'export.grimoire-export'));
 	return importAction({
-		request: new Request('https://grimoire.example/setup?/import', { method: 'POST', body })
+		request: new Request('https://grimoire.example/setup?/import', { method: 'POST', body }),
+		setHeaders
 	} as never);
 }
 
@@ -98,23 +102,51 @@ describe('import on the setup page', () => {
 	it('needs the setup token, before the file is read', async () => {
 		expect(await submit({ token: 'not-the-token', file: FIXTURE })).toMatchObject({
 			status: 400,
-			data: { error: 'Wrong setup token. It is in the server log.', field: 'token' }
+			data: {
+				problems: [{ error: 'Wrong setup token. It is in the server log.', field: 'token' }],
+				token: undefined,
+				again: true
+			}
 		});
+		expect(setHeaders).not.toHaveBeenCalled();
 		expect(users()).toEqual([]);
+	});
+
+	it('takes the token with spaces around it, and sends it back with a refusal, never to be stored', async () => {
+		expect(await submit({ token: ` ${token}\n`, passphrase: '' })).toMatchObject({
+			data: {
+				problems: [{ field: 'file' }, { field: 'passphrase' }],
+				token,
+				again: false
+			}
+		});
+		expect(setHeaders).toHaveBeenCalledExactlyOnceWith({ 'cache-control': 'no-store' });
+	});
+
+	it('names all that is missing at once, an empty token as missing', async () => {
+		expect(await submit({ token: ' ', passphrase: '' })).toMatchObject({
+			data: {
+				problems: [{ error: 'Enter the setup token.' }, { field: 'file' }, { field: 'passphrase' }]
+			}
+		});
 	});
 
 	it('marks the field a refusal of the file concerns, and writes nothing', async () => {
 		expect(await submit({})).toMatchObject({
-			data: { error: 'Choose the export file to import.', field: 'file' }
+			data: { problems: [{ error: 'Choose the export file to import.', field: 'file' }] }
 		});
 		expect(await submit({ file: Buffer.from('not an export') })).toMatchObject({
-			data: { error: 'The file is not a grimoire export.', field: 'file' }
+			data: { problems: [{ error: 'The file is not a grimoire export.', field: 'file' }] }
 		});
 		expect(await submit({ file: FIXTURE, passphrase: 'harbour lantern eighteen' })).toMatchObject({
 			data: {
-				error:
-					'The passphrase is wrong, or the file was changed or cut short since it was exported.',
-				field: 'passphrase'
+				problems: [
+					{
+						error:
+							'The passphrase is wrong, or the file was changed or cut short since it was exported.',
+						field: 'passphrase'
+					}
+				]
 			}
 		});
 		expect(users()).toEqual([]);
@@ -125,8 +157,12 @@ describe('import on the setup page', () => {
 			VALUES ('docs', 'Docs', 'https://git.example.com/docs.git', 'main', 'docs')`);
 		expect(await submit({ file: FIXTURE })).toMatchObject({
 			data: {
-				error:
-					'This instance has users or sources already; an export is imported only into an empty one.'
+				problems: [
+					{
+						error:
+							'This instance has users or sources already; an export is imported only into an empty one.'
+					}
+				]
 			}
 		});
 		expect(users()).toEqual([]);

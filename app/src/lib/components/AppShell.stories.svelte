@@ -61,6 +61,31 @@
 </Story>
 
 <Story
+	name="Error outside of every area"
+	play={async ({ canvas }) => {
+		const areas = canvas.getByRole('navigation', { name: 'Areas' });
+		await expect(areas.querySelector('[aria-current]')).toBeNull();
+	}}
+>
+	{#snippet template()}
+		<AppShell {...frame} {user}><p>The page</p></AppShell>
+	{/snippet}
+</Story>
+
+<Story
+	name="Error of the management area without its side menu"
+	play={async ({ canvas }) => {
+		const text = canvas.getByText('The page').getBoundingClientRect();
+		// Not at the edge of the window, where the side menu would stand.
+		await expect(text.left).toBeGreaterThanOrEqual(24);
+	}}
+>
+	{#snippet template()}
+		<AppShell {...frame} {user} area="manage"><p>The page</p></AppShell>
+	{/snippet}
+</Story>
+
+<Story
 	name="Login page"
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('link', { name: 'Acme Docs' })).toBeVisible();

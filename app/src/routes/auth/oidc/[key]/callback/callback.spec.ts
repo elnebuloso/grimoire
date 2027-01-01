@@ -6,7 +6,7 @@ import { openDatabase } from '#lib/server/db/schema.js';
 import { deriveKeys } from '#lib/server/secret-encryption.js';
 import { ProviderUnavailable, sealFlow, type OidcFlow } from '#lib/server/oidc/flow.js';
 import { createLinkedUser } from '#lib/server/oidc/identities.js';
-import { inviteUser } from '#lib/server/admin/invitations.js';
+import { invitedEmail, inviteUser } from '#lib/server/admin/invitations.js';
 import { FLOW_COOKIE } from '#lib/server/oidc/cookie.js';
 import type { OidcProvider } from '#lib/server/oidc/index.js';
 import { createSession, type SessionUser } from '#lib/server/auth/auth.js';
@@ -37,6 +37,7 @@ vi.mock('$app/env/private', () => ({
 	LOG_LEVEL: 'info',
 	TZ: 'UTC'
 }));
+vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
 vi.mock('#lib/server/oidc/index.js', () => ({
 	providerByKey: (key: unknown) => (key === PROVIDER.key ? PROVIDER : undefined)
 }));
@@ -143,6 +144,19 @@ describe('where a login lands', () => {
 		const cookies = fakeCookies({ [FLOW_COOKIE]: flowCookie({ next: '/sources' }) });
 		expect(await answer('203.0.113.7', cookies)).toBe('/sources');
 	});
+
+	it('welcomes a new account instead of a page it may not open, which turns away an existing one', async () => {
+		finishFlow.mockResolvedValue({
+			iss: ISSUER,
+			sub: 'ada',
+			email: 'ada@example.com',
+			email_verified: true
+		});
+		const toUsers = () =>
+			fakeCookies({ [FLOW_COOKIE]: flowCookie({ next: '/manage/users?role=admin' }) });
+		expect(await answer('203.0.113.7', toUsers())).toBe(WELCOME);
+		expect(await answer('203.0.113.7', toUsers())).toBe('/manage/users?role=admin');
+	});
 });
 
 describe('the attempt limit of the callback', () => {
@@ -159,10 +173,10 @@ describe('the attempt limit of the callback', () => {
 		finishFlow.mockRejectedValue(new Error('invalid_grant'));
 
 		for (let attempt = 0; attempt < 30; attempt++) {
-			expect(await answer('203.0.113.8')).toBe('/login?problem=oidc-failed');
+			expect(await answer('203.0.113.8')).toBe('/login?problem=oidc-failed&provider=gitlab');
 		}
-		expect(await answer('203.0.113.8')).toBe('/login?problem=oidc-blocked');
-		expect(await answer('203.0.113.9')).toBe('/login?problem=oidc-failed');
+		expect(await answer('203.0.113.8')).toBe('/login?problem=oidc-blocked&provider=gitlab');
+		expect(await answer('203.0.113.9')).toBe('/login?problem=oidc-failed&provider=gitlab');
 		expect(messages()).toContain('OIDC login through gitlab failed: Error: invalid_grant');
 		expect(messages()).toContain(
 			'OIDC login through gitlab refused: too many failed logins from the client'
@@ -179,8 +193,8 @@ describe('the attempt limit of the callback', () => {
 		for (let attempt = 0; attempt < 29; attempt++) await fail();
 		finishFlow.mockResolvedValueOnce({ iss: ISSUER, sub: 'ada' });
 		expect(await answer('203.0.113.10')).toBe('/');
-		expect(await fail()).toBe('/login?problem=oidc-failed');
-		expect(await fail()).toBe('/login?problem=oidc-blocked');
+		expect(await fail()).toBe('/login?problem=oidc-failed&provider=gitlab');
+		expect(await fail()).toBe('/login?problem=oidc-blocked&provider=gitlab');
 	});
 });
 
@@ -196,7 +210,9 @@ describe('a callback without a flow', () => {
 		const expired = flowCookie({ expiresAt: new Date(Date.now() - 1000).toISOString() });
 		const entra = flowCookie({ provider: 'entra' });
 
-		expect(await answer('203.0.113.10', fakeCookies({}))).toBe('/login?problem=oidc-failed');
+		expect(await answer('203.0.113.10', fakeCookies({}))).toBe(
+			'/login?problem=oidc-failed&provider=gitlab'
+		);
 		await answer('203.0.113.10', fakeCookies({ [FLOW_COOKIE]: expired }));
 		await answer('203.0.113.10', fakeCookies({ [FLOW_COOKIE]: entra }));
 		await answer('203.0.113.10', fakeCookies({ [FLOW_COOKIE]: 'not-a-sealed-flow' }));
@@ -220,7 +236,7 @@ describe('a code exchange that fails', () => {
 			})
 		);
 
-		expect(await answer('203.0.113.11')).toBe('/login?problem=oidc-misconfigured');
+		expect(await answer('203.0.113.11')).toBe('/login?problem=oidc-misconfigured&provider=gitlab');
 		expect(logged()).toContainEqual(
 			expect.objectContaining({
 				'log.level': 'warn',
@@ -229,14 +245,14 @@ describe('a code exchange that fails', () => {
 		);
 	});
 
-	it('logs a cancel at the provider at info', async () => {
+	it('takes a cancel at the provider for no failure, logged at info', async () => {
 		finishFlow.mockRejectedValue(
 			new client.AuthorizationResponseError('authorization response error', {
 				cause: new URLSearchParams({ error: 'access_denied' })
 			})
 		);
 
-		expect(await answer('203.0.113.11')).toBe('/login?problem=oidc-failed');
+		expect(await answer('203.0.113.11')).toBe('/login?problem=oidc-cancelled&provider=gitlab');
 		expect(logged()).toContainEqual(
 			expect.objectContaining({
 				'log.level': 'info',
@@ -248,7 +264,7 @@ describe('a code exchange that fails', () => {
 	it('tells the user the provider is unavailable when it is down', async () => {
 		finishFlow.mockRejectedValue(new ProviderUnavailable('token request failed: TypeError'));
 
-		expect(await answer('203.0.113.11')).toBe('/login?problem=oidc-unavailable');
+		expect(await answer('203.0.113.11')).toBe('/login?problem=oidc-unavailable&provider=gitlab');
 	});
 });
 
@@ -320,5 +336,37 @@ describe('a refused link of a logged-in user', () => {
 		expect(await answer('203.0.113.13', linking())).toBe(
 			'/account?problem=oidc-blocked&provider=gitlab'
 		);
+	});
+});
+
+describe('a refused login', () => {
+	const next = '/account/api-keys?q=a&b=c';
+	const back = 'provider=gitlab&next=%2Faccount%2Fapi-keys%3Fq%3Da%26b%3Dc';
+
+	it('keeps the page it was meant to end on, also once the flow expired', async () => {
+		finishFlow.mockRejectedValue(new Error('invalid_grant'));
+		const at = (changes: Partial<OidcFlow>) =>
+			fakeCookies({ [FLOW_COOKIE]: flowCookie({ next, ...changes }) });
+		const expired = { expiresAt: new Date(Date.now() - 1000).toISOString() };
+
+		expect(await answer('203.0.113.15', at({}))).toBe(`/login?problem=oidc-failed&${back}`);
+		expect(await answer('203.0.113.15', at(expired))).toBe(`/login?problem=oidc-failed&${back}`);
+	});
+
+	it('leads back to the invitation it was to accept, which stays open', async () => {
+		const admin = createLinkedUser(db, 'admin@example.com', ISSUER, 'admin')!;
+		const invitation = inviteUser(db, 'partner@partner.example', admin);
+		if ('error' in invitation) throw new Error(invitation.error);
+		finishFlow.mockRejectedValue(
+			new client.AuthorizationResponseError('authorization response error', {
+				cause: new URLSearchParams({ error: 'access_denied' })
+			})
+		);
+		const cookies = fakeCookies({ [FLOW_COOKIE]: flowCookie({ invite: invitation.token }) });
+
+		expect(await answer('203.0.113.16', cookies)).toBe(
+			`/invite/${invitation.token}?problem=oidc-cancelled&provider=gitlab`
+		);
+		expect(invitedEmail(db, invitation.token)).toBe('partner@partner.example');
 	});
 });

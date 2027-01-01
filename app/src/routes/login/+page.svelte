@@ -1,42 +1,46 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import FormError from '#lib/components/FormError.svelte';
+	import Outcome from '#lib/components/Outcome.svelte';
 	import ProviderButtons from '#lib/components/ProviderButtons.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { fieldError } from '#lib/forms.js';
+	import { errorAmong } from '#lib/forms.js';
+	import { addressWith } from '#lib/login-address.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	// Without a field, the refusal concerns both: it never says which of the two was wrong.
-	const wrong = $derived(form?.error && !form.field ? form.error : undefined);
+	const wrong = $derived(errorAmong(form?.problems));
 	const both = $derived(
 		wrong ? ({ 'aria-invalid': true, 'aria-describedby': 'login-error' } as const) : {}
 	);
+	// Without the address typed here: in a URL it would stand in logs and in the history.
+	const forgotHref = $derived(addressWith(resolve('/login/forgot'), { next: data.next }));
 </script>
 
-<PageHead title={m.login_title({ name: data.instanceTitle })} namesInstance>
-	<p>
-		{m.login_no_signup()}
-		{#if data.providers.length > 0}{m.login_no_signup_providers()}{/if}
-	</p>
-</PageHead>
+<PageHead title={m.login_title({ name: data.instanceTitle })} namesInstance />
 
-{#if data.ended && !form?.error}
-	<p class="notice" role="status">{m.login_session_ended()}</p>
-{/if}
-
-{#if data.imported && !form?.error}
-	<p class="notice" role="status">{m.login_imported()}</p>
-	{#if data.refused.length > 0}
-		<p class="notice" role="status">
-			{m.login_imported_refused({ sources: data.refused.join(', ') })}
-		</p>
+{#if !form}
+	{#if data.problem}
+		<Outcome alert={!data.problem.cancelled}>{data.problem.message}</Outcome>
+	{:else if data.ended}
+		<Outcome>{m.login_session_ended()}</Outcome>
+	{:else if data.loggedOut}
+		<Outcome>{m.login_logged_out()}</Outcome>
+	{:else if data.imported}
+		<Outcome>{m.login_imported()}</Outcome>
+		{#if data.refused.length > 0}
+			<p class="notice" role="status">
+				{m.login_imported_refused({ sources: data.refused.join(', ') })}
+			</p>
+		{/if}
 	{/if}
 {/if}
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above, with a query -->
 <form method="post" novalidate>
 	<TextField
 		label={m.field_email()}
@@ -45,7 +49,7 @@
 		required
 		autocomplete="username"
 		value={form?.email ?? ''}
-		error={fieldError(form, 'email')}
+		error={errorAmong(form?.problems, 'email')}
 		{...both}
 	/>
 	<TextField
@@ -54,22 +58,35 @@
 		type="password"
 		required
 		autocomplete="current-password"
-		error={fieldError(form, 'password')}
+		error={errorAmong(form?.problems, 'password')}
 		autofocus={wrong ? true : undefined}
 		{...both}
 	/>
-	<FormError message={wrong ?? (form ? undefined : data.problem)} id="login-error" />
+	<FormError message={wrong} id="login-error">
+		{#if form?.problems.some(({ forgotten }) => forgotten === 'blocked')}
+			<a href={forgotHref}>{m.login_blocked_forgotten()}</a>
+		{/if}
+	</FormError>
 	<button class="primary">{m.header_log_in()}</button>
 </form>
 
 <ProviderButtons providers={data.providers} fields={{ next: data.next }} />
 
-{#if data.resetByMail}
-	<p class="forgot"><a href={resolve('/login/forgot')}>{m.login_forgot()}</a></p>
-{/if}
+<div class="more">
+	{#if data.resetByMail}
+		<p><a href={forgotHref}>{m.login_forgot()}</a></p>
+	{:else}
+		<p>{m.login_forgot_ask_admin()}</p>
+	{/if}
+	<p class="muted">
+		{data.providers.length > 0 ? m.login_no_signup_providers() : m.login_no_signup()}
+	</p>
+</div>
 
 <style>
-	.forgot {
+	.more {
+		display: grid;
+		gap: var(--s2);
 		padding-top: var(--s4);
 		border-top: 1px solid var(--line);
 	}

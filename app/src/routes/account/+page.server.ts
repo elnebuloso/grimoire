@@ -19,7 +19,7 @@ import {
 import { hasRoles } from '#lib/server/auth/access.js';
 import type { Forgettable } from '#lib/forms.js';
 import { mailer } from '#lib/server/mail/index.js';
-import { authMessage, isAuthProblem } from '#lib/server/auth/auth-messages.js';
+import { authMessage, isAuthProblem, providerMessage } from '#lib/server/auth/auth-messages.js';
 import { currentPasswordRefusal } from '#lib/server/current-password-refusal.js';
 import { describeLinks, oidcProviders, providerByKey } from '#lib/server/oidc/index.js';
 import { linkedIssuers, unlinkIdentity } from '#lib/server/oidc/identities.js';
@@ -49,21 +49,17 @@ export const load: PageServerLoad = ({ locals, url }) => {
 			.filter((provider) => !issuers.includes(provider.issuer))
 			.map(({ key, label }) => ({ key, label })),
 		problem: isAuthProblem(problem)
-			? namingProvider(currentPasswordRefusal(problem), refusedBy)
+			? refusedByProvider(currentPasswordRefusal(problem), refusedBy)
 			: undefined,
 		linked: linked?.label,
 		forgotten
 	};
 };
 
-// Several can be linked, and the browser was at another site in between.
-const namingProvider = (refusal: Forgettable, provider?: { label: string }): Forgettable =>
-	provider
-		? {
-				...refusal,
-				error: m.account_provider_refused({ provider: provider.label, reason: refusal.error })
-			}
-		: refusal;
+const refusedByProvider = (refusal: Forgettable, provider?: { label: string }): Forgettable => ({
+	...refusal,
+	error: providerMessage(refusal.error, provider)
+});
 
 export const actions = {
 	password: async ({ request, cookies, getClientAddress }) => {

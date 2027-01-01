@@ -123,7 +123,7 @@ describe('a failed login', () => {
 		});
 	});
 
-	it('takes a cancel at the provider or a used code for the login, whatever the description says', async () => {
+	it('tells a cancel at the provider from a used code, whatever the description says', async () => {
 		const cancelled = await failedExchange(
 			json(200, {}),
 			'error=access_denied&error_description=User+denied&state=state'
@@ -134,7 +134,7 @@ describe('a failed login', () => {
 
 		expect(classifyLoginFailure(cancelled)).toEqual({
 			text: 'access_denied: User denied',
-			cause: 'login'
+			cause: 'cancelled'
 		});
 		expect(classifyLoginFailure(used)).toEqual({
 			text: `invalid_grant (HTTP 400): ${RFC_INVALID_GRANT}`,

@@ -144,7 +144,8 @@ The log has `OIDC login through <key> failed: <error>`:
 - `the flow cookie is missing`: the login started under another host name than the one in `BASE_URL`,
   such as a short intranet name. Redirect the other names to `BASE_URL` in the reverse proxy. A
   browser that blocks cookies has the same effect.
-- `access_denied`: the user cancelled at the provider.
+- `access_denied`: the user cancelled at the provider, or it refused them. The login page then says
+  `Login cancelled.`
 - Anything else is the provider's own error, with its HTTP status and description.
 
 ### The provider shows an error about the redirect URI

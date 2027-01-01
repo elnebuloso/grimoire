@@ -27,7 +27,8 @@
 		children
 	}: {
 		user: { name: string; mayManage: boolean } | null;
-		area: Area;
+		/** None on a page that does not exist. */
+		area?: Area;
 		/** A page of getting in: one card, or a wide page with cards of its own. */
 		auth?: 'card' | 'wide';
 		theme: Theme | 'system';
@@ -135,8 +136,9 @@
 	main.start {
 		max-width: 85rem;
 	}
-	/* From the left edge of the window, where its side menu stands. */
-	main.manage {
+	/* From the left edge of the window, where its side menu stands. An error without that menu stands
+	where the other pages do. */
+	main.manage:has(:global(nav)) {
 		max-width: 107.5rem;
 		margin-inline: 0;
 		padding-inline-start: 0;
