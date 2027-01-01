@@ -2,9 +2,8 @@
 
 ## Where we stand
 
-- **1.17.0 is ready and not released on purpose.** A push to `main` releases by itself, so push only on the owner's word.
-  Lint, tests and e2e were green on `bc9f144`; benchmark, image and its smoke test before TASK-455 to 458, which touch
-  neither parsing, sync nor search. Until the
+- **1.17.0 is pushed to `main` but not released:** CI run 53214772115 fails twice in `make e2e` at the same test, which passes
+  locally (TASK-459). Lint and tests are green there. A push to `main` runs the release again. Until the
   release two crashes stay in production: the search on Start, and the overview with overlapping sources.
 - 79 interface texts were reworded (TASK-457). `docs/DESIGN.md` and `.impeccable/design.json` still quote a few old ones as
   examples; the next `document` of the skill refreshes them.
