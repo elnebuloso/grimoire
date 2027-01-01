@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:31:03Z'
+updated_date: '2027-01-01T14:33:44Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:31:03.672Z'
+  content: '2027-01-01T14:33:44.329Z'
 labels:
   - admin
 dependencies: []
@@ -54,4 +54,6 @@ Approved by the owner on 2027-01-01, to be built in the second pass of the area 
 For the second pass, found while documenting the users page (rules of DESIGN.md the code breaks; not for the critics): API keys - revoke-consequence.ts says the lost access last in one paragraph, and the question before an uncopied key offers a plain Cancel; Sources - the confirming step of SlugAction.svelte can be closed while its request runs. The export in Settings is noted in 454.7.
 
 Decisions of the owner, discussed one by one from here on (recommendation in brackets): 1 warn who loses access when a source goes from public to internal (yes); 2 mark unsaved input at the Edit tab (yes); 3 name the username a token needs per Git host (yes); 4 say that a source was deleted in place of an error page (yes); 5 show sync warnings that cost pages apart from housekeeping (yes); 6 mark sources without pages in the key's picker (yes); 7 an error replaces the hint, except one needed to correct the value (yes); 8 dialogs keep their top edge (yes); 9 day of the last login in the list of users, migration (yes); 10 the invitation mail names who invites (yes); 11 refuse the present password as the new one (yes); 12 show the address of a linked provider account, migration (yes); 13 take the three position checks out of the e2e tests (yes); 14 copy dead links of all sources (no); 15 queries open by frequency (no); 16 several at once in users (no); 17 role of an open invitation (no); 18 language of the invitation mail (no); 19 paused since (no, migration); 20 lead on Start for people logged in (no); 21 thicker question line on focus (keep).
+
+Decided, 1: yes. A note below the choice once it is switched from public to internal, no dialog, no link, no list: 'Ohne API-Key kann diese Quelle dann niemand mehr lesen. Auch {count} API-Keys, die nur ausgewählte Quellen lesen, verlieren den Zugriff.' The second sentence only where there are such keys (not expired, source not chosen). To be built.
 <!-- SECTION:NOTES:END -->
