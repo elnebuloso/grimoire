@@ -12,6 +12,26 @@ export function deleteConsequence(user: {
 	].join(' ');
 }
 
+type Link = { configured: boolean };
+
+export const canLogIn = (user: { hasPassword: boolean; links: Link[] }) =>
+	user.hasPassword || user.links.some((link) => link.configured);
+
+/**
+ * What removing the login through `link`, one of the user's `links`, means. With a mail server
+ * (`mailed`), who has no other login can still have a link to set a password sent to them.
+ */
+export function unlinkConsequence(
+	user: { hasPassword: boolean; links: Link[] },
+	link: Link,
+	mailed: boolean
+): string {
+	if (!link.configured) return m.users_unlink_consequence_unconfigured();
+	const others = user.links.filter((other) => other !== link);
+	if (canLogIn({ ...user, links: others })) return m.users_unlink_consequence();
+	return mailed ? m.users_unlink_consequence_last_mailed() : m.users_unlink_consequence_last();
+}
+
 /** The action that makes a password link for a user, named after what becomes of it: mailed or shown. */
 export function passwordLinkTexts(
 	{ email, hasPassword }: { email: string; hasPassword: boolean },

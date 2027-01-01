@@ -18,7 +18,12 @@
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { say } from '#lib/message.svelte.js';
 	import { formatDate } from '#lib/time-zone.js';
-	import { deleteConsequence, passwordLinkTexts } from '#lib/user-actions.js';
+	import {
+		canLogIn,
+		deleteConsequence,
+		passwordLinkTexts,
+		unlinkConsequence
+	} from '#lib/user-actions.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { PageProps } from './$types';
@@ -35,18 +40,6 @@
 
 	// In one piece: a narrow column must not part the day from its month.
 	const day = (date: string) => formatDate(date, getLocale()).replaceAll(' ', '\u00A0');
-
-	const canLogIn = (user: UserRow) =>
-		user.hasPassword || user.links.some((link) => link.configured);
-
-	/** What removing the login through `link` means for `user`. */
-	function unlinkConsequence(user: UserRow, link: UserRow['links'][number]) {
-		if (!link.configured) return m.users_unlink_consequence_unconfigured();
-		const others = user.links.filter((other) => other !== link);
-		return canLogIn({ ...user, links: others })
-			? m.users_unlink_consequence()
-			: m.users_unlink_consequence_last();
-	}
 
 	/** What an action answers: the link was mailed, or is to be passed on and shown only now. */
 	type Delivered =
@@ -323,7 +316,7 @@
 					<ConfirmAction
 						action="?/unlink"
 						title={m.users_unlink_title({ provider: link.label, email: user.email })}
-						consequence={unlinkConsequence(user, link)}
+						consequence={unlinkConsequence(user, link, data.mailConfigured)}
 						danger
 						confirmLabel={m.users_unlink()}
 						label={m.account_provider_unlink({ provider: link.label })}
@@ -366,7 +359,11 @@
 				? m.invitations_since({ date: day(invitation.expiresOn) })
 				: m.invitations_until({ date: day(invitation.expiresOn) })}
 		</p>
-		{#if invitation.roleLapsed}<p class="note">{m.invitations_role_lapsed()}</p>{/if}
+		{#if invitation.roleLapsed}
+			<p class="note">
+				{data.mailConfigured ? m.invitations_role_lapsed() : m.invitations_role_lapsed_unmailed()}
+			</p>
+		{/if}
 	</td>
 	<td class="num"></td>
 	<td class="action">
@@ -582,7 +579,7 @@
 		{:else}
 			<button type="button" disabled={busy} onclick={closeInvite}>{m.dialog_cancel()}</button>
 			<button class="primary" form="invite-user" disabled={inviteAdmin && !data.hasPassword}
-				>{m.invite_button()}</button
+				>{data.mailConfigured ? m.invite_button() : m.invite_button_unmailed()}</button
 			>
 		{/if}
 	{/snippet}
@@ -620,7 +617,7 @@
 	/* As wide as the menu is without it, in line with the label above. */
 	.reason {
 		max-width: 16rem;
-		padding: 0 14px var(--s2);
+		padding: var(--s1) 14px var(--s2);
 	}
 	.shown-link {
 		display: grid;

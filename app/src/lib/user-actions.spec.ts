@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deleteConsequence, passwordLinkTexts } from './user-actions';
+import { deleteConsequence, passwordLinkTexts, unlinkConsequence } from './user-actions';
 
 describe('deleteConsequence', () => {
 	const ENDS = 'The account and all its sessions end at once. This cannot be undone.';
@@ -20,6 +20,26 @@ describe('deleteConsequence', () => {
 		});
 		expect(all).toContain('2 API keys of this user are deleted too');
 		expect(all).toContain('the next login through it creates a new, empty one');
+	});
+});
+
+describe('unlinkConsequence', () => {
+	const gitlab = { configured: true };
+	const former = { configured: false };
+
+	it('tells the only way to log in from one of several', () => {
+		const only = { hasPassword: false, links: [gitlab, former] };
+		expect(unlinkConsequence(only, gitlab, true)).toContain('their only way to log in');
+		expect(unlinkConsequence({ ...only, hasPassword: true }, gitlab, true)).toContain(
+			'no longer log in through it'
+		);
+		expect(unlinkConsequence(only, former, true)).toContain('no longer offered here');
+	});
+
+	it('names the way back in by mail only where there is a mail server', () => {
+		const only = { hasPassword: false, links: [gitlab] };
+		expect(unlinkConsequence(only, gitlab, true)).toContain('Forgot your password?');
+		expect(unlinkConsequence(only, gitlab, false)).not.toContain('Forgot your password?');
 	});
 });
 
