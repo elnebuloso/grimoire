@@ -94,6 +94,7 @@
 					[m.snippets(), data.totals.snippets],
 					[m.tokens(), data.totals.tokens],
 					[m.dead_links(), data.totals.deadLinks, resolve('/manage/dead-links')],
+					[m.missed_title(), data.missedQueries, resolve('/manage/missed-queries')],
 					[m.api_keys(), data.totals.apiKeys, resolve('/manage/api-keys')]
 				]}
 			/>
