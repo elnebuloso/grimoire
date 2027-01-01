@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T08:31:01Z'
+updated_date: '2027-01-01T08:42:44Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T08:31:01.827Z'
+  content: '2027-01-01T08:42:44.794Z'
 labels:
   - admin
 dependencies: []
@@ -51,4 +51,6 @@ Findings checked: P1 2 confirmed (the last login of an admin could really be rem
 Round 1, harden committed (44461ef): H1 to H10. Server checks of the password and the last admin untouched. Checked by the agent: --changed 237 passed, manage.e2e.ts 31, lint clean; H1 and H6 specs fail without their fix. Known rest: for 'Password link' and 'Send again' the list refreshes before the link is taken over, so a refresh that fails just then loses it; a new one can be created. For document: a link shown once on a page stays until dismissed and asks first if not copied; an unavailable menu entry carries its reason below it; 'no way to log in' in the attention colour. Next: layout, clarify.
 
 Round 1, layout committed (a4b51b2 menus open upwards in every list, 40b985f users): L1 to L6. Checked by the agent: --changed 128 passed, manage.e2e.ts 31, lint clean; no overflow at 1024, 1440 and 1920. For document: menus open upwards without room below; the focus after a removal skips group heads. Next: clarify.
+
+Round 1, clarify committed (febc260): C1 to C7; added by the orchestrator: the two dialogs that send an admin invitation again also tell an admin without a password so. Checks: --changed 177 passed, lint clean, manage.e2e.ts 31 before the last two lines. Next: polish, then the second blind critique.
 <!-- SECTION:NOTES:END -->
