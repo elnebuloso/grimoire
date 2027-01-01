@@ -32,7 +32,7 @@
 	});
 </script>
 
-<!-- Sunk in a well, dashed: it is not stored anywhere it could be shown again. -->
+<!-- Sunk in a well: it is not stored anywhere it could be shown again. -->
 <div class="secret">
 	<output bind:this={output} tabindex="-1" aria-describedby={describedBy}>{value}</output>
 	<CopyButton {value} label={copyLabel} {main} {focused} {describedBy} {oncopied} />

@@ -4,7 +4,7 @@
 	import { closeOnLeave, placePopover } from '#lib/popover.js';
 
 	/**
-	 * The rare and destructive actions of one row, behind a button. A native popover: Escape and a
+	 * The actions of one row, behind a button. A native popover: Escape and a
 	 * click beside it close it and focus returns to the button; it closes too when the focus moves on. `children` are the actions, such as
 	 * `ConfirmAction`s, one below the other, a destructive one last. One not available is
 	 * `aria-disabled`, with the reason right behind it.
