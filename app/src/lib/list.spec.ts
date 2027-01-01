@@ -83,6 +83,27 @@ describe('listPage', () => {
 		expect(listPage(SOURCES, params('page=20'), SPEC).rows.at(-1)?.name).toBe('Source 500');
 	});
 
+	it('sorts umlauts beside their letter, regardless of case, and numbers by value', () => {
+		const names = ['Zebra', 'über 10', 'ähre', 'Über 9', 'api 10', 'Ahorn', 'API 2', 'unter', 'Öl'];
+		const rows = names.map((name) => ({ name }));
+		const spec: ListSpec<{ name: string }> = { sorts: { name: (row) => row.name } };
+		const sorted = (query: string) =>
+			listPage(rows, params(query), spec).rows.map((row) => row.name);
+		const ascending = [
+			'Ahorn',
+			'ähre',
+			'API 2',
+			'api 10',
+			'Öl',
+			'Über 9',
+			'über 10',
+			'unter',
+			'Zebra'
+		];
+		expect(sorted('')).toEqual(ascending);
+		expect(sorted('sort=-name')).toEqual(ascending.toReversed());
+	});
+
 	it('takes another page size', () => {
 		const second = listPage(SOURCES, params('page=2'), SPEC, 10);
 		expect(second).toMatchObject({ page: 2, pageCount: 50 });

@@ -74,12 +74,15 @@ export function readListParams<Row>(url: URL, spec: ListSpec<Row>): ListParams {
 	};
 }
 
+// One for all pairs: made anew for each, it takes most of the time a long list needs.
+const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+
 function compare(a: string | number | null, b: string | number | null): number {
 	if (a === b) return 0;
 	if (a === null) return 1;
 	if (b === null) return -1;
 	if (typeof a === 'number' && typeof b === 'number') return a - b;
-	return String(a).localeCompare(String(b), undefined, { sensitivity: 'base', numeric: true });
+	return collator.compare(String(a), String(b));
 }
 
 /** All rows a list shows, on every page, in its order. */
