@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:34:45Z'
+updated_date: '2027-01-01T14:36:51Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:34:45.947Z'
+  content: '2027-01-01T14:36:51.408Z'
 labels:
   - admin
 dependencies: []
@@ -58,4 +58,6 @@ Decisions of the owner, discussed one by one from here on (recommendation in bra
 Decided, 1: yes. A note below the choice once it is switched from public to internal, no dialog, no link, no list: 'Ohne API-Key kann diese Quelle dann niemand mehr lesen. Auch {count} API-Keys, die nur ausgewählte Quellen lesen, verlieren den Zugriff.' The second sentence only where there are such keys (not expired, source not chosen). To be built.
 
 Decided, 2: no mark at the Edit tab; the input survives a change of tab and leaving asks.
+
+Decided, 3: the list of tokens per Git host leaves the section Access of a source; one link into the handbook (admin.md#access-tokens-per-git-host, new tab) at the end of its lead takes its place. To be built.
 <!-- SECTION:NOTES:END -->
