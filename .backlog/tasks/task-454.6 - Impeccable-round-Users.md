@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T10:33:19Z'
+updated_date: '2027-01-01T10:51:56Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T10:33:19.330Z'
+  content: '2027-01-01T10:51:56.785Z'
 labels:
   - admin
 dependencies: []
@@ -71,4 +71,6 @@ Round 4 committed (ad57749 shared, 0f73e5f users): all 15. F17 differs from the 
 Fifth blind critique: 31/40 (25, 29, 30, 31, 31), no P0 or P1, 2 P2, 18 P3. No progress for the first time; the sixth is the last by the stop rule. Last round fixes F2 to F4, F6, F7, F9, F11, F12, F17 to F20. Left out: F5 (the message stands where DESIGN.md puts it), F8, F10, F13 (limits of one shared table), F14 (M11, for the owner), F15 and F16 (new features). For the owner: F1, typing the address before deleting a user with keys, now the only P2 left on purpose.
 
 Decided by the owner (F1 of the fifth critique): deleting a user with API keys asks for their address to be typed, one without keys does not. Given to the agent of round 5, with a check on the server.
+
+Round 5 committed (8b1430b button, c0f33b0 users): F1 (owner), F2 to F4, F6, F7, F9, F11, F12, F17 to F20. F20 leaves out the reset page on purpose: it would tell whoever holds a leaked link whose account it opens. No migration. Checked by the agent: --changed 354 passed, storybook 434, manage.e2e.ts 31, lint clean. For document: a running button keeps its fill; the way back is named where Cancel is ambiguous; deleting a user with keys asks for the address; giving up the own role is red; German labels of links into the handbook say that it is in English. Seen, not changed: 'a@example.com,' passes as an address (looksLikeEmail). Next: sixth and last blind critique.
 <!-- SECTION:NOTES:END -->
