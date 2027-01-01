@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T05:44:14Z'
+updated_date: '2027-01-01T06:00:59Z'
 field_updated_at:
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T05:44:14.797Z'
+  content: '2027-01-01T06:00:59.844Z'
 labels:
   - admin
 dependencies: []
@@ -72,4 +72,6 @@ Answered in the place of the owner: one row per question, with the sum of the as
 Round 3 committed: 7092010 (questions listed once with all outcomes, dead links), 1716d15 (overview counts queries without results). Open for the closing fixes: the bulk removal filtered by an outcome removes a question with two outcomes whole, and its dialog does not say so. Next: fourth blind critique; below 31 points the stop rule applies.
 
 Fourth blind critique: 31/40 (26, 30, 30, 31), no P0 or P1, 3 P2, 15 P3. One point above the best, so the stop rule does not apply; a fifth critique follows the fixes. Fixed next: F1, F3 to F13, F15, F17, F18 and the dialog of the bulk removal. Left out: F2 (missing words of Nothing found need a column of their own, so a migration: owner decides, recommended yes), F14 (row menu is the pattern of every table), F16 (the words are links on purpose), opening sort by most asked (owner decides).
+
+Round 4 committed (9b7ab9d): F1, F3 to F13, F15, F17, F18 and the dialog of the bulk removal, no migration. New outcome 'only similar words found'; the search of every list now wants each word in any order. Checked by the agent: --changed 545 passed, DataTable stories 32, lint clean, manage.e2e.ts 30; the full run follows at the end of the area. For document: filters set by a link in the page shown with an x and cleared with the others, controls of the filter row 42 px, search by every word. Next: fifth blind critique.
 <!-- SECTION:NOTES:END -->
