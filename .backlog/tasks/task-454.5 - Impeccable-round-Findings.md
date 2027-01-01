@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T06:52:37Z'
+updated_date: '2027-01-01T07:01:09Z'
 field_updated_at:
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T06:52:37.628Z'
+  content: '2027-01-01T07:01:09.193Z'
 labels:
   - admin
 dependencies: []
@@ -82,4 +82,6 @@ Round 5 committed (a560d21): F1 to F4, F6, F7, F10 to F14, F16, F18, F19. F15 le
 Sixth blind critique: 32/40 (26, 30, 30, 31, 32, 32), no P0 or P1, 2 P2, 14 P3. Six critiques are made, so the stop rule ends the area at 32 of the 36 wanted. Closing fixes: F1 (an excluded page reads as missing), F2 (a new path changes the IDs without a warning), F3 (all explanations always shown: still table and no hole), F4, F5, F7, F8, F9, F12, F13, F14. Left out: F6 (the file is not checked outside the source), F10 (kept in round 5 as well), F11 (the back button keeps the filters), F15 (the dialog says what is lost). For the owner: F16, copying the dead links of all sources at once; it puts links of several teams into one text, recommended no.
 
 Closing fixes committed (26e91db, b33b5a0): all 11, F1 and F2 reproduced first. Checked by the agent: --changed 432 passed, lint clean, manage.e2e.ts 30 passed. For document: a notice at a field whose change breaks references; the sort arrow stays with the last word; explanations above a table always show. Next: measuring critique and audit, after images, document, full run with the benchmark.
+
+Measured: detector 0, audit 19/20, no P0 to P2, 4 P3. M1, M2 and M4 fixed (02b16cc). M3 tried and taken back: scrollbar-gutter on the root leaves a white strip beside the backdrop of every dialog in the light scheme and cuts the lines of header and footer short, worse than a shift of 15 px when the scrollbar goes. docs/DESIGN.md refreshed (fc28190). Images: .playwright-mcp/compare-deadlinks-{dark,light}.png, compare-missed-{dark,light}.png. Next: full run with the benchmark.
 <!-- SECTION:NOTES:END -->
