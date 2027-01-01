@@ -44,6 +44,7 @@
 <style>
 	code {
 		font-size: var(--fs-2);
+		overflow-wrap: anywhere;
 	}
 	ul {
 		display: grid;

@@ -26,7 +26,7 @@
 	{#if daysLeft < 0}
 		<div class="expired">{m.apikeys_expired_short()}</div>
 	{:else if daysLeft <= SOON_DAYS}
-		<div class="soon">{m.apikeys_expires_soon()}</div>
+		<div class="soon">{daysLeft === 0 ? m.apikeys_last_day() : m.apikeys_expires_soon()}</div>
 	{/if}
 {/if}
 

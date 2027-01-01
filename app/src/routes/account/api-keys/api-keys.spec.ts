@@ -298,6 +298,40 @@ describe('update', () => {
 		expect(listApiKeys(db)[0].sources).toBe('all');
 	});
 
+	it('takes no sources only for a key that has none left', async () => {
+		const { created } = (await create([
+			['name', 'orphan'],
+			['scope', 'selected'],
+			['sources', 'billing-docs']
+		])) as { created: { key: string } };
+		createApiKey(db, 'of-another', [], null, OTHER.id);
+		const [{ id: foreign }, { id }] = listApiKeys(db);
+		const extend = (id: number) =>
+			update([
+				['id', String(id)],
+				['scope', 'selected'],
+				['validUntil', '2026-12-31']
+			]);
+		const refused = { status: 400, data: { error: 'Choose all sources or at least one.' } };
+
+		expect(await extend(id)).toMatchObject(refused);
+
+		db.exec(`DELETE FROM sources WHERE slug = 'billing-docs'`);
+		expect(await extend(id)).toEqual({ updated: id });
+		expect(listApiKeys(db)[1]).toMatchObject({ sources: [], validUntil: '2026-12-31' });
+		expect(scopeForKey(db, created.key, CLOCK)).toMatchObject({ scope: [] });
+
+		// Neither a key of someone else nor a new one.
+		expect(await extend(foreign)).toMatchObject(refused);
+		expect(
+			await create([
+				['name', 'new'],
+				['scope', 'selected']
+			])
+		).toMatchObject(refused);
+		expect(listApiKeys(db)).toMatchObject([{ validUntil: null }, { id }]);
+	});
+
 	it('says that a key no longer exists, and changes nothing', async () => {
 		await create([
 			['name', 'ci'],

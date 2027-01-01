@@ -48,12 +48,12 @@ export const load: PageServerLoad = ({ locals, url }) => {
 };
 
 /** Scope and expiry as both forms send them, or the message and field saying what is wrong. */
-function readAccess(data: FormData) {
+function readAccess(data: FormData, mayHaveNone = false) {
 	const allSources = data.get('scope') === 'all';
 	const sources = data.getAll('sources').map(String);
 	const validUntil = String(data.get('validUntil') ?? '').trim();
 	const values = { allSources, sources, validUntil };
-	if (!allSources && sources.length === 0) {
+	if (!allSources && sources.length === 0 && !mayHaveNone) {
 		return { values, refusal: { error: m.apikeys_error_scope(), field: 'scope' } };
 	}
 	if (validUntil && !isDate(validUntil)) {
@@ -106,7 +106,12 @@ export const actions = {
 	update: async ({ request, locals }) => {
 		const data = await request.formData();
 		const id = Number(data.get('id'));
-		const { values, refusal } = readAccess(data);
+		// A key whose sources were all deleted may stay without one: else a new expiry date would
+		// take a wider access with it.
+		const hasNone = listApiKeys(database(), locals.user!.id).some(
+			(key) => key.id === id && key.sources.length === 0
+		);
+		const { values, refusal } = readAccess(data, hasNone);
 		if (refusal) return fail(400, { ...refusal, values });
 		const updated = updateApiKey(
 			database(),

@@ -3,6 +3,8 @@ interface Said {
 	/** The `Message` that shows it. */
 	at: string;
 	failed: boolean;
+	/** Leads to what the text is about, where that may be out of view. */
+	link?: { href: string; label: string };
 }
 
 let said = $state<Said>();
@@ -15,8 +17,11 @@ export const message = {
 };
 
 /** Shows `text` in the `Message` named `at`, by default the one below the page's title. */
-export function say(text: string, { at = 'page', failed = false } = {}) {
-	said = { text, at, failed };
+export function say(
+	text: string,
+	{ at = 'page', failed = false, link }: Partial<Omit<Said, 'text'>> = {}
+) {
+	said = { text, at, failed, link };
 }
 
 export function clearMessage() {

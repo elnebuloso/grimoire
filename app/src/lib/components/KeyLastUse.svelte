@@ -36,5 +36,7 @@
 	.created {
 		color: var(--muted);
 		font-size: var(--fs-3);
+		/* Where the columns are short of room. */
+		white-space: normal;
 	}
 </style>

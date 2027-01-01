@@ -38,7 +38,7 @@
 	name="Last day"
 	args={{ validUntil: '2026-10-30' }}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByText('expires soon')).toBeVisible();
+		await expect(canvas.getByText('last day')).toBeVisible();
 	}}
 />
 

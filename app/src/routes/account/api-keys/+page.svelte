@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { afterNavigate, beforeNavigate, goto, invalidateAll } from '$app/navigation';
 	import ActionMenu from '#lib/components/ActionMenu.svelte';
@@ -72,7 +73,17 @@
 	let dialogWasOpen = false;
 	$effect(() => {
 		if (!creating && created) {
-			say(m.apikeys_created({ name: created.name }));
+			// A filter, or keys on other pages, may keep the new one out of view.
+			const hidden = data.filtered || data.total >= PAGE_SIZE;
+			const search = new URLSearchParams({ search: created.name }).toString();
+			say(m.apikeys_created({ name: created.name }), {
+				link: hidden
+					? {
+							href: `${resolve('/account/api-keys')}?${search}`,
+							label: m.apikeys_created_show()
+						}
+					: undefined
+			});
 			// The key leaves the page with its dialog.
 			created = undefined;
 		}
@@ -209,6 +220,9 @@
 	corrected: (field: string) => void,
 	kept: string[] = []
 )}
+	{@const choices = data.sources.filter(
+		(source) => source.visibility === 'internal' || kept.includes(source.slug)
+	)}
 	<fieldset>
 		<legend>{m.apikeys_scope()}</legend>
 		<ChoiceField
@@ -231,14 +245,16 @@
 		<!-- Hidden, not removed: a choice made before survives switching back and forth. -->
 		<div class="sources" hidden={access.allSources}>
 			<SourcePicker
-				sources={data.sources.filter(
-					(source) => source.visibility === 'internal' || kept.includes(source.slug)
-				)}
+				sources={choices}
 				selected={access.sources}
 				label={m.apikeys_scope_selected_sources()}
 				onpick={() => corrected('scope')}
 			/>
-			<p class="hint">{m.apikeys_scope_public_hint()}</p>
+			<p class="hint">
+				{choices.some((source) => source.visibility === 'public')
+					? m.apikeys_scope_public_kept()
+					: m.apikeys_scope_public_hint()}
+			</p>
 		</div>
 	</fieldset>
 	<div class="stacked">

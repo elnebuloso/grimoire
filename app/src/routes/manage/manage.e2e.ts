@@ -1249,6 +1249,29 @@ test('creates an API key that works for its source until it is revoked', async (
 	await expect(page.getByRole('button', { name: 'New key' })).toBeFocused();
 	expect(await page.content()).not.toContain('grimoire_');
 
+	// Created while a filter hides it: the message leads to it. Copied with the header of another client.
+	await page.goto('/account/api-keys?search=lost', { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'New key' }).click();
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('hidden');
+	await dialog.getByRole('button', { name: 'Create key' }).click();
+	await dialog.getByText('Other clients').click();
+	await dialog.getByRole('button', { name: 'Copy header' }).click();
+	await expect(dialog.getByText('Copied.')).toBeVisible();
+	await dialog.getByRole('button', { name: 'Done' }).click();
+	await expect(page.getByRole('row', { name: /^lost / })).toBeVisible();
+	await expect(page.getByRole('row', { name: /^hidden / })).toHaveCount(0);
+	await message(page).getByRole('link', { name: 'Show it in the list' }).click();
+	await expect(page.getByRole('row', { name: /^hidden / })).toBeVisible();
+	await expect(message(page).getByRole('link')).toBeFocused();
+	await expect(page.getByRole('searchbox')).toHaveValue('hidden');
+	await page.getByRole('button', { name: 'Clear filters' }).click();
+	// The row goes with its key: the focus stays in the list.
+	await page.getByRole('button', { name: 'Actions for hidden' }).click();
+	await page.getByRole('button', { name: 'Revoke hidden' }).click();
+	await dialog.getByRole('button', { name: 'Revoke' }).click();
+	await expect(message(page)).toHaveText('Key hidden revoked.');
+	await expect(page.getByRole('button', { name: 'Actions for lost' })).toBeFocused();
+
 	// Created, but the answer never arrived: the list shows it once the dialog closes.
 	await page.route('**/*?/create', async (route) => {
 		await route.fetch();

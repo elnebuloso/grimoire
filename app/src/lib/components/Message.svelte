@@ -21,6 +21,9 @@
 		data-message={at}
 	>
 		{shown?.text}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the caller resolves it -->
+		{#if shown?.link}<a href={shown.link.href} data-sveltekit-reset="false">{shown.link.label}</a
+			>{/if}
 	</p>
 {/snippet}
 

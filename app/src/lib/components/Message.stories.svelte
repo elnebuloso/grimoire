@@ -32,6 +32,19 @@
 />
 
 <Story
+	name="With a link"
+	play={async ({ canvas }) => {
+		say('Key laptop created.', { link: { href: '?search=laptop', label: 'Show it in the list' } });
+		await waitFor(() =>
+			expect(canvas.getByRole('link', { name: 'Show it in the list' })).toHaveAttribute(
+				'href',
+				'?search=laptop'
+			)
+		);
+	}}
+/>
+
+<Story
 	name="Beside its button"
 	play={async ({ canvas }) => {
 		say('Settings saved.', { at: 'save' });

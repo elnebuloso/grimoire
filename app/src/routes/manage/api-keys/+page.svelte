@@ -93,5 +93,6 @@
 	.owner {
 		font-size: var(--fs-3);
 		font-weight: 400;
+		overflow-wrap: anywhere;
 	}
 </style>
