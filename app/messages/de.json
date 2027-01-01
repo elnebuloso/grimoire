@@ -2,7 +2,7 @@
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"header_language": "Sprache",
 	"header_logged_in_as": "Angemeldet als",
-	"header_help": "Hilfe (englisch)",
+	"header_help": "Hilfe",
 	"admin_totals": "Auf einen Blick",
 	"header_log_in": "Anmelden",
 	"area_nav": "Bereiche",
