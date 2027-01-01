@@ -37,6 +37,7 @@ follows the table; a term not listed is chosen once and added here.
 | exclusion (of a source) | Ausschluss | Exclusion |
 | overlap (of two sources) | Überschneidung | Overlap |
 | schedule | Zeitplan | Schedule |
+| setup page | Setup-Seite | Einrichtungsseite |
 | housekeeping (on the overview) | Zum Aufräumen | |
 | short description (of a source) | Kurzbeschreibung | |
 
