@@ -32,13 +32,45 @@
 		return ` (${said})`;
 	}
 
-	const id = $props.id();
-	let heading = $state<HTMLHeadingElement>();
-	// The answer takes the place of the sources: the focus leads there, and a screen reader says so.
-	$effect(() => {
-		if (answer) heading?.focus({ preventScroll: true });
+	// Three hits together are nearly always higher than the window, two mostly fit into it.
+	const LINKS_FROM = 3;
+	const severalSources = $derived(new Set(answer.hits.map(({ source }) => source)).size > 1);
+	const names = $derived(
+		answer.hits.map(({ source, titlePath }) => [source, ...titlePath].join('\n'))
+	);
+	// The `id` of each heading, after the hit and not its position: who opens a shared link may search
+	// other sources. An `id` holds no spaces, and a page may give two sections the same one.
+	const anchors = $derived.by(() => {
+		const taken: string[] = [];
+		for (const { id } of answer.hits) {
+			let anchor = id.replace(/\s/g, '+');
+			while (taken.includes(anchor)) anchor += '+';
+			taken.push(anchor);
+		}
+		return taken;
 	});
+
+	let heading = $state<HTMLHeadingElement>();
+	/** The heading of the hit the address names. */
+	function namedHit(): HTMLElement | null {
+		const named = anchors.find((anchor) => location.hash === `#${encodeURIComponent(anchor)}`);
+		return named ? document.getElementById(named) : null;
+	}
+	// The answer takes the place of the sources: the focus leads there, and a screen reader says so.
+	function focusAnswer() {
+		(namedHit() ?? heading)?.focus({ preventScroll: true });
+	}
+	$effect(focusAnswer);
+
+	// Going back from hit to hit restores where one had scrolled to, which may be another hit, and
+	// takes the focus away.
+	function onhashchange() {
+		focusAnswer();
+		namedHit()?.scrollIntoView();
+	}
 </script>
+
+<svelte:window {onhashchange} />
 
 <div class="head">
 	<h2 tabindex="-1" bind:this={heading}>{title}</h2>
@@ -75,14 +107,32 @@
 		<p class="muted">{m.query_nothing_found({ question: question.trim() })}</p>
 	{/if}
 {:else}
+	{#if answer.hits.length >= LINKS_FROM}
+		<!-- The space before a source is for who hears the link: between the two it would be underlined. -->
+		<nav aria-label={m.query_hit_links()}>
+			<ul>
+				{#each answer.hits as hit, index (index)}
+					<li>
+						<a href="#{encodeURIComponent(anchors[index])}"
+							><span class="path">{hit.titlePath.join(' › ')}</span>{#if severalSources}<span
+									class="from">{` ${hit.source}`}</span
+								>{/if}{#if names.indexOf(names[index]) !== names.lastIndexOf(names[index])}<span
+									class="from">{` ${anchors[index]}`}</span
+								>{/if}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		</nav>
+	{/if}
 	<!-- By index: the parts of a split section share one address. -->
 	{#each answer.hits as hit, index (index)}
 		<article>
-			<h3 id="{id}-{index}">{hit.titlePath.join(' › ')}</h3>
+			<h3 id={anchors[index]} tabindex="-1">{hit.titlePath.join(' › ')}</h3>
 			<p class="from">{hit.source}</p>
 			<Markdown nodes={hit.content} />
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside this site -->
-			<a href={hit.href} rel="external" aria-describedby="{id}-{index}"
+			<a href={hit.href} rel="external" aria-describedby={anchors[index]}
 				>{hit.onSite ? m.query_read_on_site() : m.query_open_file()}</a
 			>
 		</article>
@@ -139,6 +189,25 @@
 		gap: var(--s2);
 		list-style: none;
 		overflow-wrap: anywhere;
+	}
+	nav ul {
+		columns: 15rem;
+		display: block;
+		margin-bottom: calc(-1 * var(--s2));
+		font-size: var(--fs-5);
+		line-height: 1.25;
+	}
+	nav li {
+		break-inside: avoid;
+		padding-bottom: var(--s2);
+	}
+	nav .path {
+		margin-inline-end: var(--s1);
+	}
+	/* In one piece, and not underlined with the title. */
+	nav .from {
+		display: inline-block;
+		margin-inline-end: var(--s1);
 	}
 	p + ul {
 		margin-top: calc(-1 * var(--s3));

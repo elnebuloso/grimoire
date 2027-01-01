@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect, userEvent } from 'storybook/test';
+	import { expect, userEvent, within } from 'storybook/test';
 	import type { QueryFormHit, QueryFormPlace } from '#lib/server/query-form.js';
 	import QueryAnswer from './QueryAnswer.svelte';
 
@@ -14,6 +14,7 @@
 		{ type: 'paragraph', children: [{ type: 'text', value }] }
 	];
 	const cancel: QueryFormHit = {
+		id: 'billing-docs/invoices#cancel',
 		titlePath: ['Invoices', 'Cancel an invoice'],
 		source: 'Billing docs',
 		content: [
@@ -36,7 +37,10 @@
 	name="Answered"
 	args={{
 		answer: {
-			hits: [cancel, { ...refunds, content: text('Refunds take three days.') }],
+			hits: [
+				cancel,
+				{ ...refunds, id: 'shop-docs/refunds', content: text('Refunds take three days.') }
+			],
 			skipped: [refunds, { ...refunds, titlePath: ['Refunds', 'Fees'] }],
 			unknown: [
 				{ word: 'kubernetes' },
@@ -68,6 +72,7 @@
 			'Not in any source: kubernetes, invoce (searched as invoice), monat (searched as words starting with monat)'
 		);
 		await expect(canvas.queryByText(/longest words/)).toBeNull();
+		await expect(canvas.queryByRole('navigation')).toBeNull();
 		await expect(canvas.getByText('2 more hits did not fit into the answer.')).toBeVisible();
 		await expect(canvas.getByRole('link', { name: 'Refunds › Fees' })).toHaveAttribute(
 			'href',
@@ -86,6 +91,7 @@
 		answer: {
 			hits: [1, 2].map((part) => ({
 				...cancel,
+				id: `${cancel.id} (${part}/2)`,
 				titlePath: ['Invoices', `Cancel an invoice (${part}/2)`]
 			})),
 			skipped: [],
@@ -96,6 +102,67 @@
 	}}
 	play={async ({ canvas }) => {
 		await expect(canvas.getAllByRole('article')).toHaveLength(2);
+	}}
+/>
+
+<!-- A link in a story would leave the frame: that it leads there is checked in `manage.e2e.ts`. -->
+<Story
+	name="Links to each hit of several sources"
+	args={{
+		answer: {
+			hits: [
+				cancel,
+				{ ...cancel, id: 'billing-docs/year end#cancel' },
+				{ ...cancel, id: 'billing-docs/year end#cancel' },
+				{ ...cancel, id: 'shop-docs/invoices#cancel', source: 'Shop docs' },
+				{ ...refunds, id: 'shop-docs/refunds', content: text('Refunds take three days.') }
+			],
+			skipped: [{ ...refunds, titlePath: ['Refunds', 'Fees'] }],
+			unknown: [],
+			leftOut: [],
+			raw
+		}
+	}}
+	play={async ({ canvas }) => {
+		const links = within(
+			canvas.getByRole('navigation', { name: 'Hits in this answer' })
+		).getAllByRole('link');
+		// The source always, and where titles and source repeat, the section too.
+		await expect(links.map((link) => link.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+			'Invoices › Cancel an invoice Billing docs billing-docs/invoices#cancel',
+			'Invoices › Cancel an invoice Billing docs billing-docs/year+end#cancel',
+			'Invoices › Cancel an invoice Billing docs billing-docs/year+end#cancel+',
+			'Invoices › Cancel an invoice Shop docs',
+			'Refunds Shop docs'
+		]);
+		const headings = canvas.getAllByRole('heading', { level: 3 });
+		await expect(
+			links.map((link) =>
+				document.getElementById(decodeURIComponent((link as HTMLAnchorElement).hash.slice(1)))
+			)
+		).toEqual(headings);
+	}}
+/>
+
+<Story
+	name="Links to each hit of one source"
+	args={{
+		answer: {
+			hits: [1, 2, 3].map((part) => ({
+				...cancel,
+				id: `${cancel.id} (${part}/3)`,
+				titlePath: ['Invoices', `Cancel an invoice (${part}/3)`]
+			})),
+			skipped: [],
+			unknown: [],
+			leftOut: [],
+			raw
+		}
+	}}
+	play={async ({ canvas }) => {
+		await expect(
+			canvas.getByRole('link', { name: 'Invoices › Cancel an invoice (2/3)' })
+		).toHaveAttribute('href', '#billing-docs%2Finvoices%23cancel%2B(2%2F3)');
 	}}
 />
 

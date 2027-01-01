@@ -853,6 +853,12 @@ test('answers a visitor from the public sources and leads through the login back
 	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
 	db.exec(OPEN_DOCS);
 	try {
+		// Before the first question: the search keeps in mind which snippets a source has.
+		db.exec(`INSERT INTO snippets (page_id, position, anchor, title_path, content, tokens)
+			SELECT pages.id, value, 'helm-' || value, '["Helm ' || value || '"]', 'A helm chart', 9
+			FROM pages, json_each('[1, 2, 3]') WHERE title = 'Open';
+			INSERT INTO snippets_fts (rowid, title_path, text, code)
+			SELECT id, title_path, content, '' FROM snippets WHERE content = 'A helm chart'`);
 		await page.setViewportSize({ width: 1024, height: 700 });
 		await page.goto('/', { waitUntil: 'networkidle' });
 		const ask = page.getByRole('searchbox', { name: 'Question to the documentation' });
@@ -863,6 +869,24 @@ test('answers a visitor from the public sources and leads through the login back
 		await expect(page.getByRole('heading', { name: 'Nothing found' })).toBeInViewport();
 		await expect(page.getByText('No internal source was searched.')).toBeInViewport();
 		await expect(ask).toHaveValue('kubernetes');
+
+		// An answer with many hits begins with a link to each, which the address keeps.
+		await ask.fill('helm');
+		await ask.press('Enter');
+		await page
+			.getByRole('navigation', { name: 'Hits in this answer' })
+			.getByRole('link', { name: 'Helm 2' })
+			.press('Enter');
+		await expect(page).toHaveURL('/?q=helm#open-docs%2Findex%23helm-2');
+		const hit = page.getByRole('heading', { name: 'Helm 2' });
+		await expect(hit).toBeFocused();
+		await page.reload({ waitUntil: 'networkidle' });
+		await expect(hit).toBeFocused();
+		await page.goBack();
+		await expect(page).toHaveURL('/?q=helm');
+		await expect(page.getByRole('heading', { name: 'Answer: 3 hits' })).toBeFocused();
+		await page.goBack();
+		await expect(page).toHaveURL('/?q=kubernetes');
 
 		await expect(page.getByRole('link', { name: 'Log in', exact: true })).toHaveAttribute(
 			'href',
@@ -923,6 +947,8 @@ test('keeps the question and its answer together, however slow or broken the ser
 		await expect(failure).toHaveCount(0);
 		await page.goBack();
 		await expect(page).toHaveURL('/?q=kubernetes');
+		// Going back ends by putting its question into the field.
+		await expect(ask).toHaveValue('kubernetes');
 		await ask.fill('terraform');
 		await ask.press('Enter');
 		await expect(page).toHaveURL('/?q=terraform');

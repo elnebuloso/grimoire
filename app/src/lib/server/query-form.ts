@@ -24,6 +24,8 @@ export interface QueryFormPlace {
 
 /** A hit as the page shows it: to read, and where to read on. */
 export interface QueryFormHit extends QueryFormPlace {
+	/** Its grimoire ID, with the number of its part where a section was split. */
+	id: string;
 	content: RootContent[];
 }
 
@@ -53,6 +55,9 @@ export interface QueryFormState {
 /** What the answer names of a source besides the hit itself. */
 export type AnswerSource = { slug: string; name: string; docsUrl: string | null };
 
+/** How the last title of a part of a split section ends, such as " (2/12)". */
+const PART = / \(\d+\/\d+\)$/;
+
 /**
  * The question of `?q=`, answered like the agent operation `query` across all of `scope`, without
  * recording one that found nothing. No `q` means nothing was asked yet.
@@ -76,13 +81,14 @@ export function answerQueryForm(
 		answer: {
 			hits: inReadingOrder(result.hits).map((hit) => ({
 				...place(hit),
+				id: idOf(hit),
 				content: contentOf(hit)
 			})),
 			// One entry stands for all parts of a split section, so it names none of them.
 			skipped: result.skipped.map((hit) => {
 				const { titlePath, ...rest } = place(hit);
 				const title = titlePath.pop() ?? '';
-				titlePath.push(hit.parts > 1 ? title.replace(/ \(\d+\/\d+\)$/, '') : title);
+				titlePath.push(hit.parts > 1 ? title.replace(PART, '') : title);
 				return { ...rest, titlePath };
 			}),
 			unknown: result.unknown.map((word) => ({ word, searchedAs: result.corrections.get(word) })),
@@ -103,6 +109,12 @@ function inReadingOrder(hits: SnippetHit[]): SnippetHit[] {
 			order.indexOf(id(a)) - order.indexOf(id(b)) ||
 			title(a).localeCompare(title(b), 'en', { numeric: true })
 	);
+}
+
+/** The parts of a split section share one grimoire ID. */
+function idOf(hit: SnippetHit): string {
+	const part = hit.parts > 1 ? (PART.exec(hit.titlePath.at(-1) ?? '')?.[0] ?? '') : '';
+	return grimoireId(hit, hit.anchor) + part;
 }
 
 function contentOf(hit: SnippetHit): RootContent[] {

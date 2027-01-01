@@ -179,6 +179,7 @@ describe('start page', () => {
 			expect(load('?q=rollback').query?.answer?.raw).toContain('Source: billing-docs/index');
 			expect(load('?q=rollback').query?.answer?.hits).toEqual([
 				{
+					id: 'billing-docs/index',
 					titlePath: ['Invoices', 'Overview'],
 					source: 'billing-docs',
 					content: expect.arrayContaining([
@@ -211,6 +212,8 @@ describe('start page', () => {
 
 			expect(parts.length).toBeGreaterThan(1);
 			expect(parts).toEqual(parts.toSorted());
+			expect(hits[0].id).toBe(`guide/index#certificates (1/${hits.length})`);
+			expect(new Set(hits.map(({ id }) => id)).size).toBe(hits.length);
 			expect(raw.indexOf('(2/2)')).toBeLessThan(raw.indexOf('(1/2)'));
 		});
 

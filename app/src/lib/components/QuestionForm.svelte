@@ -95,7 +95,7 @@
 				failed = true;
 				return;
 			}
-			const again = url.href === page.url.href;
+			const again = url.search === page.url.search;
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
 			await goto(url, { replace: again, reset: !again });
 			if (asking === asked) outdated = false;
