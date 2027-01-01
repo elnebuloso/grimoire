@@ -454,7 +454,7 @@ describe('users page', () => {
 		await action('demote', 2);
 		expect(await action('demote', 1)).toMatchObject({
 			status: 400,
-			data: { error: 'The last admin keeps the role: make another user an admin first.' }
+			data: { error: 'The last admin has to keep the role. Make another user an admin first.' }
 		});
 		expect(listUsers(db)[0].roles).toEqual(['admin']);
 	});

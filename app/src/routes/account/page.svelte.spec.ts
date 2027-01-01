@@ -94,12 +94,12 @@ describe('a forgotten current password', () => {
 		show({ linkable }, { problems: [blocked] });
 		const offered = () => offer().closest('form')!;
 		expect(offered().getAttribute('action')).toBe('?/password');
-		expect(document.body.textContent).toContain('lets you in at once');
+		expect(document.body.textContent).toContain('you can log in at once');
 		unmount(account);
 
 		show({ linkable, problem: blocked });
 		expect(offered().getAttribute('action')).toBe('/account/link');
-		expect(document.body.textContent).toContain('lets you in at once');
+		expect(document.body.textContent).toContain('you can log in at once');
 		// The focus goes to the password, which reads the refusal out.
 		const field = offered().querySelector('input[name="current"]')!;
 		expect(field.getAttribute('aria-describedby')).toBe('link-problem forgotten-link');

@@ -14,7 +14,7 @@
 	name="No end"
 	args={{ validUntil: null }}
 	play={async ({ canvasElement }) => {
-		await expect(canvasElement).toHaveTextContent(/^no end$/);
+		await expect(canvasElement).toHaveTextContent(/^no expiry$/);
 	}}
 />
 

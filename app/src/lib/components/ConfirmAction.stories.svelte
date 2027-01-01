@@ -62,7 +62,7 @@
 		action: '?/delete',
 		label: 'Delete source',
 		title: 'Delete the source Billing docs?',
-		consequence: 'Its index goes with it.',
+		consequence: 'Its index is deleted too.',
 		typed: { value: 'billing-docs', label: 'Type billing-docs to confirm' },
 		success: 'Source deleted.'
 	}}

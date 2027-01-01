@@ -6,6 +6,8 @@
   Lint, tests, e2e, benchmark, image and its smoke test were green; after that docs, backlog and the setup of local
   development (TASK-455, `app/vite.config.ts` too) changed: run lint, test and e2e again before the push. Until the
   release two crashes stay in production: the search on Start, and the overview with overlapping sources.
+- 79 interface texts were reworded (TASK-457). `docs/DESIGN.md` and `.impeccable/design.json` still quote a few old ones as
+  examples; the next `document` of the skill refreshes them.
 - The Impeccable rounds and the design rules are finished (TASK-453, TASK-454). The owner wants no second pass.
 - Local development is one instance, `make dev` on port 5173, shared by the owner and the agent (TASK-455). Tell the owner
   before `make dev-reset`: it logs them out. An empty instance to try `/setup` was left out.

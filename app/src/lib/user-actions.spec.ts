@@ -31,7 +31,7 @@ describe('deleteConsequence', () => {
 			'This user is an admin: the role goes with the account.',
 			expect.stringContaining('2 API keys are deleted too'),
 			expect.stringContaining('may create a new, empty account'),
-			expect.stringContaining('1 open admin invitation of theirs loses the admin role')
+			expect.stringContaining('Their 1 open admin invitation loses the admin role')
 		]);
 	});
 });
@@ -40,10 +40,10 @@ describe('demoteConsequence', () => {
 	it('counts the admin invitations that lose the role, where there are some', () => {
 		expect(demoteConsequence({ adminInvitations: 0 }, false)).toHaveLength(1);
 		expect(demoteConsequence({ adminInvitations: 2 }, false)[1]).toContain(
-			'2 open admin invitations of theirs lose the admin role'
+			'Their 2 open admin invitations lose the admin role'
 		);
 		expect(demoteConsequence({ adminInvitations: 1 }, true)[1]).toContain(
-			'1 open admin invitation of yours loses the admin role'
+			'Your 1 open admin invitation loses the admin role'
 		);
 	});
 });
@@ -98,7 +98,7 @@ describe('resendConsequence', () => {
 	it('says that the role stays otherwise, and who vouches for an admin', () => {
 		const admin = resendConsequence(invitation, true);
 		expect(admin).toHaveLength(3);
-		expect(admin[1]).toContain('you now vouch for the role');
+		expect(admin[1]).toContain('You now vouch for the role');
 		const user = resendConsequence({ ...invitation, role: null }, true);
 		expect(user).toHaveLength(2);
 		expect(user[1]).toContain('The role stays as it is');
@@ -122,7 +122,7 @@ describe('passwordLinkTexts', () => {
 		expect(mailed.consequence.join(' ')).not.toContain('pass on');
 		const shown = passwordLinkTexts(ada, false);
 		expect(shown.label).toBe('Create password link');
-		expect(shown.consequence).toContain('No mail server is set up: pass on the link yourself.');
+		expect(shown.consequence).toContain('No mail server is set up, so pass on the link yourself.');
 	});
 
 	it('speaks of the present password only where there is one', () => {

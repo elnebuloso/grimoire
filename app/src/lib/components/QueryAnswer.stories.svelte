@@ -218,7 +218,7 @@
 	play={async ({ canvas }) => {
 		await expect(canvas.getByRole('heading', { name: 'Answer' })).toHaveFocus();
 		await expect(
-			canvas.getByText('3 hits found, but each is longer than an answer may be.')
+			canvas.getByText('3 hits found, but each is too long for an answer.')
 		).toBeVisible();
 		await expect(canvas.getAllByRole('link', { name: 'Refunds' })).toHaveLength(3);
 	}}

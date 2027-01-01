@@ -342,7 +342,7 @@
 		await expect(internal).toHaveAccessibleDescription(
 			/without an API key any more\.\s+3 API keys that read only certain sources lose access too\./
 		);
-		await expect(canvas.getByText(/^Then nobody can read/)).toBeVisible();
+		await expect(canvas.getByText(/^Nobody can then read/)).toBeVisible();
 	}}
 >
 	{#snippet template(args)}{@render withButtons(args)}{/snippet}

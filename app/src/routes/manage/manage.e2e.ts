@@ -259,7 +259,7 @@ test('logs in through an identity provider, creating an account only where it ma
 	await page.goto('/account');
 	await expect(page).toHaveURL('/login?next=%2Faccount');
 	await expect(page.getByText('No account yet? Ask an admin for an invitation')).toContainText(
-		'your first login with GitLab can create the account too, if your address is allowed here.'
+		'If your address is allowed here, your first login with GitLab can create the account too.'
 	);
 	await logInThrough(page, 'GitLab', 'ada', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page).toHaveURL('/account');
@@ -767,7 +767,7 @@ test('imports the export on the setup page of an empty instance with another key
 	// The browser dropped the file as well: it comes first, and says so.
 	await expect(importing.getByLabel('Export file')).toBeFocused();
 	await expect(importing.getByLabel('Export file')).toHaveAccessibleDescription(
-		/The passphrase is wrong, .* Choose the file and enter the passphrase again: the page keeps neither\./
+		/The passphrase is wrong, .* Choose the file and enter the passphrase again\. The page keeps neither\./
 	);
 
 	await expect(importing.getByLabel('Setup token')).toHaveValue(setupToken('import-server.log'));
@@ -927,7 +927,7 @@ test('keeps the question and its answer together, however slow or broken the ser
 
 		const failure = page.getByRole('search').getByText('The server did not answer');
 		// While another question runs or after it failed, the page says whose answer stands beside it.
-		const older = page.getByText('The answer shown is still the one to "kubernetes".');
+		const older = page.getByText('This is still the answer to "kubernetes".');
 		let fail = () => {};
 		const failing = new Promise<void>((resolve) => (fail = resolve));
 		await page.route('**/__data.json*', async (route) => {
@@ -1157,7 +1157,7 @@ test('shows the error page in the layout to a user without the role and on a fin
 	expect(forbidden?.headers()['x-robots-tag']).toBe('noindex, nofollow');
 	await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
 	await expect(
-		page.getByText('This page needs the admin role; ask an admin for it.')
+		page.getByText('This page is only for admins. Ask an admin for the role.')
 	).toBeVisible();
 	await expect(page.getByRole('link', { name: 'To your API keys' })).toHaveAttribute(
 		'href',
@@ -1257,7 +1257,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	expect(await (await sources()).text()).toBe('- auth-service: Login and billing');
 
 	await page.goto('/manage/api-keys');
-	await expect(page.getByRole('row', { name: /ci/ })).toContainText('no end');
+	await expect(page.getByRole('row', { name: /ci/ })).toContainText('no expiry');
 	await page.getByRole('link', { name: EMAIL }).click();
 	await expect(page).toHaveURL(`/manage/users?email=${encodeURIComponent(EMAIL)}`);
 	await page.getByRole('link', { name: `1 API key of ${EMAIL}` }).click();
@@ -1366,7 +1366,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	await page.getByRole('button', { name: 'New key' }).click();
 	await dialog.getByRole('textbox', { name: 'Name' }).fill('unseen');
 	await dialog.getByRole('button', { name: 'Create key' }).click();
-	await expect(dialog.getByRole('alert')).toContainText('The key may exist all the same.');
+	await expect(dialog.getByRole('alert')).toContainText('The key may have been created anyway.');
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	await page.unroute('**/*?/create');
 	await page.getByRole('button', { name: 'Actions for unseen' }).click();
@@ -1470,7 +1470,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	// Forced: Playwright waits for a disabled button to be enabled.
 	await giveUp.click({ force: true });
 	await expect(giveUp).toHaveAccessibleDescription(
-		'You are the last admin: make another user an admin first.'
+		'You are the last admin. Make another user an admin first.'
 	);
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 });
@@ -1547,7 +1547,9 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	await openInvite.click();
 	await dialog.getByLabel('Email address').fill('byhand@example.com');
 	await dialog.getByRole('button', { name: 'Send invitation' }).click();
-	await expect(dialog.getByRole('alert')).toContainText('The invitation may exist all the same');
+	await expect(dialog.getByRole('alert')).toContainText(
+		'The invitation may have been created anyway'
+	);
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	await page.unroute('**/*?/invite');
 
@@ -1738,7 +1740,7 @@ test('accepts an invitation through an identity provider for the invited address
 	const partnerActions = page.getByRole('button', { name: `Actions for ${partner}` });
 	await partnerActions.click();
 	await page.getByRole('button', { name: `Remove login with GitLab from ${partner}` }).click();
-	await expect(page.getByRole('dialog')).toContainText('It is their only way to log in');
+	await expect(page.getByRole('dialog')).toContainText('This is their only way to log in');
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
 	await expect(signIn).not.toContainText('GitLab');
 	await expect(signIn).toContainText('No way to log in');

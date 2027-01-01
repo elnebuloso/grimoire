@@ -26,7 +26,7 @@ Messages of **Test connection**, and of saving a source.
 | `The Git URL points to another server: enter the token again or remove it.` | As it says: a token is sent only to the server it was entered for. |
 | `This documentation is already registered as "<name>": …` | Use that source; to read another version, change its branch. |
 | `The path overlaps with "<name>": …` | See [Duplicate sources](admin.md#duplicate-sources). |
-| `There is no Markdown file under this path, or the exclusions leave none: …` | Correct **Path in the repository** or the exclusions, or tick the box to save anyway. |
+| `There is no Markdown file under this path, or the exclusions leave none. …` | Correct **Path in the repository** or the exclusions, or tick the box to save anyway. |
 | `Someone else changed this source while it was being saved. …` | Nothing was saved. Reload, check the other change, and enter yours again. |
 
 ## Sync errors

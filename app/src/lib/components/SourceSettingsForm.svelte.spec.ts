@@ -346,7 +346,7 @@ it('says who loses a public source that becomes internal, until it is public aga
 	flushSync();
 	expect(warned()).toBeNull();
 	choose('internal');
-	expect(warned()).toBe('Then nobody can read this source without an API key any more.');
+	expect(warned()).toBe('Nobody can then read this source without an API key any more.');
 	props.keysWithout = 1;
 	flushSync();
 	expect(warned()).toContain('1 API key that reads only certain sources loses access too.');

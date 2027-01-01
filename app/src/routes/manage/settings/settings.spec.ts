@@ -101,7 +101,7 @@ describe('export refusals on the settings page', () => {
 		expect(problemsOf('export=blocked')).toEqual([
 			{
 				error:
-					'Too many wrong passwords. Wait up to 15 minutes, then try again; until then even the right one is refused.'
+					'Too many wrong passwords. Wait up to 15 minutes, then try again. Until then even the right one is refused.'
 			}
 		]);
 	});

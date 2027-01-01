@@ -61,7 +61,7 @@ it('offers an admin without a password the way to one instead of the export', ()
 	const locked = button('Download export')!;
 	expect(locked.disabled).toBe(true);
 	const reason = document.getElementById(locked.getAttribute('aria-describedby')!);
-	expect(reason?.textContent).toContain('This needs your own password');
+	expect(reason?.textContent).toContain('You need a password of your own for this');
 	// One note, with the reason: there is no file to warn about yet.
 	expect(document.querySelectorAll('.notice.warn')).toHaveLength(1);
 });

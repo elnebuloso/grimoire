@@ -39,7 +39,7 @@
 		consequence: [
 			'The account and all its sessions end at once. This cannot be undone.',
 			'2 API keys are deleted too: agents using them lose access at once.',
-			'1 open admin invitation of theirs loses the admin role until another admin sends it again.'
+			'Their 1 open admin invitation loses the admin role until another admin sends it again.'
 		],
 		confirmLabel: 'Delete',
 		danger: true
@@ -129,7 +129,7 @@
 	name="Level 2, locked until the slug is typed"
 	args={{
 		title: 'Delete the source Billing docs?',
-		consequence: 'Its index goes with it. This cannot be undone.',
+		consequence: 'Its index is deleted too. This cannot be undone.',
 		confirmLabel: 'Delete source',
 		danger: true,
 		typed: { value: 'billing-docs', label: 'Type billing-docs to confirm' }
@@ -195,7 +195,7 @@
 		<ConfirmDialog
 			bind:open={reopened}
 			title="Delete the source Billing docs?"
-			consequence="Its index goes with it. This cannot be undone."
+			consequence="Its index is deleted too. This cannot be undone."
 			confirmLabel="Delete source"
 			danger
 			typed={{ value: 'billing-docs', label: 'Type billing-docs to confirm' }}
@@ -208,13 +208,15 @@
 	args={{
 		title: 'Remove the admin role of agent@example.com?',
 		consequence:
-			'Management is closed to them at once. They keep their account and their API keys.',
+			'They lose access to Management at once. They keep their account and their API keys.',
 		confirmLabel: 'Remove admin role',
 		danger: true,
-		refusal: { error: 'The last admin keeps the role: make another user an admin first.' }
+		refusal: { error: 'The last admin has to keep the role. Make another user an admin first.' }
 	}}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByRole('alert')).toHaveTextContent('The last admin keeps the role');
+		await expect(canvas.getByRole('alert')).toHaveTextContent(
+			'The last admin has to keep the role'
+		);
 	}}
 />
 
