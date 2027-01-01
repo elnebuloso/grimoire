@@ -1,9 +1,12 @@
 ---
 id: TASK-454.11
 title: 'API keys: rename a key and find those to clean up'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2027-01-01T18:32:56Z'
+updated_date: '2027-01-01T19:16:04Z'
+field_updated_at:
+  status: '2027-01-01T19:16:04.069Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-454
@@ -13,6 +16,9 @@ ordinal: 527000
 workflow_history:
   - at: '2027-01-01T18:33:00Z'
     status: To Do
+  - at: '2027-01-01T19:16:04Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
