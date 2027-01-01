@@ -26,17 +26,19 @@ export function providerByIssuer(issuer: string): OidcProvider | undefined {
 
 /**
  * A user's links as the pages show them. A link to a provider no longer configured is listed by
- * the host of its issuer, so it can be removed.
+ * the host of its issuer, so it can be removed, after those in the order of the configuration.
  */
 export function describeLinks(issuers: string[]) {
-	return issuers.map((issuer) => {
-		const provider = providerByIssuer(issuer);
-		return {
+	const offered = oidcProviders().filter(({ issuer }) => issuers.includes(issuer));
+	const former = issuers.filter((issuer) => !providerByIssuer(issuer));
+	return [
+		...offered.map(({ issuer, label }) => ({ issuer, label, configured: true })),
+		...former.map((issuer) => ({
 			issuer,
-			label: provider?.label ?? URL.parse(issuer)?.host ?? issuer,
-			configured: provider !== undefined
-		};
-	});
+			label: URL.parse(issuer)?.host ?? issuer,
+			configured: false
+		}))
+	];
 }
 
 /** Checks the providers at start and names the redirect URI each must have registered. */

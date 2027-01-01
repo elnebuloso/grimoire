@@ -21,7 +21,7 @@ describe('describeRuns', () => {
 	it('names the next runs in the time zone of the instance', () => {
 		const after = new Date('2026-10-30T12:00:00.000Z');
 		expect(describeRuns('0 6 * * *', 'en', 'Europe/Berlin', after)).toMatch(
-			/^Sat,\u00A0Oct\u00A031,\u00A006:00\sAM · Sun,\u00A0Nov\u00A01,\u00A006:00\sAM · Mon,\u00A0Nov\u00A02,\u00A006:00\sAM$/
+			/^Sat,\u00A0Oct\u00A031,\u00A06:00\sAM · Sun,\u00A0Nov\u00A01,\u00A06:00\sAM · Mon,\u00A0Nov\u00A02,\u00A06:00\sAM$/
 		);
 		expect(describeRuns('every morning', 'en', 'UTC', after)).toBeUndefined();
 	});

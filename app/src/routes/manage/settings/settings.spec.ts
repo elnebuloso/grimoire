@@ -85,12 +85,16 @@ describe('export refusals on the settings page', () => {
 	});
 
 	it('shows a refused current password at its field', () => {
-		const refused = (way: string) => [{ error: expect.stringContaining(way), field: 'current' }];
 		mail = {};
-		expect(problemsOf('export=wrong-current-password')).toEqual(refused('on the login page'));
-		// Without a mail server the login page offers no way to a new one.
+		expect(problemsOf('export=wrong-current-password')).toEqual([
+			{ error: 'Wrong current password.', field: 'current', forgotten: 'wrong' }
+		]);
+		expect(problemsOf('export=blocked')).toMatchObject([{ forgotten: 'blocked' }]);
+		// Without a mail server the account page offers no way to a new one.
 		mail = undefined;
-		expect(problemsOf('export=wrong-current-password')).toEqual(refused('ask someone else'));
+		expect(problemsOf('export=wrong-current-password')).toEqual([
+			{ error: expect.stringContaining('ask someone else'), field: 'current' }
+		]);
 	});
 
 	it('shows too many wrong passwords at the form, as the account page does', () => {

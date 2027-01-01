@@ -47,6 +47,9 @@ it('names no next runs while all syncs are paused', () => {
 it('asks for the pause while the syncs run', () => {
 	show({});
 	expect(document.body.textContent).toContain('Next runs');
+	expect(document.querySelector('[role="status"] .muted')?.textContent).toBe(
+		'Syncs run on schedule.'
+	);
 	expect(new FormData(button('Pause all syncs')!.form!).get('syncsPaused')).toBe('on');
 });
 
@@ -85,6 +88,8 @@ it('leads to the token of each source that keeps the export from being made', ()
 	show({ exportProblems: [{ error: 'Unreadable:', sources: [{ id: 4, slug: 'billing-docs' }] }] });
 	const link = document.querySelector('[role="alert"] a');
 	expect(link?.getAttribute('href')).toBe('/manage/sources/4/settings#token');
+	// The passphrases typed stay in this one.
+	expect(link?.getAttribute('target')).toBe('_blank');
 });
 
 it('takes back that the passphrases differ once either is changed', () => {
@@ -97,6 +102,39 @@ it('takes back that the passphrases differ once either is changed', () => {
 		expect(document.body.textContent).not.toContain('They differ.');
 		if (changed === 'passphrase') unmount(settings);
 	}
+});
+
+it('leads to a link for a new password, also while the old one is typed again', () => {
+	show({ exportProblems: [{ error: 'Wrong.', field: 'current', forgotten: 'wrong' }] });
+	const link = () => document.querySelector('a[href="/account?forgotten=wrong"]');
+	const field = document.querySelector('input[name="current"]')!;
+	expect(link()?.getAttribute('target')).toBe('_blank');
+	expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(link()!.closest('p')!.id);
+	field.dispatchEvent(new Event('input', { bubbles: true }));
+	flushSync();
+	expect(document.body.textContent).not.toContain('Wrong.');
+	expect(link()).not.toBeNull();
+});
+
+it('takes back a failed export with the next action, but not the sources to fix', async () => {
+	show({});
+	const pause = () => {
+		const form = button('Pause all syncs')!.form!;
+		form.addEventListener('submit', (event) => event.preventDefault());
+		form.requestSubmit();
+		flushSync();
+	};
+	const fetched = vi.spyOn(window, 'fetch').mockRejectedValueOnce(new TypeError('offline'));
+	button('Download export')!.click();
+	await expect.poll(() => document.querySelector('[role="alert"]')).not.toBeNull();
+	pause();
+	expect(document.querySelector('[role="alert"]')).toBeNull();
+	fetched.mockRestore();
+	unmount(settings);
+
+	show({ exportProblems: [{ error: 'Unreadable:', sources: [{ id: 4, slug: 'billing-docs' }] }] });
+	pause();
+	expect(document.querySelector('[role="alert"] a')).not.toBeNull();
 });
 
 it('never offers the passphrase to a password manager, and keeps the account it belongs to', () => {

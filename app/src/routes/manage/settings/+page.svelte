@@ -27,9 +27,15 @@
 	let exportFailed = $state('');
 	let exportButton = $state<HTMLButtonElement>();
 	let problems = $state.raw(untrack(() => data.exportProblems));
+	// Stays while the password is typed again: below the field, it must not move what follows.
+	let forgotten = $state(untrack(() => forgottenIn(problems)));
 	const exportError = (field: string) =>
 		problems.map((problem) => fieldError(problem, field)).find(Boolean);
 	const formProblem = $derived(problems.find((problem) => !problem.field));
+
+	function forgottenIn(refusals: typeof data.exportProblems) {
+		return refusals.find((refusal) => refusal.forgotten)?.forgotten;
+	}
 
 	// The answer is either the file, saved through a link of its own, or the way back to this page
 	// with the reason in the address; anything else, a lost connection included, is a failure.
@@ -53,6 +59,7 @@
 				form.reset();
 				say(m.export_downloaded({ file: fileName }), { at: 'export' });
 				problems = [];
+				forgotten = undefined;
 				if (data.exportProblems.length > 0) await forget();
 			} else if (response.redirected && isLogin(response.url)) {
 				await logInAgain('export');
@@ -64,6 +71,7 @@
 					reset: false
 				});
 				problems = data.exportProblems;
+				forgotten = forgottenIn(problems);
 				// Those of a field are over with a reload. The sources to fix stay in the address: the way
 				// back from one of them leads to the others.
 				if (!formProblem?.sources) await forget();
@@ -100,11 +108,12 @@
 	</p>
 	<form
 		method="post"
-		use:enhance={submitWithMessage({
-			at: 'syncs',
-			// That they are paused, the note says.
-			success: () => (data.settings.syncsPaused ? undefined : m.settings_resumed_done())
-		})}
+		onsubmit={() => {
+			// As a message gives way to the next action; the sources to fix are still to be fixed.
+			exportFailed = '';
+			problems = problems.filter(({ field, sources }) => field || sources);
+		}}
+		use:enhance={submitWithMessage({ at: 'syncs' })}
 	>
 		{#if !data.settings.syncsPaused}<input type="hidden" name="syncsPaused" value="on" />{/if}
 		<Message at="syncs"
@@ -113,10 +122,10 @@
 			></Message
 		>
 	</form>
-	<!-- Below the button, which keeps its place as the notice comes and goes. -->
-	<!-- Present while empty: a live region announces only what is added to one already there. -->
-	<div role="status" class:sr-only={!data.settings.syncsPaused}>
-		{#if data.settings.syncsPaused}<p class="notice warn">{m.settings_syncs_paused()}</p>{/if}
+	<!-- Below the button, which keeps its place as the state changes. -->
+	<div role="status">
+		{#if data.settings.syncsPaused}<p class="notice warn">{m.settings_syncs_paused()}</p>
+		{:else}<p class="muted">{m.settings_syncs_running()}</p>{/if}
 	</div>
 </section>
 
@@ -141,7 +150,13 @@
 {/snippet}
 <section class="sheet" aria-labelledby="operator">
 	<h2 id="operator">{m.settings_operator()}</h2>
-	<p class="muted">{m.settings_operator_lead()}</p>
+	<p class="muted">
+		{m.settings_operator_lead()}
+		<!-- In a tab of its own: a passphrase typed below would be gone with the page. -->
+		<a href="https://elnebuloso.github.io/grimoire/configuration/" target="_blank"
+			>{m.settings_operator_handbook()}</a
+		>
+	</p>
 	<DescriptionList
 		items={[
 			[m.settings_schedule(), schedule],
@@ -162,7 +177,7 @@
 		>
 	</p>
 	<!-- Without a password there is no file yet, and the note below says what comes first. -->
-	{#if data.hasPassword}<p class="notice warn">{m.export_warning()}</p>{/if}
+	{#if data.hasPassword}<p class="notice">{m.export_warning()}</p>{/if}
 	<form
 		method="post"
 		action={resolve('/manage/settings/export')}
@@ -180,6 +195,7 @@
 			hasPassword={data.hasPassword}
 			noteId="export-needs-password"
 			error={exportError('current')}
+			{forgotten}
 		/>
 		{#if data.hasPassword}
 			<TextField
@@ -199,11 +215,13 @@
 			/>
 		{/if}
 		<FormError message={exportFailed || formProblem?.error}>
+			<!-- In a tab of its own, for the same reason. -->
 			{#each formProblem?.sources ?? [] as { id, slug }, index (id)}{index > 0 ? ', ' : ''}<a
 					href="{resolve('/manage/sources/[id]/[[tab=tab]]', {
 						id: String(id),
 						tab: 'settings'
-					})}#token"><code>{slug}</code></a
+					})}#token"
+					target="_blank"><code>{slug}</code></a
 				>{/each}
 		</FormError>
 		<Message at="export">

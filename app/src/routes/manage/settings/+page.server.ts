@@ -6,9 +6,9 @@ import { oidcProviders } from '#lib/server/oidc/index.js';
 import { MIN_PASSPHRASE_LENGTH, unreadableTokens } from '#lib/server/instance-export.js';
 import { readSettings, saveSettings } from '#lib/server/settings.js';
 import { m } from '#lib/paraglide/messages.js';
-import type { Refusal } from '#lib/forms.js';
+import type { Forgettable } from '#lib/forms.js';
 import { hasPassword } from '#lib/server/auth/auth.js';
-import { authRefusal } from '#lib/server/auth/auth-messages.js';
+import { currentPasswordRefusal } from '#lib/server/current-password-refusal.js';
 
 /** A source whose access token keeps the instance from being exported. */
 type Fixable = { id: number; slug: string };
@@ -38,7 +38,7 @@ export const load: PageServerLoad = ({ url, locals }) => ({
 function exportRefusal(
 	problem: string,
 	slugs: string
-): (Refusal & { sources?: Fixable[] }) | undefined {
+): (Forgettable & { sources?: Fixable[] }) | undefined {
 	if (problem === 'passphrase-too-short') {
 		const error = m.export_passphrase_too_short({ min: MIN_PASSPHRASE_LENGTH });
 		return { error, field: 'passphrase' };
@@ -51,7 +51,7 @@ function exportRefusal(
 		problem === 'current-password-missing' ||
 		problem === 'blocked'
 	) {
-		return authRefusal(problem);
+		return currentPasswordRefusal(problem);
 	}
 	if (problem === 'unreadable-tokens') {
 		// Looked at anew: the way back from a source whose token was fixed leads to the others.

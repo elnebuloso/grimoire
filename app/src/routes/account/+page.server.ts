@@ -17,9 +17,10 @@ import {
 	type AuthProblem
 } from '#lib/server/auth/auth.js';
 import { hasRoles } from '#lib/server/auth/access.js';
-import type { Refusal } from '#lib/forms.js';
+import type { Forgettable } from '#lib/forms.js';
 import { mailer } from '#lib/server/mail/index.js';
-import { authMessage, authRefusal, isAuthProblem } from '#lib/server/auth/auth-messages.js';
+import { authMessage, isAuthProblem } from '#lib/server/auth/auth-messages.js';
+import { currentPasswordRefusal } from '#lib/server/current-password-refusal.js';
 import { describeLinks, oidcProviders, providerByKey } from '#lib/server/oidc/index.js';
 import { linkedIssuers, unlinkIdentity } from '#lib/server/oidc/identities.js';
 
@@ -31,6 +32,10 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	// Set on the way back from linking a provider.
 	const problem = url.searchParams.get('problem');
 	const linked = providerByKey(url.searchParams.get('linked'));
+	// Set by a page that asks for the password as well and has no link of its own to offer.
+	const after = url.searchParams.get('forgotten');
+	const forgotten: Forgettable['forgotten'] =
+		mailer() && (after === 'wrong' || after === 'blocked') ? after : undefined;
 	const refusedBy = providerByKey(url.searchParams.get('provider'));
 	return {
 		email: user.email,
@@ -44,25 +49,15 @@ export const load: PageServerLoad = ({ locals, url }) => {
 			.filter((provider) => !issuers.includes(provider.issuer))
 			.map(({ key, label }) => ({ key, label })),
 		problem: isAuthProblem(problem)
-			? namingProvider(accountRefusal(problem), refusedBy)
+			? namingProvider(currentPasswordRefusal(problem), refusedBy)
 			: undefined,
-		linked: linked?.label
+		linked: linked?.label,
+		forgotten
 	};
 };
 
-/** A wrong current password is `forgotten` where this page can mail a link for a new one. */
-function accountRefusal(problem: AuthProblem): Refusal & { forgotten?: true } {
-	const refusal = authRefusal(problem);
-	return problem === 'wrong-current-password' && mailer()
-		? { ...refusal, error: m.account_wrong_current_password(), forgotten: true }
-		: refusal;
-}
-
 // Several can be linked, and the browser was at another site in between.
-const namingProvider = (
-	refusal: ReturnType<typeof accountRefusal>,
-	provider?: { label: string }
-): typeof refusal =>
+const namingProvider = (refusal: Forgettable, provider?: { label: string }): Forgettable =>
 	provider
 		? {
 				...refusal,
@@ -79,14 +74,14 @@ export const actions = {
 		const lacks: AuthProblem[] = [];
 		if (!current) lacks.push('current-password-missing');
 		if (password.length < MIN_PASSWORD_LENGTH) lacks.push('new-password-too-short');
-		if (lacks.length > 0) return fail(400, { problems: lacks.map(accountRefusal) });
+		if (lacks.length > 0) return fail(400, { problems: lacks.map(currentPasswordRefusal) });
 		const refused = await changePassword(
 			database(),
 			getClientAddress(),
 			cookies.get(SESSION_COOKIE)!,
 			{ current, password }
 		);
-		if (refused) return fail(400, { problems: [accountRefusal(refused.error)] });
+		if (refused) return fail(400, { problems: [currentPasswordRefusal(refused.error)] });
 		return { changed: true };
 	},
 	/** Mails the own address a link to set a password, as "forgot password" would. */

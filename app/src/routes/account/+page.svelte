@@ -8,7 +8,7 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { fieldError, focusRefusal, submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { fieldError, focusRefusal, submitWithMessage, type Forgettable } from '#lib/forms.js';
 	import { say } from '#lib/message.svelte.js';
 	import { canLogIn } from '#lib/user-actions.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -18,7 +18,10 @@
 
 	// Back from linking at the provider: the outcome comes in the address, shown once. A refusal
 	// stays on the page until the next action, not in the address.
-	let problem = $state<Refusal>();
+	let problem = $state<Forgettable | undefined>(untrack(() => data.problem));
+	// A success stands in the page as the server renders it until `say` takes it over.
+	let said = $state(false);
+	const canLink = $derived(data.hasPassword && data.linkable.length > 0);
 	let linkForm = $state<HTMLFormElement>();
 	let providers = $state<HTMLElement>();
 	let providersTitle = $state<HTMLElement>();
@@ -30,11 +33,16 @@
 		!canLogIn({ ...data, links: data.links.filter((other) => other !== link) });
 
 	/** Which form refused the current password: a link for a new one is offered there. */
-	function refusedAt(): 'password' | 'link' | undefined {
-		if (form?.problems?.some((refusal) => refusal.forgotten)) return 'password';
-		return data.problem?.forgotten ? 'link' : undefined;
+	function refusedAt(): { at: 'password' | 'link'; after: 'wrong' | 'blocked' } | undefined {
+		const after = form?.problems?.find((refusal) => refusal.forgotten)?.forgotten;
+		if (after) return { at: 'password', after };
+		return data.problem?.forgotten && { at: 'link', after: data.problem.forgotten };
 	}
-	let forgottenAt = $state(untrack(refusedAt));
+	let forgotten = $state(
+		untrack(
+			() => refusedAt() ?? (data.forgotten && { at: 'password' as const, after: data.forgotten })
+		)
+	);
 	const mailLink = submitWithMessage({
 		at: 'password-link',
 		success: () =>
@@ -53,7 +61,7 @@
 	$effect(() => {
 		if (!data.linked && !data.problem) return;
 		if (data.linked) say(m.account_provider_linked({ provider: data.linked }), { at: 'providers' });
-		problem = data.problem;
+		said = true;
 		goto(resolve('/account'), { replace: true, reset: false }).then(async () => {
 			// Without a field of its own, the refusal is followed by the password for another try.
 			if (problem && linkForm) {
@@ -71,7 +79,7 @@
 		if (!form) return;
 		problem = undefined;
 		// The answer to the link itself stands beside its button.
-		if (!form.linkSent && !form.error) forgottenAt = refusedAt();
+		if (!form.linkSent && !form.error) forgotten = refusedAt();
 	});
 
 	// As the password was refused, each until its field is changed.
@@ -85,10 +93,12 @@
 <svelte:window onpageshow={() => (leavingFor = '')} />
 
 <!-- In a form of its own, outside of the one it stands in, whose Enter it must not take. -->
-{#snippet forgotten(at: 'password' | 'link')}
-	{#if forgottenAt === at}
+{#snippet offer(at: 'password' | 'link')}
+	{#if forgotten?.at === at}
 		<div class="forgotten">
-			<p class="reason" id="forgotten-{at}">{m.password_forgotten()}</p>
+			<p class="reason" id="forgotten-{at}">
+				{forgotten.after === 'blocked' ? m.password_forgotten_blocked() : m.password_forgotten()}
+			</p>
 			<FormError message={form?.error} />
 			<Message at="password-link"
 				><button form="password-link">{m.password_none_send_link()}</button></Message
@@ -132,6 +142,7 @@
 			></form>
 		{/if}
 		<form
+			aria-labelledby="password-title"
 			method="post"
 			action="?/password"
 			novalidate
@@ -153,10 +164,10 @@
 				type="password"
 				required
 				autocomplete="current-password"
-				aria-describedby={forgottenAt === 'password' ? 'forgotten-password' : undefined}
+				aria-describedby={forgotten?.at === 'password' ? 'forgotten-password' : undefined}
 				error={passwordError('current')}
 			/>
-			{@render forgotten('password')}
+			{@render offer('password')}
 			<TextField
 				label={m.password_new()}
 				name="password"
@@ -173,14 +184,19 @@
 
 {#if showProviders}
 	<section class="sheet" aria-labelledby="providers-title" bind:this={providers}>
-		<h2 id="providers-title" tabindex="-1" bind:this={providersTitle}>
+		<h2
+			id="providers-title"
+			tabindex="-1"
+			aria-describedby={!canLink && problem ? 'link-problem' : undefined}
+			bind:this={providersTitle}
+		>
 			{m.account_providers_title()}
 		</h2>
 		<Message at="providers">
 			<div class="linked">
-				{#if data.hasPassword && data.linkable.length > 0}
+				{#if canLink}
 					<p class="muted">{m.account_providers_lead()}</p>
-				{:else if data.links.some((link) => !isLastWayIn(link))}
+				{:else if data.links.length > 0}
 					<p class="muted">{m.account_providers_lead_linked()}</p>
 				{/if}
 				{#if data.links.length > 0}<ul class="links">
@@ -223,6 +239,9 @@
 						{/each}
 					</ul>{/if}
 			</div>
+			{#if data.linked && !said}
+				<p>{m.account_provider_linked({ provider: data.linked })}</p>
+			{/if}
 		</Message>
 		{#if data.linkable.length > 0}
 			{#if data.hasPassword}
@@ -247,11 +266,17 @@
 						type="password"
 						required
 						autocomplete="current-password"
-						aria-describedby={forgottenAt === 'link' ? 'forgotten-link' : undefined}
+						aria-describedby={[
+							// Takes the focus on the way back, where an alert already in the page goes unread.
+							problem && !problem.field && 'link-problem',
+							forgotten?.at === 'link' && 'forgotten-link'
+						]
+							.filter(Boolean)
+							.join(' ') || undefined}
 						error={fieldError(problem, 'current')}
 					/>
-					{@render forgotten('link')}
-					<FormError message={problem?.field ? undefined : problem?.error} />
+					{@render offer('link')}
+					<FormError id="link-problem" message={problem?.field ? undefined : problem?.error} />
 					<div class="buttons">
 						<!-- Enter presses the first button of a form: with several providers, it asks for one. -->
 						<!-- svelte-ignore a11y_consider_explicit_label -->
@@ -270,7 +295,7 @@
 				<p class="muted">{m.account_provider_link_needs_password()}</p>
 			{/if}
 		{/if}
-		{#if !linkForm}<FormError message={problem?.error} />{/if}
+		{#if !canLink}<FormError id="link-problem" message={problem?.error} />{/if}
 	</section>
 {/if}
 
@@ -298,6 +323,10 @@
 	/* Scrolled to after a refusal: not flush with the edge of the window. */
 	form {
 		scroll-margin-block-end: var(--s5);
+	}
+	/* A form of its own, apart from the list above it. */
+	h3 {
+		margin-block-start: var(--s4);
 	}
 	h2:focus {
 		outline: none;

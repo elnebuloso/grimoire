@@ -33,7 +33,9 @@ export function describeRuns(
 	timeZone: string,
 	after: Date
 ): string | undefined {
-	const time = { timeZone, hour: '2-digit', minute: '2-digit' } as const;
+	// "1:50 PM", but "01:50" on a clock of 24 hours.
+	const { hour12 } = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions();
+	const time = { timeZone, hour: hour12 ? 'numeric' : '2-digit', minute: '2-digit' } as const;
 	const format = new Intl.DateTimeFormat(locale, time);
 	const formatWithDay = new Intl.DateTimeFormat(locale, {
 		...time,

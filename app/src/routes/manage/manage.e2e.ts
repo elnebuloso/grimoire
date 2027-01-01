@@ -1763,7 +1763,7 @@ test('changes the password and logs in with the new one', async ({ page }) => {
 	).toHaveValue(EMAIL);
 
 	// Linking a provider asks for it as well.
-	const change = page.getByRole('region', { name: 'Change the password' });
+	const change = page.getByRole('region', { name: 'Change password' });
 	await change.getByLabel('Current password').fill('not the password');
 	await page.getByLabel('New password').fill(newPassword);
 	await page.getByRole('button', { name: 'Change password' }).click();

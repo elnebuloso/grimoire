@@ -30,6 +30,9 @@ export interface Refusal {
 	field?: string;
 }
 
+/** A refusal of the current password: whether a link for a new one is offered with it, and after what. */
+export type Forgettable = Refusal & { forgotten?: 'wrong' | 'blocked' };
+
 /** The message for `field`, when the refusal is about it. */
 export function fieldError(
 	refusal: Partial<Refusal> | null | undefined,

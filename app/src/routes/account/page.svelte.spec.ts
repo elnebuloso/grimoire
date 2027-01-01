@@ -64,8 +64,6 @@ describe('removing a login', () => {
 		const text = document.body.textContent;
 		expect(text.match(/set a password first/gi)).toHaveLength(1);
 		expect(text).toContain('you can also link another identity provider');
-		// Nothing can be removed, so nothing is said about what follows.
-		expect(text).not.toContain('After removing one');
 	});
 
 	it('is available with a password', () => {
@@ -75,7 +73,8 @@ describe('removing a login', () => {
 });
 
 describe('a forgotten current password', () => {
-	const refused = { error: 'Wrong current password.', field: 'current', forgotten: true };
+	const refused = { error: 'Wrong current password.', field: 'current', forgotten: 'wrong' };
+	const blocked = { error: 'Too many wrong passwords.', forgotten: 'blocked' };
 	const offer = () => button('Send me a link');
 
 	it('offers a link by mail in the form that refused it, and leaves Enter to that form', () => {
@@ -88,6 +87,27 @@ describe('a forgotten current password', () => {
 
 		show({ linkable, problem: refused });
 		expect(document.querySelector('form[action$="/account/link"]')!.contains(offer())).toBe(true);
+	});
+
+	it('still offers it once blocked, in either form, and says that it ends the wait', () => {
+		show({ linkable }, { problems: [blocked] });
+		const offered = () => offer().closest('form')!;
+		expect(offered().getAttribute('action')).toBe('?/password');
+		expect(document.body.textContent).toContain('lets you in at once');
+		unmount(account);
+
+		show({ linkable, problem: blocked });
+		expect(offered().getAttribute('action')).toBe('/account/link');
+		expect(document.body.textContent).toContain('lets you in at once');
+		// The focus goes to the password, which reads the refusal out.
+		const field = offered().querySelector('input[name="current"]')!;
+		expect(field.getAttribute('aria-describedby')).toBe('link-problem forgotten-link');
+		expect(document.getElementById('link-problem')?.textContent).toContain('Too many wrong');
+	});
+
+	it('offers it without a try to who was refused on another page', () => {
+		show({ forgotten: 'wrong' });
+		expect(offer().closest('form')!.getAttribute('action')).toBe('?/password');
 	});
 
 	it('offers none for another refusal', () => {

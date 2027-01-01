@@ -30,7 +30,7 @@
 	args={{ ...args, value: '0 6 * * 1-5' }}
 	play={async ({ canvas }) => {
 		const input = canvas.getByRole('textbox', { name: field });
-		await expect(input).toHaveAccessibleDescription(/^Next runs \(Europe\/Berlin\): .*06:00/);
+		await expect(input).toHaveAccessibleDescription(/^Next runs \(Europe\/Berlin\): .*\b6:00\sAM/);
 		await expect(input).not.toHaveAccessibleDescription(/(Sat|Sun)/);
 	}}
 />

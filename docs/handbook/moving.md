@@ -27,7 +27,8 @@ same issuer (see [Single sign-on](sso.md)).
 
 On the old instance, an admin opens `Management > Settings` and downloads the export with their current
 password and a new passphrase. An admin without a password sets one first (see
-[Setting a first password](users.md#setting-a-first-password)).
+[Setting a first password](users.md#setting-a-first-password)). Where grimoire sends mail, a refused password
+leads to **Account**, which [mails a link for a new one](users.md#forgot-your-password).
 
 !!! danger "Keep the file like a password"
     The file and its passphrase together reveal the access token of every source. Delete the file

@@ -17,7 +17,8 @@ not count as activity, although it keeps itself up to date. What you send from a
 nothing: the login page says so and leads back to the page.
 
 `Too many wrong passwords.`: after 5 wrong passwords for one account within 15 minutes, at the login or
-where a page asks for your current password, even the right one is refused. Wait up to 15 minutes.
+where a page asks for your current password, even the right one is refused. Wait up to 15 minutes. Setting a new password through a mailed link
+([Forgot your password?](#forgot-your-password)) ends the wait on the computer you set it on.
 
 ## Forgot your password?
 
@@ -25,7 +26,7 @@ The link is mailed to you, works once and for one hour. If the login page does n
 sends no mail: ask an admin for a password link.
 
 Logged in, enter any current password under **Account**: once it is refused, **Send me a link** mails you
-the same link.
+the same link, also during the wait after too many wrong passwords.
 
 Setting a new password logs you out everywhere.
 
