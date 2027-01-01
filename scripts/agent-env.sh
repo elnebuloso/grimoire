@@ -89,7 +89,16 @@ stop() {
 		return
 	fi
 	kill "$pid"
-	echo "Agent environment stopped."
+	# It closes open connections first; a start right after would find the port taken.
+	for _ in $(seq 20); do
+		if [ -z "$(listening_pid)" ]; then
+			echo "Agent environment stopped."
+			return
+		fi
+		sleep 0.5
+	done
+	echo "The server on port $PORT (process $pid) did not stop within 10 s."
+	exit 1
 }
 
 reset() {
