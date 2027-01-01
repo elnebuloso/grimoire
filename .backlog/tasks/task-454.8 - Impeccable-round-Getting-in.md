@@ -4,10 +4,10 @@ title: 'Impeccable round: Getting in'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T16:59:56Z'
+updated_date: '2027-01-01T17:42:49Z'
 field_updated_at:
   status: '2027-01-01T15:22:11.929Z'
-  content: '2027-01-01T16:59:56.793Z'
+  content: '2027-01-01T17:42:49.867Z'
 labels:
   - admin
 dependencies: []
@@ -53,4 +53,6 @@ Second blind critique: 31/40 (27, 31), no P0 or P1, 4 P2, 25 P3. Round 2 fixes a
 Round 2 committed (4839240): all 24. hooks.server.ts and access.ts pass next on for a valid session only, limited to this site, by role and never to the login again; nothing weaker. Checked by the agent: full make test 1974 passed, one story file failed to load its module and passed alone; manage.e2e.ts 31, lint clean; the full run follows at the end. For document: a note is tied to the field it means; the error page has no line above it. Next: third blind critique.
 
 Third blind critique: 31/40 (27, 31, 31), no P0 or P1, 4 P2, 21 P3. No progress for the first time. Round 3 fixes all but F6 (a path in a mailed link is not worth it; the request no longer carries one it drops), F7 (a login explains itself), F10 and F11 (said before), F24 (the truth would reveal the account, kept on purpose).
+
+Round 3 committed (754090d): all 21. hooks.server.ts and lib/server/auth/ unchanged; in lib/server/oidc/ a third cookie, sealed with the flow key, httpOnly, 60 s, deleted when read; conditions of the decision unchanged. Checked by the agent: full make test 2000 passed, e2e 37, lint clean. Put back by the orchestrator: the owner's wording for a source that is gone. For document: error pages have short titles; on the pages of getting in a refusal goes with the first change; a blocked login marks no field. Next: fourth blind critique; 31 or less ends the area.
 <!-- SECTION:NOTES:END -->
