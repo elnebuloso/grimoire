@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T06:09:17Z'
+updated_date: '2027-01-01T06:29:25Z'
 field_updated_at:
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T06:09:17.559Z'
+  content: '2027-01-01T06:29:25.064Z'
 labels:
   - admin
 dependencies: []
@@ -76,4 +76,6 @@ Fourth blind critique: 31/40 (26, 30, 30, 31), no P0 or P1, 3 P2, 15 P3. One poi
 Round 4 committed (9b7ab9d): F1, F3 to F13, F15, F17, F18 and the dialog of the bulk removal, no migration. New outcome 'only similar words found'; the search of every list now wants each word in any order. Checked by the agent: --changed 545 passed, DataTable stories 32, lint clean, manage.e2e.ts 30; the full run follows at the end of the area. For document: filters set by a link in the page shown with an x and cleared with the others, controls of the filter row 42 px, search by every word. Next: fifth blind critique.
 
 Fifth blind critique: 32/40 (26, 30, 30, 31, 32), no P0 or P1, 3 P2, 17 P3. Fixed next: F1 to F4, F6, F7, F10 to F16, F18, F19. F1 needs no migration after all: the search joins its words with OR, so a question that found nothing misses every searched word, which the recorded question tells; the owner decision noted in round 4 is dropped. Left out: F5 (earlier critiques asked for the note in the row), F8 and F9 (the room is kept on purpose, so the table does not move: the owner's wish), F17 (seen with made-up data only), F20 (an open menu covers what lies below it). The sixth critique is the last one by the stop rule.
+
+Round 5 committed (a560d21): F1 to F4, F6, F7, F10 to F14, F16, F18, F19. F15 left: the page list of a source is searched in the browser by file and title only, not by address. F10: the column still moves up to 15 px when the scrollbar of the page comes or goes. Checked by the agent: --changed 542 passed, lint clean. The lookup of sources for the record changed (query.ts), so the full run at the end of the area includes the benchmark. For document: an empty list hides the visible count; a chosen word is a chip on the selected ground. Next: sixth and last blind critique.
 <!-- SECTION:NOTES:END -->
