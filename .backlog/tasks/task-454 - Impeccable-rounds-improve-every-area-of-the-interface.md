@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:39:18Z'
+updated_date: '2027-01-01T14:39:55Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:39:18.813Z'
+  content: '2027-01-01T14:39:55.902Z'
 labels:
   - admin
 dependencies: []
@@ -68,4 +68,6 @@ Decided, 5: sync warnings stay under housekeeping, all of them.
 Decided, 6: a source without pages says 'noch keine Seiten' in muted text in the picker of API keys and stays selectable. To be built.
 
 Decided, 7: a field shows its error and its hint; docs/DESIGN.md is corrected by the next document run (error below the field, the hint stays below it), and the Git URL keeps its hint too. Settles criterion 2 of TASK-453. To be built.
+
+Decided, 8: every dialog keeps its top edge at a fixed distance from the top and grows downwards only. To be built after the running work.
 <!-- SECTION:NOTES:END -->
