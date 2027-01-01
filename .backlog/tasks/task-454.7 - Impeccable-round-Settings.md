@@ -1,12 +1,13 @@
 ---
 id: TASK-454.7
 title: 'Impeccable round: Settings'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T07:40:18Z'
+updated_date: '2027-01-01T11:41:08Z'
 field_updated_at:
-  content: '2027-01-01T07:40:18.732Z'
+  content: '2027-01-01T11:41:08.718Z'
+  status: '2027-01-01T11:41:08.718Z'
 labels:
   - admin
 dependencies: []
@@ -17,6 +18,9 @@ ordinal: 523000
 workflow_history:
   - at: '2026-12-31T18:32:49Z'
     status: To Do
+  - at: '2027-01-01T11:41:08Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -35,4 +39,6 @@ Rounds of the skill impeccable-rounds for /manage/settings and /account. The not
 
 <!-- SECTION:NOTES:BEGIN -->
 Found while checking the users page, not for the critics: Account tells the only admin without a password and without a mail server to ask an admin; the export in Settings uses the same password check and so answers 'Wrong current password.' where none is set.
+
+Started. Images before exist (settings, account, dark and light). First: blind critique A.
 <!-- SECTION:NOTES:END -->

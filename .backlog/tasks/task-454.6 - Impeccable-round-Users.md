@@ -1,13 +1,13 @@
 ---
 id: TASK-454.6
 title: 'Impeccable round: Users'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T11:33:52Z'
+updated_date: '2027-01-01T11:41:07Z'
 field_updated_at:
-  status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T11:33:52.161Z'
+  status: '2027-01-01T11:41:07.402Z'
+  content: '2027-01-01T11:41:07.403Z'
 labels:
   - admin
 dependencies: []
@@ -21,6 +21,10 @@ workflow_history:
   - at: '2027-01-01T07:19:02Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T11:41:07Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -31,8 +35,8 @@ Rounds of the skill impeccable-rounds for /manage/users. The notes hold the stat
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The last critique names no P0 and no P1
-- [ ] #2 Images before and after in dark and light are there for the owner
+- [x] #1 The last critique names no P0 and no P1
+- [x] #2 Images before and after in dark and light are there for the owner
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -83,4 +87,6 @@ docs/DESIGN.md refreshed (aff75d0); only additions. A date within a sentence in 
 Measured: detector 0, audit 19/20, no P0 to P2, 3 P3, all fixed (e816f2a): key count linked over its cell, the lost role named for an expired invitation too, the gap below a label from the scale (4 px). Images: .playwright-mcp/compare-users-{dark,light}.png, compare-users-invite-{dark,light}.png, compare-users-invited-{dark,light}.png. Next: full run; no benchmark, as search, parsing and sync did not change since the last one.
 
 Owner: no '(englisch)' at the help link of the top menu; the links within pages keep it. docs/DESIGN.md still names 'Hilfe (englisch)' as its example: to be corrected by the next document run. Full run on e816f2a: lint clean, 1868 tests passed, e2e 1 failed (documentation link of a source looked for while a sync still ran, on a machine loaded by other projects; the test now waits for the sync), 13 did not run; to be repeated.
+
+e2e repeated on 1813b5a: 37 passed. Result: critiques 25, 29, 30, 31, 31, 32 of 40; P1 2 to 0; audit 17 to 19 of 20; ended by the stop rule (six critiques).
 <!-- SECTION:NOTES:END -->
