@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T09:22:25Z'
+updated_date: '2027-01-01T09:28:34Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T09:22:25.106Z'
+  content: '2027-01-01T09:28:34.508Z'
 labels:
   - admin
 dependencies: []
@@ -59,4 +59,6 @@ Polish committed (453dac1): five defects, four of them texts untrue in one state
 Second blind critique: 29/40 (25, 29), no P0 or P1, 7 P2, 10 P3. Round 2 fixes F1 to F7, F9 to F16. Left out: F8 (rare actions belong into the row menu in every list), F17 (the order state, remedy, provider was chosen in round 1). For the owner: should deleting a user with API keys ask for the address to be typed, as principle 5 of docs/PRODUCT.md asks for the slug where data is destroyed; recommended yes with keys, no without.
 
 Round 2 committed (b4bc2d7 dialogs, 9d614fe users): F1 to F7, F9 to F16. lib/server/auth/ unchanged. Checked by the agent: --changed 289 passed, stories 44, manage.e2e.ts 31, lint clean. For document: confirming dialogs wait for the answer, Cancel works again after 20 s; a link shown on the page has an unfilled copy button with Done beside it; former providers appear by host. Known rest: the send button of the invite dialog loses the focus while it runs. Next: third blind critique.
+
+Third blind critique: 30/40 (25, 29, 30), no P0 or P1, 4 P2, 19 P3. One point above the best, so the stop rule does not apply. Round 3 fixes F1 to F4, F6 to F10, F12, F13, F15, F17, F18, F21 to F23. Left out: F11 (tried on the findings pages and taken back), F14, F16, F20 (actions stand in the row menu, destructive ones in red, in every list). For the owner: F5, inviting several addresses at once (a new feature; recommended no while instances have few users); F19, typing the address before deleting a user with keys (noted before).
 <!-- SECTION:NOTES:END -->
