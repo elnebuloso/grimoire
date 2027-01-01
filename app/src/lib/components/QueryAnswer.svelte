@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { QueryFormAnswer } from '#lib/server/query-form.js';
 	import Markdown from './Markdown.svelte';
@@ -61,6 +62,10 @@
 		(namedHit() ?? heading)?.focus({ preventScroll: true });
 	}
 	$effect(focusAnswer);
+	// SvelteKit can take going back to the same answer for a navigation, which ends by resetting the focus.
+	afterNavigate(({ type }) => {
+		if (type === 'popstate') focusAnswer();
+	});
 
 	// Going back from hit to hit restores where one had scrolled to, which may be another hit, and
 	// takes the focus away.

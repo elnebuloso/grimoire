@@ -880,11 +880,23 @@ test('answers a visitor from the public sources and leads through the login back
 		await expect(page).toHaveURL('/?q=helm#open-docs%2Findex%23helm-2');
 		const hit = page.getByRole('heading', { name: 'Helm 2' });
 		await expect(hit).toBeFocused();
+		// Before SvelteKit has labelled the new entry of the history, going back is a navigation of its
+		// own; once it has, only the address changes.
+		await page.evaluate(() => history.replaceState(null, ''));
 		await page.reload({ waitUntil: 'networkidle' });
 		await expect(hit).toBeFocused();
 		await page.goBack();
 		await expect(page).toHaveURL('/?q=helm');
-		await expect(page.getByRole('heading', { name: 'Answer: 3 hits' })).toBeFocused();
+		const head = page.getByRole('heading', { name: 'Answer: 3 hits' });
+		await expect(head).toBeFocused();
+		await page
+			.getByRole('navigation', { name: 'Hits in this answer' })
+			.getByRole('link', { name: 'Helm 2' })
+			.press('Enter');
+		await expect(hit).toBeFocused();
+		await page.waitForFunction(() => history.state !== null);
+		await page.goBack();
+		await expect(head).toBeFocused();
 		await page.goBack();
 		await expect(page).toHaveURL('/?q=kubernetes');
 
