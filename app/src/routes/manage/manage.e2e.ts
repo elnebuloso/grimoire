@@ -859,6 +859,53 @@ test('answers a visitor from the public sources and leads through the login back
 			FROM pages, json_each('[1, 2, 3]') WHERE title = 'Open';
 			INSERT INTO snippets_fts (rowid, title_path, text, code)
 			SELECT id, title_path, content, '' FROM snippets WHERE content = 'A helm chart'`);
+		await page.addInitScript(() => {
+			const log: string[] = ((window as never as { focusLog: string[] }).focusLog = []);
+			const name = (node: unknown) =>
+				node instanceof Element
+					? `${node.tagName}${node.id ? `#${node.id}` : ''} "${node.textContent?.trim().slice(0, 18)}"`
+					: String(node);
+			const note = (text: string) => {
+				log.push(
+					`${performance.now().toFixed(1)} ${text} | active ${name(document.activeElement)}`
+				);
+			};
+			const stack = () =>
+				new Error().stack
+					?.split('\n')
+					.slice(3, 7)
+					.map((line) => line.trim().replace(/https?:\/\/[^/]+/, ''))
+					.join(' < ');
+			note(`document ${location.href} ${document.visibilityState} focus=${document.hasFocus()}`);
+			for (const type of ['popstate', 'hashchange', 'pageshow', 'load', 'blur', 'focus'])
+				addEventListener(type, (event) => {
+					if (event.target === window || event.target === document)
+						note(`${type} ${location.search}${location.hash} ${JSON.stringify(history.state)}`);
+				});
+			for (const type of ['focusin', 'focusout'])
+				document.addEventListener(type, (event) => note(`${type} ${name(event.target)}`), true);
+			for (const method of ['focus', 'blur'] as const) {
+				const original = HTMLElement.prototype[method];
+				HTMLElement.prototype[method] = function (...args: never[]) {
+					note(`call ${method} on ${name(this)} at ${stack()}`);
+					return original.apply(this, args);
+				};
+			}
+			for (const method of ['pushState', 'replaceState'] as const) {
+				const original = history[method].bind(history);
+				history[method] = (...args) => {
+					note(`${method} ${args[2]} ${JSON.stringify(args[0])}`);
+					return original(...args);
+				};
+			}
+		});
+		const report = async (step: string) =>
+			console.log(
+				`FOCUSLOG ${step} ${page.url()}\n` +
+					(await page.evaluate(() =>
+						(window as never as { focusLog: string[] }).focusLog.join('\n')
+					))
+			);
 		await page.setViewportSize({ width: 1024, height: 700 });
 		await page.goto('/', { waitUntil: 'networkidle' });
 		const ask = page.getByRole('searchbox', { name: 'Question to the documentation' });
@@ -880,10 +927,14 @@ test('answers a visitor from the public sources and leads through the login back
 		await expect(page).toHaveURL('/?q=helm#open-docs%2Findex%23helm-2');
 		const hit = page.getByRole('heading', { name: 'Helm 2' });
 		await expect(hit).toBeFocused();
+		await report('before the reload');
 		await page.reload({ waitUntil: 'networkidle' });
 		await expect(hit).toBeFocused();
+		await report('before going back');
 		await page.goBack();
 		await expect(page).toHaveURL('/?q=helm');
+		await page.waitForTimeout(1500);
+		await report('after going back');
 		await expect(page.getByRole('heading', { name: 'Answer: 3 hits' })).toBeFocused();
 		await page.goBack();
 		await expect(page).toHaveURL('/?q=kubernetes');
