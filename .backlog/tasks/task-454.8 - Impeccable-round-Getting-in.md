@@ -4,10 +4,10 @@ title: 'Impeccable round: Getting in'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T16:51:11Z'
+updated_date: '2027-01-01T16:59:56Z'
 field_updated_at:
   status: '2027-01-01T15:22:11.929Z'
-  content: '2027-01-01T16:51:11.585Z'
+  content: '2027-01-01T16:59:56.793Z'
 labels:
   - admin
 dependencies: []
@@ -51,4 +51,6 @@ Round 1 committed (15b6168): F1 to F29 but F13, M1 to M10. Checked by the agent:
 Second blind critique: 31/40 (27, 31), no P0 or P1, 4 P2, 25 P3. Round 2 fixes all but F5 (the address cannot be named after a reload without standing in the URL), F8 (a login explains itself), F13 (a wrong token is never sent back), F20 (the sole admin without mail has the handbook), F29 (the same form sends again).
 
 Round 2 committed (4839240): all 24. hooks.server.ts and access.ts pass next on for a valid session only, limited to this site, by role and never to the login again; nothing weaker. Checked by the agent: full make test 1974 passed, one story file failed to load its module and passed alone; manage.e2e.ts 31, lint clean; the full run follows at the end. For document: a note is tied to the field it means; the error page has no line above it. Next: third blind critique.
+
+Third blind critique: 31/40 (27, 31, 31), no P0 or P1, 4 P2, 21 P3. No progress for the first time. Round 3 fixes all but F6 (a path in a mailed link is not worth it; the request no longer carries one it drops), F7 (a login explains itself), F10 and F11 (said before), F24 (the truth would reveal the account, kept on purpose).
 <!-- SECTION:NOTES:END -->
