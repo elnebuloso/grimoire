@@ -81,6 +81,18 @@
 {/snippet}
 
 <section class="sheet only">
+	{#if data.unchecked.length > 0}
+		<div class="muted">
+			{m.dead_links_unchecked({ count: data.unchecked.length })}
+			{@render names(data.unchecked.slice(0, UNCHECKED_SHOWN))}
+			{#if data.unchecked.length > UNCHECKED_SHOWN}
+				<details>
+					<summary>{m.key_scope_more({ count: data.unchecked.length - UNCHECKED_SHOWN })}</summary>
+					{@render names(data.unchecked.slice(UNCHECKED_SHOWN))}
+				</details>
+			{/if}
+		</div>
+	{/if}
 	{#if data.problems.length > 0}
 		<!-- Those not listed keep their room, so the table stays where it is when a filter changes. -->
 		<dl>
@@ -141,7 +153,10 @@
 		{/snippet}
 		{#snippet empty()}
 			<p class="muted">
-				{#if narrowed}
+				{#if data.search}
+					<!-- The line above names the source and the problem chosen. -->
+					{m.dead_links_no_match({ search: data.search })}
+				{:else if data.problem}
 					{m.list_no_match()}
 				{:else if data.source === undefined}
 					{m.dead_links_none()}
@@ -157,18 +172,6 @@
 			{#if !narrowed && data.source}{@render synced(data.source.id)}{/if}
 		{/snippet}
 	</DataTable>
-	{#if !narrowed && data.source === undefined && data.unchecked.length > 0}
-		<div class="muted">
-			{m.dead_links_unchecked({ count: data.unchecked.length })}
-			{@render names(data.unchecked.slice(0, UNCHECKED_SHOWN))}
-			{#if data.unchecked.length > UNCHECKED_SHOWN}
-				<details>
-					<summary>{m.key_scope_more({ count: data.unchecked.length - UNCHECKED_SHOWN })}</summary>
-					{@render names(data.unchecked.slice(UNCHECKED_SHOWN))}
-				</details>
-			{/if}
-		</div>
-	{/if}
 </section>
 
 <style>
@@ -223,7 +226,9 @@
 		font-size: var(--fs-3);
 		overflow-wrap: anywhere;
 	}
+	/* One width for every problem, or the column moves with what is listed. */
 	.problem {
+		width: 12rem;
 		white-space: nowrap;
 	}
 	dl {

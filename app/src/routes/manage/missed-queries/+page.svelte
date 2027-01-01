@@ -1,6 +1,7 @@
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
 	import { resolve } from '$app/paths';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import ActionMenu from '#lib/components/ActionMenu.svelte';
@@ -11,6 +12,7 @@
 	import DateTime from '#lib/components/DateTime.svelte';
 	import { MISSED_OUTCOMES, missedFilters } from '#lib/copied-lists.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { ActionResult } from '$app/forms';
 	import type { AskingKey } from '#lib/server/missed-queries.js';
 	import type { PageProps } from './$types';
@@ -20,6 +22,13 @@
 
 	const KEYS_SHOWN = 3;
 	const OUTCOMES_SHOWN = 3;
+	// Fewer than the five sent: all have to fit one line of the narrowest window.
+	const WORDS_BESIDE = 4;
+	const FOUND = {
+		nothing: m.missed_nothing_found_for,
+		similar: m.missed_similar,
+		partly: m.missed_partly
+	};
 	// The other filters, the search and the sort stay.
 	const wordQuery = (word?: string) =>
 		new URLSearchParams([
@@ -27,9 +36,12 @@
 			...(word ? [['missing', word]] : [])
 		]).toString();
 	const tryQuery = (question: string) => new URLSearchParams({ q: question }).toString();
-	const keyList = ({ name, owner }: AskingKey) =>
-		// The list of keys searches in name and owner, one behind the other.
-		new URLSearchParams({ search: owner ? `${name} ${owner}` : name }).toString();
+	const isOwn = ({ owner }: AskingKey) => owner !== null && owner === data.user?.name;
+	const keyQuery = (key: AskingKey) =>
+		new URLSearchParams({
+			// The list of all keys searches in name and owner, one behind the other.
+			search: isOwn(key) || !key.owner ? key.name : `${key.name} ${key.owner}`
+		}).toString();
 
 	// A question has up to 500 characters, too many for a title or a name read aloud.
 	const NAME_LENGTH = 80;
@@ -39,18 +51,16 @@
 		return `${characters.slice(0, NAME_LENGTH).join('').trimEnd()}…`;
 	}
 
-	// What the entries to remove have in common, as the filters say it.
-	const listed = $derived(
-		m.missed_remove_listed_filters({
-			filters: [
-				...(data.search ? [m.list_filter_search({ search: short(data.search) })] : []),
-				...missedFilters(data.outcome, data.missing && short(data.missing))
-			].join(', ')
-		})
+	const filters = $derived(
+		[
+			...(data.search ? [m.list_filter_search({ search: short(data.search) })] : []),
+			...missedFilters(data.outcome, data.missing && short(data.missing))
+		].join(', ')
 	);
 	const removal = $derived(
 		[
-			listed,
+			// What the entries to remove have in common, as the filters say it.
+			m.missed_remove_listed_filters({ filters }),
 			...(data.withOthers > 0 ? [m.missed_remove_listed_others({ count: data.withOthers })] : []),
 			m.missed_remove_listed_consequence()
 		].join(' ')
@@ -60,12 +70,35 @@
 		result.type === 'success'
 			? m.missed_removed_listed({ count: Number(result.data?.removed) })
 			: undefined;
+
+	// Nothing may be left that fits the filters: what remains is shown, in the order chosen.
+	function showAll() {
+		const sort = page.url.searchParams.get('sort');
+		const query = sort ? `?${new URLSearchParams({ sort })}` : '';
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
+		return goto(`${resolve('/manage/missed-queries')}${query}`, { replace: true, reset: false });
+	}
+
+	// A word chosen in a row may be none of the frequent ones: it takes the room of the fifth.
+	const outside = $derived(
+		data.words?.some(({ word }) => word === data.missing) ? undefined : data.missing
+	);
+
+	let clearWord = $state<HTMLAnchorElement>();
+	let sheet = $state<HTMLElement>();
+	// The link followed may be gone or far down the last list: on to what undoes it, else to the search.
+	afterNavigate(({ from, to, type }) => {
+		if (type !== 'link' || from?.url.pathname !== to?.url.pathname) return;
+		if (from?.url.searchParams.get('missing') === to?.url.searchParams.get('missing')) return;
+		(clearWord ?? sheet?.querySelector<HTMLElement>('[type="search"]'))?.focus();
+	});
 </script>
 
 {#snippet keys(asking: AskingKey[])}
 	{#each asking as key, index (index)}
 		{index > 0 ? ', ' : ''}{#if key.revoked}<code>{key.name}</code>
-			({m.missed_key_revoked()}){:else}<a href="{resolve('/manage/api-keys')}?{keyList(key)}"
+			({m.missed_key_revoked()}){:else}<!-- Only its owner can change a key, and only among their own. --><a
+				href="{resolve(isOwn(key) ? '/account/api-keys' : '/manage/api-keys')}?{keyQuery(key)}"
 				><code>{key.name}</code></a
 			>
 			({key.owner ?? m.missed_key_no_owner()}){/if}
@@ -132,9 +165,10 @@
 	outsideSources,
 	keys: asking
 }: Outcome)}
-	{@const owners = new Set(asking.flatMap(({ owner }) => owner ?? [])).size}
-	{#if unknownWords}{came === 'similar' ? m.missed_similar() : m.missed_partly()}
-		{@render wordLinks(unknownWords)}{:else}{m.missed_nothing_found()}{/if}
+	{@const own = asking.filter(isOwn)}
+	{@const others = new Set(asking.flatMap((key) => (isOwn(key) ? [] : (key.owner ?? [])))).size}
+	{FOUND[came]()}
+	{@render wordLinks(unknownWords)}
 	{#if otherSources}<div class="note">
 			{m.missed_found_in()}
 			{@render sourceLinks(otherSources, 'settings')}{m.missed_found_elsewhere()}
@@ -144,8 +178,24 @@
 			{@render sourceLinks(outsideSources, 'pages')}{m.missed_found_outside({
 				count: asking.length || 1
 			})}
-			{#if owners > 0}{m.missed_ask_owner({ count: owners })}{/if}
+			{#if own.length > 0}<a
+					href="{resolve('/account/api-keys')}{own.length === 1 ? `?${keyQuery(own[0])}` : ''}"
+					>{m.missed_add_to_own_key({ count: own.length })}</a
+				>{/if}
+			{#if others > 0}{own.length > 0
+					? m.missed_ask_other_owner({ count: others })
+					: m.missed_ask_owner({ count: others })}{/if}
 		</div>{/if}
+{/snippet}
+
+{#snippet chosenWord(word: string)}
+	<a
+		class="chosen"
+		bind:this={clearWord}
+		href="{resolve('/manage/missed-queries')}?{wordQuery()}"
+		aria-label={m.missed_word_clear({ word })}
+		title={word}><code>{word}</code><X size={16} aria-hidden="true" /></a
+	>
 {/snippet}
 
 <!-- With what was searched and by which keys: what holds for one of them does not for another. -->
@@ -164,27 +214,25 @@
 	</p></PageHead
 >
 
-<section class="sheet only">
+<section class="sheet only" bind:this={sheet}>
 	{#if data.words || data.missing}
 		<!-- It stands without such a word too, so the list keeps its place when one is chosen in a row. -->
 		<p class="words">
-			{#if data.words?.length}<span>{m.missed_words()}</span>{/if}
-			{#each data.words as word (word)}
-				<a
-					href="{resolve('/manage/missed-queries')}?{wordQuery(word)}"
-					aria-label={m.missed_word_filter({ word })}
-					aria-current={data.missing === word ? 'true' : undefined}
-					title={word}><code>{word}</code></a
-				>
+			{#if data.words?.length}<span class="label">{m.missed_words()}</span>{/if}
+			{#each outside ? data.words?.slice(0, WORDS_BESIDE) : data.words as { word, count } (word)}
+				<span class="word">
+					{#if word === data.missing}{@render chosenWord(word)}{:else}<a
+							href="{resolve('/manage/missed-queries')}?{wordQuery(word)}"
+							aria-label={m.missed_word_filter({ word })}
+							title={word}><code>{word}</code></a
+						>{/if}
+					<span class="count">{count.toLocaleString(getLocale())}</span>
+				</span>
 			{/each}
-			{#if data.missing}
-				<span class="chosen">
-					{m.missed_word()}:
-					<a
-						href="{resolve('/manage/missed-queries')}?{wordQuery()}"
-						aria-label={m.missed_word_clear({ word: data.missing })}
-						title={data.missing}><code>{data.missing}</code><X size={16} aria-hidden="true" /></a
-					>
+			{#if outside}
+				<span class="word outside">
+					<span class="label">{m.missed_word()}:</span>
+					{@render chosenWord(outside)}
 				</span>
 			{/if}
 		</p>
@@ -218,7 +266,7 @@
 				href="{resolve('/manage/missed-queries/list')}{page.url.search}"
 				label={m.list_copy({ count: data.queries.total })}
 			/>
-			{#if (data.search || data.outcome || data.missing) && data.queries.total > 1}
+			{#if filters && data.queries.total > 1}
 				<div class="remove">
 					<ConfirmAction
 						action="?/removeListed"
@@ -228,6 +276,7 @@
 						confirmLabel={m.missed_remove()}
 						danger
 						success={removedListed}
+						onsuccess={showAll}
 					>
 						<input type="hidden" name="search" value={data.search} />
 						<input type="hidden" name="outcome" value={data.outcome ?? ''} />
@@ -269,7 +318,7 @@
 					{/if}
 				{:else}{@render result(query.outcomes[0])}{/if}
 			</td>
-			<td class="num">{query.count}</td>
+			<td class="num">{query.count.toLocaleString(getLocale())}</td>
 			<td class="when"><DateTime value={query.lastAskedAt} timeZone={data.timeZone} recent /></td>
 			<td>
 				<ActionMenu label={m.source_actions_named({ name: short(query.question) })}>
@@ -288,7 +337,7 @@
 			</td>
 		{/snippet}
 		{#snippet empty()}<p class="muted">
-				{data.search || data.outcome || data.missing ? m.list_no_match() : m.missed_none()}
+				{filters ? m.list_no_match_filters({ filters }) : m.missed_none()}
 			</p>{/snippet}
 	</DataTable>
 </section>
@@ -316,25 +365,40 @@
 		color: var(--muted);
 		white-space: nowrap;
 	}
-	.words span {
+	.words :is(.label, .count) {
 		flex: none;
 	}
+	.count {
+		font-variant-numeric: tabular-nums;
+	}
 	/* A long word gives way, so the line stays one. */
+	.word {
+		display: flex;
+		gap: var(--s1);
+		min-width: 0;
+	}
+	/* The last of the line, so it gives way before the others. */
+	.outside {
+		flex-shrink: 100;
+		min-width: 14rem;
+	}
+	/* Higher than the line, which it leaves as it is. */
 	.words a {
 		overflow: hidden;
+		min-width: 0;
+		padding-block: 6px;
+		margin-block: -6px;
 		text-overflow: ellipsis;
 	}
 	.words .chosen {
 		display: flex;
-		gap: var(--s1);
-		margin-inline-start: auto;
-		max-width: 40%;
-		color: var(--ink);
-	}
-	.chosen a {
-		display: flex;
 		align-items: center;
 		gap: var(--s1);
+		padding-inline: var(--s2);
+		color: var(--ink);
+		background: var(--selected);
+		border-radius: var(--r-control);
+		text-decoration: none;
 	}
 	.chosen code {
 		overflow: hidden;
@@ -342,10 +406,6 @@
 	}
 	.chosen :global(svg) {
 		flex: none;
-	}
-	.words [aria-current] {
-		color: var(--ink);
-		text-decoration: none;
 	}
 
 	/* Else one long question fills the window; its link opens all of it. */

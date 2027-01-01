@@ -21,8 +21,8 @@ export interface MissedOutcome {
 	sources: string[] | null;
 	/** The slugs the keys could read, sorted; null for asks from before this was recorded. */
 	readable: 'all' | string[] | null;
-	/** The searched words no source contained when it was last asked; null when it found nothing. */
-	unknownWords: string[] | null;
+	/** The searched words no source contained when it was last asked: all of them when it found nothing. */
+	unknownWords: string[];
 	/** Other readable sources that held those words when it was last asked; null when none did. */
 	otherSources: string[] | null;
 	/** Sources the keys could not read that held them; for admins only. Null when none did. */
@@ -184,7 +184,8 @@ function outcomeOf(rows: ScopeRow[]): MissedOutcome {
 		result: resultOf(rows[0].question, unknownWords),
 		sources: everywhere ? null : union(lists),
 		readable,
-		unknownWords,
+		// A search finds whatever holds one of its words, so without a hit each of them is missing.
+		unknownWords: unknownWords ?? searchedWords(rows[0].question),
 		otherSources: parsed(rows[0].otherSources),
 		outsideSources: parsed(rows[0].outsideSources),
 		keys: union(rows.map((row) => JSON.parse(row.keys) as string[]))
@@ -193,18 +194,18 @@ function outcomeOf(rows: ScopeRow[]): MissedOutcome {
 	};
 }
 
-/** The words missing in the most of these questions, at least two, the most frequent first. */
-export function frequentWords(queries: MissedQuery[]): string[] {
+/** The words missing in the most of these questions, at least two, with how many; the most frequent first. */
+export function frequentWords(queries: MissedQuery[]): { word: string; count: number }[] {
 	const counts = new Map<string, number>();
 	for (const { outcomes } of queries) {
-		for (const word of new Set(outcomes.flatMap(({ unknownWords }) => unknownWords ?? [])))
+		for (const word of new Set(outcomes.flatMap(({ unknownWords }) => unknownWords)))
 			counts.set(word, (counts.get(word) ?? 0) + 1);
 	}
 	return [...counts]
 		.filter(([, count]) => count > 1)
 		.sort(([, a], [, b]) => b - a)
 		.slice(0, FREQUENT_WORDS)
-		.map(([word]) => word);
+		.map(([word, count]) => ({ word, count }));
 }
 
 /** Removes the questions with these IDs, as `listMissedQueries` gives them, with every ask they count. */
@@ -237,7 +238,7 @@ function shownText({ question, outcomes }: MissedQuery, nameOf: (slug: string) =
 					otherSources,
 					outsideSources
 				].flatMap((list) => list ?? []);
-				return [MISSED_OUTCOMES[result](), ...(unknownWords ?? []), ...slugs, ...slugs.map(nameOf)];
+				return [MISSED_OUTCOMES[result](), ...unknownWords, ...slugs, ...slugs.map(nameOf)];
 			}
 		)
 	];
@@ -266,7 +267,7 @@ export function queryList(nameOf: (slug: string) => string): ListSpec<MissedQuer
 		search: (query) => [...shownText(query, nameOf), ...keyText(query)].join('\n'),
 		filters: {
 			outcome: (query) => query.outcomes.map(({ result }) => result),
-			missing: (query) => query.outcomes.flatMap(({ unknownWords }) => unknownWords ?? [])
+			missing: (query) => query.outcomes.flatMap(({ unknownWords }) => unknownWords)
 		},
 		sorts: {
 			question: (query) => query.question,

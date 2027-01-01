@@ -125,7 +125,7 @@ function load(query = '') {
 		url: new URL(`https://grimoire.example/manage/missed-queries${query}`)
 	} as never) as {
 		queries: { rows: { question: string; startSearchesMore: boolean }[]; total: number };
-		words: string[] | null;
+		words: { word: string; count: number }[] | null;
 		withOthers: number;
 		upTo: string;
 	};
@@ -205,7 +205,7 @@ describe('list of questions to copy', () => {
 		const text = await list();
 		expect(text.split('\n')).toEqual([
 			'Questions the documentation in Acme Docs did not answer, or only in part, in the 30 days up to Oct 31, 2026 (2)',
-			'- vpn (asked 2 times): nothing found',
+			'- vpn (asked 2 times): nothing found for: vpn',
 			'- refund window in days (asked once): answered in part, without: refund; searched only: Invoices; found where the agent may not read: Handbook'
 		]);
 		expect(text).not.toMatch(/laptop|ann@|example\.com|platform-docs/);
@@ -265,7 +265,7 @@ describe('list of questions to copy', () => {
 		expect((await list('?search=days')).split('\n').slice(1, 4)).toEqual([
 			'- refund window in days (asked 2 times):',
 			'  - answered in part, without: refund; searched only: Invoices',
-			'  - nothing found'
+			'  - nothing found for: refund, window, days'
 		]);
 	});
 
@@ -282,7 +282,7 @@ describe('list of questions to copy', () => {
 			later(1)
 		);
 		expect((await list('?search=invoice')).split('\n')[1]).toBe(
-			'- invoice (asked once): nothing found; searched only: Handbook; found where the agent did not search: Invoices, gone'
+			'- invoice (asked once): nothing found for: invoice; searched only: Handbook; found where the agent did not search: Invoices, gone'
 		);
 	});
 
@@ -291,7 +291,7 @@ describe('list of questions to copy', () => {
 		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
 
 		expect((await list('?outcome=nothing')).split('\n').slice(1)).toEqual([
-			'- vpn (asked once): nothing found'
+			'- vpn (asked once): nothing found for: vpn'
 		]);
 		expect(await list('?outcome=partly')).not.toContain('vpn');
 	});
@@ -304,8 +304,8 @@ describe('list of questions to copy', () => {
 
 		const lines = (await list('?search=vpn&sort=question&page=2')).split('\n');
 		expect(lines).toHaveLength(31);
-		expect(lines[1]).toBe('- vpn 0 (asked once): nothing found');
-		expect(lines[30]).toBe('- vpn 29 (asked once): nothing found');
+		expect(lines[1]).toBe('- vpn 0 (asked once): nothing found for: vpn, 0');
+		expect(lines[30]).toBe('- vpn 29 (asked once): nothing found for: vpn, 29');
 	});
 });
 
@@ -365,19 +365,21 @@ describe('removing the entries listed', () => {
 		expect(await post('removeListed', { outcome: 'gone', upTo })).toEqual({ removed: 0 });
 	});
 
-	it('removes those that miss a word, not those that hold it elsewhere', async () => {
-		const unknownWords = ['sso'];
+	it('removes those that miss a word, not those that only hold it', async () => {
+		const unknownWords = ['login'];
 		recordMissedQuery(
 			db,
 			{ question: 'sso login', sources: null, readable: 'all', unknownWords },
 			later(40)
 		);
-		const { upTo, queries } = load('?missing=sso');
+		const { upTo, queries } = load('?missing=login');
 		expect(queries.total).toBe(1);
 		expect(load('?search=sso').queries.total).toBe(2);
 
-		expect(await post('removeListed', { missing: 'sso', upTo })).toEqual({ removed: 1 });
+		expect(await post('removeListed', { missing: 'login', upTo })).toEqual({ removed: 1 });
 		expect(load('?search=sso').queries.rows).toMatchObject([{ question: 'sso' }]);
+		// The one that found nothing misses each of its words.
+		expect(load('?missing=sso').queries.total).toBe(1);
 	});
 
 	it('removes nothing without a search, an outcome or the time of the list', async () => {
@@ -405,15 +407,22 @@ describe('a question with several outcomes', () => {
 		expect(load('?outcome=nothing').queries.rows).toMatchObject([
 			{ question: 'vpn linux', count: 2 }
 		]);
-		expect(load().words).toEqual(['mac', 'linux']);
+		const words = [
+			{ word: 'mac', count: 3 },
+			{ word: 'linux', count: 2 }
+		];
+		expect(load().words).toEqual(words);
 		expect(load('?search=vpn').words).toEqual([]);
 		// The one chosen leaves the others to go on with.
-		expect(load('?missing=linux').words).toEqual(['mac', 'linux']);
+		expect(load('?missing=linux').words).toEqual(words);
+		// As many as choosing the word lists.
+		expect(load('?missing=mac').queries.total).toBe(3);
+		expect(load('?missing=linux').queries.total).toBe(2);
 
 		// How many go with an outcome nobody asked for when those listed are removed.
 		expect(load('?outcome=partly').withOthers).toBe(1);
 		expect(load('?outcome=similar').withOthers).toBe(0);
-		expect(load('?missing=linux').withOthers).toBe(1);
+		expect(load('?missing=vpn').withOthers).toBe(1);
 		expect(load('?search=linux').withOthers).toBe(0);
 	});
 
@@ -429,8 +438,9 @@ describe('a question with several outcomes', () => {
 		expect(load('?search=vpn').queries.rows[0].startSearchesMore).toBe(false);
 	});
 
-	it('has no line of missing words where none is missing twice', () => {
-		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+	it('has no line of missing words without a question, and an empty one where none is missing twice', () => {
 		expect(load().words).toBeNull();
+		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+		expect(load().words).toEqual([]);
 	});
 });

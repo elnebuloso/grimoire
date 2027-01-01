@@ -211,6 +211,8 @@
 		const urls = recordNavigation();
 		await expect(canvas.getByRole('button', { name: 'Filter (2)' })).toBeVisible();
 		await expect(canvas.getByRole('status')).toHaveTextContent(/^0 entries$/);
+		// The text below says it: seen twice it would only repeat.
+		await expect(canvas.getByRole('status')).toHaveClass('sr-only');
 		// A value the list does not know is applied too, so it is named as it stands.
 		const chosen = canvas.getByText('Status: gone · Visibility: public');
 		await expect(chosen.scrollWidth).toBeGreaterThan(chosen.clientWidth);
@@ -234,7 +236,7 @@
 	}}
 >
 	{#snippet template()}
-		<div style="width: 22rem">
+		<div style="width: 18rem">
 			<DataTable
 				label="Sources"
 				list={{ rows: [], total: 0, page: 1, pageCount: 1 }}

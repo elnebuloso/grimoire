@@ -50,6 +50,23 @@ describe('submitWithMessage', () => {
 		expect(document.activeElement).toBe(button);
 	});
 
+	it('says it only once the page is done with the result, such as showing another list', async () => {
+		let said: unknown = 'not run';
+		await submit(
+			{
+				success: () => 'Removed.',
+				onsuccess: async () => {
+					await new Promise((resolve) => setTimeout(resolve));
+					said = message.current;
+				}
+			},
+			{ type: 'success', status: 200, location: '/manage/missed-queries' }
+		);
+
+		expect(said).toBeUndefined();
+		expect(message.current?.text).toBe('Removed.');
+	});
+
 	it('leaves a button alone that the refresh marked as busy with something that goes on', async () => {
 		vi.mocked(invalidateAll).mockImplementationOnce(async () => {
 			const button = document.querySelector('button')!;

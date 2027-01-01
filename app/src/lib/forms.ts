@@ -55,8 +55,8 @@ interface SubmitOptions {
 	atNextPage?: string;
 	/** Empty the form after success, for forms that create something. */
 	reset?: boolean;
-	/** Runs after a successful result was applied, with that result. */
-	onsuccess?: (result: ActionResult) => void;
+	/** Runs after a successful result was applied, with that result; the message waits for it. */
+	onsuccess?: (result: ActionResult) => unknown;
 	/**
 	 * Takes a refusal instead of the page: given, the page's `form` stays as it was, e.g. for a
 	 * dialog that shows the refusal itself.
@@ -140,7 +140,7 @@ export function submitWithMessage({
 					await update({ reset, navigate: false });
 					if (result.type === 'success') text = success?.(result);
 				}
-				if (result.type === 'success' || result.type === 'redirect') onsuccess?.(result);
+				if (result.type === 'success' || result.type === 'redirect') await onsuccess?.(result);
 				// Once a dialog that `onsuccess` closes is gone: nothing behind it is announced before.
 				await tick();
 				if (text) say(text, { at: place });

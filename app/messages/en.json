@@ -258,6 +258,8 @@
 	"apikeys_search_own": "Filter by name",
 	"missed_search": "Filter by question, source, key or owner",
 	"list_no_match": "Nothing matches the filters.",
+	"list_no_match_filters": "Nothing matches these filters: {filters}.",
+	"dead_links_no_match": "Nothing here matches \"{search}\".",
 	"source_sync_now": "Sync now",
 	"source_sync_cancel": "Cancel sync",
 	"source_sync_cancelled": "Sync of {name} cancelled.",
@@ -513,7 +515,7 @@
 	"apikeys_error_valid_until": "Enter the date as YYYY-MM-DD.",
 	"apikeys_error_valid_until_past": "The date must be today or later.",
 	"missed_title": "Queries without results",
-	"missed_words": "Often missing:",
+	"missed_words": "Often missing (questions):",
 	"missed_word_filter": "Filter by the missing word \"{word}\"",
 	"missed_word": "Missing word",
 	"missed_word_clear": "Clear the filter \"{word}\"",
@@ -522,6 +524,7 @@
 	"missed_none": "No query without results in the last 30 days. Questions of agents that find nothing, or hold words no searched source has, will appear here.",
 	"missed_count": "Times asked",
 	"missed_nothing_found": "Nothing found",
+	"missed_nothing_found_for": "Nothing found for:",
 	"missed_partly": "Answered in part, without:",
 	"missed_outcome": "Outcome",
 	"missed_answered_partly": "Answered in part",
@@ -546,6 +549,26 @@
 			"match": {
 				"countPlural=one": "Ask the owner to add the source.",
 				"countPlural=other": "Ask the owners to add the source."
+			}
+		}
+	],
+	"missed_ask_other_owner": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ask the other owner to do so too.",
+				"countPlural=other": "Ask the other owners to do so too."
+			}
+		}
+	],
+	"missed_add_to_own_key": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add the source to your key.",
+				"countPlural=other": "Add the source to your keys."
 			}
 		}
 	],
@@ -940,7 +963,7 @@
 	"dead_link_included": "included in {file}",
 	"list_copy": "Copy list ({count: number})",
 	"dead_links_of": "Dead links in {name} ({count})",
-	"missed_question_hint": "Asked across all sources, unless a line says otherwise. Opens on Start.",
+	"missed_question_hint": "A click asks it again on Start.",
 	"missed_start_all": "Start searches all sources, so it may find more.",
 	"missed_searched": "Searched:",
 	"missed_searched_readable": [
@@ -953,7 +976,7 @@
 			}
 		}
 	],
-	"missed_unknown_words_hint": "A missing word is a missing topic, a typo, or from another language than the documentation.",
+	"missed_unknown_words_hint": "A missing word: no such topic, a typo or another language.",
 	"missed_key_reads": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -1018,7 +1041,7 @@
 			}
 		}
 	],
-	"missed_list_nothing": "nothing found",
+	"missed_list_nothing": "nothing found for: {words}",
 	"missed_list_partly": "answered in part, without: {words}",
 	"missed_list_similar": "only similar words found, instead of: {words}",
 	"missed_list_only": "searched only: {names}",

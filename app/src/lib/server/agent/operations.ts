@@ -9,6 +9,7 @@ import {
 	scopeParameter,
 	foundInOtherSources,
 	searchHits,
+	sourcesHolding,
 	type SearchResult
 } from '../search/query';
 import { recordMissedQuery } from '../missed-queries';
@@ -210,20 +211,18 @@ export function agentQuery(
 	const recorded = result.missed || result.unknown.length > 0;
 	if (recorded && hasSearchTerms(query) && scope !== 'public') {
 		const readable = scope === 'all' ? scope : visibleSlugs(db, scope);
-		// Only for the record: the answer must not tell the agent of sources its key may not read.
-		const outside =
-			readable === 'all'
-				? []
-				: searchHits(db, { query, sources: readable, allowedSources: 'all' }).elsewhere;
 		recordMissedQuery(
 			db,
 			{
 				question: query,
 				sources: sources ?? null,
 				unknownWords: result.missed ? null : result.unknown,
-				otherSources: result.elsewhere,
+				// Not those of the answer, which name sources with similar words too: nobody should widen a key
+				// for a typo.
+				otherSources: sources ? sourcesHolding(db, query, sources, scope) : [],
 				readable,
-				outsideSources: outside,
+				// Only for the record: the answer must not tell the agent of sources its key may not read.
+				outsideSources: readable === 'all' ? [] : sourcesHolding(db, query, readable, 'all'),
 				keyId
 			},
 			now

@@ -21,6 +21,7 @@
 		password = false,
 		success,
 		at,
+		onsuccess,
 		children
 	}: {
 		action: string;
@@ -39,6 +40,8 @@
 		success: string | ((result: ActionResult) => string | undefined);
 		/** The `Message` that says it, by default the one below the page's title. */
 		at?: string;
+		/** Runs once the dialog closed after a success, before that is said. */
+		onsuccess?: () => unknown;
 		children?: Snippet;
 	} = $props();
 
@@ -60,7 +63,10 @@
 		submitWithMessage({
 			at,
 			success: (result) => (typeof success === 'string' ? success : success(result)),
-			onsuccess: () => (open = false),
+			onsuccess: () => {
+				open = false;
+				return onsuccess?.();
+			},
 			onfailure: (data) => (refusal = data)
 		})
 	);

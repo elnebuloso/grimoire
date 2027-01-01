@@ -41,7 +41,7 @@ export const load: PageServerLoad = ({ url }) => {
 		return !searched || withPages.some((slug) => !searched.includes(slug));
 	};
 	const isListed = ({ result, unknownWords }: MissedOutcome) =>
-		(!outcome || result === outcome) && (!missing || unknownWords?.includes(missing));
+		(!outcome || result === outcome) && (!missing || unknownWords.includes(missing));
 	return {
 		queries: {
 			...queries,
@@ -58,13 +58,11 @@ export const load: PageServerLoad = ({ url }) => {
 				}))
 			}))
 		},
-		/**
-		 * The words missing most often in what is listed without the filter by one; null where no question
-		 * misses any.
-		 */
-		words: all.some(({ outcomes }) => outcomes.some(({ unknownWords }) => unknownWords))
-			? frequentWords(listedRows(all, { ...params, filters: outcome ? { outcome } : {} }, spec))
-			: null,
+		/** The words missing most often in what is listed without the filter by one; null without a question. */
+		words:
+			all.length > 0
+				? frequentWords(listedRows(all, { ...params, filters: outcome ? { outcome } : {} }, spec))
+				: null,
 		search: params.search,
 		outcome,
 		missing,

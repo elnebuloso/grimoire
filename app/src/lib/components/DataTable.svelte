@@ -113,10 +113,10 @@
 	}
 	onDestroy(() => clearTimeout(timer));
 
-	// A link or the back button may drop the search, which a field once typed into goes on showing.
-	// Its own searches leave the field alone: more may have been typed meanwhile.
+	// A link, the back button or the page may drop the search, which a field once typed into goes on
+	// showing. Its own searches leave the field alone: more may have been typed meanwhile.
 	afterNavigate(({ type }) => {
-		if (type !== 'link' && type !== 'popstate') return;
+		if (type === 'enter' || requested) return;
 		clearTimeout(timer);
 		if (field) field.value = params.get('search') ?? '';
 	});
@@ -259,15 +259,17 @@
 	</form>
 {/if}
 {#if search || filters.length > 0 || (actions && list.total > 0)}
-	<!-- The number is said after each change. Without filters it is seen only where neither the range
-	nor the empty text tells it; with them or actions the line always stands, so the table keeps its
-	place. -->
+	<!-- The number is said after each change, but seen only where the empty text does not tell it, and
+	without filters not where the range does either. Above a table with filters or actions the line always
+	stands, so the table keeps its place. -->
 	<div
 		class="hits"
 		class:acting={actions && list.total > 0}
-		class:sr-only={filters.length === 0 && (list.total === 0 || (list.pageCount > 1 && !actions))}
+		class:sr-only={list.total === 0
+			? !(gathered && filtered)
+			: filters.length === 0 && list.pageCount > 1 && !actions}
 	>
-		<p class="muted" role="status">
+		<p class="muted" class:sr-only={list.total === 0} role="status">
 			{list.pageCount > 1 ? range : m.list_count({ count: list.total })}
 		</p>
 		{#if gathered}
@@ -457,6 +459,7 @@
 	}
 	.empty {
 		max-width: 60ch;
+		overflow-wrap: anywhere;
 	}
 	.sort {
 		display: inline-flex;

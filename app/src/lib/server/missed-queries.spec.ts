@@ -37,7 +37,6 @@ describe('missed queries', () => {
 
 		const nothing = {
 			result: 'nothing',
-			unknownWords: null,
 			otherSources: null,
 			outsideSources: null,
 			keys: []
@@ -48,7 +47,9 @@ describe('missed queries', () => {
 				question: 'vpn',
 				count: 1,
 				lastAskedAt: '2026-11-01T12:00:00.000Z',
-				outcomes: [{ ...nothing, sources: ['platform-docs'], readable: 'all' }]
+				outcomes: [
+					{ ...nothing, unknownWords: ['vpn'], sources: ['platform-docs'], readable: 'all' }
+				]
 			},
 			{
 				id: 2,
@@ -56,12 +57,14 @@ describe('missed queries', () => {
 				count: 3,
 				lastAskedAt: '2026-10-31T12:00:00.000Z',
 				// Nothing in all sources: that one of them was asked alone too tells nothing more.
-				outcomes: [{ ...nothing, sources: null, readable: 'all' }]
+				outcomes: [
+					{ ...nothing, unknownWords: ['release', 'process'], sources: null, readable: 'all' }
+				]
 			}
 		]);
 	});
 
-	it('lists the words not found of the latest ask of a question', () => {
+	it('lists the words not found of the latest ask of a question, all searched where it found nothing', () => {
 		recordMissedQuery(
 			db,
 			{ question: 'vpn setup', sources: null, readable: 'all', unknownWords: ['vpn'] },
@@ -79,7 +82,7 @@ describe('missed queries', () => {
 		);
 
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'vpn setup', count: 2, outcomes: [{ unknownWords: null }] },
+			{ question: 'vpn setup', count: 2, outcomes: [{ unknownWords: ['setup', 'vpn'] }] },
 			{ question: 'sso jwt', count: 1, outcomes: [{ unknownWords: ['jwt'] }] }
 		]);
 	});
@@ -126,7 +129,7 @@ describe('missed queries', () => {
 					{
 						sources: null,
 						readable: ['wiki'],
-						unknownWords: null,
+						unknownWords: ['linux', 'vpn'],
 						outsideSources: ['infra'],
 						keys: [{ name: 'ci' }]
 					},
@@ -195,7 +198,7 @@ describe('missed queries', () => {
 		expect(count()).toBe(1);
 	});
 
-	it('names the words missing in several questions, the most frequent first', () => {
+	it('names the words missing in several questions with how many, the most frequent first', () => {
 		const ask = (question: string, unknownWords: string[], readable: 'all' | string[] = 'all') =>
 			recordMissedQuery(db, { question, sources: null, readable, unknownWords }, NOW);
 		ask('a', ['helm', 'terraform']);
@@ -205,7 +208,17 @@ describe('missed queries', () => {
 		ask('d', ['vault']);
 		ask('d', ['vault', 'x'], ['wiki']);
 
-		expect(frequentWords(listMissedQueries(db))).toEqual(['terraform', 'helm']);
+		// Nothing found at all: every word searched is missing, those that name nothing are not.
+		recordMissedQuery(
+			db,
+			{ question: 'How do I use terraform?', sources: null, readable: 'all' },
+			NOW
+		);
+
+		expect(frequentWords(listMissedQueries(db))).toEqual([
+			{ word: 'terraform', count: 4 },
+			{ word: 'helm', count: 2 }
+		]);
 	});
 
 	it('names every key that asked and its owner, of a revoked one only the name', () => {

@@ -58,15 +58,17 @@ function line(query: MissedQuery, nameOf: (slug: string) => string): string {
 		: [`- ${asked}:`, ...outcomes.map((text) => `  - ${text}`)].join('\n');
 }
 
+const FOUND = {
+	nothing: m.missed_list_nothing,
+	similar: m.missed_list_similar,
+	partly: m.missed_list_partly
+};
+
 function result(outcome: MissedOutcome, nameOf: (slug: string) => string): string {
 	const searched = outcome.sources ?? (outcome.readable === 'all' ? null : outcome.readable);
 	const names = (slugs: string[]) => slugs.map(nameOf).join(', ');
 	return [
-		outcome.unknownWords
-			? (outcome.result === 'similar' ? m.missed_list_similar : m.missed_list_partly)({
-					words: outcome.unknownWords.join(', ')
-				})
-			: m.missed_list_nothing(),
+		FOUND[outcome.result]({ words: outcome.unknownWords.join(', ') }),
 		searched && m.missed_list_only({ names: names(searched) || m.apikeys_no_sources() }),
 		// Else somebody writes a page that exists.
 		outcome.otherSources && m.missed_list_elsewhere({ names: names(outcome.otherSources) }),

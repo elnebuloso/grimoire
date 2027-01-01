@@ -310,7 +310,12 @@ describe('agentQuery', () => {
 
 		expect(listMissedQueries(db)).toMatchObject([
 			{ question: 'kubernetes', outcomes: [{ otherSources: null }] },
-			{ question: 'invoices', outcomes: [{ unknownWords: null, otherSources: ['billing-docs'] }] }
+			{
+				question: 'invoices',
+				outcomes: [
+					{ result: 'nothing', unknownWords: ['invoices'], otherSources: ['billing-docs'] }
+				]
+			}
 		]);
 	});
 
@@ -328,7 +333,7 @@ describe('agentQuery', () => {
 		}
 		expect(listMissedQueries(db)).toMatchObject([
 			{ question: 'rollback invoices', outcomes: [{ unknownWords: ['invoices'] }] },
-			{ question: 'invoices', outcomes: [{ unknownWords: null }] }
+			{ question: 'invoices', outcomes: [{ result: 'nothing', unknownWords: ['invoices'] }] }
 		]);
 		for (const entry of listMissedQueries(db)) {
 			expect(entry.outcomes).toMatchObject([
@@ -340,6 +345,32 @@ describe('agentQuery', () => {
 				}
 			]);
 		}
+	});
+
+	it('records a source for the words as typed only, while the answer names one for a typo too', () => {
+		const answer = agentQuery(db, { query: 'invoises', sources: ['platform-docs'] }, 'all');
+		expect(answer.markdown).toBe(
+			'No results for "invoises". Found in other sources: billing-docs.'
+		);
+		addSource('wiki', { 'index.md': '# Wiki' });
+		agentQuery(db, { query: 'wiki invoises' }, ['wiki']);
+		// Beside a typo the word itself still counts.
+		agentQuery(db, { query: 'invoices rolback' }, ['wiki']);
+
+		expect(listMissedQueries(db)).toMatchObject([
+			{ question: 'invoices rolback', outcomes: [{ outsideSources: ['billing-docs'] }] },
+			{ question: 'wiki invoises', outcomes: [{ outsideSources: null }] },
+			{ question: 'invoises', outcomes: [{ otherSources: null }] }
+		]);
+	});
+
+	it('records no source for a word that another one the key reads holds already', () => {
+		addSource('wiki', { 'index.md': '# Invoices\n\nSent monthly.' });
+		agentQuery(db, { query: 'invoices', sources: ['platform-docs'] }, ['platform-docs', 'wiki']);
+
+		expect(listMissedQueries(db)).toMatchObject([
+			{ outcomes: [{ otherSources: ['wiki'], outsideSources: null }] }
+		]);
 	});
 
 	it('records no question whose words all occur in a searched source', () => {

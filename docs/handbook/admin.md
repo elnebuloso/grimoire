@@ -103,24 +103,27 @@ done. Sources are indexed one after the other, so a large one delays the others.
   time of its last sync tells whether a repair is in already; "Error" or "Paused" beside it means that none
   gets in until that is settled, and leads to the source. A file name opens the file on GitHub, GitLab,
   Bitbucket, Codeberg, Gitea and Forgejo, if the host name tells which it is; else the repository and its
-  branch stand beside the source. A source that was never synced is not checked.
+  branch stand beside the source. A source that was never synced is not checked; the line
+  above the list names those.
 
 ## Queries without results
 
 `Management > Queries without results` shows what agents asked and the documentation did not answer. The
 search matches words, not synonyms, so the documentation lacks the topic or names it differently.
 
-1. Look at **Outcome**. "Nothing found" means the agent got no answer; "Answered in part, without:" names
-   the words no searched source contains. "Only similar words found, instead of:" means that none of its
-   words occur there: the agent got sections about words spelled much like them, rarely an answer. A
-   product name is usually a missing topic, a misspelling a typo of the agent, and a word in another
-   language a question the agent has to repeat in that of the documentation. The select **Outcome** beside
-   the search lists only one of the three. A missing word lists the questions that miss it; the × beside it
-   above the list ends that. **Often missing** names the words missing in the most of the questions,
-   whichever of them is chosen.
-2. Look whether the words were found in another source. If the agent did not search it, sharpen the short
-   descriptions of both sources; their names lead there. If the key does not read it, ask its owner,
-   who is named with the key, to add the source to the key.
+1. Look at **Outcome**. "Nothing found for:" means the agent got no answer, as no searched source
+   contains any of the words named; "Answered in part, without:" names those that none contains. "Only
+   similar words found, instead of:" means that none of its words occur there: the agent got sections
+   about words spelled much like them, rarely an answer. A product name is usually a missing topic, a
+   misspelling a typo of the agent, and a word in another language a question the agent has to repeat in
+   that of the documentation. The select **Outcome** beside the search lists only one of the three. A
+   missing word lists the questions that miss it; the × beside it above the list ends that. **Often
+   missing** names the words missing in the most of the questions listed, each with the number of
+   questions that miss it, however often they were asked.
+2. Look whether the words were found in another source, spelled as in the question. If the agent did not
+   search it, sharpen the short descriptions of both sources; their names lead there. If the key does not
+   read it, ask its owner, who is named with the key, to add the source to the key; for a key of your own
+   the row leads to it.
 3. Once the documentation has changed, open the question on Start to check it. Start searches all sources,
    so it may find what the agent missed in those it searched; the row says so where that can be.
 
@@ -137,8 +140,8 @@ owners. Several words find the rows that hold all of them, in any order, as in e
   It names neither keys nor owners.
 - **Remove the n listed** appears once a search, an outcome or a missing word lists more than one. It
   removes them on all pages, each with all its outcomes, and how often and with which keys they were asked
-  is lost; a question comes back when an agent asks it again without a result. The menu of a row removes a
-  single one.
+  is lost; a question comes back when an agent asks it again without a result. The list then shows all that
+  remain. The menu of a row removes a single one.
 
 Questions are stored as agents sent them, up to 500 characters, and are deleted after 30 days.
 Questions asked without an API key are not recorded. Once a key is revoked, its name stays beside its

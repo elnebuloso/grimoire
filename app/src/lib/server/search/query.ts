@@ -260,6 +260,30 @@ export function foundInOtherSources(slugs: string[]): string {
 // More names than an agent would search one after the other.
 const MAX_OTHER_SOURCES = 5;
 
+/**
+ * Sources in `scope` beyond the `searched` ones that hold words of `query` those lack, most first. Only
+ * the words as written count: a source that merely holds a similar one does not answer the question.
+ */
+export function sourcesHolding(
+	db: DatabaseSync,
+	query: string,
+	searched: string[],
+	scope: SourceScope
+): string[] {
+	const here = readableSources(db, JSON.stringify(searched), 'all');
+	const missed = searchedWords(query).filter(
+		(word) => !occursIn(db, toMatchExpression([word]), here)
+	);
+	return missed.length > 0
+		? otherSourcesContaining(
+				db,
+				missed.map((word) => [word]),
+				searched,
+				scope
+			)
+		: [];
+}
+
 // An agent picks sources by name and description; a wrong pick misses words another source holds.
 // The matches are counted without a join, each assigned to its source by its id; only the sources
 // named are checked with one.

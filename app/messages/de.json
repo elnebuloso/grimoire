@@ -258,6 +258,8 @@
 	"apikeys_search_own": "Nach Name filtern",
 	"missed_search": "Nach Frage, Quelle, Key oder Besitzer filtern",
 	"list_no_match": "Nichts passt zu den Filtern.",
+	"list_no_match_filters": "Nichts passt zu diesen Filtern: {filters}.",
+	"dead_links_no_match": "Hier passt nichts zu „{search}“.",
 	"source_sync_now": "Jetzt synchronisieren",
 	"source_sync_cancel": "Sync abbrechen",
 	"source_sync_cancelled": "Sync von {name} abgebrochen.",
@@ -513,7 +515,7 @@
 	"apikeys_error_valid_until": "Gib das Datum als JJJJ-MM-TT ein.",
 	"apikeys_error_valid_until_past": "Das Datum muss heute oder später sein.",
 	"missed_title": "Abfragen ohne Treffer",
-	"missed_words": "Fehlt oft:",
+	"missed_words": "Fehlt oft (Fragen):",
 	"missed_word_filter": "Nach dem fehlenden Wort „{word}“ filtern",
 	"missed_word": "Fehlendes Wort",
 	"missed_word_clear": "Filter „{word}“ aufheben",
@@ -522,6 +524,7 @@
 	"missed_none": "Keine Abfrage ohne Treffer in den letzten 30 Tagen. Hier erscheinen Fragen von Agents, die nichts finden oder Wörter enthalten, die keine durchsuchte Quelle kennt.",
 	"missed_count": "Wie oft gefragt",
 	"missed_nothing_found": "Nichts gefunden",
+	"missed_nothing_found_for": "Nichts gefunden zu:",
 	"missed_partly": "Teilweise beantwortet, ohne:",
 	"missed_outcome": "Ergebnis",
 	"missed_answered_partly": "Teilweise beantwortet",
@@ -546,6 +549,26 @@
 			"match": {
 				"countPlural=one": "Bitte den Besitzer, die Quelle aufzunehmen.",
 				"countPlural=other": "Bitte die Besitzer, die Quelle aufzunehmen."
+			}
+		}
+	],
+	"missed_ask_other_owner": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Bitte auch den anderen Besitzer darum.",
+				"countPlural=other": "Bitte auch die anderen Besitzer darum."
+			}
+		}
+	],
+	"missed_add_to_own_key": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Nimm die Quelle in deinen Key auf.",
+				"countPlural=other": "Nimm die Quelle in deine Keys auf."
 			}
 		}
 	],
@@ -940,7 +963,7 @@
 	"dead_link_included": "eingebunden in {file}",
 	"list_copy": "Liste kopieren ({count: number})",
 	"dead_links_of": "Tote Links in {name} ({count})",
-	"missed_question_hint": "Ohne weitere Angabe über alle Quellen gefragt. Öffnet sich auf der Startseite.",
+	"missed_question_hint": "Ein Klick stellt sie auf der Startseite erneut.",
 	"missed_start_all": "Die Startseite durchsucht alle Quellen und findet womöglich mehr.",
 	"missed_searched": "Durchsucht:",
 	"missed_searched_readable": [
@@ -953,7 +976,7 @@
 			}
 		}
 	],
-	"missed_unknown_words_hint": "Ein fehlendes Wort ist ein fehlendes Thema, ein Tippfehler oder aus einer anderen Sprache als die Dokumentation.",
+	"missed_unknown_words_hint": "Fehlt ein Wort: Themenlücke, Tippfehler, andere Sprache.",
 	"missed_key_reads": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -1018,7 +1041,7 @@
 			}
 		}
 	],
-	"missed_list_nothing": "nichts gefunden",
+	"missed_list_nothing": "nichts gefunden zu: {words}",
 	"missed_list_partly": "teilweise beantwortet, ohne: {words}",
 	"missed_list_similar": "nur ähnliche Wörter gefunden, statt: {words}",
 	"missed_list_only": "nur durchsucht: {names}",
