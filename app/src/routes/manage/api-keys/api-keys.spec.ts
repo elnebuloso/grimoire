@@ -1,4 +1,3 @@
-import { isHttpError } from '@sveltejs/kit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
@@ -63,7 +62,7 @@ describe('all API keys', () => {
 		).toMatchObject({ keys: { total: 0 } });
 	});
 
-	it("revokes another user's key, and answers 404 for one already gone", async () => {
+	it("revokes another user's key, and leaves the others alone when it is already gone", async () => {
 		const laptop = listApiKeys(db).find((key) => key.name === 'laptop')!;
 		const revoke = () =>
 			page.actions.revoke({
@@ -74,7 +73,7 @@ describe('all API keys', () => {
 			} as never);
 		await revoke();
 		expect(listApiKeys(db).map((key) => key.name)).toEqual(['ci']);
-		const again = await revoke().catch((error: unknown) => error);
-		expect(isHttpError(again, 404)).toBe(true);
+		await revoke();
+		expect(listApiKeys(db).map((key) => key.name)).toEqual(['ci']);
 	});
 });

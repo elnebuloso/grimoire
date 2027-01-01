@@ -1115,15 +1115,32 @@ test('creates an API key that works for its source until it is revoked', async (
 	await dialog.getByRole('button', { name: 'Create key' }).click();
 	await expect(dialog.getByRole('alert')).toHaveText('Choose all sources or at least one.');
 	await expect(dialog.getByLabel('Only certain sources')).toBeFocused();
+	// The refusal stays while another field changes, and goes with what it is about.
+	await dialog.getByRole('textbox', { name: 'Name' }).pressSequentially('x');
+	await dialog.getByRole('textbox', { name: 'Name' }).press('Backspace');
+	await expect(dialog.getByRole('alert')).toBeVisible();
 
 	await dialog.getByRole('searchbox').fill('auth');
 	await dialog.getByRole('checkbox', { name: /auth-service/ }).check();
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
 	// Without an answer the dialog says so and keeps what was entered.
 	await page.route('**/*?/create', (route) => route.abort());
 	await dialog.getByRole('button', { name: 'Create key' }).click();
 	await expect(dialog.getByRole('alert')).toContainText('The server did not answer');
 	await page.unroute('**/*?/create');
+	// While the request runs the key may exist already: nothing closes the dialog before it shows.
+	let answer = () => {};
+	const held = new Promise<void>((resolve) => (answer = resolve));
+	await page.route('**/*?/create', async (route) => {
+		await held;
+		await route.continue();
+	});
 	await dialog.getByRole('button', { name: 'Create key' }).click();
+	await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await page.mouse.click(5, 5);
+	await expect(dialog).toBeVisible();
+	answer();
 
 	// The result replaces the form: nothing is left to create the key a second time.
 	const key = await dialog.locator('output').textContent();
@@ -1138,7 +1155,14 @@ test('creates an API key that works for its source until it is revoked', async (
 	for (const leave of [
 		() => page.keyboard.press('Escape'),
 		() => page.keyboard.press('Escape'),
-		() => created.getByRole('button', { name: 'Done' }).click()
+		() => created.getByRole('button', { name: 'Done' }).click(),
+		() => page.goBack(),
+		// Copied is the key, not any text beside it.
+		async () => {
+			await created.getByText('Or connect Claude Code').selectText();
+			await page.keyboard.press('ControlOrMeta+c');
+			await created.getByRole('button', { name: 'Done' }).click();
+		}
 	]) {
 		await leave();
 		await expect(question).toBeVisible();
@@ -1152,6 +1176,10 @@ test('creates an API key that works for its source until it is revoked', async (
 	await created.getByRole('button', { name: 'Done' }).click();
 	await expect(created).toBeHidden();
 	expect(await page.content()).not.toContain(key!);
+	await expect(message(page)).toContainText('Key ci created.');
+	// The button of the empty list is gone: the one in the head takes the focus.
+	await expect(page.getByRole('row', { name: /^ci / })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'New key' })).toBeFocused();
 	const sources = () => request.get('/sources', { headers: { Authorization: `Bearer ${key}` } });
 	expect(await (await sources()).text()).toBe('- auth-service: Login and billing');
 
@@ -1170,6 +1198,8 @@ test('creates an API key that works for its source until it is revoked', async (
 
 	await page.getByRole('button', { name: 'Actions for ci' }).click();
 	await page.getByRole('button', { name: 'Change ci' }).click();
+	// On the chosen one: a key press on the first would give the key every source.
+	await expect(dialog.getByLabel('Only certain sources')).toBeFocused();
 	await dialog.getByLabel('All sources, including future ones').check();
 	await dialog.getByRole('button', { name: 'Save changes' }).click();
 	await expect(message(page)).toContainText('ci changed.');
@@ -1189,6 +1219,57 @@ test('creates an API key that works for its source until it is revoked', async (
 	await expect(page).toHaveURL('/account/api-keys');
 	await page.reload({ waitUntil: 'networkidle' });
 	await expect(page.getByRole('dialog', { name: 'New key' })).toBeHidden();
+
+	await page.goto('/account/api-keys?new');
+	await expect(dialog).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('button', { name: 'New key' })).toBeFocused();
+
+	// Closed without copying, and revoked in another window while it is changed.
+	await page.getByRole('button', { name: 'New key' }).click();
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('lost');
+	// A server that fails right after creating it takes the page away only once the key was seen.
+	await page.route('**/__data.json*', (route) => route.abort());
+	await dialog.getByRole('button', { name: 'Create key' }).click();
+	await expect(dialog.locator('output')).toHaveText(/^grimoire_/);
+	await page.unroute('**/__data.json*');
+	await page.getByRole('button', { name: 'Done' }).click();
+	await question.getByRole('button', { name: 'Close anyway' }).click();
+	await expect(message(page)).toContainText('Key lost created.');
+	await expect(page.getByRole('row', { name: /^lost / })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'New key' })).toBeFocused();
+	expect(await page.content()).not.toContain('grimoire_');
+
+	// Created, but the answer never arrived: the list shows it once the dialog closes.
+	await page.route('**/*?/create', async (route) => {
+		await route.fetch();
+		await route.abort();
+	});
+	await page.getByRole('button', { name: 'New key' }).click();
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('unseen');
+	await dialog.getByRole('button', { name: 'Create key' }).click();
+	await expect(dialog.getByRole('alert')).toContainText('The server did not answer');
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await page.unroute('**/*?/create');
+	await page.getByRole('button', { name: 'Actions for unseen' }).click();
+	await page.getByRole('button', { name: 'Revoke unseen' }).click();
+	await dialog.getByRole('button', { name: 'Revoke' }).click();
+	await expect(message(page)).toContainText('Key unseen revoked.');
+
+	await page.getByRole('button', { name: 'Actions for lost' }).click();
+	await page.getByRole('button', { name: 'Change lost' }).click();
+	const other = await page.context().newPage();
+	await other.goto('/account/api-keys', { waitUntil: 'networkidle' });
+	await other.getByRole('button', { name: 'Actions for lost' }).click();
+	await other.getByRole('button', { name: 'Revoke lost' }).click();
+	await other.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
+	await expect(other.getByText('No API keys yet.')).toBeVisible();
+	await other.close();
+	await dialog.getByRole('button', { name: 'Save changes' }).click();
+	await expect(dialog.getByRole('alert')).toContainText('This key was revoked in the meantime.');
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByText('No API keys yet.')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'New key' })).toBeFocused();
 });
 
 test('invites a user who reads internal sources with their own key, but manages no source', async ({

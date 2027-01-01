@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import SourceLabel from './SourceLabel.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -13,6 +14,7 @@
 		selected = [],
 		name = 'sources',
 		label,
+		onpick,
 		...search
 	}: {
 		sources: { slug: string; name: string }[];
@@ -20,6 +22,8 @@
 		name?: string;
 		/** What the choice is for, e.g. "Only these sources". */
 		label: string;
+		/** Called with every change of the choice. */
+		onpick?: () => void;
 	} & HTMLInputAttributes = $props();
 
 	/** More matches than this ask for a narrower search instead of a list to scroll. */
@@ -38,12 +42,31 @@
 		);
 	});
 
+	const status = $derived.by(() => {
+		if (matches.length === 0) return m.picker_no_match();
+		if (matches.length <= MATCHES_SHOWN) return '';
+		return m.picker_more({ shown: MATCHES_SHOWN, count: matches.length });
+	});
+
 	function toggle(slug: string, on: boolean) {
 		chosen = on ? [...chosen, slug] : chosen.filter((other) => other !== slug);
+		onpick?.();
+	}
+
+	let picker = $state<HTMLDivElement>();
+
+	/** Removes a chosen source and its button with it: the focus goes to the next one. */
+	async function remove(slug: string) {
+		const index = chosen.indexOf(slug);
+		toggle(slug, false);
+		await tick();
+		const buttons = [...(picker?.querySelectorAll<HTMLElement>('.remove') ?? [])];
+		const next = buttons[index] ?? buttons.at(-1);
+		(next ?? picker?.querySelector<HTMLElement>('input[type="search"]'))?.focus();
 	}
 </script>
 
-<div class="picker" role="group" aria-label={label}>
+<div class="picker" bind:this={picker} role="group" aria-label={label}>
 	{#each chosen as slug (slug)}<input type="hidden" {name} value={slug} />{/each}
 	{#if chosen.length > 0}
 		<ul class="chosen" aria-label={m.picker_chosen({ count: chosen.length })}>
@@ -55,7 +78,7 @@
 						type="button"
 						class="remove"
 						aria-label={m.picker_remove({ name: source?.name ?? slug })}
-						onclick={() => toggle(slug, false)}>×</button
+						onclick={() => remove(slug)}>×</button
 					>
 				</li>
 			{/each}
@@ -73,9 +96,7 @@
 		}}
 		{...search}
 	/>
-	{#if matches.length === 0}
-		<p class="muted">{m.picker_no_match()}</p>
-	{:else}
+	{#if matches.length > 0}
 		<ul class="matches" aria-label={m.picker_matches()}>
 			{#each matches.slice(0, MATCHES_SHOWN) as source (source.slug)}
 				<li>
@@ -90,12 +111,9 @@
 				</li>
 			{/each}
 		</ul>
-		{#if matches.length > MATCHES_SHOWN}
-			<p class="muted" role="status">
-				{m.picker_more({ shown: MATCHES_SHOWN, count: matches.length })}
-			</p>
-		{/if}
 	{/if}
+	<!-- Present while empty: a live region announces only what is added to one already in the page. -->
+	<p class="muted" class:sr-only={!status} role="status">{status}</p>
 </div>
 
 <style>

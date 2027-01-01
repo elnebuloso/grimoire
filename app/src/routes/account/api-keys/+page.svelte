@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { tick } from 'svelte';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto, invalidateAll } from '$app/navigation';
 	import ActionMenu from '#lib/components/ActionMenu.svelte';
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
@@ -24,7 +25,9 @@
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { connectCommand } from '#lib/connect-command.js';
 	import { wholeList } from '#lib/list.js';
+	import { say } from '#lib/message.svelte.js';
 	import { revokeConsequence } from '#lib/revoke-consequence.js';
+	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -47,28 +50,72 @@
 	let created = $state<{ name: string; key: string; sources: 'all' | string[] }>();
 	let copied = $state(false);
 	let askClose = $state(false);
+	/** A key is being created: it may exist already, so the dialog waits for the answer. */
+	let busy = $state(false);
+	// The list lacks a new key, or one that may exist although no answer came.
+	let listStale = false;
 
 	function openNew() {
-		createValues = NEW_KEY;
-		createRefusal = undefined;
-		copied = false;
-		opened++;
+		if (!busy) {
+			createValues = NEW_KEY;
+			createRefusal = undefined;
+			created = undefined;
+			copied = false;
+			opened++;
+		}
 		creating = true;
 	}
 
-	// The key leaves the page with its dialog.
+	let dialogWasOpen = false;
 	$effect(() => {
-		if (!creating) created = undefined;
+		if (!creating && created) {
+			say(m.apikeys_created({ name: created.name }));
+			// The key leaves the page with its dialog.
+			created = undefined;
+		}
+		const dialogOpen = creating || editOpen;
+		if (dialogWasOpen && !dialogOpen) void afterDialog();
+		dialogWasOpen = dialogOpen;
 	});
+
+	async function afterDialog() {
+		await keepFocus();
+		if (!listStale) return;
+		// A server out of reach would replace the page by the error page.
+		const answer = await fetch(page.url.href, { method: 'HEAD' }).catch(() => undefined);
+		if (!answer?.ok) return;
+		listStale = false;
+		await invalidateAll();
+		await keepFocus();
+	}
+
+	/** Gives the focus a place when the control that opened the dialog is gone. */
+	async function keepFocus() {
+		await tick();
+		const focused = document.activeElement;
+		// A button in the closed dialog keeps the focus until the browser next renders.
+		if (focused && focused !== document.body && focused.checkVisibility()) return;
+		// "New key" stands in the head of the page or in the empty list.
+		const newKey = document.querySelector<HTMLElement>('.primary[aria-haspopup="dialog"]');
+		(newKey ?? document.querySelector('h1'))?.focus();
+	}
 
 	/** Whether the dialog may close: a key not copied yet would be lost, so that is asked first. */
 	function mayCloseNew(): boolean {
+		if (busy) return false;
 		if (created && !copied) askClose = true;
 		return !askClose;
 	}
 	const closeNew = () => {
 		if (mayCloseNew()) creating = false;
 	};
+
+	beforeNavigate((navigation) => {
+		if (!busy && !(created && !copied)) return;
+		navigation.cancel();
+		// Closing the browser tab or loading another site: only the browser itself can ask.
+		if (!busy && navigation.type !== 'leave') askClose = true;
+	});
 
 	// The start page links here to create a key straight away.
 	afterNavigate(() => {
@@ -86,7 +133,7 @@
 	let editValues = $state<Access>(NEW_KEY);
 	let editRefusal = $state<Refusal>();
 
-	function openEdit(key: Key) {
+	async function openEdit(key: Key) {
 		editing = key;
 		editValues = {
 			allSources: key.sources === 'all',
@@ -96,18 +143,36 @@
 		editRefusal = undefined;
 		opened++;
 		editOpen = true;
+		// Else on the first control, "All sources", where one key press would widen the access.
+		await tick();
+		document.querySelector<HTMLInputElement>('#edit-key [name="scope"]:checked')?.focus();
 	}
 
 	const createSubmit = submitWithMessage({
 		onfailure: (answer) => {
 			createRefusal = answer;
 			createValues = (answer?.values as typeof NEW_KEY | undefined) ?? createValues;
-		},
-		// The form gives way to the key, and the dialog says so: nothing is left to send a second time.
-		onsuccess: (result) => {
-			if (result.type === 'success') created = result.data?.created as typeof created;
+			if (answer?.gone) void invalidateAll();
 		}
 	});
+	const submitNew: SubmitFunction = (input) => {
+		const done = createSubmit(input);
+		if (typeof done !== 'function') return;
+		busy = true;
+		return async (output) => {
+			const { result } = output;
+			busy = false;
+			// A browser may close a dialog in spite of `cancel`.
+			creating = true;
+			listStale ||= result.type === 'success' || result.type === 'error';
+			if (result.type !== 'success') return done(output);
+			// The form gives way to the key: nothing is left to send a second time. The list waits until
+			// the dialog closes, since a refresh that fails would replace the page and the key with it.
+			// `update` would also keep the key in `page.form`.
+			copied = false;
+			created = result.data?.created as typeof created;
+		};
+	};
 
 	const nameOf = (slug: string) =>
 		data.sources.find((source) => source.slug === slug)?.name ?? slug;
@@ -117,12 +182,26 @@
 		onfailure: (answer) => {
 			editRefusal = answer;
 			editValues = (answer?.values as Access | undefined) ?? editValues;
+			if (answer?.gone) void invalidateAll();
 		},
 		onsuccess: () => (editOpen = false)
 	});
+
+	/** A refusal goes once the field it is about changes. */
+	const createCorrected = (field: string) => {
+		if (field && field === createRefusal?.field) createRefusal = undefined;
+	};
+	const editCorrected = (field: string) => {
+		if (field && field === editRefusal?.field) editRefusal = undefined;
+	};
 </script>
 
-{#snippet accessFields(access: Access, refusal: Refusal | undefined, kept: string[] = [])}
+{#snippet accessFields(
+	access: Access,
+	refusal: Refusal | undefined,
+	corrected: (field: string) => void,
+	kept: string[] = []
+)}
 	<fieldset>
 		<legend>{m.apikeys_scope()}</legend>
 		<ChoiceField
@@ -150,6 +229,7 @@
 				)}
 				selected={access.sources}
 				label={m.apikeys_scope_selected_sources()}
+				onpick={() => corrected('scope')}
 			/>
 			<p class="hint">{m.apikeys_scope_public_hint()}</p>
 		</div>
@@ -163,6 +243,14 @@
 		error={fieldError(refusal, 'validUntil')}
 	/>
 {/snippet}
+
+<!-- A browser may keep the page as it was for its back button. -->
+<svelte:window
+	onpagehide={() => {
+		created = undefined;
+		creating = false;
+	}}
+/>
 
 <PageHead title={m.api_keys()}>
 	{#snippet action()}
@@ -258,18 +346,26 @@
 	mayClose={mayCloseNew}
 >
 	{#if created}
-		{@const command = connectCommand(data.origin, data.mcpName, created.key)}
-		<p>
+		{@const { key } = created}
+		{@const command = connectCommand(data.origin, data.mcpName, key)}
+		<p id="created-note">
 			{created.sources === 'all'
 				? m.apikeys_created_reads_all()
 				: m.apikeys_created_reads({ sources: created.sources.map(nameOf).join(', ') })}
 			<strong>{m.apikeys_created_once()}</strong>
 		</p>
 		<!-- Copied by hand counts too: without https the browser offers no button. -->
-		<div class="copies" role="group" oncopy={() => (copied = true)}>
+		<div
+			class="copies"
+			role="group"
+			oncopy={() => {
+				if (getSelection()?.toString().includes(key)) copied = true;
+			}}
+		>
 			<ShownOnce
-				value={created.key}
+				value={key}
 				copyLabel={m.apikeys_copy()}
+				describedBy="created-note"
 				main
 				oncopied={() => (copied = true)}
 			/>
@@ -285,16 +381,24 @@
 		</div>
 	{:else}
 		{#key opened}
-			<form id="create-key" method="post" action="?/create" novalidate use:enhance={createSubmit}>
+			<form
+				id="create-key"
+				method="post"
+				action="?/create"
+				novalidate
+				use:enhance={submitNew}
+				oninput={(event) => createCorrected((event.target as HTMLInputElement).name)}
+			>
 				<TextField
 					label={m.field_name()}
 					name="name"
 					required
+					maxlength={MAX_NAME_LENGTH}
 					value={createValues.name}
 					mono
 					error={fieldError(createRefusal, 'name')}
 				/>
-				{@render accessFields(createValues, createRefusal)}
+				{@render accessFields(createValues, createRefusal, createCorrected)}
 				<FormError message={createRefusal?.field ? undefined : createRefusal?.error} />
 			</form>
 		{/key}
@@ -303,7 +407,7 @@
 		{#if created}
 			<button type="button" onclick={closeNew}>{m.dialog_done()}</button>
 		{:else}
-			<button type="button" onclick={() => (creating = false)}>{m.dialog_cancel()}</button>
+			<button type="button" disabled={busy} onclick={closeNew}>{m.dialog_cancel()}</button>
 			<button class="primary" form="create-key">{m.apikeys_submit()}</button>
 		{/if}
 	{/snippet}
@@ -327,12 +431,20 @@
 >
 	{#if editing}
 		{#key opened}
-			<form id="edit-key" method="post" action="?/update" novalidate use:enhance={editSubmit}>
+			<form
+				id="edit-key"
+				method="post"
+				action="?/update"
+				novalidate
+				use:enhance={editSubmit}
+				oninput={(event) => editCorrected((event.target as HTMLInputElement).name)}
+			>
 				<input type="hidden" name="id" value={editing.id} />
 				<!-- A public source chosen for the key before stays in view. -->
 				{@render accessFields(
 					editValues,
 					editRefusal,
+					editCorrected,
 					editing.sources === 'all' ? [] : editing.sources
 				)}
 				<FormError message={editRefusal?.field ? undefined : editRefusal?.error} />

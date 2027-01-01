@@ -1,4 +1,4 @@
-import { error, fail } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
@@ -11,6 +11,7 @@ import {
 	updateApiKey
 } from '#lib/server/api-keys.js';
 import { m } from '#lib/paraglide/messages.js';
+import { MAX_NAME_LENGTH } from '#lib/slug.js';
 import { dateIn } from '#lib/time-zone.js';
 import { connectTarget } from '#lib/server/connect.js';
 
@@ -58,6 +59,9 @@ function isDate(value: string): boolean {
 	);
 }
 
+// `gone` tells the page that its data is out of date.
+const sourceGone = () => ({ error: m.apikeys_error_source_gone(), field: 'scope', gone: true });
+
 export const actions = {
 	create: async ({ request, locals }) => {
 		const data = await request.formData();
@@ -66,6 +70,10 @@ export const actions = {
 		const values = { name, ...access.values };
 
 		if (!name) return fail(400, { error: m.apikeys_error_name(), field: 'name', values });
+		if (name.length > MAX_NAME_LENGTH) {
+			const error = m.error_name_too_long({ max: MAX_NAME_LENGTH });
+			return fail(400, { error, field: 'name', values });
+		}
 		if (access.refusal) return fail(400, { ...access.refusal, values });
 		const created = createApiKey(
 			database(),
@@ -75,9 +83,7 @@ export const actions = {
 			locals.user!.id
 		);
 		// A source deleted while the form was open.
-		if ('error' in created) {
-			return fail(400, { error: m.apikeys_error_source_gone(), field: 'scope', values });
-		}
+		if ('error' in created) return fail(400, { ...sourceGone(), values });
 		const sources = values.allSources ? ('all' as const) : values.sources;
 		return { created: { name, key: created.key, sources } };
 	},
@@ -86,8 +92,6 @@ export const actions = {
 		const id = Number(data.get('id'));
 		const { values, refusal } = readAccess(data);
 		if (refusal) return fail(400, { ...refusal, values });
-		// Revoked in another window: the key is gone from the list, so there is no form to answer in.
-		if (!Number.isSafeInteger(id)) error(404);
 		const updated = updateApiKey(
 			database(),
 			id,
@@ -96,13 +100,17 @@ export const actions = {
 			locals.user!.id
 		);
 		if ('error' in updated) {
-			if (updated.error === 'unknown-key') error(404);
-			return fail(400, { error: m.apikeys_error_source_gone(), field: 'scope', values });
+			// Revoked in another window, or never this user's: the answer does not tell which.
+			if (updated.error === 'unknown-key') {
+				return fail(404, { error: m.apikeys_error_gone(), gone: true });
+			}
+			return fail(400, { ...sourceGone(), values });
 		}
 		return { updated: id };
 	},
 	revoke: async ({ request, locals }) => {
 		const id = Number((await request.formData()).get('id'));
-		if (!revokeApiKey(database(), id, locals.user!.id)) error(404);
+		// One already gone is what was asked for.
+		revokeApiKey(database(), id, locals.user!.id);
 	}
 } satisfies Actions;

@@ -48,6 +48,11 @@
 		await userEvent.click(canvas.getByRole('button', { name: 'Remove Platform' }));
 		await expect(sent(canvasElement)).toEqual(['auth-service']);
 		await expect(canvas.getByRole('checkbox', { name: /Platform/ })).not.toBeChecked();
+
+		// The focus stays in the picker: on the next one, and on the search after the last.
+		await expect(canvas.getByRole('button', { name: 'Remove Auth Service' })).toHaveFocus();
+		await userEvent.keyboard('{Enter}');
+		await expect(canvas.getByRole('searchbox')).toHaveFocus();
 	}}
 />
 
@@ -73,8 +78,12 @@
 	name="No match"
 	args={{ sources: few, label: 'Only these sources' }}
 	play={async ({ canvas }) => {
+		// The same element before and after, or the message would not be announced.
+		const status = canvas.getByRole('status');
+		await expect(status.textContent).toBe('');
 		await userEvent.type(canvas.getByRole('searchbox'), 'payroll');
-		await expect(canvas.getByText('No source matches the filter.')).toBeVisible();
+		await expect(status).toHaveTextContent('No source matches the filter.');
+		await expect(status).toBeVisible();
 		await expect(canvas.queryByRole('checkbox')).toBeNull();
 	}}
 />

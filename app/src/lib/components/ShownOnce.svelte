@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import CopyButton from './CopyButton.svelte';
 
 	/** A secret shown only once, such as a new API key or an invitation link, to select or copy. */
@@ -6,20 +7,29 @@
 		value,
 		copyLabel,
 		main = false,
+		describedBy,
 		oncopied
 	}: {
 		value: string;
 		copyLabel: string;
 		/** Copying it is the main action where it stands. */
 		main?: boolean;
+		/** The ID of what to read with it, such as that it is not shown again. */
+		describedBy?: string;
 		oncopied?: () => void;
 	} = $props();
+
+	let output = $state<HTMLOutputElement>();
+	// Without https the browser offers no clipboard, so there is no button to take the focus.
+	onMount(() => {
+		if (main && !navigator.clipboard) output?.focus();
+	});
 </script>
 
 <!-- Sunk in a well, dashed: it is not stored anywhere it could be shown again. -->
 <div class="secret">
-	<output>{value}</output>
-	<CopyButton {value} label={copyLabel} {main} {oncopied} />
+	<output bind:this={output} tabindex="-1" aria-describedby={describedBy}>{value}</output>
+	<CopyButton {value} label={copyLabel} {main} {describedBy} {oncopied} />
 </div>
 
 <style>

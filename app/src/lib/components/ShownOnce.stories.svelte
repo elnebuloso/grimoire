@@ -22,8 +22,29 @@
 
 <Story
 	name="As the main action"
-	args={{ value: 'grimoire_secret', copyLabel: 'Copy key', main: true }}
+	args={{ value: 'grimoire_secret', copyLabel: 'Copy key', main: true, describedBy: 'once' }}
 	play={async ({ canvas }) => {
-		await waitFor(() => expect(canvas.getByRole('button', { name: 'Copy key' })).toHaveFocus());
+		const button = canvas.getByRole('button', { name: 'Copy key' });
+		await waitFor(() => expect(button).toHaveFocus());
+		await expect(button).toHaveAccessibleDescription('It is not shown again.');
+	}}
+>
+	{#snippet template(args)}
+		<p id="once">It is not shown again.</p>
+		<ShownOnce {...args} />
+	{/snippet}
+</Story>
+
+<Story
+	name="Without a clipboard"
+	args={{ value: 'grimoire_secret', copyLabel: 'Copy key', main: true }}
+	beforeEach={() => {
+		Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+		// The browser's own is on the prototype.
+		return () => Reflect.deleteProperty(navigator, 'clipboard');
+	}}
+	play={async ({ canvas, canvasElement }) => {
+		await expect(canvas.queryByRole('button')).toBeNull();
+		await expect(canvasElement.querySelector('output')).toHaveFocus();
 	}}
 />

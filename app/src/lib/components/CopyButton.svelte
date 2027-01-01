@@ -10,12 +10,15 @@
 		value,
 		label,
 		main = false,
+		describedBy,
 		oncopied
 	}: {
 		value: string;
 		label: string;
 		/** The main action where it stands: it looks so and takes the focus. */
 		main?: boolean;
+		/** The ID of what to read with the button. */
+		describedBy?: string;
 		oncopied?: () => void;
 	} = $props();
 
@@ -43,7 +46,13 @@
 </script>
 
 {#if available}
-	<button type="button" class:primary={main} bind:this={button} onclick={copy}>{label}</button>
+	<button
+		type="button"
+		class:primary={main}
+		aria-describedby={describedBy}
+		bind:this={button}
+		onclick={copy}>{label}</button
+	>
 	<span role="status" class={outcome}
 		>{outcome === 'copied' ? m.copy_done() : outcome === 'failed' ? m.copy_failed() : ''}</span
 	>

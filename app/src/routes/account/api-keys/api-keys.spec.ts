@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
-import { isHttpError } from '@sveltejs/kit';
 import { listApiKeys, revokeApiKey, scopeForKey } from '#lib/server/api-keys.js';
 import * as page from './+page.server';
 
@@ -104,6 +103,15 @@ describe('create', () => {
 		expect(listApiKeys(db)).toMatchObject([{ name: 'leap', validUntil: '2028-02-29' }]);
 	});
 
+	it('accepts a name of 80 characters', async () => {
+		await create([
+			['name', 'n'.repeat(80)],
+			['scope', 'all']
+		]);
+
+		expect(listApiKeys(db)).toMatchObject([{ name: 'n'.repeat(80) }]);
+	});
+
 	it.each([
 		[
 			[
@@ -166,6 +174,13 @@ describe('create', () => {
 				['validUntil', '2026-10-29']
 			],
 			'The date must be today or later.'
+		],
+		[
+			[
+				['name', 'n'.repeat(81)],
+				['scope', 'all']
+			],
+			'The name may have at most 80 characters.'
 		]
 	] as [[string, string][], string][])(
 		'rejects %j with "%s" and stores nothing',
@@ -192,9 +207,27 @@ describe('revoke', () => {
 		expect(scopeForKey(db, created.key, CLOCK)).toBeUndefined();
 		expect(listApiKeys(db)).toEqual([]);
 	});
+
+	it('leaves the other keys alone when the key is already gone', async () => {
+		await create([
+			['name', 'ci'],
+			['scope', 'all']
+		]);
+
+		for (const id of ['99', 'x', '']) {
+			await page.actions.revoke({
+				request: formRequest([['id', id]]),
+				locals: { user: WRITER }
+			} as never);
+		}
+
+		expect(listApiKeys(db)).toMatchObject([{ name: 'ci' }]);
+	});
 });
 
 describe('update', () => {
+	const GONE = { error: 'This key was revoked in the meantime.', gone: true };
+
 	async function update(fields: [string, string][], user = WRITER) {
 		return page.actions.update({ request: formRequest(fields), locals: { user } } as never);
 	}
@@ -256,13 +289,14 @@ describe('update', () => {
 			status: 400,
 			data: {
 				error: 'A selected source no longer exists or you may no longer read it.',
-				field: 'scope'
+				field: 'scope',
+				gone: true
 			}
 		});
 		expect(listApiKeys(db)[0].sources).toBe('all');
 	});
 
-	it('answers 404 for a key that no longer exists, and changes nothing', async () => {
+	it('says that a key no longer exists, and changes nothing', async () => {
 		await create([
 			['name', 'ci'],
 			['scope', 'all']
@@ -272,12 +306,12 @@ describe('update', () => {
 
 		// The revoked id, one that is not a number, and none at all.
 		for (const idFields of [[['id', String(id)]], [['id', 'x']], []] as [string, string][][]) {
-			const thrown = await update([
+			const answer = await update([
 				...idFields,
 				['scope', 'selected'],
 				['sources', 'billing-docs']
-			]).catch((error: unknown) => error);
-			expect(isHttpError(thrown, 404)).toBe(true);
+			]);
+			expect(answer).toMatchObject({ status: 404, data: GONE });
 		}
 		expect(db.prepare('SELECT count(*) AS n FROM api_key_sources').get()).toEqual({ n: 0 });
 	});
@@ -323,7 +357,7 @@ describe('keys of other users', () => {
 			origin: 'https://grimoire.example',
 			mcpName: 'acme-docs'
 		});
-		const changed = await thrownStatus(() =>
+		const change = (id: number) =>
 			page.actions.update({
 				request: formRequest([
 					['id', String(id)],
@@ -331,23 +365,15 @@ describe('keys of other users', () => {
 					['sources', 'billing-docs']
 				]),
 				...asOther
-			} as never)
-		);
-		expect(changed).toBe(404);
-		const revoked = await thrownStatus(() =>
-			page.actions.revoke({ request: formRequest([['id', String(id)]]), ...asOther } as never)
-		);
-		expect(revoked).toBe(404);
+			} as never);
+		const revoke = (id: number) =>
+			page.actions.revoke({ request: formRequest([['id', String(id)]]), ...asOther } as never);
+
+		// The same answer as for an ID nobody has: neither tells that the key exists.
+		const changed = await change(id);
+		expect(changed).toMatchObject({ status: 404 });
+		expect(changed).toEqual(await change(id + 1));
+		expect(await revoke(id)).toEqual(await revoke(id + 1));
 		expect(listApiKeys(db)).toMatchObject([{ id, sources: 'all' }]);
 	});
 });
-
-async function thrownStatus(run: () => unknown): Promise<number | undefined> {
-	try {
-		await run();
-	} catch (error) {
-		if (isHttpError(error)) return error.status;
-		throw error;
-	}
-	return undefined;
-}
