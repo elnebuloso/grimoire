@@ -15,7 +15,7 @@ One file with the sources and their access tokens, the users with their roles, p
 identity providers, the API keys, and the settings. After the import:
 
 - the pages come back with the first sync of each source, which starts by itself unless
-  **Pause all syncs** was on;
+  all syncs were paused;
 - everybody logs in again;
 - invitations and password links not used yet have to be sent again;
 - the sync history, the queries without results and the request counts of the API keys are gone.
@@ -33,10 +33,10 @@ password and a new passphrase. An admin without a password sets one first (see
     The file and its passphrase together reveal the access token of every source. Delete the file
     once it is imported. Without the passphrase it cannot be imported, and nobody can recover it.
 
-### `The access token of … cannot be read with the encryption key of this instance`
+### `The access tokens of these sources cannot be read with the encryption key of this instance`
 
-The named sources stored their token under another `ENCRYPTION_KEY`. An admin enters the token of each
-again, or removes it, and exports again.
+The named sources stored their token under another `ENCRYPTION_KEY`. The message links each of them: an
+admin enters its token again, or removes it, and exports again.
 
 ## Import
 

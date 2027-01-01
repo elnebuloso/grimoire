@@ -1731,10 +1731,11 @@ test('links a provider to an existing account with its password, and removes it 
 	await expect(elsewhere.getByRole('button', { name: EMAIL })).toBeVisible();
 
 	await page.getByRole('button', { name: 'Remove login with GitLab' }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Remove login with GitLab' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
 	await expect(message(page)).toContainText(
 		'Login with GitLab removed. Your sessions in other browsers have ended; this one stays logged in.'
 	);
+	await expect(page.getByRole('heading', { name: 'Identity providers' })).toBeFocused();
 	await elsewhere.reload();
 	await expect(elsewhere).toHaveURL(/^[^?]*\/login\?/);
 	await expect(elsewhere.getByRole('banner').getByRole('button')).toHaveCount(0);

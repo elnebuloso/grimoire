@@ -11,25 +11,29 @@ import { dateIn } from '#lib/time-zone.js';
 
 /**
  * Downloads the real state of the instance, encrypted with the passphrase of the form. A refusal
- * leads back to the settings with its code; the passphrase is never sent back to be filled in.
+ * leads back to the settings with its codes, all at once for what the form itself lacks; the passphrase is never sent back to be filled in.
  */
 export const POST: RequestHandler = async ({ request, locals, cookies, getClientAddress }) => {
 	const data = await request.formData();
 	const passphrase = String(data.get('passphrase') ?? '');
-	if (passphrase.length < MIN_PASSPHRASE_LENGTH) refuse('passphrase-too-short');
-	if (passphrase !== String(data.get('repeat') ?? '')) refuse('passphrase-mismatch');
+	const current = String(data.get('current') ?? '');
+	const problems: string[] = [];
+	if (!current) problems.push('current-password-missing');
+	if (passphrase.length < MIN_PASSPHRASE_LENGTH) problems.push('passphrase-too-short');
+	else if (passphrase !== String(data.get('repeat') ?? '')) problems.push('passphrase-mismatch');
+	if (problems.length > 0) refuse(problems);
 	// The file reveals every access token to whoever chose the passphrase: the current password
 	// shows that the admin asks for it, not someone who found the session open.
 	const checked = await checkCurrentPassword(
 		database(),
 		getClientAddress(),
 		cookies.get(SESSION_COOKIE) ?? '',
-		String(data.get('current') ?? '')
+		current
 	);
-	if ('error' in checked) refuse(checked.error);
+	if ('error' in checked) refuse([checked.error]);
 
 	const result = await writeExport(database(), migrations, ENCRYPTION_KEY.sourceTokens, passphrase);
-	if ('error' in result) refuse(result.error, result.sources);
+	if ('error' in result) refuse([result.error], result.sources);
 
 	log.info(`instance exported by user ${locals.user!.id}`);
 	return new Response(new Uint8Array(result.file), {
@@ -41,8 +45,8 @@ export const POST: RequestHandler = async ({ request, locals, cookies, getClient
 	});
 };
 
-function refuse(problem: string, sources: string[] = []): never {
-	const query = new URLSearchParams({ export: problem });
+function refuse(problems: string[], sources: string[] = []): never {
+	const query = new URLSearchParams(problems.map((problem) => ['export', problem]));
 	if (sources.length > 0) query.set('sources', sources.join(','));
 	redirect(303, `/manage/settings?${query}#export`);
 }

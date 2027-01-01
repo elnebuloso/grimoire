@@ -85,7 +85,16 @@ describe('export download', () => {
 		expect(await refusal({ passphrase: PASSPHRASE, repeat: `${PASSPHRASE}.` })).toBe(
 			'/manage/settings?export=passphrase-mismatch#export'
 		);
-		expect(await refusal({})).toBe('/manage/settings?export=passphrase-too-short#export');
+	});
+
+	it('says all an empty form lacks at once, without counting a failed login', async () => {
+		for (let tries = 0; tries < 6; tries++) {
+			expect(await refusal({}, '')).toBe(
+				'/manage/settings?export=current-password-missing&export=passphrase-too-short#export'
+			);
+		}
+		const response = await exportWith({ passphrase: PASSPHRASE, repeat: PASSPHRASE });
+		expect(response.status).toBe(200);
 	});
 
 	it('refuses without the current password of the admin, and writes no file', async () => {

@@ -95,7 +95,7 @@ done. Sources are indexed one after the other, so a large one delays the others.
 - **While a repository moves or its token is replaced**, use **Pause** on the **Status** tab of the
   source. Agents keep reading its last state.
 - **To stop all syncs**, use **Pause all syncs** in `Management > Settings`. Sources paused on their
-  own stay paused when you lift it.
+  own stay paused when you resume all syncs there.
 
 ## Checking what agents get
 

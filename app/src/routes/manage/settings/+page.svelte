@@ -3,7 +3,8 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import ChoiceField from '#lib/components/ChoiceField.svelte';
+	import { tick, untrack } from 'svelte';
+	import CurrentPassword from '#lib/components/CurrentPassword.svelte';
 	import DescriptionList from '#lib/components/DescriptionList.svelte';
 	import FormError from '#lib/components/FormError.svelte';
 	import Message from '#lib/components/Message.svelte';
@@ -23,7 +24,11 @@
 
 	let exporting = $state(false);
 	let exportFailed = $state(false);
-	const refusal = $derived(exportFailed ? undefined : data.exportProblem);
+	let exportButton = $state<HTMLButtonElement>();
+	let problems = $state.raw(untrack(() => data.exportProblems));
+	const exportError = (field: string) =>
+		problems.map((problem) => fieldError(problem, field)).find(Boolean);
+	const formProblem = $derived(problems.find((problem) => !problem.field));
 
 	// The answer is either the file, saved through a link of its own, or the way back to this page
 	// with the reason in the address; anything else, a lost connection included, is a failure.
@@ -46,51 +51,75 @@
 				URL.revokeObjectURL(link.href);
 				form.reset();
 				say(m.export_downloaded(), { at: 'export' });
-				if (data.exportProblem) await goto(resolve('/manage/settings'), { reset: false });
+				problems = [];
+				if (data.exportProblems.length > 0) await forget();
 			} else if (refusal) {
 				// The refusal comes back as the reason in the address of this page.
 				// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, resolved, plus its query
 				await goto(`${resolve('/manage/settings')}${new URL(response.url).search}`, {
+					replace: true,
 					reset: false
 				});
-				await focusRefusal(form, data.exportProblem?.field);
+				problems = data.exportProblems;
+				// Those of a field are over with a reload. The sources to fix stay in the address: the way
+				// back from one of them leads to the others.
+				if (!formProblem?.sources) await forget();
+				await focusRefusal(form, problems[0]?.field);
 			} else {
-				exportFailed = true;
+				fail();
 			}
 		} catch {
-			exportFailed = true;
+			fail();
 		} finally {
 			exporting = false;
+			// Disabling the button dropped the focus; a field that took it meanwhile keeps it.
+			await tick();
+			if (document.activeElement === document.body) exportButton?.focus({ preventScroll: true });
 		}
 	}
+
+	function fail() {
+		problems = [];
+		exportFailed = true;
+	}
+
+	/** Takes the refusal out of the address, not off the page. */
+	const forget = () => goto(resolve('/manage/settings'), { replace: true, reset: false });
 </script>
 
 <PageHead title={m.settings_title()} />
 
-{#if data.settings.syncsPaused}
-	<p class="notice warn">{m.syncs_paused_notice()}</p>
-{/if}
-
 <section class="sheet" aria-labelledby="syncs">
 	<h2 id="syncs">{m.settings_syncs()}</h2>
+	<p class="muted">{m.settings_syncs_paused_hint()}</p>
 	<form
 		method="post"
-		use:enhance={submitWithMessage({ at: 'syncs', success: () => m.settings_saved() })}
+		use:enhance={submitWithMessage({
+			at: 'syncs',
+			success: () =>
+				data.settings.syncsPaused ? m.settings_paused_done() : m.settings_resumed_done()
+		})}
 	>
-		<ChoiceField
-			name="syncsPaused"
-			checked={data.settings.syncsPaused}
-			label={m.settings_syncs_paused()}
-			aria-describedby="syncs-paused-hint"
-		/>
-		<p class="hint" id="syncs-paused-hint">{m.settings_syncs_paused_hint()}</p>
-		<Message at="syncs"><button class="primary">{m.settings_submit()}</button></Message>
+		{#if !data.settings.syncsPaused}<input type="hidden" name="syncsPaused" value="on" />{/if}
+		<Message at="syncs"
+			><button
+				>{data.settings.syncsPaused ? m.settings_resume_all() : m.settings_pause_all()}</button
+			></Message
+		>
 	</form>
+	<!-- Below the button, which keeps its place as the notice comes and goes. -->
+	{#if data.settings.syncsPaused}
+		<p class="notice warn">{m.syncs_paused_notice()}</p>
+	{/if}
 </section>
 
 {#snippet schedule()}
 	<code>{data.operator.schedule}</code>
-	<p class="hint">{m.schedule_next_runs({ zone: data.timeZone, runs: runs ?? '' })}</p>
+	<p class="hint">
+		{data.settings.syncsPaused
+			? m.settings_schedule_paused()
+			: m.schedule_next_runs({ zone: data.timeZone, runs: runs ?? '' })}
+	</p>
 	<p class="hint">{m.settings_set_with()} <code>SYNC_SCHEDULE</code></p>
 {/snippet}
 {#snippet mail()}
@@ -124,17 +153,12 @@
 		action={resolve('/manage/settings/export')}
 		novalidate
 		onsubmit={exportInstance}
+		oninput={(event) => {
+			const { name } = event.target as HTMLInputElement;
+			problems = problems.filter(({ field }) => field !== name);
+		}}
 	>
-		<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
-		<input hidden autocomplete="username" value={data.user?.name} />
-		<TextField
-			label={m.password_current()}
-			name="current"
-			type="password"
-			required
-			autocomplete="current-password"
-			error={fieldError(refusal, 'current')}
-		/>
+		<CurrentPassword hasPassword={data.hasPassword} error={exportError('current')} />
 		<TextField
 			label={m.export_passphrase({ min: data.minPassphraseLength })}
 			name="passphrase"
@@ -142,7 +166,7 @@
 			required
 			minlength={data.minPassphraseLength}
 			autocomplete="new-password"
-			error={fieldError(refusal, 'passphrase')}
+			error={exportError('passphrase')}
 		/>
 		<TextField
 			label={m.export_passphrase_repeat()}
@@ -150,14 +174,22 @@
 			type="password"
 			required
 			autocomplete="new-password"
-			error={fieldError(refusal, 'repeat')}
+			error={exportError('repeat')}
 		/>
-		<FormError
-			message={exportFailed ? m.export_failed() : refusal?.field ? undefined : refusal?.error}
-		/>
+		<FormError message={exportFailed ? m.export_failed() : formProblem?.error}>
+			{#each formProblem?.sources ?? [] as { id, slug }, index (id)}{index > 0 ? ', ' : ''}<a
+					href="{resolve('/manage/sources/[id]/[[tab=tab]]', {
+						id: String(id),
+						tab: 'settings'
+					})}#token"><code>{slug}</code></a
+				>{/each}
+		</FormError>
 		<Message at="export">
-			<button class="primary" disabled={exporting} aria-busy={exporting || undefined}
-				>{m.export_submit()}</button
+			<button
+				bind:this={exportButton}
+				class="primary"
+				disabled={exporting || !data.hasPassword}
+				aria-busy={exporting || undefined}>{m.export_submit()}</button
 			>
 		</Message>
 	</form>
@@ -168,10 +200,10 @@
 	.sheet {
 		max-width: 40rem;
 	}
-	/* Under the label, past the 18px checkbox and its gap. */
-	form .hint {
-		margin-top: calc(var(--s2) * -1);
-		padding-inline-start: calc(18px + var(--s3));
+	/* A reading measure, narrower than the fields and notes. */
+	.sheet > .muted,
+	.hint {
+		max-width: 60ch;
 	}
 	.hint {
 		color: var(--muted);

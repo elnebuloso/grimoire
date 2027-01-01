@@ -1,9 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
+import { insertLinkedUser } from '#lib/server/oidc/identities.js';
 import * as settingsPage from './+page.server';
 
 let db: DatabaseSync;
+
+function load(query = '', userId = 1) {
+	const url = new URL(`https://grimoire.example/manage/settings?${query}`);
+	return settingsPage.load({ url, locals: { user: { id: userId } } } as never) as {
+		settings: object;
+		operator: object;
+		hasPassword: boolean;
+		exportProblems: unknown;
+	};
+}
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
 vi.mock('$app/env/private', () => ({ SYNC_SCHEDULE: '0 6 * * *' }));
@@ -23,29 +34,27 @@ function save(fields: Record<string, string>) {
 
 beforeEach(() => {
 	db = openDatabase(':memory:');
+	db.exec("INSERT INTO users (id, email, password_hash) VALUES (1, 'admin@example.com', 'hash')");
 });
 
 describe('settings page', () => {
-	it('pauses all syncs with the checkbox and resumes them without it', async () => {
+	it('pauses all syncs and resumes them', async () => {
 		expect(await save({ syncsPaused: 'on' })).toEqual({ saved: true });
-		expect(
-			settingsPage.load({ url: new URL('https://grimoire.example/manage/settings') } as never)
-		).toMatchObject({ settings: { syncsPaused: true } });
+		expect(load().settings).toEqual({ syncsPaused: true });
 
 		await save({});
-		expect(
-			settingsPage.load({ url: new URL('https://grimoire.example/manage/settings') } as never)
-		).toMatchObject({ settings: { syncsPaused: false } });
+		expect(load().settings).toEqual({ syncsPaused: false });
+	});
+
+	it('says whether the admin has a password for the export', () => {
+		const ssoAdmin = insertLinkedUser(db, 'sso@example.com', 'https://idp.example', '42');
+		expect(load().hasPassword).toBe(true);
+		expect(load('', ssoAdmin).hasPassword).toBe(false);
 	});
 });
 
 describe('what the operator set', () => {
-	const operator = () =>
-		(
-			settingsPage.load({ url: new URL('https://grimoire.example/manage/settings') } as never) as {
-				operator: object;
-			}
-		).operator;
+	const operator = () => load().operator;
 
 	it('names the global schedule, and says when mail and sign-on are not set up', () => {
 		expect(operator()).toMatchObject({ schedule: '0 6 * * *', mail: false, providers: [] });
@@ -60,46 +69,54 @@ describe('what the operator set', () => {
 });
 
 describe('export refusals on the settings page', () => {
-	function problemOf(query: string) {
-		const url = new URL(`https://grimoire.example/manage/settings?${query}`);
-		return (settingsPage.load({ url } as never) as { exportProblem: unknown }).exportProblem;
-	}
+	const problemsOf = (query: string) => load(query).exportProblems;
 
 	it('shows a refused passphrase at its field', () => {
-		expect(problemOf('export=passphrase-too-short')).toEqual({
-			error: 'The passphrase needs at least 12 characters.',
-			field: 'passphrase'
-		});
-		expect(problemOf('export=passphrase-mismatch')).toEqual({
-			error: 'The two passphrases differ.',
-			field: 'repeat'
-		});
+		expect(problemsOf('export=passphrase-too-short')).toEqual([
+			{ error: 'The passphrase needs at least 12 characters.', field: 'passphrase' }
+		]);
+		expect(problemsOf('export=passphrase-mismatch')).toEqual([
+			{ error: 'The two passphrases differ.', field: 'repeat' }
+		]);
 	});
 
 	it('shows a refused current password at its field', () => {
-		expect(problemOf('export=wrong-current-password')).toEqual({
-			error: expect.stringContaining('Wrong current password.'),
-			field: 'current'
-		});
-		expect(problemOf('export=blocked')).toMatchObject({ field: 'current' });
-		expect(problemOf('export=current-password-missing')).toEqual({
-			error: 'Enter your current password.',
-			field: 'current'
-		});
+		expect(problemsOf('export=wrong-current-password')).toEqual([
+			{ error: expect.stringContaining('Wrong current password.'), field: 'current' }
+		]);
 	});
 
-	it('names the sources whose token is unreadable, and nothing that is no slug', () => {
-		expect(
-			problemOf('export=unreadable-tokens&sources=billing-docs,Not%20a%20slug,platform')
-		).toEqual({
-			error:
-				'The access token of billing-docs, platform cannot be read with the encryption key of this instance. Enter it again or remove it on the page of the source, then export again.'
-		});
+	it('shows too many failed logins at the form, as the account page does', () => {
+		expect(problemsOf('export=blocked')).toEqual([
+			{ error: 'Too many failed logins. Try again later.' }
+		]);
+	});
+
+	it('shows all the form lacks at once, each at its field', () => {
+		expect(problemsOf('export=current-password-missing&export=passphrase-too-short')).toEqual([
+			{ error: 'Enter your current password.', field: 'current' },
+			{ error: 'The passphrase needs at least 12 characters.', field: 'passphrase' }
+		]);
+	});
+
+	it('leads to the sources whose token is unreadable, and names nothing that is none', () => {
+		db.exec(`INSERT INTO sources (id, slug, name, git_url, branch, path) VALUES
+			(4, 'billing-docs', 'Billing', 'https://git.example.com/billing.git', 'main', 'docs'),
+			(7, 'platform', 'Platform', 'https://git.example.com/platform.git', 'main', 'docs')`);
+		expect(problemsOf('export=unreadable-tokens&sources=billing-docs,made-up,platform')).toEqual([
+			{
+				error: expect.stringContaining('cannot be read with the encryption key'),
+				sources: [
+					{ id: 4, slug: 'billing-docs' },
+					{ id: 7, slug: 'platform' }
+				]
+			}
+		]);
 	});
 
 	it('shows nothing without a known refusal', () => {
-		expect(problemOf('')).toBeUndefined();
-		expect(problemOf('export=something-else')).toBeUndefined();
-		expect(problemOf('export=unreadable-tokens')).toBeUndefined();
+		expect(problemsOf('')).toEqual([]);
+		expect(problemsOf('export=something-else')).toEqual([]);
+		expect(problemsOf('export=unreadable-tokens&sources=made-up')).toEqual([]);
 	});
 });
