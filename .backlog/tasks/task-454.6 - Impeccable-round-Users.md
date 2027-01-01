@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T10:03:34Z'
+updated_date: '2027-01-01T10:23:34Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T10:03:34.230Z'
+  content: '2027-01-01T10:23:34.835Z'
 labels:
   - admin
 dependencies: []
@@ -65,4 +65,6 @@ Third blind critique: 30/40 (25, 29, 30), no P0 or P1, 4 P2, 19 P3. One point ab
 Round 3 committed (6832547 shared, 7b97ed6 users): all 17. lib/server/auth/ unchanged. Checked by the agent: --changed 446 passed, manage.e2e.ts 31, lint clean. For document: a filter set by a link from another page as a chip beside 'Clear filters'; the consequence of a dialog as a paragraph and a list; the role not granted struck through; a table as tab stop only while it scrolls; links in a row menu. Next: fourth blind critique.
 
 Fourth blind critique: 31/40 (25, 29, 30, 31), no P0 or P1, 6 P2, 12 P3. One point above the best, so a round 4 follows: F1 to F3, F5, F7 to F11, F13 to F18. F3 as text only (withdraw, then invite anew). Left out: F6 (actions stand in the row menu in every list). For the owner: F4, typing the address before deleting a user with keys (noted before, now named by three critics); changing the role of an open invitation; F12, actions for several rows at once.
+
+Round 4 committed (ad57749 shared, 0f73e5f users): all 15. F17 differs from the finding: the account page is no way on for a forgotten password, so the refusal names logging out and 'Forgot your password?' or another admin. lib/server/auth/ unchanged. Checked by the agent: --changed 644 passed, stories 86, manage.e2e.ts 31, lint clean. For document: menus close when the focus leaves them; the message sticks directly below the top menu or the head of the panel; a chip gives way before the names of filters; a date in a narrow cell has the month by name. Next: fifth blind critique.
 <!-- SECTION:NOTES:END -->
