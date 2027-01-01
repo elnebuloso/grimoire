@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T02:50:03Z'
+updated_date: '2027-01-01T02:57:36Z'
 field_updated_at:
-  content: '2027-01-01T02:41:52.748Z'
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
+  content: '2027-01-01T02:57:36.506Z'
 labels:
   - admin
 dependencies: []
@@ -41,4 +41,6 @@ Rounds of the skill impeccable-rounds for /manage/dead-links and /manage/missed-
 
 <!-- SECTION:NOTES:BEGIN -->
 Taken over from the API keys: routes/manage/missed-queries/+page.svelte:19 links to /manage/api-keys with owner=, which that page no longer reads: use search= as the users page does; the totals of RequestsPerDay.svelte have no tabular figures.
+
+Round 1 has begun: critique A runs.
 <!-- SECTION:NOTES:END -->

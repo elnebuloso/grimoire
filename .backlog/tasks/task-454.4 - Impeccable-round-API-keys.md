@@ -1,15 +1,15 @@
 ---
 id: TASK-454.4
 title: 'Impeccable round: API keys'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:41Z'
-updated_date: '2027-01-01T02:50:01Z'
+updated_date: '2027-01-01T02:57:35Z'
 field_updated_at:
-  status: '2026-12-31T23:54:11.518Z'
+  status: '2027-01-01T02:57:35.861Z'
   assignee: '2026-12-31T23:54:11.518Z'
-  content: '2027-01-01T02:50:01.680Z'
+  content: '2027-01-01T02:57:35.861Z'
 labels:
   - admin
 dependencies: []
@@ -25,6 +25,9 @@ workflow_history:
     status: In Progress
   - at: '2027-01-01T02:50:01Z'
     checked: {ac: [1, 2]}
+  - at: '2027-01-01T02:57:35Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -73,4 +76,6 @@ Round 1, second critique (blind): A 29/40 (before 27), no P0, no P1, 9 P2, 17 P3
 Round 1, closing step: fixed F2, F4, F6, F7, F11, F12, F15, F17. A key keeps an empty choice only if it has none left and is the user's own (spec, both ways). Next: B measures, images after, document, full runs.
 
 Round 1, second critique, B: detector clean, no P0, no P1, 1 P2, 10 P3. Images: .playwright-mcp/compare-keys{,-new,-created,-all}-{dark,light}.png. Left: at 1024 px the column Reads is narrow (M1), paging by key leaves the button out of view (decided on the list of sources), hints below errors (M8, for the owner).
+
+make lint, make test and make e2e green. Done.
 <!-- SECTION:NOTES:END -->
