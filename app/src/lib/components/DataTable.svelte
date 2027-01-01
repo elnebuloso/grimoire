@@ -63,7 +63,7 @@
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
 		/**
 		 * Filters that links set, cleared with the others. One with a `label` shows as a chip beside
-		 * "Clear filters"; the page shows the others.
+		 * "Clear filters", both in the line with the hits; the page shows the others.
 		 */
 		linked?: { name: string; label?: string }[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
@@ -140,6 +140,10 @@
 	// A single select fits every width and shows its choice itself; a button would only hide it.
 	const gathered = $derived(filters.length > 1);
 	const labelled = $derived(filters.length === 1);
+	// Beside the search and its select a narrow window has no room for the chip of a link too.
+	const clearBelow = $derived(
+		gathered || linked.some(({ name, label }) => label && params.get(name))
+	);
 	const chosen = $derived(
 		filters.flatMap(({ name, label, options }) => {
 			const value = params.get(name);
@@ -284,7 +288,7 @@
 			</div>
 		{:else}
 			{#each filters as filter (filter.name)}{@render select(filter)}{/each}
-			{@render clear()}
+			{#if !clearBelow}{@render clear()}{/if}
 		{/if}
 	</form>
 {/if}
@@ -296,18 +300,16 @@
 		class="hits"
 		class:acting={actions && list.total > 0}
 		class:sr-only={list.total === 0
-			? !(gathered && filtered)
-			: filters.length === 0 && list.pageCount > 1 && !actions}
+			? !(clearBelow && filtered)
+			: filters.length === 0 && list.pageCount > 1 && !actions && !clearBelow}
 	>
 		<p class="muted" class:sr-only={list.total === 0} role="status">
 			{list.pageCount > 1 ? range : m.list_count({ count: list.total })}
 		</p>
-		{#if gathered}
-			{#if chosen.length > 0}<p class="chosen" title={chosen.join(' · ')}>
-					{chosen.join(' · ')}
-				</p>{/if}
-			{@render clear()}
-		{/if}
+		{#if gathered && chosen.length > 0}<p class="chosen" title={chosen.join(' · ')}>
+				{chosen.join(' · ')}
+			</p>{/if}
+		{#if clearBelow}{@render clear()}{/if}
 		{#if actions && list.total > 0}<div class="actions">{@render actions()}</div>{/if}
 	</div>
 {/if}
@@ -401,12 +403,6 @@
 	}
 	.alone .search {
 		min-width: 0;
-	}
-	/* The chip names whose entries are listed: the search makes room for that first. */
-	.alone:has(.chip) .search {
-		flex: 1 1000 var(--search-width, 20rem);
-		min-width: 10rem;
-		max-width: var(--search-width, 20rem);
 	}
 	.alone button {
 		flex: none;

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from './db/schema';
 import { listVisibleSources } from './agent/operations';
+import { listMissedQueries, recordMissedQuery } from './missed-queries';
 import {
 	countKeysWithout,
 	createApiKey,
@@ -104,7 +105,9 @@ describe('keys of several users', () => {
 
 	it("neither changes nor revokes another user's key, but revokes any key without an owner given", () => {
 		const { id } = newKey(db, 'laptop', 'all');
-		expect(updateApiKey(db, id, ['billing-docs'], null, other)).toEqual({ error: 'unknown-key' });
+		expect(updateApiKey(db, id, 'ci', ['billing-docs'], null, other)).toEqual({
+			error: 'unknown-key'
+		});
 		revokeApiKey(db, id, other);
 		expect(listApiKeys(db)).toHaveLength(1);
 		revokeApiKey(db, id);
@@ -294,27 +297,49 @@ describe('updateApiKey', () => {
 	it('changes scope and expiry while the same key keeps working', () => {
 		const { id, key } = newKey(db, 'ci', ['billing-docs'], '2026-10-31');
 
-		updateApiKey(db, id, ['platform-docs', 'search-docs'], null, OWNER);
+		updateApiKey(db, id, 'ci', ['platform-docs', 'search-docs'], null, OWNER);
 		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['platform-docs', 'search-docs'] });
 		expect(listApiKeys(db)[0].validUntil).toBeNull();
 
-		updateApiKey(db, id, 'all', '2026-10-29', OWNER);
+		updateApiKey(db, id, 'ci', 'all', '2026-10-29', OWNER);
 		expect(listApiKeys(db)[0].sources).toBe('all');
 		expect(scopeForKey(db, key, CLOCK)).toBeUndefined();
 		expect(db.prepare('SELECT count(*) AS n FROM api_key_sources').get()).toEqual({ n: 0 });
 	});
 
+	it('renames a key that keeps working, also beside the questions asked with it', () => {
+		const { id, key } = newKey(db, 'ci', 'all', '2026-10-31');
+		const other = newKey(db, 'laptop', 'all');
+		for (const keyId of [id, other.id]) {
+			recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all', keyId }, CLOCK.now);
+		}
+		scopeForKey(db, key, CLOCK);
+		const before = listApiKeys(db).find((listed) => listed.id === id)!;
+
+		updateApiKey(db, id, 'runner', 'all', '2026-10-31', OWNER);
+
+		expect(listApiKeys(db).find((listed) => listed.id === id)).toEqual({
+			...before,
+			name: 'runner'
+		});
+		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: 'all' });
+		const keys = () => listMissedQueries(db)[0].outcomes[0].keys;
+		expect(keys()).toMatchObject([{ name: 'laptop' }, { name: 'runner', revoked: false }]);
+		revokeApiKey(db, id);
+		expect(keys()).toMatchObject([{ name: 'laptop' }, { name: 'runner', revoked: true }]);
+	});
+
 	it('narrows a key for all sources to a selection', () => {
 		const { id, key } = newKey(db, 'ci', 'all');
 
-		updateApiKey(db, id, ['billing-docs'], null, OWNER);
+		updateApiKey(db, id, 'ci', ['billing-docs'], null, OWNER);
 		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
 	});
 
 	it('changes nothing when a source does not exist', () => {
 		const { id, key } = newKey(db, 'ci', ['billing-docs']);
 
-		expect(updateApiKey(db, id, ['nope'], '2026-12-31', OWNER)).toEqual({
+		expect(updateApiKey(db, id, 'ci', ['nope'], '2026-12-31', OWNER)).toEqual({
 			error: 'unknown-source'
 		});
 		expect(scopeForKey(db, key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
@@ -325,7 +350,9 @@ describe('updateApiKey', () => {
 		const { id } = newKey(db, 'ci', 'all');
 		revokeApiKey(db, id);
 
-		expect(updateApiKey(db, id, ['billing-docs'], null, OWNER)).toEqual({ error: 'unknown-key' });
+		expect(updateApiKey(db, id, 'ci', ['billing-docs'], null, OWNER)).toEqual({
+			error: 'unknown-key'
+		});
 		expect(db.prepare('SELECT count(*) AS n FROM api_key_sources').get()).toEqual({ n: 0 });
 	});
 });

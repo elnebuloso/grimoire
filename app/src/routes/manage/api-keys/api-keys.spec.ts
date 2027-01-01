@@ -38,7 +38,7 @@ describe('all API keys', () => {
 		).toMatchObject({ keys: { rows: [{ name: 'laptop' }], total: 1 }, filtered: true });
 	});
 
-	it('lists the keys of one owner, whose address may be part of another', () => {
+	it('lists the keys of one owner, whose address may be part of another, with any status', () => {
 		db.exec("INSERT INTO users (id, email) VALUES (3, 'ghostwriter@example.com')");
 		createApiKey(db, 'ghost', 'all', null, 3);
 		const names = (query: string) =>
@@ -51,6 +51,11 @@ describe('all API keys', () => {
 		expect(names('owner=writer@example.com')).toEqual(['laptop']);
 		expect(names('owner=writer')).toEqual([]);
 		expect(names('owner=writer@example.com&search=ci')).toEqual([]);
+
+		createApiKey(db, 'old', 'all', '2020-01-31', 2);
+		createApiKey(db, 'old-ci', 'all', '2020-01-31', 1);
+		expect(names('status=expired')).toEqual(['old', 'old-ci']);
+		expect(names('owner=writer@example.com&status=expired')).toEqual(['old']);
 	});
 
 	it('tells an expired key', () => {

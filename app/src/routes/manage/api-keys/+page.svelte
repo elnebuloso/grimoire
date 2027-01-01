@@ -8,6 +8,7 @@
 	import KeyLastUse from '#lib/components/KeyLastUse.svelte';
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import { resolve } from '$app/paths';
+	import { keyStatusFilter } from '#lib/key-status.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { revokeConsequence } from '#lib/revoke-consequence.js';
 	import type { PageProps } from './$types';
@@ -29,6 +30,7 @@
 		list={data.keys}
 		key={(key) => key.id}
 		search={m.apikeys_search()}
+		filters={[keyStatusFilter()]}
 		linked={[{ name: 'owner', label: m.apikeys_owner() }]}
 		columns={[
 			{ label: m.apikeys_name_and_owner(), sort: 'name' },

@@ -83,8 +83,12 @@ An agent needs an API key to read internal sources. Create one under **API keys*
    only once.
 3. Connect the agent as described under [Connecting agents](agents.md).
 
-You can change the sources and the expiry of a key later without replacing it. If a key is lost or
-leaked, revoke it, create a new one and [replace it in the agent](agents.md#replacing-the-key).
+You can change the name, the sources and the expiry of a key later without replacing it. If a key is
+lost or leaked, revoke it, create a new one and [replace it in the agent](agents.md#replacing-the-key).
+
+With more than 25 keys the list has a search and the filter **Status**, which finds the keys to look
+after: expired, expiring within 14 days, or unused in the last 90 days. A key never used counts as
+unused, and an expired one can be both.
 
 If a source you need is missing, ask an admin to add it.
 

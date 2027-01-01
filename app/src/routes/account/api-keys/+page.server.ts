@@ -11,6 +11,7 @@ import {
 	updateApiKey
 } from '#lib/server/api-keys.js';
 import { m } from '#lib/paraglide/messages.js';
+import { keyStatuses } from '#lib/key-status.js';
 import { listPage, readListParams, type ListSpec } from '#lib/list.js';
 import { MAX_NAME_LENGTH } from '#lib/slug.js';
 import { dateIn } from '#lib/time-zone.js';
@@ -18,41 +19,49 @@ import { connectTarget } from '#lib/server/connect.js';
 
 type Key = ReturnType<typeof listApiKeys>[number] & { expired: boolean };
 
-const KEY_LIST: ListSpec<Key> = {
+const keyList = (today: string): ListSpec<Key> => ({
 	search: (key) => key.name,
+	filters: { status: (key) => keyStatuses(key, today, TZ) },
 	sorts: {
 		name: (key) => key.name,
 		validUntil: (key) => key.validUntil,
 		used: (key) => key.lastUsedAt
 	}
-};
+});
 
 // Every user manages their own keys here. The access hook lets
 // only logged-in users onto account pages.
 export const load: PageServerLoad = ({ locals, url }) => {
 	const today = dateIn(TZ, new Date());
 	const db = database();
-	const params = readListParams(url, KEY_LIST);
+	const spec = keyList(today);
+	const params = readListParams(url, spec);
 	const keys = listApiKeys(db, locals.user!.id).map((key) => ({
 		...key,
 		expired: isExpired(key.validUntil, today)
 	}));
 	return {
-		keys: listPage(keys, params, KEY_LIST),
+		keys: listPage(keys, params, spec),
 		total: keys.length,
-		filtered: params.search !== '',
+		filtered: params.search !== '' || params.filters.status !== undefined,
 		sources: sourceChoices(db),
 		today,
 		...connectTarget(url)
 	};
 };
 
-/** Scope and expiry as both forms send them, or the message and field saying what is wrong. */
-function readAccess(data: FormData, mayHaveNone = false) {
+/** Name, scope and expiry as both forms send them, or the message and field saying what is wrong. */
+function readKey(data: FormData, mayHaveNone = false) {
+	const name = String(data.get('name') ?? '').trim();
 	const allSources = data.get('scope') === 'all';
 	const sources = data.getAll('sources').map(String);
 	const validUntil = String(data.get('validUntil') ?? '').trim();
-	const values = { allSources, sources, validUntil };
+	const values = { name, allSources, sources, validUntil };
+	if (!name) return { values, refusal: { error: m.apikeys_error_name(), field: 'name' } };
+	if (name.length > MAX_NAME_LENGTH) {
+		const error = m.error_name_too_long({ max: MAX_NAME_LENGTH });
+		return { values, refusal: { error, field: 'name' } };
+	}
 	if (!allSources && sources.length === 0 && !mayHaveNone) {
 		return { values, refusal: { error: m.apikeys_error_scope(), field: 'scope' } };
 	}
@@ -80,20 +89,11 @@ const sourceGone = () => ({ error: m.apikeys_error_source_gone(), field: 'scope'
 
 export const actions = {
 	create: async ({ request, locals }) => {
-		const data = await request.formData();
-		const name = String(data.get('name') ?? '').trim();
-		const access = readAccess(data);
-		const values = { name, ...access.values };
-
-		if (!name) return fail(400, { error: m.apikeys_error_name(), field: 'name', values });
-		if (name.length > MAX_NAME_LENGTH) {
-			const error = m.error_name_too_long({ max: MAX_NAME_LENGTH });
-			return fail(400, { error, field: 'name', values });
-		}
-		if (access.refusal) return fail(400, { ...access.refusal, values });
+		const { values, refusal } = readKey(await request.formData());
+		if (refusal) return fail(400, { ...refusal, values });
 		const created = createApiKey(
 			database(),
-			name,
+			values.name,
 			values.allSources ? 'all' : values.sources,
 			values.validUntil || null,
 			locals.user!.id
@@ -101,7 +101,7 @@ export const actions = {
 		// A source deleted while the form was open.
 		if ('error' in created) return fail(400, { ...sourceGone(), values });
 		const sources = values.allSources ? ('all' as const) : values.sources;
-		return { created: { name, key: created.key, sources } };
+		return { created: { name: values.name, key: created.key, sources } };
 	},
 	update: async ({ request, locals }) => {
 		const data = await request.formData();
@@ -111,11 +111,12 @@ export const actions = {
 		const hasNone = listApiKeys(database(), locals.user!.id).some(
 			(key) => key.id === id && key.sources.length === 0
 		);
-		const { values, refusal } = readAccess(data, hasNone);
+		const { values, refusal } = readKey(data, hasNone);
 		if (refusal) return fail(400, { ...refusal, values });
 		const updated = updateApiKey(
 			database(),
 			id,
+			values.name,
 			values.allSources ? 'all' : values.sources,
 			values.validUntil || null,
 			locals.user!.id
@@ -127,7 +128,7 @@ export const actions = {
 			}
 			return fail(400, { ...sourceGone(), values });
 		}
-		return { updated: id };
+		return { updated: { id, name: values.name } };
 	},
 	revoke: async ({ request, locals }) => {
 		const id = Number((await request.formData()).get('id'));

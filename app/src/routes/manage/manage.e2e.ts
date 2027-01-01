@@ -1243,27 +1243,31 @@ test('creates an API key that works for its source until it is revoked', async (
 
 	await page.goto('/account/api-keys');
 	expect(await page.content()).not.toContain(key!);
-	const keyEntry = page.getByRole('row', { name: /^ci / });
+	const keyEntry = page.getByRole('row', { name: /^ci(-runner)? / });
 	await expect(keyEntry).toContainText('auth-service');
 
 	await page.getByRole('button', { name: 'Actions for ci' }).click();
 	await page.getByRole('button', { name: 'Change ci' }).click();
-	// On the chosen one: a key press on the first would give the key every source.
-	await expect(dialog.getByLabel('Only certain sources')).toBeFocused();
+	const name = dialog.getByRole('textbox', { name: 'Name' });
+	await expect(name).toBeFocused();
+	await name.fill('ci-runner');
 	await dialog.getByLabel('All sources, including future ones').check();
 	await dialog.getByRole('button', { name: 'Save changes' }).click();
-	await expect(message(page)).toContainText('ci changed.');
+	await expect(message(page)).toContainText('Key ci-runner changed.');
 	await expect(dialog).toBeHidden();
+	await expect(keyEntry).toContainText('ci-runner');
 	await expect(keyEntry).toContainText('all sources');
+	// Under its new name it is the same key.
+	expect((await sources()).status()).toBe(200);
 
 	// The queries without results link here with the form of the key open; a reload does not open it again.
-	await page.goto('/account/api-keys?search=ci&edit=ci');
-	await expect(page.getByRole('dialog', { name: 'Change the key ci' })).toBeVisible();
-	await expect(page).toHaveURL('/account/api-keys?search=ci');
+	await page.goto('/account/api-keys?search=ci-runner&edit=ci-runner');
+	await expect(page.getByRole('dialog', { name: 'Change the key ci-runner' })).toBeVisible();
+	await expect(page).toHaveURL('/account/api-keys?search=ci-runner');
 	await page.goto('/account/api-keys', { waitUntil: 'networkidle' });
 
-	await page.getByRole('button', { name: 'Actions for ci' }).click();
-	await page.getByRole('button', { name: 'Revoke ci' }).click();
+	await page.getByRole('button', { name: 'Actions for ci-runner' }).click();
+	await page.getByRole('button', { name: 'Revoke ci-runner' }).click();
 	await expect(page.getByRole('dialog')).toContainText(/Last used on .+ with \d+ requests? /);
 	await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
 	await expect(page.getByText('No API keys yet.')).toBeVisible();

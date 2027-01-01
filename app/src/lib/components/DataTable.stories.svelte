@@ -302,7 +302,11 @@
 	parameters={{
 		sveltekit_experimental: {
 			state: {
-				page: { url: new URL('http://localhost/?search=Source&owner=anna@example.com&page=2') }
+				page: {
+					url: new URL(
+						'http://localhost/?search=Source&status=synced&owner=anna@example.com&page=2'
+					)
+				}
 			}
 		}
 	}}
@@ -310,9 +314,11 @@
 		const urls = recordNavigation();
 		const chip = canvas.getByRole('button', { name: 'Clear the filter "anna@example.com"' });
 		await expect(chip.parentElement).toHaveTextContent('Owner: anna@example.com');
+		// In the line with the hits: beside the select a narrow window has no room for it.
+		await expect(canvas.getByRole('search')).not.toContainElement(chip);
 		await userEvent.click(chip);
-		// The search stays, and takes the focus of the chip, which goes.
-		await expect(urls.at(-1)!.search).toBe('?search=Source');
+		// The other filters stay, and the search takes the focus of the chip, which goes.
+		await expect(urls.at(-1)!.search).toBe('?search=Source&status=synced');
 		await expect(canvas.getByRole('searchbox')).toHaveFocus();
 	}}
 >
@@ -323,6 +329,7 @@
 			{columns}
 			key={(source) => source.id}
 			search="Filter by name"
+			{filters}
 			linked={[{ name: 'owner', label: 'Owner' }]}
 		>
 			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td

@@ -234,7 +234,7 @@ describe('update', () => {
 		return page.actions.update({ request: formRequest(fields), locals: { user } } as never);
 	}
 
-	it('changes scope and expiry of a key that keeps working', async () => {
+	it('changes name, scope and expiry of a key that keeps working', async () => {
 		const { created } = (await create([
 			['name', 'ci'],
 			['scope', 'all']
@@ -244,21 +244,44 @@ describe('update', () => {
 		expect(
 			await update([
 				['id', String(id)],
+				['name', ' ci-runner '],
 				['scope', 'selected'],
 				['sources', 'billing-docs'],
 				['validUntil', '2026-12-31']
 			])
-		).toEqual({ updated: id });
+		).toEqual({ updated: { id, name: 'ci-runner' } });
 
 		expect(scopeForKey(db, created.key, CLOCK)).toMatchObject({ scope: ['billing-docs'] });
-		expect(listApiKeys(db)[0].validUntil).toBe('2026-12-31');
+		expect(listApiKeys(db)[0]).toMatchObject({ name: 'ci-runner', validUntil: '2026-12-31' });
 
 		await update([
 			['id', String(id)],
+			['name', 'ci'],
 			['scope', 'all'],
 			['validUntil', '']
 		]);
 		expect(listApiKeys(db)[0]).toMatchObject({ sources: 'all', validUntil: null });
+	});
+
+	it.each([
+		[' ', 'Enter a name.'],
+		['n'.repeat(81), 'The name may have at most 80 characters.']
+	])('rejects the name %j with "%s" and changes nothing', async (name, error) => {
+		await create([
+			['name', 'ci'],
+			['scope', 'selected'],
+			['sources', 'billing-docs']
+		]);
+		const [{ id }] = listApiKeys(db);
+
+		expect(
+			await update([
+				['id', String(id)],
+				['name', name],
+				['scope', 'all']
+			])
+		).toMatchObject({ status: 400, data: { error, field: 'name', values: { name: name.trim() } } });
+		expect(listApiKeys(db)).toMatchObject([{ name: 'ci', sources: ['billing-docs'] }]);
 	});
 
 	it('rejects an invalid change for that key and keeps what the form sent', async () => {
@@ -271,6 +294,7 @@ describe('update', () => {
 		expect(
 			await update([
 				['id', String(id)],
+				['name', 'renamed'],
 				['scope', 'selected']
 			])
 		).toMatchObject({
@@ -278,12 +302,13 @@ describe('update', () => {
 			data: {
 				error: 'Choose all sources or at least one.',
 				field: 'scope',
-				values: { allSources: false, sources: [], validUntil: '' }
+				values: { name: 'renamed', allSources: false, sources: [], validUntil: '' }
 			}
 		});
 		expect(
 			await update([
 				['id', String(id)],
+				['name', 'renamed'],
 				['scope', 'selected'],
 				['sources', 'gone']
 			])
@@ -295,7 +320,7 @@ describe('update', () => {
 				gone: true
 			}
 		});
-		expect(listApiKeys(db)[0].sources).toBe('all');
+		expect(listApiKeys(db)[0]).toMatchObject({ name: 'ci', sources: 'all' });
 	});
 
 	it('takes no sources only for a key that has none left', async () => {
@@ -309,6 +334,7 @@ describe('update', () => {
 		const extend = (id: number) =>
 			update([
 				['id', String(id)],
+				['name', 'orphan'],
 				['scope', 'selected'],
 				['validUntil', '2026-12-31']
 			]);
@@ -317,7 +343,7 @@ describe('update', () => {
 		expect(await extend(id)).toMatchObject(refused);
 
 		db.exec(`DELETE FROM sources WHERE slug = 'billing-docs'`);
-		expect(await extend(id)).toEqual({ updated: id });
+		expect(await extend(id)).toEqual({ updated: { id, name: 'orphan' } });
 		expect(listApiKeys(db)[1]).toMatchObject({ sources: [], validUntil: '2026-12-31' });
 		expect(scopeForKey(db, created.key, CLOCK)).toMatchObject({ scope: [] });
 
@@ -344,6 +370,7 @@ describe('update', () => {
 		for (const idFields of [[['id', String(id)]], [['id', 'x']], []] as [string, string][][]) {
 			const answer = await update([
 				...idFields,
+				['name', 'ci'],
 				['scope', 'selected'],
 				['sources', 'billing-docs']
 			]);
@@ -373,6 +400,21 @@ describe('the list', () => {
 			filtered: true
 		});
 	});
+
+	it('filters by what a key wants looking after for', () => {
+		createApiKey(db, 'expired', 'all', '2026-10-29', WRITER.id);
+		createApiKey(db, 'last-day', 'all', '2026-10-30', WRITER.id);
+		createApiKey(db, 'later', 'all', '2026-11-14', WRITER.id);
+		createApiKey(db, 'of-another', 'all', '2026-10-30', OTHER.id);
+		const load = (query: string) =>
+			page.load({ locals: { user: WRITER }, url: new URL(`${PAGE_URL}?${query}`) } as never);
+
+		expect(load('status=soon')).toMatchObject({
+			keys: { rows: [{ name: 'last-day' }], total: 1 },
+			total: 3,
+			filtered: true
+		});
+	});
 });
 
 describe('a broken database', () => {
@@ -389,6 +431,7 @@ describe('a broken database', () => {
 			page.actions.update({
 				request: formRequest([
 					['id', '1'],
+					['name', 'ci'],
 					['scope', 'all']
 				]),
 				locals: { user: WRITER }
@@ -420,6 +463,7 @@ describe('keys of other users', () => {
 			page.actions.update({
 				request: formRequest([
 					['id', String(id)],
+					['name', 'taken'],
 					['scope', 'selected'],
 					['sources', 'billing-docs']
 				]),
@@ -433,6 +477,6 @@ describe('keys of other users', () => {
 		expect(changed).toMatchObject({ status: 404 });
 		expect(changed).toEqual(await change(id + 1));
 		expect(await revoke(id)).toEqual(await revoke(id + 1));
-		expect(listApiKeys(db)).toMatchObject([{ id, sources: 'all' }]);
+		expect(listApiKeys(db)).toMatchObject([{ id, name: 'ci', sources: 'all' }]);
 	});
 });

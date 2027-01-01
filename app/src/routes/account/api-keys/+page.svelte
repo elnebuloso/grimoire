@@ -23,6 +23,7 @@
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
+	import { keyStatusFilter } from '#lib/key-status.js';
 	import { PAGE_SIZE } from '#lib/list.js';
 	import { say } from '#lib/message.svelte.js';
 	import { revokeConsequence } from '#lib/revoke-consequence.js';
@@ -31,19 +32,20 @@
 
 	let { data }: PageProps = $props();
 
-	interface Access {
+	interface KeyValues {
+		name: string;
 		allSources: boolean;
 		sources: string[];
 		validUntil: string;
 	}
 	type Key = PageProps['data']['keys']['rows'][number];
 
-	// Once offered the search stays: going with the last key too many, it would leave its filter set
-	// or take the focus with it.
+	// Once offered the search and the filter stay: going with the last key too many, they would stay set
+	// or take the focus with them.
 	let offered = false;
 	const searchable = $derived.by(() => (offered ||= data.total > PAGE_SIZE || data.filtered));
 
-	const NEW_KEY = { name: '', allSources: true, sources: [] as string[], validUntil: '' };
+	const NEW_KEY: KeyValues = { name: '', allSources: true, sources: [], validUntil: '' };
 
 	// Each opening starts a fresh form: what was typed or picked before is gone.
 	let opened = $state(0);
@@ -70,19 +72,18 @@
 		creating = true;
 	}
 
+	const linkTo = (name: string) => ({
+		href: `${resolve('/account/api-keys')}?${new URLSearchParams({ search: name })}`,
+		label: m.apikeys_created_show()
+	});
+
 	let dialogWasOpen = false;
 	$effect(() => {
 		if (!creating && created) {
 			// A filter, or keys on other pages, may keep the new one out of view.
 			const hidden = data.filtered || data.total >= PAGE_SIZE;
-			const search = new URLSearchParams({ search: created.name }).toString();
 			say(m.apikeys_created({ name: created.name }), {
-				link: hidden
-					? {
-							href: `${resolve('/account/api-keys')}?${search}`,
-							label: m.apikeys_created_show()
-						}
-					: undefined
+				link: hidden ? linkTo(created.name) : undefined
 			});
 			// The key leaves the page with its dialog.
 			created = undefined;
@@ -138,7 +139,7 @@
 		const named = data.keys.rows.filter((key) => key.name === name);
 		if (name === null) openNew();
 		// Two keys may share a name: then the list shows both to choose from.
-		else if (named.length === 1) void openEdit(named[0]);
+		else if (named.length === 1) openEdit(named[0]);
 		// Out of the address, or a reload would open the dialog again.
 		const url = new URL(page.url.href);
 		url.searchParams.delete('new');
@@ -149,12 +150,13 @@
 
 	let editOpen = $state(false);
 	let editing = $state<Key>();
-	let editValues = $state<Access>(NEW_KEY);
+	let editValues = $state(NEW_KEY);
 	let editRefusal = $state<Refusal>();
 
-	async function openEdit(key: Key) {
+	function openEdit(key: Key) {
 		editing = key;
 		editValues = {
+			name: key.name,
 			allSources: key.sources === 'all',
 			sources: key.sources === 'all' ? [] : key.sources,
 			validUntil: key.validUntil ?? ''
@@ -162,16 +164,13 @@
 		editRefusal = undefined;
 		opened++;
 		editOpen = true;
-		// Else on the first control, "All sources", where one key press would widen the access.
-		await tick();
-		document.querySelector<HTMLInputElement>('#edit-key [name="scope"]:checked')?.focus();
 	}
 
 	const createSubmit = submitWithMessage({
 		noAnswer: m.apikeys_error_no_answer(),
 		onfailure: (answer) => {
 			createRefusal = answer;
-			createValues = (answer?.values as typeof NEW_KEY | undefined) ?? createValues;
+			createValues = (answer?.values as KeyValues | undefined) ?? createValues;
 			if (answer?.gone) void invalidateAll();
 		}
 	});
@@ -200,13 +199,21 @@
 		data.sources.find((source) => source.slug === slug)?.name ?? slug;
 
 	const editSubmit = submitWithMessage({
-		success: () => (editing ? m.apikeys_updated({ name: editing.name }) : undefined),
 		onfailure: (answer) => {
 			editRefusal = answer;
-			editValues = (answer?.values as Access | undefined) ?? editValues;
+			editValues = (answer?.values as KeyValues | undefined) ?? editValues;
 			if (answer?.gone) void invalidateAll();
 		},
-		onsuccess: () => (editOpen = false)
+		onsuccess: async (result) => {
+			if (result.type !== 'success') return;
+			const { id, name } = result.data?.updated as { id: number; name: string };
+			editOpen = false;
+			// Once the dialog is gone: nothing behind it is announced before.
+			await tick();
+			// Its new name, sources or expiry may have taken it out of view.
+			const listed = data.keys.rows.some((key) => key.id === id);
+			say(m.apikeys_updated({ name }), { link: listed ? undefined : linkTo(name) });
+		}
 	});
 
 	/** A refusal goes once the field it is about changes. */
@@ -218,9 +225,9 @@
 	};
 </script>
 
-{#snippet accessFields(
+{#snippet keyFields(
 	formId: string,
-	access: Access,
+	values: KeyValues,
 	refusal: Refusal | undefined,
 	corrected: (field: string) => void,
 	kept: string[] = []
@@ -228,30 +235,43 @@
 	{@const choices = data.sources.filter(
 		(source) => source.visibility === 'internal' || kept.includes(source.slug)
 	)}
+	<div class="stacked">
+		<TextField
+			label={m.field_name()}
+			name="name"
+			required
+			maxlength={MAX_NAME_LENGTH}
+			value={values.name}
+			mono
+			aria-describedby="{formId}-name-hint"
+			error={fieldError(refusal, 'name')}
+		/>
+		<p class="hint" id="{formId}-name-hint">{m.apikeys_name_hint()}</p>
+	</div>
 	<fieldset>
 		<legend>{m.apikeys_scope()}</legend>
 		<ChoiceField
 			type="radio"
 			name="scope"
 			value="all"
-			checked={access.allSources}
-			onchange={() => (access.allSources = true)}
+			checked={values.allSources}
+			onchange={() => (values.allSources = true)}
 			label={m.apikeys_scope_all()}
 		/>
 		<ChoiceField
 			type="radio"
 			name="scope"
 			value="selected"
-			checked={!access.allSources}
-			onchange={() => (access.allSources = false)}
+			checked={!values.allSources}
+			onchange={() => (values.allSources = false)}
 			label={m.apikeys_scope_selected()}
 			error={fieldError(refusal, 'scope')}
 		/>
 		<!-- Hidden, not removed: a choice made before survives switching back and forth. -->
-		<div class="sources" hidden={access.allSources}>
+		<div class="sources" hidden={values.allSources}>
 			<SourcePicker
 				sources={choices}
-				selected={access.sources}
+				selected={values.sources}
 				label={m.apikeys_scope_selected_sources()}
 				onpick={() => corrected('scope')}
 			/>
@@ -268,7 +288,7 @@
 			name="validUntil"
 			type="date"
 			min={data.today}
-			value={access.validUntil}
+			value={values.validUntil}
 			aria-describedby="{formId}-until-hint"
 			error={fieldError(refusal, 'validUntil')}
 		/>
@@ -311,6 +331,7 @@
 			list={data.keys}
 			key={(key) => key.id}
 			search={searchable ? m.apikeys_search_own() : undefined}
+			filters={searchable ? [keyStatusFilter()] : []}
 			columns={[
 				{ label: m.field_name(), sort: 'name' },
 				{ label: m.apikeys_reads() },
@@ -411,20 +432,7 @@
 				use:enhance={submitNew}
 				oninput={(event) => createCorrected((event.target as HTMLInputElement).name)}
 			>
-				<div class="stacked">
-					<TextField
-						label={m.field_name()}
-						name="name"
-						required
-						maxlength={MAX_NAME_LENGTH}
-						value={createValues.name}
-						mono
-						aria-describedby="name-hint"
-						error={fieldError(createRefusal, 'name')}
-					/>
-					<p class="hint" id="name-hint">{m.apikeys_name_hint()}</p>
-				</div>
-				{@render accessFields('create-key', createValues, createRefusal, createCorrected)}
+				{@render keyFields('create-key', createValues, createRefusal, createCorrected)}
 				<FormError message={createRefusal?.field ? undefined : createRefusal?.error} />
 			</form>
 		{/key}
@@ -470,7 +478,7 @@
 					<p class="hint">{m.apikeys_sources_deleted()}</p>
 				{/if}
 				<!-- A public source chosen for the key before stays in view. -->
-				{@render accessFields(
+				{@render keyFields(
 					'edit-key',
 					editValues,
 					editRefusal,

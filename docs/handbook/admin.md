@@ -154,14 +154,21 @@ owners. Several words find the rows that hold all of them, in any order, as in e
   remain. The menu of a row removes a single one.
 
 Questions are stored as agents sent them, up to 500 characters, and are deleted after 30 days.
-Questions asked without an API key are not recorded. Once a key is revoked, its name stays beside its
-questions, but not its owner.
+Questions asked without an API key are not recorded. A key that was renamed stands beside its questions
+with its new name. Once a key is revoked, its name stays there, but not its owner.
 
 ## API keys
 
-`Management > All API keys` lists the keys of all users. Revoke those that leaked or have not been used
-for a long time; only the owner can change the sources or the expiry of a key. The number of keys in the
+`Management > All API keys` lists the keys of all users. Revoke those that leaked or are no longer
+needed; only the owner can change the name, the sources or the expiry of a key. The number of keys in the
 list of users leads to the keys of that one owner.
+
+The filter **Status** finds the keys to look after:
+
+- **Expired**: no longer accepted.
+- **Expiring soon**: the last day is today or within the next 14 days.
+- **Unused in the last 90 days**: also a key never used, however new. An expired key can be
+  listed here too.
 
 A key ends with the account it belongs to. Create keys for machines in an account that stays.
 

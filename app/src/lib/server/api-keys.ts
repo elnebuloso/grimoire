@@ -129,12 +129,13 @@ export function createApiKey(
 }
 
 /**
- * Changes the sources a key of `ownerId` sees and how long it is accepted; the key itself stays
- * the same. A key of someone else counts as unknown; an unknown key or source changes nothing.
+ * Changes the name of a key of `ownerId`, the sources it sees and how long it is accepted; the key
+ * itself stays the same. A key of someone else counts as unknown; an unknown key or source changes nothing.
  */
 export function updateApiKey(
 	db: DatabaseSync,
 	id: number,
+	name: string,
 	sources: KeyScope,
 	validUntil: string | null,
 	ownerId: number
@@ -148,11 +149,15 @@ export function updateApiKey(
 		if (!sourceIds) return { error: 'unknown-source' };
 		// The old selection goes first: the schema refuses a key for all sources that still has one.
 		db.prepare('DELETE FROM api_key_sources WHERE api_key_id = ?').run(id);
-		db.prepare('UPDATE api_keys SET all_sources = ?, valid_until = ? WHERE id = ?').run(
+		db.prepare('UPDATE api_keys SET name = ?, all_sources = ?, valid_until = ? WHERE id = ?').run(
+			name,
 			sources === 'all' ? 1 : 0,
 			validUntil,
 			id
 		);
+		// Kept beside each question for when the key is gone: one key goes by one name there, which
+		// also leads to it in the lists.
+		db.prepare('UPDATE missed_queries SET api_key_name = ? WHERE api_key_id = ?').run(name, id);
 		insertScope(db, id, sourceIds);
 		return { id };
 	});
