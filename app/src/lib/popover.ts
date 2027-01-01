@@ -1,4 +1,17 @@
 /**
+ * Closes a popover as the focus moves on from it or its `button` by key: open, it would cover what
+ * has the focus then. A focus that goes nowhere is a click beside it or another window.
+ */
+export function closeOnLeave(
+	{ relatedTarget }: FocusEvent,
+	button: HTMLElement | undefined,
+	popover: HTMLElement | undefined
+) {
+	if (!(relatedTarget instanceof Node) || relatedTarget === button) return;
+	if (!popover?.contains(relatedTarget)) popover?.hidePopover();
+}
+
+/**
  * Places an opening popover `gap` pixels below the end edge of its button, or above it where the
  * window has room only there. A popover sits in the top layer, away from its button; page
  * coordinates keep it with the page as it scrolls.

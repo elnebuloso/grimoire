@@ -8,7 +8,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { pageNumbers, type ListPage } from '#lib/list.js';
-	import { placePopover } from '#lib/popover.js';
+	import { closeOnLeave, placePopover } from '#lib/popover.js';
 
 	/**
 	 * A list as a table, its search, filters, sort and page held in the URL: the server applies
@@ -158,12 +158,6 @@
 		if (event.newState === 'closed' && focused instanceof HTMLElement && focused.tabIndex < 0)
 			filterButton?.focus();
 	}
-	// Open, it would cover what the next Tab leads to. A focus that goes nowhere is a click beside it
-	// or another window.
-	function closeOnLeave({ relatedTarget }: FocusEvent) {
-		if (!(relatedTarget instanceof Node) || relatedTarget === filterButton) return;
-		if (!filterPopover?.contains(relatedTarget)) filterPopover?.hidePopover();
-	}
 
 	function clearFilters() {
 		clearTimeout(timer);
@@ -284,7 +278,7 @@
 				aria-label={m.list_filters()}
 				onbeforetoggle={(event) => placePopover(event, filterButton, filterPopover, 4)}
 				ontoggle={returnFocus}
-				onfocusout={closeOnLeave}
+				onfocusout={(event) => closeOnLeave(event, filterButton, filterPopover)}
 			>
 				{#each filters as filter (filter.name)}{@render select(filter)}{/each}
 			</div>
@@ -443,6 +437,9 @@
 		gap: var(--s2);
 		min-width: 0;
 	}
+	.linked .muted {
+		flex: none;
+	}
 	.linked .chip {
 		flex: 0 1 auto;
 		gap: var(--s1);
@@ -495,6 +492,11 @@
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	/* The address in the chip gives way before the names of the filters, down to what tells it apart. */
+	.hits .linked {
+		flex: 0 1000 auto;
+		min-width: 13rem;
 	}
 	/* Taller than the line, which it leaves as high as it is without it. */
 	.hits button {

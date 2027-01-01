@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
-	import { placePopover } from '#lib/popover.js';
+	import { closeOnLeave, placePopover } from '#lib/popover.js';
 
 	/**
 	 * The rare and destructive actions of one row, behind a button. A native popover: Escape and a
-	 * click beside it close it and focus returns to the button. `children` are the actions, such as
+	 * click beside it close it and focus returns to the button; it closes too when the focus moves on. `children` are the actions, such as
 	 * `ConfirmAction`s, one below the other, a destructive one last. One not available is
 	 * `aria-disabled`, with the reason right behind it.
 	 */
@@ -14,9 +14,10 @@
 	const menuId = $props.id();
 	let button = $state<HTMLButtonElement>();
 	let menu = $state<HTMLElement>();
+	const onfocusout = (event: FocusEvent) => closeOnLeave(event, button, menu);
 </script>
 
-<button bind:this={button} class="trigger" popovertarget={menuId} aria-label={label}>
+<button bind:this={button} class="trigger" popovertarget={menuId} aria-label={label} {onfocusout}>
 	<Ellipsis size={18} aria-hidden="true" />
 </button>
 
@@ -30,6 +31,7 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 	class="menu"
 	popover="auto"
 	onbeforetoggle={(event) => placePopover(event, button, menu, 4)}
+	{onfocusout}
 	onclick={(event) => {
 		const unavailable = '[aria-disabled="true"], [aria-disabled="true"] + *';
 		if (!(event.target as Element).closest(unavailable)) menu?.hidePopover();

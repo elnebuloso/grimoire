@@ -42,7 +42,7 @@
 	}
 	.below-title:not(:global(.sr-only)) {
 		position: sticky;
-		top: calc(var(--head) + var(--s3));
+		top: var(--head);
 		z-index: 1;
 		padding: var(--s2) var(--s3);
 		background: var(--selected);

@@ -214,8 +214,9 @@
 		border-color: transparent;
 	}
 	.body {
-		/* What sticks in here sticks to its own top edge, not below the top menu. */
-		--head: 0px;
+		/* What sticks in here sticks to its own top edge, which its padding would keep it from, and not
+		below the top menu. */
+		--head: calc(-1 * var(--s5));
 		flex: 1;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

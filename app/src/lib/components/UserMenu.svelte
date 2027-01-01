@@ -2,19 +2,20 @@
 	import { resolve } from '$app/paths';
 	import CircleUserRound from '@lucide/svelte/icons/circle-user-round';
 	import { m } from '#lib/paraglide/messages.js';
-	import { placePopover } from '#lib/popover.js';
+	import { closeOnLeave, placePopover } from '#lib/popover.js';
 
 	/**
-	 * The logged-in user's menu: their address, account and log out. A native popover, so Escape and a click beside it close it and focus returns to the button.
+	 * The logged-in user's menu: their address, account and log out. A native popover, so Escape and a click beside it close it and focus returns to the button; it closes too when the focus moves on.
 	 */
 	let { email }: { email: string } = $props();
 
 	const menuId = $props.id();
 	let button = $state<HTMLButtonElement>();
 	let menu = $state<HTMLElement>();
+	const onfocusout = (event: FocusEvent) => closeOnLeave(event, button, menu);
 </script>
 
-<button bind:this={button} class="trigger" popovertarget={menuId}>
+<button bind:this={button} class="trigger" popovertarget={menuId} {onfocusout}>
 	<CircleUserRound size={18} aria-hidden="true" />
 	<span class="email">{email}</span>
 </button>
@@ -25,6 +26,7 @@
 	class="menu"
 	popover="auto"
 	onbeforetoggle={(event) => placePopover(event, button, menu, 6)}
+	{onfocusout}
 >
 	<p class="muted">{m.header_logged_in_as()}</p>
 	<h2>{email}</h2>

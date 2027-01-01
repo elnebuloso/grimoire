@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { placePopover } from './popover.js';
+import { closeOnLeave, placePopover } from './popover.js';
 
 const GAP = 4;
 const BUTTON = 30;
@@ -20,6 +20,36 @@ async function open(top: number, height: number) {
 afterEach(() => {
 	document.body.innerHTML = '';
 	document.body.style.height = '';
+});
+
+describe('closeOnLeave', () => {
+	it('closes once the focus is on something else, not on its button, within it or nowhere', () => {
+		document.body.innerHTML = `
+			<button id="button" popovertarget="menu">…</button>
+			<div id="menu" popover><button id="one">One</button><button id="two">Two</button></div>
+			<button id="next">Next</button>`;
+		const element = (id: string) => document.getElementById(id)!;
+		const [button, menu] = [element('button'), element('menu')];
+		for (const part of [button, menu])
+			part.addEventListener('focusout', (event) => closeOnLeave(event, button, menu));
+		const isOpen = () => menu.matches(':popover-open');
+
+		button.focus();
+		button.click();
+		for (const id of ['one', 'two', 'button', 'two']) {
+			element(id).focus();
+			expect(isOpen()).toBe(true);
+		}
+		element('two').blur();
+		expect(isOpen()).toBe(true);
+		for (const last of ['two', 'button']) {
+			if (!isOpen()) menu.showPopover();
+			element(last).focus();
+			element('next').focus();
+			expect(isOpen()).toBe(false);
+			expect(document.activeElement).toBe(element('next'));
+		}
+	});
 });
 
 describe('placePopover', () => {
