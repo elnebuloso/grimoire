@@ -26,7 +26,7 @@ export const csr = false;
 
 // The access hook decides; thrown here, the error renders in the layout.
 export const load: PageServerLoad = ({ locals }) => {
-	if (locals.accessDenied) error(locals.accessDenied);
+	if (locals.accessDenied) error(404, m.error_setup_done(), { gone: 'setup' });
 	return { minPasswordLength: MIN_PASSWORD_LENGTH };
 };
 
@@ -60,7 +60,8 @@ export const actions = {
 		const wrongToken = checkSetupToken(db, form.token);
 		const refuse = (problems: Refusal[]) => {
 			const token = wrongToken ? undefined : acceptedToken(form.token, setHeaders);
-			return fail(400, { problems, token, email: form.email });
+			// A password is not sent back.
+			return fail(400, { problems, token, email: form.email, again: form.password !== '' });
 		};
 		// Everything the form lacks at once.
 		const problems: Refusal[] = [];

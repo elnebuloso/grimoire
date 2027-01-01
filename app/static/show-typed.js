@@ -1,4 +1,5 @@
-// Shows and hides what is typed into a secret field (TextField.svelte). Not part of the bundle: the
+// Shows and hides what is typed into a secret field (TextField.svelte), and sets the caret of a
+// refused one. Not part of the bundle: the
 // pages of getting in are not hydrated, so a handler of the component would never run there.
 (() => {
 	const BUTTON = 'button[data-hidden-as]';
@@ -12,6 +13,15 @@
 		button.title = shown ? button.dataset.titleShown : button.getAttribute('aria-label');
 		// Changing the type moves the caret.
 		if (document.activeElement === input) input.setSelectionRange(selectionStart, selectionEnd);
+	}
+
+	// A refused field comes back filled and focused, with the caret before its first letter. Setting
+	// the value again moves it behind the last, also in an address field, which allows no selection.
+	for (const input of document.querySelectorAll('input[autofocus]:not([type=file])')) {
+		const { value } = input;
+		if (!value) continue;
+		input.value = '';
+		input.value = value;
 	}
 
 	document.addEventListener('click', ({ target }) => {

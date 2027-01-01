@@ -79,7 +79,8 @@ It ends with a line starting `Imported 2 users and 14 sources.`
 ### Sources that cannot sync
 
 After either import, sources on a Git host the new instance may not reach are named: by the script, or
-on the login page and in the log. Add those hosts to `GIT_ALLOWED_HOSTS` (see
+on the login page and in the log, which also gives the reasons. After the first sync, the overview shows
+admins the reason for each source. Add those hosts to `GIT_ALLOWED_HOSTS` (see
 [Git servers](docker.md#git-servers)) and restart.
 
 ### Refused imports

@@ -7,6 +7,7 @@ import { authRefusal } from '#lib/server/auth/auth-messages.js';
 import { currentPasswordRefusal } from '#lib/server/current-password-refusal.js';
 import type { Forgettable } from '#lib/forms.js';
 import { oidcProviders } from '#lib/server/oidc/index.js';
+import { createsAccounts } from '#lib/server/oidc/decision.js';
 import { refusedLogin } from '#lib/server/oidc/refusal.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { returnPath } from '#lib/server/path-on-this-site.js';
@@ -25,9 +26,12 @@ function existingSlugs(slugs: string[]): string[] {
 }
 
 export const load: PageServerLoad = ({ url }) => {
+	const providers = oidcProviders();
 	return {
 		resetByMail: mailer() !== undefined,
-		providers: oidcProviders().map(({ key, label }) => ({ key, label })),
+		providers: providers.map(({ key, label }) => ({ key, label })),
+		// The names of those whose first login can create an account.
+		signUpWith: providers.filter(createsAccounts).map(({ label }) => label),
 		next: returnPath(url),
 		problem: refusedLogin(url),
 		// Set when a form was sent after its session had ended.

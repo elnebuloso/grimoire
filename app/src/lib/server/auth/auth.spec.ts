@@ -749,6 +749,37 @@ describe('accessRedirect', () => {
 	});
 });
 
+describe('who is logged in and opens the login', () => {
+	const admin = { id: 1, email: 'admin@example.com', roles: ['admin' as const] };
+	const reader = { id: 2, email: 'reader@example.com', roles: [] };
+
+	beforeEach(async () => {
+		await setUp();
+	});
+
+	it('goes on to the page the address names, with its query', () => {
+		const to = (next: string) => access.accessRedirect(db, '/login', admin, next);
+		expect(to('/account')).toBe('/account');
+		expect(to('/manage/sources?state=failed')).toBe('/manage/sources?state=failed');
+		expect(to('')).toBe('/manage');
+		expect(to('/login')).toBe('/manage');
+		expect(to('/login?next=%2Flogin')).toBe('/manage');
+	});
+
+	it('goes home where the role does not reach that page', () => {
+		const to = (next: string) => access.accessRedirect(db, '/login', reader, next);
+		expect(to('/manage/sources?state=failed')).toBe('/');
+		expect(to('/manage?a#b')).toBe('/');
+		expect(to('/account')).toBe('/account');
+	});
+
+	it('leaves every other page as it is', () => {
+		expect(access.accessRedirect(db, '/manage', reader, '/account')).toBe('forbidden');
+		expect(access.accessRedirect(db, '/manage', undefined, '/account')).toBe('/login');
+		expect(access.accessRedirect(db, '/login', undefined, '/account')).toBeUndefined();
+	});
+});
+
 describe('pages outside the account and management pages', () => {
 	it('are served whatever the state, even before the setup', async () => {
 		for (const path of ['/sources', '/query', '/manage-tools', '/accounting']) {

@@ -152,8 +152,9 @@ describe('setup action', () => {
 		expect(result).toMatchObject({
 			status: 400,
 			data: {
-				problems: [{ error: 'Wrong setup token. It is in the server log.', field: 'token' }],
+				problems: [{ error: expect.stringMatching(/^Wrong setup token\./), field: 'token' }],
 				token: undefined,
+				again: true,
 				email: 'admin@example.com'
 			}
 		});
@@ -478,6 +479,26 @@ describe('admin access guard', () => {
 		expect(isRedirect(withoutSession) && withoutSession.location).toBe('/login?next=%2Fmanage');
 		expect(await page.run()).toBe(served);
 		expect(page.resolve).toHaveBeenCalledOnce();
+	});
+
+	it('sends who is logged in from the login to the page asked for, but never to another site', async () => {
+		const session = await setUpAdmin();
+		const from = async (next: string) => {
+			const sent = await thrown(
+				request(`/login?next=${encodeURIComponent(next)}`, session, '/login').run
+			);
+			return isRedirect(sent) && sent.location;
+		};
+
+		expect(await from('/account')).toBe('/account');
+		for (const away of ['https://evil.example/', '//evil.example', '/\\evil.example'])
+			expect(await from(away)).toBe('/');
+	});
+
+	it('says on the setup once done that the instance is set up, as a missing page', async () => {
+		const { load } = await import('./setup/+page.server');
+		const answer = await thrown(() => load({ locals: { accessDenied: 404 } } as never));
+		expect(isHttpError(answer) && [answer.status, answer.body.gone]).toEqual([404, 'setup']);
 	});
 
 	it('names the page to return to after the login, without the action of a form', async () => {

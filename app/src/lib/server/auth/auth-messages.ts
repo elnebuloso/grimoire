@@ -24,8 +24,7 @@ const MESSAGES: Record<AuthProblem, () => string> = {
 	'account-exists': () => m.auth_account_exists(),
 	'invitation-exists': () => m.auth_invitation_exists(),
 	'oidc-claims': () => m.auth_oidc_claims(),
-	'oidc-email-taken': () =>
-		mailer() ? m.auth_oidc_email_taken() : m.auth_oidc_email_taken_ask_admin(),
+	'oidc-email-taken': () => m.auth_oidc_email_taken(),
 	'oidc-no-email': () => m.auth_oidc_no_email(),
 	'oidc-not-allowed': () => m.auth_oidc_not_allowed(),
 	'oidc-unavailable': () => m.auth_oidc_unavailable(),

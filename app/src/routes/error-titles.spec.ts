@@ -16,6 +16,13 @@ describe('errorTitles', () => {
 		});
 	});
 
+	it('says that the setup is done', () => {
+		expect(errorTitles(404, 'setup')).toEqual({
+			heading: 'This instance is already set up.',
+			documentTitle: 'Already set up'
+		});
+	});
+
 	it('names a page the visitor may not open', () => {
 		expect(errorTitles(403)).toEqual({
 			heading: 'You may not open this page.',

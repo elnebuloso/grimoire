@@ -77,6 +77,11 @@ function emailVerified(claims: Record<string, unknown>): boolean {
 	return [claims.email_verified, claims.xms_edov].some((flag) => flag === true || flag === 'true');
 }
 
+/** Whether a first login through `provider` can create an account at all. */
+export function createsAccounts({ allowedDomains }: Pick<OidcProvider, 'allowedDomains'>): boolean {
+	return allowedDomains.length > 0;
+}
+
 function domainAllowed(email: string, allowed: string[] | '*'): boolean {
 	return allowed === '*' || allowed.includes(email.slice(email.lastIndexOf('@') + 1));
 }

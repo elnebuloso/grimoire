@@ -37,13 +37,15 @@ export function homeOf(user: SessionUser): string {
  * undefined to serve it. The start page leads to the setup too: whoever starts an instance opens
  * that first. Pages that are neither account pages nor guarded by a role
  * are always served. Login, logout and the own account stay open to every user, so one without
- * a role can leave and log in as someone else. `pathname` is the matched route ID (such as
+ * a role can leave and log in as someone else. Who is logged in already goes on from the login to
+ * `next`, a path on this site the request asks to return to. `pathname` is the matched route ID (such as
  * `/manage/sources/[id]`), never the raw request path, whose percent-escapes the router decodes.
  */
 export function accessRedirect(
 	db: DatabaseSync,
 	pathname: string,
-	user: SessionUser | undefined
+	user: SessionUser | undefined,
+	next = ''
 ): string | 'not-found' | 'forbidden' | undefined {
 	if (pathname === '/') return checkAdminAccount(db) ? undefined : '/setup';
 	const guarded = PAGE_ROLES.some(([prefix]) => isUnder(pathname, prefix));
@@ -53,7 +55,12 @@ export function accessRedirect(
 	// A link to set a password works for whoever opens it, logged in or not: the token decides.
 	if (isUnder(pathname, '/login/reset')) return undefined;
 	// The login and the request of a reset link below it need no session.
-	if (isUnder(pathname, '/login')) return user ? homeOf(user) : undefined;
+	if (isUnder(pathname, '/login')) {
+		if (!user) return undefined;
+		const page = next.split(/[?#]/)[0];
+		// Not to the login once more, which would send on without an end.
+		return page && !isUnder(page, '/login') && mayOpen(user, page) ? next : homeOf(user);
+	}
 	if (!user) return '/login';
 	return mayOpen(user, pathname) ? undefined : 'forbidden';
 }

@@ -8,6 +8,9 @@ export function errorTitles(
 	status: number,
 	gone?: App.Error['gone']
 ): { heading: string; documentTitle: string } {
+	if (gone === 'setup') {
+		return { heading: m.error_setup_done(), documentTitle: m.error_title_setup_done() };
+	}
 	if (status === 404) {
 		const heading = gone === 'source' ? m.error_source_gone() : m.error_not_found();
 		return { heading, documentTitle: m.error_title_not_found() };

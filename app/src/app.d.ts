@@ -3,8 +3,8 @@
 declare global {
 	namespace App {
 		interface Error {
-			/** What the address led to, where that no longer exists. */
-			gone?: 'source';
+			/** What the address led to, where that no longer exists: the setup, once it is done. */
+			gone?: 'source' | 'setup';
 		}
 		interface Locals {
 			/** Set by the access hook for a page the request may not open; its load throws it. */

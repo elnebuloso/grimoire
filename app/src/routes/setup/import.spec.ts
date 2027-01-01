@@ -103,7 +103,12 @@ describe('import on the setup page', () => {
 		expect(await submit({ token: 'not-the-token', file: FIXTURE })).toMatchObject({
 			status: 400,
 			data: {
-				problems: [{ error: 'Wrong setup token. It is in the server log.', field: 'token' }],
+				problems: [
+					{
+						error: expect.stringContaining('each start of the server makes a new one'),
+						field: 'token'
+					}
+				],
 				token: undefined,
 				again: true
 			}

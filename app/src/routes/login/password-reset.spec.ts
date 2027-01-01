@@ -49,6 +49,7 @@ function event(path: string, fields?: Record<string, string>, params: Record<str
 		params,
 		url: new URL(`https://grimoire.example${path}`),
 		getClientAddress: () => 'client',
+		locals: {},
 		setHeaders: vi.fn()
 	} as never;
 }
@@ -97,6 +98,7 @@ describe('without SMTP', () => {
 		// Without mail, an invalid link can only point to an admin for a new one.
 		expect(await pages.reset.load(event(`/login/reset/${token}`, undefined, { token }))).toEqual({
 			valid: true,
+			loggedIn: false,
 			resetByMail: false,
 			minPasswordLength: 12
 		});
@@ -125,6 +127,7 @@ describe('with SMTP', () => {
 			await pages.reset.load(event('/login/reset/x', undefined, { token: linkToken() }))
 		).toEqual({
 			valid: true,
+			loggedIn: false,
 			resetByMail: true,
 			minPasswordLength: 12
 		});
@@ -201,6 +204,7 @@ describe('with SMTP', () => {
 
 		expect(await pages.reset.load(page)).toEqual({
 			valid: true,
+			loggedIn: false,
 			resetByMail: true,
 			minPasswordLength: 12
 		});
@@ -215,6 +219,7 @@ describe('with SMTP', () => {
 		expect(isRedirect(set) && set.location).toBe('/login/reset?done');
 		expect(await pages.reset.load(event(`/login/reset/${token}`, undefined, { token }))).toEqual({
 			valid: false,
+			loggedIn: false,
 			resetByMail: true,
 			minPasswordLength: 12
 		});
@@ -225,6 +230,14 @@ describe('with SMTP', () => {
 		const thrown = await at('/login/reset');
 		expect(isHttpError(thrown) && thrown.status).toBe(404);
 		expect(await at('/login/reset?done')).toBeUndefined();
+	});
+
+	it('tells the page of an invalid link only that somebody is logged in, not who', async () => {
+		const page = event('/login/reset/guess', undefined, { token: 'guess' }) as object;
+		const user = { id: 1, email: EMAIL, roles: ['admin'] };
+		const loaded = await pages.reset.load({ ...page, locals: { user } } as never);
+		expect(loaded).toMatchObject({ valid: false, loggedIn: true });
+		expect(JSON.stringify(loaded)).not.toContain(EMAIL);
 	});
 
 	it('takes only a page of this site along', async () => {
@@ -252,7 +265,8 @@ describe('with SMTP', () => {
 		).toMatchObject({
 			status: 429,
 			data: {
-				error: 'Too many requests for a new password. Wait up to 60 minutes, then try again.'
+				error:
+					'Too many requests for a new password from your network. Wait up to 60 minutes, then try again, or ask an admin for a link.'
 			}
 		});
 	});

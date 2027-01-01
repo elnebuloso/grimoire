@@ -34,7 +34,7 @@
 	}}
 	play={async ({ canvas }) => {
 		const lead = canvas.getByText('Or create the account without a password:');
-		const button = canvas.getByRole('button');
+		const button = canvas.getByRole('button', { name: 'Continue with GitLab' });
 		await expect(lead.getBoundingClientRect().bottom).toBeLessThanOrEqual(
 			button.getBoundingClientRect().top
 		);

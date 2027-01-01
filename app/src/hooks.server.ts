@@ -12,6 +12,7 @@ import { logRefusedSources, startSyncPolling } from '#lib/server/sync/index.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { checkOidcProviders } from '#lib/server/oidc/index.js';
 import { accessRedirect } from '#lib/server/auth/access.js';
+import { returnPath } from '#lib/server/path-on-this-site.js';
 import {
 	checkAdminAccount,
 	SESSION_COOKIE,
@@ -85,7 +86,7 @@ export const handleAccess: Handle = async ({ event, resolve }) => {
 	event.locals.user = sessionUser(db, session);
 	if (event.route.id === null) return resolve(event);
 	if (event.locals.user && !inBackground(event)) touchSession(db, session);
-	const target = accessRedirect(db, event.route.id, event.locals.user);
+	const target = accessRedirect(db, event.route.id, event.locals.user, returnPath(event.url));
 	if (target === 'not-found' || target === 'forbidden') {
 		const status = target === 'not-found' ? 404 : 403;
 		// Thrown here, SvelteKit answers with its bare fallback page; thrown by a page's load, it

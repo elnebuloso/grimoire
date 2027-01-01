@@ -52,9 +52,4 @@
 		display: grid;
 		gap: var(--s4);
 	}
-	/* The error page brings a section of its own, with a second line and distance. */
-	.card > :global(.sheet) {
-		padding-block: 0;
-		border-top: 0;
-	}
 </style>

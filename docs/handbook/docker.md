@@ -192,7 +192,7 @@ No admin account yet. Set it up at /setup with the setup token 7GQm…
 ```
 
 Pass it to whoever sets up the admin account. A restart before the setup logs a new token and voids
-the old one.
+the old one: of several such lines in the log, only the latest counts.
 
 ## Reverse proxy
 

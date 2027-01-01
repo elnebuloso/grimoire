@@ -14,11 +14,16 @@
 
 {#if !data.email || form?.linkInvalid}
 	<PageHead title={m.invite_invalid_title()} />
-	<Outcome alert>{form?.error ?? m.auth_invite_link_invalid()}</Outcome>
-	<p><a class="button primary" href={resolve('/login')}>{m.header_log_in()}</a></p>
+	{#if data.loggedInAs}
+		<Outcome alert>{m.invite_invalid_logged_in({ email: data.loggedInAs })}</Outcome>
+		<p><a class="button primary" href={resolve('/')}>{m.error_start_page()}</a></p>
+	{:else}
+		<Outcome alert>{form?.error ?? m.auth_invite_link_invalid()}</Outcome>
+		<p><a class="button primary" href={resolve('/login')}>{m.header_log_in()}</a></p>
+	{/if}
 {:else}
 	<PageHead title={m.invite_title({ name: data.instanceTitle })} namesInstance
-		><p>{m.invite_intro({ name: data.instanceTitle })}</p></PageHead
+		><p>{m.invite_intro({ name: data.instanceTitle, email: data.email })}</p></PageHead
 	>
 	{#if data.problem && !form}
 		<Outcome alert={!data.problem.cancelled}>{data.problem.message}</Outcome>

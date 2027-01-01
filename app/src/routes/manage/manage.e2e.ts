@@ -226,7 +226,11 @@ test('offers the login action while logged out, and the account and management o
 
 /** Logs in at the mock identity provider, which takes any user and claims. */
 async function logInThrough(page: Page, provider: string, user: string, claims: object) {
-	await page.getByRole('button', { name: `Log in with ${provider}` }).click();
+	await page
+		.getByRole('button', {
+			name: new RegExp(`^(Log in|Continue) with ${provider}$`)
+		})
+		.click();
 	await page.locator('input[name="username"]').fill(user);
 	await page.locator('textarea[name="claims"]').fill(JSON.stringify(claims));
 	await page.getByRole('button', { name: 'Sign-in' }).click();
@@ -250,7 +254,7 @@ test('logs in through an identity provider, creating an account only where it ma
 	await page.goto('/account');
 	await expect(page).toHaveURL('/login?next=%2Faccount');
 	await expect(page.getByText('No account yet? An admin invites you')).toContainText(
-		'some identity providers also create one on your first login.'
+		'your first login with GitLab can create one too.'
 	);
 	await logInThrough(page, 'GitLab', 'ada', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page).toHaveURL('/account');
@@ -275,7 +279,7 @@ test('logs in through an identity provider, creating an account only where it ma
 	);
 	await logInThrough(page, 'GitLab', 'mallory', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'GitLab: An account with this email address exists already. Log in with your password, then link the provider under Account. An account without a password gets one through "Forgot your password?".'
+		'GitLab: An account with this email address exists already. Log in with your password, then link the provider under Account. If your account has no password yet, set one.'
 	);
 	await logInThrough(page, 'GitLab', 'eve', { email: 'eve@e2e.example', email_verified: false });
 	await expect(page.getByRole('alert')).toHaveText(
@@ -737,6 +741,11 @@ test('imports the export on the setup page of an empty instance with another key
 		'aria-invalid',
 		'true'
 	);
+	// The browser dropped the file as well: it comes first, and says so.
+	await expect(importing.getByLabel('Export file')).toBeFocused();
+	await expect(importing.getByLabel('Export file')).toHaveAccessibleDescription(
+		'Choose the file and enter the passphrase again: the page keeps neither.'
+	);
 
 	await expect(importing.getByLabel('Setup token')).toHaveValue(setupToken('import-server.log'));
 	await importing.getByLabel('Export file').setInputFiles(exportPath);
@@ -1087,8 +1096,12 @@ test('shows the error page in the layout to a user without the role and on a fin
 
 	const setup = await page.goto('/setup');
 	expect(setup?.status()).toBe(404);
-	await expect(page.getByRole('heading', { name: 'This page does not exist.' })).toBeVisible();
-	await expect(page).toHaveTitle('Page not found – grimoire');
+	await expect(
+		page.getByRole('heading', { name: 'This instance is already set up.' })
+	).toBeVisible();
+	await expect(page).toHaveTitle('Already set up – grimoire');
+	await page.getByRole('link', { name: 'Log in' }).click();
+	await expect(page).toHaveURL('/login');
 
 	await logIn(page, PASSWORD, editor);
 	await expect(page).toHaveURL('/');
@@ -1096,7 +1109,7 @@ test('shows the error page in the layout to a user without the role and on a fin
 	expect(forbidden?.status()).toBe(403);
 	expect(forbidden?.headers()['x-robots-tag']).toBe('noindex, nofollow');
 	await expect(page.getByRole('heading', { name: 'You may not open this page.' })).toBeVisible();
-	await expect(page.getByText('This page is for admins only.')).toBeVisible();
+	await expect(page.getByText('It needs the admin role; ask an admin for it.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'To your account' })).toHaveAttribute(
 		'href',
 		'/account/api-keys'
@@ -1628,7 +1641,7 @@ test('accepts an invitation through an identity provider for the invited address
 	await page.goto(link);
 
 	// Cancelled at the provider: back to the invitation, which still stands.
-	await page.getByRole('button', { name: 'Log in with GitLab' }).click();
+	await page.getByRole('button', { name: 'Continue with GitLab' }).click();
 	await cancelAtProvider(page);
 	await expect(notice(page)).toHaveText('GitLab: Login cancelled.');
 	await expect(page.getByLabel('Email address')).toHaveValue(partner);

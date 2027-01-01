@@ -9,7 +9,7 @@
 	const { heading, documentTitle } = $derived(errorTitles(page.status, page.error?.gone));
 </script>
 
-<section class="sheet">
+<section class="sheet only">
 	<PageHead title={heading} {documentTitle}>
 		<!-- A user turned away here wanted something of their own: their account comes first. -->
 		{#if page.status === 403 && page.data.user}
@@ -21,6 +21,8 @@
 		{:else if page.error?.gone === 'source'}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved there -->
 			<p><a href={sourceListAddress(page.url)}>{m.error_sources()}</a></p>
+		{:else if page.error?.gone === 'setup' && !page.data.user}
+			<p><a href={resolve('/login')}>{m.header_log_in()}</a></p>
 		{:else}
 			<p><a href={resolve('/')}>{m.error_start_page()}</a></p>
 		{/if}
@@ -30,8 +32,6 @@
 <style>
 	section {
 		max-width: 30rem;
-		gap: var(--s5);
-		padding-block: var(--s6);
 	}
 	.ways {
 		display: flex;

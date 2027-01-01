@@ -8,6 +8,7 @@
 	import { errorAmong } from '#lib/forms.js';
 	import { addressWith } from '#lib/login-address.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -19,13 +20,32 @@
 	);
 	// Without the address typed here: in a URL it would stand in logs and in the history.
 	const forgotHref = $derived(addressWith(resolve('/login/forgot'), { next: data.next }));
+
+	// More names than these would be a list to read.
+	const MAX_NAMED = 3;
+	function noAccountYet(providers: string[]): string {
+		if (providers.length === 0) return m.login_no_signup();
+		if (providers.length > MAX_NAMED) return m.login_no_signup_providers();
+		const names = new Intl.ListFormat(getLocale(), { type: 'disjunction' }).format(providers);
+		return m.login_no_signup_named({ providers: names });
+	}
 </script>
 
 <PageHead title={m.login_title({ name: data.instanceTitle })} namesInstance />
 
 {#if !form}
 	{#if data.problem}
-		<Outcome alert={!data.problem.cancelled}>{data.problem.message}</Outcome>
+		<Outcome alert={!data.problem.cancelled}>
+			{data.problem.message}
+			{#if data.problem.emailTaken}
+				{#if data.resetByMail}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above, with a query -->
+					<a href={forgotHref}>{m.login_email_taken_forgotten()}</a>
+				{:else}
+					{m.login_email_taken_ask_admin()}
+				{/if}
+			{/if}
+		</Outcome>
 	{:else if data.ended}
 		<Outcome>{m.login_session_ended()}</Outcome>
 	{:else if data.loggedOut}
@@ -33,13 +53,14 @@
 	{:else if data.imported}
 		<Outcome>{m.login_imported()}</Outcome>
 		{#if data.refused.length > 0}
-			<p class="notice" role="status">
+			<p class="notice warn" role="status">
 				{m.login_imported_refused({ sources: data.refused.join(', ') })}
 			</p>
 		{/if}
 	{/if}
 {/if}
 
+<!-- An outcome above comes first in the page and takes the focus before the empty address does. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above, with a query -->
 <form method="post" novalidate>
 	<TextField
@@ -50,6 +71,7 @@
 		autocomplete="username"
 		value={form?.email ?? ''}
 		error={errorAmong(form?.problems, 'email')}
+		autofocus={form ? undefined : true}
 		{...both}
 	/>
 	<TextField
@@ -79,7 +101,7 @@
 		<p>{m.login_forgot_ask_admin()}</p>
 	{/if}
 	<p class="muted">
-		{data.providers.length > 0 ? m.login_no_signup_providers() : m.login_no_signup()}
+		{noAccountYet(data.signUpWith)}
 	</p>
 </div>
 

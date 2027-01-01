@@ -1,6 +1,8 @@
 import { authMessage, isAuthProblem, providerMessage } from '#lib/server/auth/auth-messages.js';
 import type { AuthProblem } from '#lib/server/auth/auth.js';
 import { addressWith } from '#lib/login-address.js';
+import { m } from '#lib/paraglide/messages.js';
+import { createsAccounts } from './decision.js';
 import type { OidcFlow } from './flow.js';
 import { providerByKey } from './index.js';
 
@@ -22,12 +24,26 @@ export function refusedAddress(
 	return addressWith('/login', { ...reason, next: started?.next });
 }
 
-/** What the page a refused login came back to says; `cancelled` by the user, so no error. */
-export function refusedLogin(url: URL): { message: string; cancelled: boolean } | undefined {
+/**
+ * What the page a refused login came back to says; `cancelled` by the user, so no error.
+ * `emailTaken` where the account exists and may still need a password.
+ */
+export function refusedLogin(
+	url: URL
+): { message: string; cancelled: boolean; emailTaken: boolean } | undefined {
 	const problem = url.searchParams.get('problem');
-	if (!isAuthProblem(problem)) return undefined;
+	// The other refusals belong to forms of their own, and a link could show them here.
+	if (!isAuthProblem(problem) || !problem.startsWith('oidc-')) return undefined;
+	const provider = providerByKey(url.searchParams.get('provider'));
+	const noAccount = problem === 'oidc-not-allowed' || problem === 'oidc-no-email';
+	// Where no address would do, the refusal must not blame the one that was sent.
+	const reason =
+		noAccount && provider && !createsAccounts(provider)
+			? m.auth_oidc_no_signup()
+			: authMessage(problem);
 	return {
-		message: providerMessage(authMessage(problem), providerByKey(url.searchParams.get('provider'))),
-		cancelled: problem === 'oidc-cancelled'
+		message: providerMessage(reason, provider),
+		cancelled: problem === 'oidc-cancelled',
+		emailTaken: problem === 'oidc-email-taken'
 	};
 }

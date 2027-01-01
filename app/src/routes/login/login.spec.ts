@@ -5,11 +5,16 @@ import { openDatabase } from '#lib/server/db/schema.js';
 let db: DatabaseSync;
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
+const PROVIDERS = vi.hoisted(() => [
+	{ key: 'gitlab', label: 'GitLab', allowedDomains: ['example.com'] },
+	{ key: 'entra', label: 'Microsoft', allowedDomains: [] as string[] },
+	{ key: 'google', label: 'Google', allowedDomains: '*' }
+]);
 let mail: object | undefined;
 vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => mail }));
 vi.mock('#lib/server/oidc/index.js', () => ({
-	oidcProviders: () => [],
-	providerByKey: (key: unknown) => (key === 'gitlab' ? { label: 'GitLab' } : undefined)
+	oidcProviders: () => PROVIDERS,
+	providerByKey: (key: unknown) => PROVIDERS.find((provider) => provider.key === key)
 }));
 
 let load: (event: never) => { imported: boolean; refused: string[]; next: string };
@@ -74,14 +79,32 @@ describe('a login refused at a provider', () => {
 		});
 	});
 
-	it('points an account without a password to an admin where no mail can be sent', () => {
-		const message = () =>
-			(loadAt('?problem=oidc-email-taken') as unknown as { problem: { message: string } }).problem
-				.message;
-		expect(message()).toContain('from an admin');
-		mail = {};
-		expect(message()).toContain('"Forgot your password?"');
+	it('marks an address that has an account, which may still need a password', () => {
+		expect(loadAt('?problem=oidc-email-taken')).toMatchObject({ problem: { emailTaken: true } });
+		expect(loadAt('?problem=oidc-failed')).toMatchObject({ problem: { emailTaken: false } });
 	});
+
+	it('blames no address where the provider creates no accounts', () => {
+		for (const problem of ['oidc-not-allowed', 'oidc-no-email']) {
+			expect(loadAt(`?problem=${problem}&provider=entra`)).toMatchObject({
+				problem: { message: expect.stringContaining('creates no accounts here') }
+			});
+			expect(loadAt(`?problem=${problem}&provider=gitlab`)).toMatchObject({
+				problem: { message: expect.stringContaining('can be created') }
+			});
+		}
+	});
+
+	it.each(['wrong-setup-token', 'wrong-credentials', 'last-sign-in', 'blocked'])(
+		'shows nothing of %s, which no login through a provider ends with',
+		(problem) => {
+			expect(loadAt(`?problem=${problem}&provider=gitlab`)).toMatchObject({ problem: undefined });
+		}
+	);
+});
+
+it('names the providers whose first login can create an account', () => {
+	expect(loadAt('')).toMatchObject({ signUpWith: ['GitLab', 'Google'] });
 });
 
 it('carries on only a page of this site', () => {
