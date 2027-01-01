@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T14:26:06Z'
+updated_date: '2027-01-01T14:39:44Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T14:26:06.731Z'
+  content: '2027-01-01T14:39:44.645Z'
 labels:
   - admin
 dependencies: []
@@ -65,4 +65,6 @@ Owner: F20 yes. Done by the orchestrator (82ab52a), test first: a password set b
 Closing fixes committed (9a43f69): F1 to F13, F16 to F19. Checked by the agent: --changed 630 passed, lint clean; e2e adjusted, runs at the end. For document: the export warning is a plain note; a line that says the state of the syncs; the 'Forgot it?' line under a password field. Next: measuring critique with audit, after images, document, full run.
 
 docs/DESIGN.md refreshed (cfb3e72); only additions, and the example 'Hilfe (englisch)' corrected.
+
+Measured: detector 0, audit 19/20, 1 P2, 3 P3 (M1 to M4), fixed together with the owner's decisions 1, 3, 4, 6, 7. Images: .playwright-mcp/compare-settings-{dark,light}.png, compare-account-{dark,light}.png. Full run after that.
 <!-- SECTION:NOTES:END -->
