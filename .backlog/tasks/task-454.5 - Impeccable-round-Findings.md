@@ -1,15 +1,15 @@
 ---
 id: TASK-454.5
 title: 'Impeccable round: Findings'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T07:01:09Z'
+updated_date: '2027-01-01T07:19:02Z'
 field_updated_at:
-  status: '2027-01-01T02:50:03.900Z'
+  status: '2027-01-01T07:19:02.347Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T07:01:09.193Z'
+  content: '2027-01-01T07:19:02.347Z'
 labels:
   - admin
 dependencies: []
@@ -23,6 +23,10 @@ workflow_history:
   - at: '2027-01-01T02:50:03Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T07:19:02Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -33,8 +37,8 @@ Rounds of the skill impeccable-rounds for /manage/dead-links and /manage/missed-
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The last critique names no P0 and no P1
-- [ ] #2 Images before and after in dark and light are there for the owner
+- [x] #1 The last critique names no P0 and no P1
+- [x] #2 Images before and after in dark and light are there for the owner
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -84,4 +88,6 @@ Sixth blind critique: 32/40 (26, 30, 30, 31, 32, 32), no P0 or P1, 2 P2, 14 P3. 
 Closing fixes committed (26e91db, b33b5a0): all 11, F1 and F2 reproduced first. Checked by the agent: --changed 432 passed, lint clean, manage.e2e.ts 30 passed. For document: a notice at a field whose change breaks references; the sort arrow stays with the last word; explanations above a table always show. Next: measuring critique and audit, after images, document, full run with the benchmark.
 
 Measured: detector 0, audit 19/20, no P0 to P2, 4 P3. M1, M2 and M4 fixed (02b16cc). M3 tried and taken back: scrollbar-gutter on the root leaves a white strip beside the backdrop of every dialog in the light scheme and cuts the lines of header and footer short, worse than a shift of 15 px when the scrollbar goes. docs/DESIGN.md refreshed (fc28190). Images: .playwright-mcp/compare-deadlinks-{dark,light}.png, compare-missed-{dark,light}.png. Next: full run with the benchmark.
+
+Full run on 02b16cc: lint clean, 1808 tests, 36 e2e, benchmark 24, all passed. Result: critiques 26, 30, 30, 31, 32, 32 of 40; P1 1 to 0; ended by the stop rule (six critiques). For the owner: copy the dead links of all sources at once (recommended no); open the list with the most asked question instead of the latest; 15 px shift when the scrollbar goes (M3).
 <!-- SECTION:NOTES:END -->
