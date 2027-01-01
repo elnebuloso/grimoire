@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T13:10:23Z'
+updated_date: '2027-01-01T13:45:28Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T13:10:23.644Z'
+  content: '2027-01-01T13:45:28.653Z'
 labels:
   - admin
 dependencies: []
@@ -55,4 +55,6 @@ Round 2 committed (5e67335 show button with the texts, 6470448 the rest): all 26
 Owner: the passphrase stays a masked text field. Recorded in .impeccable/critique/ignore.md.
 
 Third blind critique: 28/40 (27, 30, 28), 1 P1, 3 P2, 22 P3. The P1 is in shared code: with the session over, every form with a success text says it on the login page although nothing was done (forms.ts). No progress for the first time. Round 3 fixes all but F5 (noted for the owner before), F14 and F16 (need a migration: when the syncs were paused, which account at the provider is linked; for the owner, recommended no and yes), F26 (the bookmark marks areas, decided).
+
+Round 3 committed (2b5dbb9 ended session, d080aa4 the rest): all given findings. lib/server/auth/, OIDC flow and account/link unchanged; no migration. Checked by the agent: full make test 1902 passed, manage.e2e.ts 31, lint clean. Known rest: a session that ends while the user is at the provider still reads 'did not complete', which is true of the link. For document: the login note after an ended session; the mail link at a refused current password; a stored value that cannot be read as an error text without the error edge. Next: fourth blind critique.
 <!-- SECTION:NOTES:END -->
