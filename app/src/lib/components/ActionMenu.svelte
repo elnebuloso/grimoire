@@ -83,7 +83,7 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 		display: none;
 	}
 	/* The actions as a list of texts; not the buttons of their dialogs. */
-	.menu > :global(button),
+	.menu > :global(:is(a, button)),
 	.menu > :global(form) > :global(button) {
 		justify-content: start;
 		width: 100%;
@@ -95,6 +95,14 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 		border-radius: var(--r-mark);
 		font-weight: 400;
 	}
+	.menu:popover-open > :global(a) {
+		display: flex;
+		align-items: center;
+		padding-inline: 14px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.menu > :global(a:hover),
 	.menu > :global(button:not([aria-disabled='true']):hover),
 	.menu > :global(form) > :global(button:hover) {
 		background: var(--hover);

@@ -33,6 +33,25 @@
 />
 
 <Story
+	name="Several consequences"
+	args={{
+		title: 'Delete anna@example.com?',
+		consequence: [
+			'The account and all its sessions end at once. This cannot be undone.',
+			'2 API keys are deleted too: agents using them lose access at once.',
+			'1 open admin invitation of theirs loses the admin role until another admin sends it again.'
+		],
+		confirmLabel: 'Delete',
+		danger: true
+	}}
+	play={async ({ canvas }) => {
+		// What matters most stands before the list.
+		await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+		await expect(canvas.getByRole('list')).not.toHaveTextContent('This cannot be undone.');
+	}}
+/>
+
+<Story
 	name="Asks for the current password"
 	args={{
 		title: 'Make anna@example.com an admin?',

@@ -6,6 +6,7 @@ import { invitedEmail, inviteUser, listInvitations } from '#lib/server/admin/inv
 import { listUsers } from '#lib/server/admin/users.js';
 import { resetLinkValid } from '#lib/server/auth/password-reset.js';
 import { login } from '#lib/server/auth/auth.js';
+import { createApiKey } from '#lib/server/api-keys.js';
 import { createUser } from '#lib/server/auth/test-user.js';
 import * as page from './+page.server';
 
@@ -37,6 +38,13 @@ function action(name: keyof typeof page.actions, id: number, fields: Record<stri
 		getClientAddress: () => '203.0.113.7',
 		url: new URL(`https://grimoire.example/manage/users?/${name}`)
 	} as never) as Promise<Record<string, unknown> | undefined>;
+}
+
+function listed(query: string) {
+	return page.load({
+		locals: { user: ADMIN },
+		url: new URL(`https://grimoire.example/manage/users${query}`)
+	} as never) as { users: { rows: { email: string }[]; total: number }; invitable?: string };
 }
 
 beforeEach(async () => {
@@ -109,6 +117,37 @@ describe('users page', () => {
 		expect(emails('?state=no-login')).toEqual(['locked@example.com']);
 		expect(emails('?state=account&role=admin')).toEqual(['admin@example.com']);
 		expect(emails('?state=&role=')).toHaveLength(5);
+
+		// Who vouched for the admin role is an admin no longer.
+		expect(emails('?state=lapsed')).toEqual([]);
+		inviteUser(db, 'lapsed@example.com', 2, new Date(), 'admin');
+		expect(emails('?state=lapsed')).toEqual(['lapsed@example.com']);
+		expect(emails('?state=open')).toEqual(['lapsed@example.com', 'new@example.com']);
+	});
+
+	it('sorts the accounts by their keys, below the invitations', () => {
+		inviteUser(db, 'new@example.com', 1);
+		createApiKey(db, 'laptop', 'all', null, 2);
+		const emails = (sort: string) => listed(`?sort=${sort}`).users.rows.map((row) => row.email);
+		expect(emails('-keys')).toEqual(['new@example.com', 'writer@example.com', 'admin@example.com']);
+		expect(emails('keys')).toEqual(['new@example.com', 'admin@example.com', 'writer@example.com']);
+	});
+
+	it('leads to one address that is part of another', () => {
+		db.exec("INSERT INTO users (id, email) VALUES (3, 'ghostwriter@example.com')");
+		expect(listed('?search=writer@example.com').users.total).toBe(2);
+		expect(listed('?email=writer@example.com').users.rows).toMatchObject([
+			{ email: 'writer@example.com' }
+		]);
+	});
+
+	it('offers to invite an address nobody has, also where a filter hides who has it', () => {
+		expect(listed('?search=New@example.com').invitable).toBe('new@example.com');
+		expect(listed('?search=new').invitable).toBeUndefined();
+		expect(listed('?search=writer@example.com&role=admin')).toMatchObject({
+			users: { total: 0 },
+			invitable: undefined
+		});
 	});
 
 	it('tells of a password link only for who cannot log in, and nothing of the link itself', async () => {
@@ -212,6 +251,17 @@ describe('users page', () => {
 		expect(listInvitations(db)).toEqual([old]);
 		expect(await action('invite', 0, { ...invited, current: PASSWORD })).toHaveProperty('invited');
 		expect(listInvitations(db)).toMatchObject([{ role: 'admin' }]);
+	});
+
+	it('tells that a user takes the place of an expired invitation as an admin', async () => {
+		const expired = new Date(Date.now() - 8 * 86_400_000);
+		inviteUser(db, 'boss@example.com', 1, expired, 'admin');
+		inviteUser(db, 'new@example.com', 1, expired);
+		const invited = (email: string) => action('invite', 0, { email });
+		expect(await invited('boss@example.com')).toMatchObject({
+			invited: { role: 'user', replacesAdmin: true }
+		});
+		expect(await invited('new@example.com')).not.toHaveProperty('invited.replacesAdmin');
 	});
 
 	it('invites an admin only with the current password, also when sending again', async () => {

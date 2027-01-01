@@ -39,8 +39,8 @@
 	const isOwn = ({ owner }: AskingKey) => owner !== null && owner === data.user?.name;
 	const keyQuery = (key: AskingKey) =>
 		new URLSearchParams({
-			// The list of all keys searches in name and owner, one behind the other.
-			search: isOwn(key) || !key.owner ? key.name : `${key.name} ${key.owner}`
+			search: key.name,
+			...(!isOwn(key) && key.owner && { owner: key.owner })
 		}).toString();
 
 	// A question has up to 500 characters, too many for a title or a name read aloud.
@@ -194,7 +194,7 @@
 		class="chosen"
 		bind:this={clearWord}
 		href="{resolve('/manage/missed-queries')}?{wordQuery()}"
-		aria-label={m.missed_word_clear({ word })}
+		aria-label={m.list_filter_remove({ filter: word })}
 		title={word}><code>{word}</code><X size={16} aria-hidden="true" /></a
 	>
 {/snippet}
@@ -253,7 +253,7 @@
 				}))
 			}
 		]}
-		linked={['missing']}
+		linked={[{ name: 'missing' }]}
 		columns={[
 			{ label: m.missed_question(), sort: 'question', hint: m.missed_question_hint() },
 			{ label: m.missed_outcome(), hint: m.missed_unknown_words_hint() },

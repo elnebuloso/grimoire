@@ -288,11 +288,46 @@
 			key={(source) => source.id}
 			search="Filter by name"
 			{filters}
-			linked={['word']}
+			linked={[{ name: 'word' }]}
 		>
 			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
 				></td>{/snippet}
 			{#snippet empty()}<p>No sources.</p>{/snippet}
+		</DataTable>
+	{/snippet}
+</Story>
+
+<Story
+	name="A filter set by a link, as a chip"
+	parameters={{
+		sveltekit_experimental: {
+			state: {
+				page: { url: new URL('http://localhost/?search=Source&owner=anna@example.com&page=2') }
+			}
+		}
+	}}
+	play={async ({ canvas }) => {
+		const urls = recordNavigation();
+		const chip = canvas.getByRole('button', { name: 'Clear the filter "anna@example.com"' });
+		await expect(chip.parentElement).toHaveTextContent('Owner: anna@example.com');
+		await userEvent.click(chip);
+		// The search stays, and takes the focus of the chip, which goes.
+		await expect(urls.at(-1)!.search).toBe('?search=Source');
+		await expect(canvas.getByRole('searchbox')).toHaveFocus();
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Keys"
+			list={{ rows: rows.slice(0, 3), total: 3, page: 1, pageCount: 1 }}
+			{columns}
+			key={(source) => source.id}
+			search="Filter by name"
+			linked={[{ name: 'owner', label: 'Owner' }]}
+		>
+			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
+				></td>{/snippet}
+			{#snippet empty()}<p>No keys.</p>{/snippet}
 		</DataTable>
 	{/snippet}
 </Story>

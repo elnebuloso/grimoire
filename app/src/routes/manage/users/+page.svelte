@@ -43,14 +43,18 @@
 	const day = (date: string) => formatDate(date, getLocale()).replaceAll(' ', '\u00A0');
 
 	/** What an action answers: the link was mailed, or is to be passed on and shown only now. */
-	type Delivered = { email: string; /** Of an invitation. */ role?: 'admin' | 'user' } & (
-		{ sent: true } | { link: string; mailFailed?: boolean }
-	);
+	type Delivered = {
+		email: string;
+		/** Of an invitation. */ role?: 'admin' | 'user';
+		/** It took the place of an expired one as an admin. */
+		replacesAdmin?: boolean;
+	} & ({ sent: true } | { link: string; mailFailed?: boolean });
 	type LinkKind = 'password' | 'invitation';
 	interface ShownLink {
 		kind: LinkKind;
 		email: string;
 		role?: 'admin' | 'user';
+		replacesAdmin?: boolean;
 		link: string;
 		mailFailed?: boolean;
 		copied: boolean;
@@ -65,11 +69,26 @@
 		return answer && m.password_link_sent({ email: answer.email });
 	};
 	/** Names the role: an expired invitation replaced by a new one does not keep its own. */
-	const sentText = ({ email, role = 'user' }: Delivered) => m.invite_sent({ email, role });
+	const roleSaid = ({ role = 'user', replacesAdmin }: Pick<Delivered, 'role' | 'replacesAdmin'>) =>
+		replacesAdmin ? 'lowered' : role;
+	const sentText = (answer: Delivered) =>
+		m.invite_sent({ email: answer.email, role: roleSaid(answer) });
 	const invitationSent = (result: ActionResult) => {
 		const answer = mailed(result, 'invited');
 		return answer && sentText(answer);
 	};
+
+	const noAnswerText = (email: string) =>
+		data.mailConfigured
+			? m.link_error_no_answer_mailed({ email })
+			: m.link_error_no_answer_unmailed();
+
+	const noMatch = $derived.by(() => {
+		const { search } = data;
+		if (!search) return m.list_no_match();
+		const filtered = ['role', 'state', 'email'].some((name) => page.url.searchParams.get(name));
+		return filtered ? m.users_no_match_filtered({ search }) : m.users_no_match({ search });
+	});
 
 	// Links of the actions in the list, the newest first. Not in `form`, which every navigation
 	// clears, such as a search.
@@ -122,14 +141,16 @@
 	/** `listed` is the address of a row that stands in the way. */
 	let inviteRefusal = $state<RefusalData>();
 	let inviteAdmin = $state(false);
+	let inviteEmail = $state('');
 	let invited = $state<Omit<ShownLink, 'kind'>>();
 	/** An invitation is being created: it may exist already, so the dialog waits for the answer. */
 	let busy = $state(false);
 	// The list lacks a new invitation, or one that may exist although no answer came.
 	let listStale = false;
 
-	function openInvite() {
+	function openInvite(email = '') {
 		if (!busy) {
+			inviteEmail = email;
 			inviteRefusal = undefined;
 			inviteAdmin = false;
 			invited = undefined;
@@ -158,8 +179,8 @@
 			}
 		}
 		if (created) {
-			const { email, role = 'user' } = created;
-			await sayInvited(m.invitations_link_created({ email, role }), email);
+			const { email } = created;
+			await sayInvited(m.invitations_link_created({ email, role: roleSaid(created) }), email);
 		}
 	}
 
@@ -181,8 +202,7 @@
 		});
 	}
 	const isListed = (email: string) => data.users.rows.some((row) => row.email === email);
-	const rowOf = (email: string) =>
-		`${resolve('/manage/users')}?${new URLSearchParams({ search: email })}`;
+	const rowOf = (email: string) => `${resolve('/manage/users')}?${new URLSearchParams({ email })}`;
 
 	// The address the message links to. Once its row is listed, the link leads nowhere.
 	let unlisted = $state('');
@@ -265,7 +285,7 @@
 	<td class="role">{isAdmin(user) ? m.users_role_admin() : m.users_role_user()}</td>
 	<td class="login">
 		{#if !canLogIn(user)}
-			<p class="attention">{m.users_sign_in_none()}</p>
+			<p class="attention">{m.users_state_no_login()}</p>
 			{#if user.passwordLinkUntil}
 				<p class="note">
 					{m.users_sign_in_none_link({
@@ -289,13 +309,14 @@
 	<td class="num">
 		{#if user.keys > 0}
 			<a
-				href="{resolve('/manage/api-keys')}?search={encodeURIComponent(user.email)}"
+				href="{resolve('/manage/api-keys')}?owner={encodeURIComponent(user.email)}"
 				aria-label={m.users_keys_count({ count: user.keys, email: user.email })}>{user.keys}</a
 			>
 		{:else}<span class="muted">0</span>{/if}
 	</td>
 	<td class="action">
 		<ActionMenu label={m.users_actions_named({ email: user.email })}>
+			{#if own}<a href={resolve('/account')}>{m.users_own_account()}</a>{/if}
 			{#if own && data.lastAdmin}
 				<button type="button" aria-disabled="true" aria-describedby="last-admin"
 					>{m.users_give_up()}</button
@@ -309,6 +330,7 @@
 					label={own ? m.users_give_up() : m.users_demote()}
 					buttonLabel={own ? undefined : m.users_demote_named({ email: user.email })}
 					success={own ? m.users_gave_up() : m.users_demoted({ email: user.email })}
+					gone={m.users_error_gone_named({ email: user.email })}
 				>
 					<input type="hidden" name="id" value={user.id} />
 				</ConfirmAction>
@@ -322,6 +344,7 @@
 					label={m.users_promote()}
 					buttonLabel={m.users_promote_named({ email: user.email })}
 					success={m.users_promoted({ email: user.email })}
+					gone={m.users_error_gone_named({ email: user.email })}
 				>
 					<input type="hidden" name="id" value={user.id} />
 				</ConfirmAction>
@@ -334,6 +357,8 @@
 					hasPassword={data.hasPassword}
 					{...passwordLinkTexts(user, data.mailConfigured)}
 					success={passwordLinkSent}
+					gone={m.users_error_gone_named({ email: user.email })}
+					noAnswer={noAnswerText(user.email)}
 					onsuccess={(result) =>
 						result.type === 'success' && showLink('password', result.data?.passwordLink)}
 				>
@@ -362,6 +387,7 @@
 					label={m.users_delete()}
 					buttonLabel={m.users_delete_named({ email: user.email })}
 					success={m.users_deleted({ email: user.email })}
+					gone={m.users_error_gone_named({ email: user.email })}
 					onsuccess={() => dropLink('password', user.email)}
 				>
 					<input type="hidden" name="id" value={user.id} />
@@ -374,8 +400,9 @@
 {#snippet invitationCells(invitation: InvitationRow)}
 	<th scope="row">{invitation.email}</th>
 	<td class="role">
-		{invitation.role === 'admin' ? m.users_role_admin() : m.users_role_user()}
-		{#if invitation.roleLapsed}<p class="note">{m.users_role_lapsed()}</p>{/if}
+		<!-- Struck out, as the invitation no longer gives it; the next cell says so in words. -->
+		{#if invitation.roleLapsed}<s class="muted">{m.users_role_admin()}</s
+			>{:else}{invitation.role === 'admin' ? m.users_role_admin() : m.users_role_user()}{/if}
 	</td>
 	<td class="login muted">
 		{#if invitation.expired}<span class="expired">{m.invitations_expired()}</span
@@ -405,12 +432,17 @@
 					password={invitation.role === 'admin'}
 					hasPassword={data.hasPassword}
 					title={m.invitations_resend_title({ email: invitation.email })}
-					consequence={invitation.expired
-						? m.invitations_resend_consequence_expired()
-						: m.invitations_resend_consequence()}
+					consequence={[
+						invitation.expired
+							? m.invitations_resend_consequence_expired()
+							: m.invitations_resend_consequence(),
+						...(invitation.role === 'admin' ? [m.invitations_vouch()] : [])
+					]}
 					label={m.invitations_resend()}
 					buttonLabel={m.invitations_resend_named({ email: invitation.email })}
 					success={invitationSent}
+					gone={m.invitations_error_gone_named({ email: invitation.email })}
+					noAnswer={noAnswerText(invitation.email)}
 					onsuccess={resent}
 				>
 					<input type="hidden" name="id" value={invitation.id} />
@@ -421,12 +453,17 @@
 					password={invitation.role === 'admin'}
 					hasPassword={data.hasPassword}
 					title={m.invitations_new_link_title({ email: invitation.email })}
-					consequence={invitation.expired
-						? m.invitations_new_link_consequence_expired()
-						: m.invitations_new_link_consequence()}
+					consequence={[
+						invitation.expired
+							? m.invitations_new_link_consequence_expired()
+							: m.invitations_new_link_consequence(),
+						...(invitation.role === 'admin' ? [m.invitations_vouch()] : [])
+					]}
 					label={m.invitations_new_link()}
 					buttonLabel={m.invitations_new_link_named({ email: invitation.email })}
 					success={invitationSent}
+					gone={m.invitations_error_gone_named({ email: invitation.email })}
+					noAnswer={noAnswerText(invitation.email)}
 					onsuccess={resent}
 				>
 					<input type="hidden" name="id" value={invitation.id} />
@@ -442,6 +479,7 @@
 				label={m.invitations_withdraw()}
 				buttonLabel={m.invitations_withdraw_named({ email: invitation.email })}
 				success={m.invitations_withdrawn({ email: invitation.email })}
+				gone={m.invitations_error_gone_named({ email: invitation.email })}
 				onsuccess={() => dropLink('invitation', invitation.email)}
 			>
 				<input type="hidden" name="id" value={invitation.id} />
@@ -499,7 +537,7 @@
 			type="button"
 			class="primary"
 			aria-haspopup="dialog"
-			onclick={openInvite}>{m.invite_open()}</button
+			onclick={() => openInvite()}>{m.invite_open()}</button
 		>
 	{/snippet}
 	<p>{m.users_lead()}</p>
@@ -540,15 +578,17 @@
 					{ value: 'account', label: m.users_group_accounts() },
 					{ value: 'open', label: m.users_state_open() },
 					{ value: 'expired', label: m.users_state_expired() },
+					{ value: 'lapsed', label: m.invitations_role_lapsed() },
 					{ value: 'no-login', label: m.users_state_no_login() }
 				]
 			}
 		]}
+		linked={[{ name: 'email', label: m.field_email() }]}
 		columns={[
 			{ label: m.field_email(), sort: 'email' },
 			{ label: m.users_role() },
 			{ label: m.users_sign_in() },
-			{ label: m.users_keys(), numeric: true },
+			{ label: m.users_keys(), sort: 'keys', numeric: true, descending: true },
 			{ label: m.users_actions() }
 		]}
 		group={data.hasInvitations ? { key: (row) => row.kind, head: groupHead } : undefined}
@@ -560,11 +600,21 @@
 				{@render userCells(entry)}
 			{/if}
 		{/snippet}
-		{#snippet empty()}<p class="muted">{m.list_no_match()}</p>{/snippet}
+		{#snippet empty()}
+			<div class="none">
+				<p class="muted">{noMatch}</p>
+				{#if data.invitable}
+					{@const email = data.invitable}
+					<button type="button" aria-haspopup="dialog" onclick={() => openInvite(email)}
+						>{m.invite_address({ email })}</button
+					>
+				{/if}
+			</div>
+		{/snippet}
 	</DataTable>
 </section>
 
-<Dialog bind:open={inviting} title={m.invite_heading()} mayClose={mayCloseInvite}>
+<Dialog bind:open={inviting} title={m.invite_open()} mayClose={mayCloseInvite}>
 	{#if invited}
 		{@const shown = invited}
 		<div class="shown-link">
@@ -593,6 +643,7 @@
 						type="email"
 						required
 						autocomplete="off"
+						value={inviteEmail}
 						error={fieldError(inviteRefusal, 'email')}
 					/>
 					{#if inviteRefusal?.listed}
@@ -666,6 +717,11 @@
 	}
 	fieldset {
 		gap: var(--s2);
+	}
+	.none {
+		display: grid;
+		gap: var(--s3);
+		justify-items: start;
 	}
 	.note {
 		color: var(--muted);

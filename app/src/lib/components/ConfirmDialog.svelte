@@ -29,7 +29,8 @@
 	}: {
 		open?: boolean;
 		title: string;
-		consequence: string;
+		/** One text, or several: the first is what matters most, the others stand below it as a list. */
+		consequence: string | string[];
 		confirmLabel: string;
 		danger?: boolean;
 		/** Text to type before the button unlocks, posted as `confirmation`. */
@@ -45,6 +46,8 @@
 		/** Why the action was refused. */
 		refusal?: Refusal;
 	} = $props();
+
+	const [first, ...others] = $derived([consequence].flat());
 
 	let typedValue = $state('');
 	let cancel = $state<HTMLButtonElement>();
@@ -75,7 +78,14 @@
 
 <Dialog bind:open {title} mayClose={() => !waiting}>
 	<div class="body" bind:this={box}>
-		<p>{consequence}</p>
+		<p>{first}</p>
+		{#if others.length > 1}
+			<ul>
+				{#each others as text (text)}<li>{text}</li>{/each}
+			</ul>
+		{:else if others.length === 1}
+			<p>{others[0]}</p>
+		{/if}
 		{#if typed}
 			{#key open}
 				<TextField
@@ -117,8 +127,15 @@
 		display: grid;
 		gap: var(--s3);
 	}
-	p {
+	p,
+	ul {
 		margin: 0;
 		text-wrap: pretty;
+	}
+	ul {
+		display: grid;
+		gap: var(--s2);
+		padding-inline-start: var(--s4);
+		list-style: disc;
 	}
 </style>

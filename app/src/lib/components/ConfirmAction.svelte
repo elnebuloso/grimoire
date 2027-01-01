@@ -10,7 +10,7 @@
 	 * A form action that asks first. Its button opens a `ConfirmDialog`; confirmed, the form posts,
 	 * the dialog shows a refusal or closes and a `Message` reports success. A refusal marked `gone`, as
 	 * what the action is for no longer exists, closes the dialog too: the page is refreshed and the
-	 * `Message` says it. `children` are the form's hidden inputs.
+	 * `Message` says it, as `gone` if given. `children` are the form's hidden inputs.
 	 */
 	let {
 		action,
@@ -24,6 +24,8 @@
 		password = false,
 		hasPassword,
 		success,
+		gone,
+		noAnswer,
 		at,
 		onsuccess,
 		children
@@ -34,7 +36,8 @@
 		/** Accessible name of that button when `label` alone is ambiguous, e.g. in a list. */
 		buttonLabel?: string;
 		title: string;
-		consequence: string;
+		/** As `ConfirmDialog` takes it: one text, or several. */
+		consequence: string | string[];
 		confirmLabel?: string;
 		danger?: boolean;
 		typed?: { value: string; label: string };
@@ -44,6 +47,10 @@
 		hasPassword?: boolean;
 		/** What to say after the action succeeded, or how to tell it from the answer. */
 		success: string | ((result: ActionResult) => string | undefined);
+		/** Names what no longer exists, where the refusal of the server cannot. */
+		gone?: string;
+		/** What to say without an answer, where trying again is not all there is to it. */
+		noAnswer?: string;
 		/** The `Message` that says it, by default the one below the page's title. */
 		at?: string;
 		/** Runs once the dialog closed after a success, before that is said, with the answer. */
@@ -68,6 +75,7 @@
 	const submit = $derived(
 		submitWithMessage({
 			at,
+			noAnswer,
 			success: (result) => (typeof success === 'string' ? success : success(result)),
 			onsuccess: (result) => {
 				open = false;
@@ -108,7 +116,7 @@
 				await done(output);
 				if (output.result.type === 'failure' && output.result.data?.gone) {
 					await invalidateAll();
-					say(String(output.result.data.error), { at, failed: true });
+					say(gone ?? String(output.result.data.error), { at, failed: true });
 				}
 			} finally {
 				busy = false;

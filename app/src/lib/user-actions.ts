@@ -5,21 +5,21 @@ export function deleteConsequence(user: {
 	keys: number;
 	links: { configured: boolean }[];
 	adminInvitations: number;
-}): string {
+}): string[] {
 	return [
 		m.users_delete_consequence(),
 		...(user.keys > 0 ? [m.users_delete_keys({ count: user.keys })] : []),
 		...(user.links.some((link) => link.configured) ? [m.users_delete_provider()] : []),
 		...lapsing(user.adminInvitations)
-	].join(' ');
+	];
 }
 
 /** What taking the admin role away means, or giving up the `own` one. */
-export function demoteConsequence(user: { adminInvitations: number }, own: boolean): string {
+export function demoteConsequence(user: { adminInvitations: number }, own: boolean): string[] {
 	return [
 		own ? m.users_give_up_consequence() : m.users_demote_consequence(),
 		...lapsing(user.adminInvitations, own)
-	].join(' ');
+	];
 }
 
 /** Invitations give the admin role only while who sent them is an admin. */
@@ -69,9 +69,10 @@ export function passwordLinkTexts(
 				confirmLabel: m.users_password_link_confirm()
 			};
 	const consequence = [
-		mailed ? m.users_password_link_send_mailed({ email }) : m.users_password_link_unmailed(),
 		m.users_password_link_consequence(),
+		...(mailed ? [] : [m.users_password_link_unmailed()]),
+		m.users_password_link_once(),
 		...(hasPassword ? [m.users_password_link_present()] : [])
-	].join(' ');
+	];
 	return { ...texts, consequence };
 }

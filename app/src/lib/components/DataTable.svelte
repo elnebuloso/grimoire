@@ -1,6 +1,7 @@
 <script lang="ts" generics="Row">
 	import { onDestroy, type Snippet } from 'svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import X from '@lucide/svelte/icons/x';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import TableScroll from './TableScroll.svelte';
@@ -60,8 +61,11 @@
 		search?: string;
 		/** One stands beside the search as a select; several open from a button. */
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
-		/** Filters that links of the page set, cleared with the others. */
-		linked?: string[];
+		/**
+		 * Filters that links set, cleared with the others. One with a `label` shows as a chip beside
+		 * "Clear filters"; the page shows the others.
+		 */
+		linked?: { name: string; label?: string }[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
 		current?: string;
 		/**
@@ -113,15 +117,24 @@
 	}
 	onDestroy(() => clearTimeout(timer));
 
+	let chips = $state<Record<string, HTMLButtonElement | null>>({});
 	// A link, the back button or the page may drop the search, which a field once typed into goes on
 	// showing. Its own searches leave the field alone: more may have been typed meanwhile.
-	afterNavigate(({ type }) => {
+	afterNavigate(({ from, to, type }) => {
+		// The link followed may be gone: on to what undoes it.
+		if (type === 'link' && from?.url.pathname === to?.url.pathname) {
+			const set = linked.find(({ name }) => {
+				const value = to?.url.searchParams.get(name);
+				return value && value !== from?.url.searchParams.get(name);
+			});
+			if (set) chips[set.name]?.focus();
+		}
 		if (type === 'enter' || requested) return;
 		clearTimeout(timer);
 		if (field) field.value = params.get('search') ?? '';
 	});
 
-	const filterNames = $derived(['search', ...filters.map((filter) => filter.name), ...linked]);
+	const filterNames = $derived(['search', ...[...filters, ...linked].map((filter) => filter.name)]);
 	const filtered = $derived(filterNames.some((name) => params.get(name)));
 
 	// A single select fits every width and shows its choice itself; a button would only hide it.
@@ -159,6 +172,12 @@
 		field.value = '';
 		// The button goes with the filters.
 		field.focus();
+	}
+
+	function clearLinked(name: string) {
+		show({ [name]: '' });
+		// The chip goes with its filter.
+		field?.focus();
 	}
 
 	// As the server applied it, whatever the URL asked for.
@@ -205,6 +224,23 @@
 {/snippet}
 
 {#snippet clear()}
+	{#each linked as { name, label } (name)}
+		{@const value = params.get(name)}
+		{#if label && value}
+			<span class="linked">
+				<span class="muted">{label}:</span>
+				<button
+					bind:this={chips[name]}
+					type="button"
+					class="chip"
+					title={value}
+					aria-label={m.list_filter_remove({ filter: value })}
+					onclick={() => clearLinked(name)}
+					><span>{value}</span><X size={16} aria-hidden="true" /></button
+				>
+			</span>
+		{/if}
+	{/each}
 	{#if filtered}
 		<button type="button" onclick={clearFilters}>{m.list_filters_clear()}</button>
 	{/if}
@@ -372,6 +408,12 @@
 	.alone .search {
 		min-width: 0;
 	}
+	/* The chip names whose entries are listed: the search makes room for that first. */
+	.alone:has(.chip) .search {
+		flex: 1 1000 var(--search-width, 20rem);
+		min-width: 10rem;
+		max-width: var(--search-width, 20rem);
+	}
 	.alone button {
 		flex: none;
 	}
@@ -394,6 +436,30 @@
 		justify-content: space-between;
 		align-self: stretch;
 		min-width: 7.5rem;
+	}
+	.linked {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		min-width: 0;
+	}
+	.linked .chip {
+		flex: 0 1 auto;
+		gap: var(--s1);
+		min-width: 0;
+		max-width: 20rem;
+		padding-inline: var(--s2);
+		background: var(--selected);
+		border-color: transparent;
+		font-weight: 400;
+	}
+	.chip span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.chip :global(svg) {
+		flex: none;
 	}
 	.filters {
 		position: absolute;

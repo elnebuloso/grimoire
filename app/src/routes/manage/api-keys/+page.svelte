@@ -29,6 +29,7 @@
 		list={data.keys}
 		key={(key) => key.id}
 		search={m.apikeys_search()}
+		linked={[{ name: 'owner', label: m.apikeys_owner() }]}
 		columns={[
 			{ label: m.apikeys_name_and_owner(), sort: 'name' },
 			{ label: m.apikeys_reads() },
@@ -43,7 +44,7 @@
 				<code>{key.name}</code>
 				<div class="owner">
 					{#if key.owner}
-						<a href="{resolve('/manage/users')}?search={encodeURIComponent(key.owner)}"
+						<a href="{resolve('/manage/users')}?email={encodeURIComponent(key.owner)}"
 							>{key.owner}</a
 						>
 					{:else}{m.apikeys_no_owner()}{/if}

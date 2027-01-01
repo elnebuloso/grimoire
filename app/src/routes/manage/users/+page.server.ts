@@ -57,11 +57,18 @@ const USER_LIST: ListSpec<Row> = {
 	filters: {
 		role: (row) => (isAdminRow(row) ? 'admin' : 'user'),
 		state: (row) => {
-			if (row.kind === 'invitation') return row.expired ? 'expired' : 'open';
+			if (row.kind === 'invitation') {
+				return [row.expired ? 'expired' : 'open', ...(row.roleLapsed ? ['lapsed'] : [])];
+			}
 			return canLogIn(row) ? 'account' : ['account', 'no-login'];
-		}
+		},
+		// By the whole address: one may be part of another.
+		email: (row) => row.email
 	},
-	sorts: { email: (row) => row.email },
+	sorts: {
+		email: (row) => row.email,
+		keys: (row) => (row.kind === 'user' ? row.keys : null)
+	},
 	first: (row) => row.kind === 'invitation'
 };
 
@@ -88,8 +95,17 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		expiresOn: dateIn(TZ, new Date(invitation.expiresAt))
 	}));
 	const rows: Row[] = [...invitations, ...users];
+	const params = readListParams(url, USER_LIST);
+	const listed = listPage(rows, params, USER_LIST);
+	const address = normalizeEmail(params.search);
 	return {
-		users: listPage(rows, readListParams(url, USER_LIST), USER_LIST),
+		users: listed,
+		search: params.search,
+		/** The address searched for, when nobody has it yet. */
+		invitable:
+			listed.total === 0 && looksLikeEmail(address) && !rows.some((row) => row.email === address)
+				? address
+				: undefined,
 		// Before search and filters, so the heads of the list do not come and go with them.
 		hasInvitations: invitations.length > 0,
 		// The own account offers no delete: an admin cannot delete themselves.
@@ -188,7 +204,14 @@ export const actions = {
 				listed: listed ? normalizeEmail(email) : undefined
 			});
 		}
-		return { invited: { ...(await deliverInvitation(invited, url)), role: role ?? 'user' } };
+		return {
+			invited: {
+				...(await deliverInvitation(invited, url)),
+				role: role ?? 'user',
+				// The page named the expired one an admin's: whoever did not choose that again is told.
+				...(!role && invited.replacedRole === 'admin' && { replacesAdmin: true })
+			}
+		};
 	},
 	resend: async ({ request, locals, url, cookies, getClientAddress }) => {
 		const data = await request.formData();

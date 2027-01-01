@@ -262,6 +262,8 @@
 	"missed_search": "Filter by question, source, key or owner",
 	"list_no_match": "Nothing matches the filters.",
 	"list_no_match_filters": "Nothing matches these filters: {filters}.",
+	"users_no_match": "No user or invitation matches \"{search}\".",
+	"users_no_match_filtered": "With these filters, no user or invitation matches \"{search}\".",
 	"dead_links_no_match": "Nothing here matches \"{search}\".",
 	"source_sync_now": "Sync now",
 	"source_sync_cancel": "Cancel sync",
@@ -521,7 +523,7 @@
 	"missed_words": "Often missing (n questions):",
 	"missed_word_filter": "Filter by the missing word \"{word}\"",
 	"missed_word": "Missing word",
-	"missed_word_clear": "Clear the filter \"{word}\"",
+	"list_filter_remove": "Clear the filter \"{filter}\"",
 	"missed_intro": "What agents asked with an API key in the last 30 days and the searched documentation did not answer, or only in part.",
 	"missed_handbook_link": "How to read this list",
 	"missed_none": "No query without results in the last 30 days. Questions of agents that find nothing, or hold words no searched source has, will appear here.",
@@ -656,6 +658,7 @@
 	"api_keys_all": "All API keys",
 	"apikeys_admin_lead": "Every key of every user. Revoke one that leaked or is no longer needed; only its owner can change it.",
 	"apikeys_no_owner": "nobody",
+	"apikeys_owner": "Owner",
 	"apikeys_last_used_heading": "Last used",
 	"requests_hint": "last 90 days",
 	"requests_per_day": "Requests per day",
@@ -671,7 +674,6 @@
 	"mail_invite_text": "You have been invited to {name} as {email}.\n\nOpen this link within 7 days to choose a password: {url}\n\nThe link works once. If you did not expect this invitation, ignore this mail.",
 	"users_title": "Users",
 	"users_lead": "Accounts come from an invitation, or from the first login through an identity provider where the operator allows it.",
-	"invite_heading": "Invite a user",
 	"invite_button": "Send invitation",
 	"invite_button_unmailed": "Create invitation link",
 	"invite_sent": [
@@ -680,6 +682,7 @@
 			"selectors": ["role"],
 			"match": {
 				"role=admin": "Invitation as an admin sent to {email}. The link works for 7 days.",
+				"role=lowered": "Invitation as a user sent to {email}, no longer as an admin like the expired one it replaces. The link works for 7 days.",
 				"role=*": "Invitation as a user sent to {email}. The link works for 7 days."
 			}
 		}
@@ -687,12 +690,13 @@
 	"invite_link_only": "No mail server is set up: send {email} this link yourself. It is shown only now and works for 7 days.",
 	"invite_mail_failed": "The mail to {email} could not be sent: send this link yourself. It is shown only now and works for 7 days.",
 	"invite_error_no_answer": "The server did not answer or reported an error. The invitation may exist all the same, and its mail may be on its way. Before you try again, close this dialog and look for it in the list.",
+	"link_error_no_answer_mailed": "The server did not answer or reported an error. The mail may be on its way all the same. Ask {email} before you send another: each new link voids the one before.",
+	"link_error_no_answer_unmailed": "The server did not answer or reported an error. Earlier links may no longer work, and a new one cannot be shown any more. Create another one.",
 	"invite_copy": "Copy link",
 	"users_role": "Role",
 	"users_actions": "Actions",
 	"users_role_admin": "Admin",
 	"users_role_user": "User",
-	"users_role_lapsed": "not granted",
 	"users_state": "State",
 	"users_state_open": "Open invitations",
 	"users_state_expired": "Expired invitations",
@@ -706,15 +710,18 @@
 	"users_error_last_admin": "The last admin keeps the role: make another user an admin first.",
 	"users_error_self": "You cannot delete your own account.",
 	"users_error_gone": "This user was deleted in the meantime.",
+	"users_error_gone_named": "{email} was deleted in the meantime.",
 	"users_error_link_gone": "This link to the identity provider was removed in the meantime.",
 	"invitations_error_gone": "This invitation was accepted or withdrawn in the meantime.",
-	"invitations_expired": "invitation expired",
-	"invitations_since": "since {date}",
+	"invitations_error_gone_named": "The invitation to {email} was accepted or withdrawn in the meantime.",
+	"invitations_expired": "Invitation expired",
+	"invitations_since": "Since {date}",
 	"invitations_resend": "Send again",
 	"invitations_resend_named": "Send again to {email}",
 	"invitations_withdraw": "Withdraw",
 	"invitations_withdraw_named": "Withdraw the invitation to {email}",
 	"invite_open": "Invite user",
+	"invite_address": "Invite {email}",
 	"users_actions_named": "Actions for {email}",
 	"users_keys_count": [
 		{
@@ -783,9 +790,8 @@
 	"auth_oidc_blocked": "Too many logins through the identity provider from your network did not complete. Try again in a few minutes or log in with your password.",
 	"auth_oidc_identity_taken": "This account at the identity provider is linked to another account already.",
 	"auth_last_sign_in": "This is your only way to log in: set a password or link another provider first.",
-	"users_sign_in": "Logs in with",
+	"users_sign_in": "Login or invitation",
 	"users_sign_in_password": "Password",
-	"users_sign_in_none": "no way to log in",
 	"users_sign_in_none_hint": "A password link lets them in.",
 	"users_sign_in_none_link": "A password link was created. It works until {date}.",
 	"users_unlink": "Remove",
@@ -807,6 +813,7 @@
 			"selectors": ["role"],
 			"match": {
 				"role=admin": "New invitation link for {email} created, role: admin.",
+				"role=lowered": "New invitation link for {email} created, role: user, no longer admin like the expired invitation it replaces.",
 				"role=*": "New invitation link for {email} created, role: user."
 			}
 		}
@@ -843,6 +850,7 @@
 	"invitations_resend_title": "Send the invitation to {email} again?",
 	"invitations_resend_consequence": "A new link replaces the one sent before, which stops working at once. The new one works for 7 days.",
 	"invitations_resend_consequence_expired": "The link sent before has expired. A new one is sent, which works for 7 days.",
+	"invitations_vouch": "Whoever accepts becomes an admin, as long as you still are one then: you now vouch for the role.",
 	"users_promote_title": "Make {email} an admin?",
 	"users_promote_consequence": "Admins manage the sources, users, all API keys and the settings of this instance.",
 	"users_demote_title": "Remove the admin role of {email}?",
@@ -852,8 +860,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count: number} open admin invitation of theirs no longer gives the admin role, until another admin sends it again.",
-				"countPlural=other": "{count: number} open admin invitations of theirs no longer give the admin role, until another admin sends them again."
+				"countPlural=one": "{count: number} open admin invitation of theirs loses the admin role until another admin sends it again.",
+				"countPlural=other": "{count: number} open admin invitations of theirs lose the admin role until another admin sends them again."
 			}
 		}
 	],
@@ -862,8 +870,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count: number} open admin invitation of yours no longer gives the admin role, until another admin sends it again.",
-				"countPlural=other": "{count: number} open admin invitations of yours no longer give the admin role, until another admin sends them again."
+				"countPlural=one": "{count: number} open admin invitation of yours loses the admin role until another admin sends it again.",
+				"countPlural=other": "{count: number} open admin invitations of yours lose the admin role until another admin sends them again."
 			}
 		}
 	],
@@ -876,12 +884,12 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count: number} API key of this user is deleted too: agents using it lose access at once.",
-				"countPlural=other": "{count: number} API keys of this user are deleted too: agents using them lose access at once."
+				"countPlural=one": "{count: number} API key is deleted too: agents using it lose access at once.",
+				"countPlural=other": "{count: number} API keys are deleted too: agents using them lose access at once."
 			}
 		}
 	],
-	"users_delete_provider": "If the identity provider may create accounts here, the next login through it creates a new, empty one: have this user blocked there too.",
+	"users_delete_provider": "The next login through the identity provider may create a new, empty account: have this user blocked there too.",
 	"account_unlink_title": "Remove the link to {provider}?",
 	"account_unlink_consequence": "You can no longer log in through {provider} until you link it again. Your sessions in other browsers end; this one stays logged in.",
 	"account_unlink_consequence_unconfigured": "This identity provider, {issuer}, is no longer offered here, so nobody logs in through it. Your sessions in other browsers end; this one stays logged in.",
@@ -896,13 +904,13 @@
 	"users_password_link_named": "Create password link for {email}",
 	"users_password_link_title": "Create a link to set the password of {email}?",
 	"users_password_link_unmailed": "No mail server is set up: pass on the link yourself.",
-	"users_password_link_consequence": "Whoever has it can set the password and log in with it. The link works once, within 24 hours; earlier links stop working.",
-	"users_password_link_present": "Until a new one is set, the present password of this user stays valid.",
+	"users_password_link_consequence": "Whoever has the link can set the password and log in with it.",
+	"users_password_link_once": "It works once, within 24 hours; earlier links stop working.",
+	"users_password_link_present": "The present password stays valid until a new one is set.",
 	"users_password_link_confirm": "Create link",
 	"users_password_link_send": "Send password link",
 	"users_password_link_send_named": "Send password link to {email}",
 	"users_password_link_send_title": "Send {email} a link to set the password?",
-	"users_password_link_send_mailed": "The link is mailed to {email} at once.",
 	"users_password_link_send_confirm": "Send link",
 	"password_link_sent": "Link to set the password sent to {email}. It works once, within 24 hours.",
 	"password_link_only": "No mail server is set up: send {email} this link yourself. It is shown only now and works once, within 24 hours.",
@@ -999,11 +1007,12 @@
 	"users_group_accounts": "Accounts",
 	"users_list": "Users and invitations",
 	"users_you": "(you)",
-	"invitations_open": "invited {when}, not accepted yet",
-	"invitations_until": "link works until {date}",
+	"users_own_account": "Your account",
+	"invitations_open": "Invited {when}, not accepted yet",
+	"invitations_until": "Link works until {date}",
 	"invitations_role_lapsed": "Admin role not granted",
-	"invitations_role_lapsed_mailed": "Whoever invited is no longer an admin. Send the invitation again to grant it.",
-	"invitations_role_lapsed_unmailed": "Whoever invited is no longer an admin. Create a new link to grant it.",
+	"invitations_role_lapsed_mailed": "The inviter is no longer an admin: send it again.",
+	"invitations_role_lapsed_unmailed": "The inviter is no longer an admin: create a new link.",
 	"invite_role_user": "User: reads the sources and creates own API keys",
 	"invite_role_admin": "Admin: also manages sources, users, all API keys and the settings",
 	"users_give_up": "Give up admin role",

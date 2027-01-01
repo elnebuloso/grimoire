@@ -37,6 +37,9 @@ export interface InvitationLink {
 	token: string;
 }
 
+/** An invitation just made, and the role of the expired one it replaced; null for none of either. */
+type NewInvitation = InvitationLink & { replacedRole: Role | null };
+
 function newLink(now: Date) {
 	const token = randomBytes(32).toString('base64url');
 	return {
@@ -50,7 +53,7 @@ function newLink(now: Date) {
 /**
  * Invites `email` on behalf of `invitedBy`, to an account with `role`. Refused for an address that is not one, that already
  * has an account, or that has an invitation waiting: that one is sent again instead. An expired one
- * is replaced, and nothing of it is kept, its role least of all.
+ * is replaced, and nothing of it is kept, its role least of all, which is only told.
  */
 export function inviteUser(
 	db: DatabaseSync,
@@ -58,17 +61,16 @@ export function inviteUser(
 	invitedBy: number,
 	now = new Date(),
 	role: Role | null = null
-): InvitationLink | { error: AuthProblem } {
+): NewInvitation | { error: AuthProblem } {
 	const address = normalizeEmail(email);
 	if (!looksLikeEmail(address)) return { error: 'email-invalid' };
 	return inTransaction(db, () => {
 		if (accountExists(db, address)) {
 			return { error: 'account-exists' as const };
 		}
-		db.prepare('DELETE FROM invitations WHERE email = ? AND expires_at <= ?').run(
-			address,
-			now.toISOString()
-		);
+		const replaced = db
+			.prepare('DELETE FROM invitations WHERE email = ? AND expires_at <= ? RETURNING role')
+			.get(address, now.toISOString()) as { role: Role | null } | undefined;
 		if (db.prepare('SELECT 1 FROM invitations WHERE email = ?').get(address)) {
 			return { error: 'invitation-exists' as const };
 		}
@@ -77,7 +79,7 @@ export function inviteUser(
 			`INSERT INTO invitations (email, token_hash, invited_by, sent_at, expires_at, role)
 			VALUES (?, ?, ?, ?, ?, ?)`
 		).run(address, link.hash, invitedBy, link.sentAt, link.expiresAt, role);
-		return { to: address, token: link.token };
+		return { to: address, token: link.token, replacedRole: replaced?.role ?? null };
 	});
 }
 
