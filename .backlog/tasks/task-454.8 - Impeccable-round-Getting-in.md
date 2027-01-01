@@ -4,10 +4,10 @@ title: 'Impeccable round: Getting in'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T16:25:13Z'
+updated_date: '2027-01-01T16:51:11Z'
 field_updated_at:
   status: '2027-01-01T15:22:11.929Z'
-  content: '2027-01-01T16:25:13.942Z'
+  content: '2027-01-01T16:51:11.585Z'
 labels:
   - admin
 dependencies: []
@@ -49,4 +49,6 @@ Measured: detector 0, audit 17/20, 6 P2, 4 P3; the P2 found by both critiques ne
 Round 1 committed (15b6168): F1 to F29 but F13, M1 to M10. Checked by the agent: full make test 1966 passed, e2e 37, lint clean. Taken back by the orchestrator: the typed address in the URL of /login/forgot (would stand in logs and the history; only next travels) and the word joiners in 'E-Mail' (F27). Afterwards --changed 599 passed, lint clean. Security: setup token compared as before, next checked at every step and kept in the sealed flow, an accepted setup token goes back with no-store. For document: the outcome of a step takes the focus on arrival; a cancel is a plain note; errors without the side menu stand where other pages do; no bookmark outside an area; the eye button is hidden without JavaScript. Next: second blind critique.
 
 Second blind critique: 31/40 (27, 31), no P0 or P1, 4 P2, 25 P3. Round 2 fixes all but F5 (the address cannot be named after a reload without standing in the URL), F8 (a login explains itself), F13 (a wrong token is never sent back), F20 (the sole admin without mail has the handbook), F29 (the same form sends again).
+
+Round 2 committed (4839240): all 24. hooks.server.ts and access.ts pass next on for a valid session only, limited to this site, by role and never to the login again; nothing weaker. Checked by the agent: full make test 1974 passed, one story file failed to load its module and passed alone; manage.e2e.ts 31, lint clean; the full run follows at the end. For document: a note is tied to the field it means; the error page has no line above it. Next: third blind critique.
 <!-- SECTION:NOTES:END -->
