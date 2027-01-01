@@ -254,7 +254,7 @@
 	"users_search": "Nach E-Mail filtern",
 	"apikeys_search": "Nach Name oder Besitzer filtern",
 	"apikeys_search_own": "Nach Name filtern",
-	"missed_search": "Abfragen filtern",
+	"missed_search": "Nach Frage, Quelle, Key oder Besitzer filtern",
 	"list_no_match": "Nichts passt zu den Filtern.",
 	"source_sync_now": "Jetzt synchronisieren",
 	"source_sync_cancel": "Sync abbrechen",
@@ -526,9 +526,16 @@
 	"source_history_failed": "fehlgeschlagen",
 	"source_history_cancelled": "abgebrochen",
 	"dead_links_lead": "Links in einer Seite, die zu keiner Seite und keiner Überschrift ihrer Quelle führen. Ein Klick öffnet die Datei an der Zeile beim Git-Host; ein reparierter Link verschwindet hier mit dem nächsten Sync.",
-	"dead_links_none": "Keine Quelle hat einen toten Link.",
+	"dead_links_none": "Keine synchronisierte Quelle hat einen toten Link.",
+	"dead_links_none_in": "{name} hat keinen toten Link.",
+	"dead_links_never_synced": "{name} wurde noch nie synchronisiert, ihre Links sind nicht geprüft.",
+	"dead_links_open_source": "Quelle öffnen",
+	"dead_links_no_such_source": "Diese Quelle gibt es nicht.",
+	"dead_links_unknown_source": "Unbekannte Quelle",
 	"copy_done": "Kopiert.",
 	"copy_failed": "Kopieren ging nicht. Markiere den Text und kopiere ihn von Hand.",
+	"copy_failed_open": "Kopieren ging nicht.",
+	"copy_open_list": "Liste öffnen",
 	"apikeys_copy": "Key kopieren",
 	"error_not_found": "Diese Seite gibt es nicht.",
 	"error_forbidden": "Diese Seite darfst du nicht öffnen.",
@@ -788,8 +795,6 @@
 	"source_resume": "Fortsetzen",
 	"source_paused_done": "Automatischer Sync von {name} pausiert.",
 	"source_resumed_done": "Automatischer Sync von {name} läuft wieder.",
-	"dead_links_none_here": "Diese Quelle hat keinen toten Link.",
-	"dead_links_all_sources": "Tote Links aller Quellen",
 	"source_syncing_pages": "synchronisiert, {done} von {total}",
 	"source_syncing_share": "synchronisiert, {percent}",
 	"source_mark_duplicate": "Duplikat",
@@ -883,7 +888,7 @@
 	"dead_link_section_missing": "Abschnitt fehlt",
 	"dead_link_outside": "außerhalb der Quelle",
 	"dead_link_included": "eingebunden in {file}",
-	"dead_links_copy": "Liste kopieren ({count})",
+	"list_copy": "Liste kopieren ({count: number})",
 	"dead_links_of": "Tote Links in {name} ({count})",
 	"missed_question_hint": "Öffnet sich auf der Startseite, die alle Quellen durchsucht.",
 	"missed_searched": "Durchsucht:",
@@ -899,6 +904,42 @@
 	"missed_remove_title": "„{question}“ aus der Liste entfernen?",
 	"missed_remove_consequence": "Der Eintrag kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
 	"missed_removed": "Eintrag entfernt.",
+	"missed_remove_listed": "Die {count: number} gelisteten entfernen",
+	"missed_remove_listed_title": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Eintrag aus der Liste entfernen?",
+				"countPlural=other": "{count: number} Einträge aus der Liste entfernen?"
+			}
+		}
+	],
+	"missed_remove_listed_consequence": "Alle Einträge, die zu „{search}“ passen, auf allen Seiten. Einer kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
+	"missed_removed_listed": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} Eintrag entfernt.",
+				"countPlural=other": "{count: number} Einträge entfernt."
+			}
+		}
+	],
+	"missed_list_heading": "Fragen, die die Dokumentation nicht oder nur teilweise beantwortet hat ({count: number})",
+	"missed_list_asked": [
+		{
+			"declarations": ["input count", "input question", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{question} (einmal gefragt)",
+				"countPlural=other": "{question} ({count: number}-mal gefragt)"
+			}
+		}
+	],
+	"missed_list_nothing": "nichts gefunden",
+	"missed_list_partly": "teilweise beantwortet, ohne: {words}",
+	"missed_list_only": "nur durchsucht: {names}",
 	"settings_operator": "Vom Betreiber eingestellt",
 	"settings_operator_lead": "Diese Werte kommen aus der Umgebung, mit der grimoire gestartet wurde. Um einen zu ändern, setze seine Variable und starte grimoire neu.",
 	"settings_schedule": "Globaler Zeitplan",

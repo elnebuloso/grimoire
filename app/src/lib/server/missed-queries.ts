@@ -1,12 +1,15 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { ListSpec } from '#lib/list.js';
 
 // Questions can carry internal details, so they are kept only as long as they help.
 const KEEP_DAYS = 30;
 // An agent stuck in a loop must not fill the disk within those days.
 const MAX_ENTRIES = 10_000;
+// What makes asks one entry; case and the closing mark are spelling. Only ASCII letters fold.
+const ENTRY = "lower(rtrim(question, ' ?!.')), sources, readable_sources";
 
 export interface MissedQuery {
-	/** The latest ask; stands for all with the same question, sources and readable sources, by any key. */
+	/** The latest ask; stands for all with the same question but for case and closing mark, the same sources and readable sources, by any key. */
 	id: number;
 	question: string;
 	/** The slugs asked for, sorted; null for a query across all sources. */
@@ -90,7 +93,7 @@ export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 			FROM missed_queries
 			LEFT JOIN api_keys ON api_keys.id = api_key_id
 			LEFT JOIN users ON users.id = api_keys.owner_id
-			GROUP BY question, sources, readable_sources
+			GROUP BY ${ENTRY}
 			ORDER BY lastAskedAt DESC`
 		)
 		.all() as unknown as (Pick<MissedQuery, 'id' | 'question' | 'count' | 'lastAskedAt'> &
@@ -112,16 +115,62 @@ export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 	}));
 }
 
-/** Removes an entry of the list with every ask it counts; false when it is gone already. */
-export function removeMissedQuery(db: DatabaseSync, id: number): boolean {
-	const entry = db
-		.prepare(
-			'SELECT question, sources, readable_sources AS readable FROM missed_queries WHERE id = ?'
-		)
-		.get(id) as { question: string; sources: string | null; readable: string | null } | undefined;
-	if (!entry) return false;
+/** Removes an entry of the list with every ask it counts. */
+export function removeMissedQuery(db: DatabaseSync, id: number) {
 	db.prepare(
-		'DELETE FROM missed_queries WHERE question = ? AND sources IS ? AND readable_sources IS ?'
-	).run(entry.question, entry.sources, entry.readable);
-	return true;
+		`DELETE FROM missed_queries
+		WHERE (${ENTRY}) IS (SELECT ${ENTRY} FROM missed_queries WHERE id = ?)`
+	).run(id);
+}
+
+/** Removes the entries with these IDs, as `listMissedQueries` gives them, with every ask they count. */
+export function removeMissedQueries(db: DatabaseSync, ids: number[]) {
+	// The asks are gathered per entry first: matching every ask with every entry takes minutes.
+	db.prepare(
+		`DELETE FROM missed_queries WHERE id IN (
+			SELECT ask.value
+			FROM (
+				SELECT id, max(asked_at), json_group_array(id) AS asks FROM missed_queries GROUP BY ${ENTRY}
+			) AS entry, json_each(entry.asks) AS ask
+			WHERE entry.id IN (SELECT value FROM json_each(?))
+		)`
+	).run(JSON.stringify(ids));
+}
+
+/** Names sources by their slugs; a slug from before a rename or a deletion stands for itself. */
+export function sourceNames(db: DatabaseSync): (slug: string) => string {
+	const sources = db.prepare('SELECT slug, name FROM sources').all() as unknown as {
+		slug: string;
+		name: string;
+	}[];
+	const names = new Map(sources.map(({ slug, name }) => [slug, name]));
+	return (slug) => names.get(slug) ?? slug;
+}
+
+/** How the list is searched and sorted; the search finds what a row shows, sources by slug too. */
+export function queryList(nameOf: (slug: string) => string): ListSpec<MissedQuery> {
+	return {
+		search: (query) => {
+			const slugs = [
+				query.sources,
+				query.readable === 'all' ? null : query.readable,
+				query.otherSources,
+				query.outsideSources
+			].flatMap((list) => list ?? []);
+			// Line by line, so nothing is found across two of them.
+			return [
+				query.question,
+				...(query.unknownWords ?? []),
+				...slugs,
+				...slugs.map(nameOf),
+				...query.keys.flatMap(({ name, owner }) => [name, owner ?? ''])
+			].join('\n');
+		},
+		sorts: {
+			question: (query) => query.question,
+			count: (query) => query.count,
+			asked: (query) => query.lastAskedAt
+		},
+		defaultSort: '-asked'
+	};
 }

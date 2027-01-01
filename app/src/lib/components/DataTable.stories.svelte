@@ -18,7 +18,7 @@
 	}));
 	const columns = [
 		{ label: 'Source', sort: 'name' },
-		{ label: 'Pages', sort: 'pages', numeric: true },
+		{ label: 'Pages', sort: 'pages', numeric: true, descending: true },
 		{ label: 'Note' }
 	];
 	// The list as the server reads it, to check that the table writes what the server reads.
@@ -56,6 +56,7 @@
 <Story
 	name="Sorted as the server applied it"
 	play={async ({ canvas }) => {
+		const urls = recordNavigation();
 		await expect(canvas.getByRole('columnheader', { name: /Pages/ })).toHaveAttribute(
 			'aria-sort',
 			'descending'
@@ -64,6 +65,9 @@
 			'aria-sort',
 			'none'
 		);
+		// Turned round from here, whichever way the column sorts first.
+		await userEvent.click(canvas.getByRole('button', { name: /Pages/ }));
+		await expect(urls.at(-1)!.search).toBe('?sort=pages');
 	}}
 >
 	{#snippet template()}
@@ -102,7 +106,7 @@
 		await expect(read().filters).toEqual({ status: 'synced' });
 
 		await userEvent.click(canvas.getByRole('button', { name: /Pages/ }));
-		await expect(read()).toMatchObject({ sort: 'pages', descending: false });
+		await expect(read()).toMatchObject({ sort: 'pages', descending: true });
 		await userEvent.click(canvas.getByRole('button', { name: /Source/ }));
 		await expect(read()).toMatchObject({ sort: 'name', descending: true });
 
@@ -146,7 +150,7 @@
 		pages.click();
 		await expect(urls.map((url) => url.search)).toEqual([
 			'?status=synced',
-			'?status=synced&sort=pages'
+			'?status=synced&sort=-pages'
 		]);
 	}}
 >
@@ -424,7 +428,8 @@
 	play={async ({ canvas }) => {
 		await expect(
 			canvas.getAllByRole('row').map((row) => row.textContent?.replace(/\s+/g, ' ').trim())
-		).toEqual(['Name', 'Team A', 'a1', 'a2', 'Team B', 'b1']);
+		).toEqual(['Name', 'Team A Copy', 'a1', 'a2', 'Team B Copy', 'b1']);
+		await expect(canvas.getByRole('columnheader', { name: 'Team A' })).toBeVisible();
 	}}
 >
 	{#snippet template()}
@@ -433,8 +438,55 @@
 			list={wholeList(['a1', 'a2', 'b1'])}
 			columns={[{ label: 'Name' }]}
 			key={(name) => name}
-			group={{ key: (name) => name[0], head: teamHead }}
+			group={{
+				key: (name) => name[0],
+				head: teamHead,
+				label: (name) => `Team ${name[0].toUpperCase()}`
+			}}
 			row={member}
+			empty={nobody}
+		/>
+	{/snippet}
+</Story>
+
+<Story
+	name="Actions for all that is listed"
+	play={async ({ canvas }) => {
+		const action = canvas.getByRole('button', { name: 'Copy all' });
+		const table = canvas.getByRole('table');
+		await expect(
+			action.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Members"
+			list={wholeList(['a1'])}
+			columns={[{ label: 'Name' }]}
+			key={(name) => name}
+			row={member}
+			actions={copyAll}
+			empty={nobody}
+		/>
+	{/snippet}
+</Story>
+
+<Story
+	name="No actions for an empty list"
+	play={async ({ canvas }) => {
+		await expect(canvas.getByText('Nobody')).toBeVisible();
+		await expect(canvas.queryByRole('button', { name: 'Copy all' })).toBeNull();
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Members"
+			list={wholeList<string>([])}
+			columns={[{ label: 'Name' }]}
+			key={(name) => name}
+			row={member}
+			actions={copyAll}
 			empty={nobody}
 		/>
 	{/snippet}
@@ -473,6 +525,8 @@
 		</table>
 	</td>
 {/snippet}
-{#snippet teamHead(name: string)}Team {name[0].toUpperCase()}{/snippet}
+{#snippet teamHead(name: string)}Team {name[0].toUpperCase()}
+	<button>Copy</button>{/snippet}
+{#snippet copyAll()}<button>Copy all</button>{/snippet}
 {#snippet member(name: string)}<td>{name}</td>{/snippet}
 {#snippet nobody()}<p>Nobody</p>{/snippet}

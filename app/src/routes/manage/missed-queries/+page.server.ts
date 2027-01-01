@@ -1,28 +1,23 @@
 import { error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { database } from '#lib/server/db/index.js';
-import { listSources } from '#lib/server/admin/sources.js';
-import { listMissedQueries, removeMissedQuery } from '#lib/server/missed-queries.js';
-import { listPage, readListParams, type ListSpec } from '#lib/list.js';
-
-type Query = ReturnType<typeof listMissedQueries>[number];
-
-const QUERY_LIST: ListSpec<Query> = {
-	search: (query) => query.question,
-	sorts: {
-		question: (query) => query.question,
-		count: (query) => query.count,
-		asked: (query) => query.lastAskedAt
-	},
-	defaultSort: '-asked'
-};
+import {
+	listMissedQueries,
+	queryList,
+	removeMissedQueries,
+	removeMissedQuery,
+	sourceNames
+} from '#lib/server/missed-queries.js';
+import { listedRows, listPage, readListParams } from '#lib/list.js';
 
 export const load: PageServerLoad = ({ url }) => {
-	const params = readListParams(url, QUERY_LIST);
-	const names = new Map(listSources(database()).map(({ slug, name }) => [slug, name]));
-	// A slug from before a rename or a deletion stands for itself.
-	const named = (slugs: string[] | null) => slugs && slugs.map((slug) => names.get(slug) ?? slug);
-	const queries = listPage(listMissedQueries(database()), params, QUERY_LIST);
+	const db = database();
+	const nameOf = sourceNames(db);
+	const spec = queryList(nameOf);
+	const params = readListParams(url, spec);
+	const named = (slugs: string[] | null) => slugs && slugs.map(nameOf);
+	const all = listMissedQueries(db);
+	const queries = listPage(all, params, spec);
 	return {
 		queries: {
 			...queries,
@@ -34,13 +29,30 @@ export const load: PageServerLoad = ({ url }) => {
 				outsideSources: named(query.outsideSources)
 			}))
 		},
-		filtered: params.search !== ''
+		search: params.search,
+		/** When the latest of all was asked: what came later is not in the list yet. */
+		upTo: all[0]?.lastAskedAt ?? ''
 	};
 };
 
 export const actions = {
 	remove: async ({ request }) => {
-		// Removed in another window, or past its 30 days.
-		if (!removeMissedQuery(database(), Number((await request.formData()).get('id')))) error(404);
+		// One already gone is what was asked for.
+		removeMissedQuery(database(), Number((await request.formData()).get('id')));
+	},
+	removeListed: async ({ request }) => {
+		const data = await request.formData();
+		const search = String(data.get('search') ?? '').trim();
+		// Without a search it would empty the whole list.
+		if (!search) error(400);
+		const upTo = String(data.get('upTo') ?? '');
+		const db = database();
+		const params = { search, filters: {}, sort: 'asked', descending: true, page: 1 };
+		// An entry asked since the page was loaded stays: nobody has seen that.
+		const ids = listedRows(listMissedQueries(db), params, queryList(sourceNames(db)))
+			.filter((query) => query.lastAskedAt <= upTo)
+			.map((query) => query.id);
+		removeMissedQueries(db, ids);
+		return { removed: ids.length };
 	}
 } satisfies Actions;

@@ -384,6 +384,32 @@ describe('admin access guard', () => {
 		expect(action.resolve).not.toHaveBeenCalled();
 	});
 
+	it('serves the lists to copy to an admin only', async () => {
+		const editor = await editorSession();
+		const ended = (await admin.auth.login(db, 'admin-pc', {
+			email: 'admin@example.com',
+			password: PASSWORD
+		})) as { session: string };
+		for (const list of ['/manage/dead-links/list', '/manage/missed-queries/list']) {
+			const admitted = request(list, ended.session);
+			expect(await admitted.run()).toBe(served);
+
+			const withoutRole = request(list, editor);
+			const refused = await thrown(withoutRole.run);
+			expect(isHttpError(refused) && refused.status).toBe(403);
+			expect(withoutRole.resolve).not.toHaveBeenCalled();
+		}
+		db.exec("UPDATE sessions SET expires_at = '2000-01-01T00:00:00.000Z'");
+		for (const list of ['/manage/dead-links/list', '/manage/missed-queries/list']) {
+			for (const session of [ended.session, undefined]) {
+				const visitor = request(list, session);
+				const sent = await thrown(visitor.run);
+				expect(isRedirect(sent) && sent.location).toBe(`/login?next=${encodeURIComponent(list)}`);
+				expect(visitor.resolve).not.toHaveBeenCalled();
+			}
+		}
+	});
+
 	it('hides the setup once done and requires a session for the management area', async () => {
 		const session = await setUpAdmin();
 

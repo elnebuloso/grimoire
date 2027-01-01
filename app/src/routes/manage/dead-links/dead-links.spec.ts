@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
 import * as page from './+page.server';
+import { GET } from './list/+server';
 
 let db: DatabaseSync;
 
@@ -24,6 +25,11 @@ function load(query = '') {
 	return page.load({ url, locals: { user: ADMIN } } as never);
 }
 
+async function list(query = '') {
+	const url = new URL(`https://grimoire.example/manage/dead-links/list${query}`);
+	return (await GET({ url } as never)).text();
+}
+
 beforeEach(() => {
 	db = openDatabase(':memory:');
 	db.exec(`
@@ -35,13 +41,13 @@ beforeEach(() => {
 
 interface Loaded {
 	links: { rows: { source: string; target: string }[]; total: number; pageCount: number };
-	sources: Record<string, { total: number; text: string }>;
-	ofOneSource: boolean;
+	counts: Record<string, number>;
+	options: { value: string; label: string }[];
 }
 
 describe('dead links page', () => {
 	it('has nothing to list without dead links', () => {
-		expect(load()).toMatchObject({ links: { rows: [], total: 0 }, sources: {} });
+		expect(load()).toMatchObject({ links: { rows: [], total: 0 }, counts: {}, options: [] });
 	});
 
 	it('lists the links source by source', () => {
@@ -66,30 +72,77 @@ describe('dead links page', () => {
 		expect(targets('?search=index.md')).toEqual(['old-invoices']);
 		expect(targets('?search=invoices')).toEqual(['old-invoices']);
 		expect(targets('?source=1')).toEqual(['gone']);
-		expect(load('?source=1')).toMatchObject({ ofOneSource: true });
+		expect(load('?source=1')).toMatchObject({ source: { name: 'Platform auth' } });
 	});
 
-	it('cuts a long list into pages, but copies all links of a source', () => {
+	it('offers the sources with a dead link, two of one name with their slugs, and the one chosen', () => {
+		db.exec(`INSERT INTO sources (id, slug, name, git_url, branch, path)
+			VALUES (3, 'auth-old', 'Platform auth', 'https://git.example.com/o.git', 'main', ''),
+				(4, 'wiki', 'A wiki', 'https://git.example.com/w.git', 'main', '')`);
+		for (const sourceId of [1, 2, 3]) addDeadLink(sourceId, 'a.md', 'x');
+		const offered = [
+			{ value: '2', label: 'Billing docs' },
+			{ value: '3', label: 'Platform auth (auth-old)' },
+			{ value: '1', label: 'Platform auth (platform-auth)' }
+		];
+
+		expect((load() as Loaded).options).toEqual(offered);
+		expect((load('?source=4') as Loaded).options).toEqual([
+			{ value: '4', label: 'A wiki' },
+			...offered
+		]);
+		expect((load('?source=99') as Loaded).options).toEqual([
+			...offered,
+			{ value: '99', label: 'Unknown source' }
+		]);
+	});
+
+	it('tells a source without a dead link from one never synced and one that does not exist', () => {
+		db.exec("UPDATE sources SET last_synced_at = '2026-10-30T12:00:00.000Z' WHERE id = 1");
+
+		expect(load('?source=1')).toMatchObject({ source: { neverSynced: false } });
+		expect(load('?source=2')).toMatchObject({ source: { neverSynced: true } });
+		expect(load('?source=99')).toMatchObject({ source: null });
+		expect((load() as { source?: unknown }).source).toBeUndefined();
+	});
+
+	it('copies what is listed, on all pages', async () => {
 		for (let link = 0; link < 30; link++) addDeadLink(1, `page-${link}.md`, `gone-${link}`);
+		addDeadLink(2, 'index.md', 'z');
 
-		const { links, sources } = load('?search=page-1') as Loaded;
-		expect(links.total).toBe(11);
-		expect((load() as Loaded).links).toMatchObject({ pageCount: 2 });
-		expect(sources[1].total).toBe(30);
-		const lines = sources[1].text.split('\n');
-		expect(lines[0]).toBe('Dead links in Platform auth (30)');
-		expect(lines).toContain('- page-7.md → gone-7 (file missing)');
+		expect(load()).toMatchObject({ links: { pageCount: 2 }, counts: { 1: 30, 2: 1 } });
+		const all = (await list('?source=1')).split('\n');
+		expect(all[0]).toBe('Dead links in Platform auth (30)');
+		expect(all).toHaveLength(31);
+
+		expect(load('?search=page-1')).toMatchObject({ links: { total: 11 }, counts: { 1: 11 } });
+		const found = (await list('?source=1&search=page-1')).split('\n');
+		expect(found[0]).toBe('Dead links in Platform auth (11)');
+		expect(found).toContain('- page-17.md → gone-17 (file missing)');
+		expect(found).not.toContain('- page-7.md → gone-7 (file missing)');
 	});
 
-	it('names the link as written, its line and the file that includes it', () => {
+	it('copies several sources one below the other, and says when nothing is left', async () => {
+		expect(await list()).toBe('Nothing matches the filters.');
+		addDeadLink(1, 'a.md', 'x');
+		addDeadLink(2, 'index.md', 'z');
+
+		expect(await list()).toBe(
+			[
+				'Dead links in Billing docs (1)\n- index.md → z (file missing)',
+				'Dead links in Platform auth (1)\n- a.md → x (file missing)'
+			].join('\n\n')
+		);
+	});
+
+	it('names the link as written, its line and the file that includes it', async () => {
 		addDeadLink(1, 'a.md', 'gone');
 		addDeadLink(1, 'b.md', 'lost');
 		db.exec(`UPDATE links SET written = './gone.md', line = 7 WHERE target = 'gone';
 			UPDATE links SET written = 'lost.md', line = 2, included_file = 'shared/note.md'
 			WHERE target = 'lost'`);
 
-		const { sources } = load() as Loaded;
-		expect(sources[1].text.split('\n').slice(1)).toEqual([
+		expect((await list('?source=1')).split('\n').slice(1)).toEqual([
 			'- a.md:7 → ./gone.md (file missing)',
 			'- shared/note.md:2, included in b.md → lost.md (file missing)'
 		]);
@@ -97,11 +150,12 @@ describe('dead links page', () => {
 		expect((load('?search=shared/note') as Loaded).links.total).toBe(1);
 	});
 
-	it('copies the address of a file on a known Git host, without credentials', () => {
+	it('copies the address of a file on a known Git host, without credentials', async () => {
 		db.exec("UPDATE sources SET git_url = 'https://bot:secret@gitlab.com/a/b.git' WHERE id = 1");
 		addDeadLink(1, 'a.md', 'gone');
-		const { sources } = load() as Loaded;
-		expect(sources[1].text).toContain('\n  https://gitlab.com/a/b/-/blob/main/a.md');
+		const text = await list('?source=1');
+		expect(text).toContain('\n  https://gitlab.com/a/b/-/blob/main/a.md');
+		expect(text).not.toContain('secret');
 		expect(JSON.stringify(load())).not.toContain('secret');
 	});
 });

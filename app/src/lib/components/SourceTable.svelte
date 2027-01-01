@@ -64,7 +64,12 @@
 					{ label: m.source(), sort: 'name' },
 					{ label: m.visibility() },
 					{ label: m.pages(), numeric: true },
-					{ label: m.last_check_in_zone({ zone: timeZone }), sort: 'checked', roomy: true },
+					{
+						label: m.last_check_in_zone({ zone: timeZone }),
+						sort: 'checked',
+						roomy: true,
+						descending: true
+					},
 					status,
 					{ label: m.users_actions() }
 				]

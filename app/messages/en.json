@@ -254,7 +254,7 @@
 	"users_search": "Filter by email",
 	"apikeys_search": "Filter by name or owner",
 	"apikeys_search_own": "Filter by name",
-	"missed_search": "Filter the queries",
+	"missed_search": "Filter by question, source, key or owner",
 	"list_no_match": "Nothing matches the filters.",
 	"source_sync_now": "Sync now",
 	"source_sync_cancel": "Cancel sync",
@@ -526,9 +526,16 @@
 	"source_history_failed": "failed",
 	"source_history_cancelled": "cancelled",
 	"dead_links_lead": "Links in a page that lead to no page or heading of their source. A click opens the file at its line on the Git host; once a repaired link is synced, it leaves this list.",
-	"dead_links_none": "No source has a dead link.",
+	"dead_links_none": "No synced source has a dead link.",
+	"dead_links_none_in": "{name} has no dead link.",
+	"dead_links_never_synced": "{name} has never been synced, so its links are not checked.",
+	"dead_links_open_source": "Open the source",
+	"dead_links_no_such_source": "There is no such source.",
+	"dead_links_unknown_source": "Unknown source",
 	"copy_done": "Copied.",
 	"copy_failed": "Could not copy. Select the text and copy it by hand.",
+	"copy_failed_open": "Could not copy.",
+	"copy_open_list": "Open the list",
 	"apikeys_copy": "Copy key",
 	"error_not_found": "This page does not exist.",
 	"error_forbidden": "You may not open this page.",
@@ -788,8 +795,6 @@
 	"source_resume": "Resume",
 	"source_paused_done": "Automatic sync of {name} is paused.",
 	"source_resumed_done": "Automatic sync of {name} has resumed.",
-	"dead_links_none_here": "This source has no dead link.",
-	"dead_links_all_sources": "Dead links of all sources",
 	"source_syncing_pages": "syncing, {done} of {total}",
 	"source_syncing_share": "syncing, {percent}",
 	"source_mark_duplicate": "Duplicate",
@@ -883,7 +888,7 @@
 	"dead_link_section_missing": "section missing",
 	"dead_link_outside": "outside the source",
 	"dead_link_included": "included in {file}",
-	"dead_links_copy": "Copy list ({count})",
+	"list_copy": "Copy list ({count: number})",
 	"dead_links_of": "Dead links in {name} ({count})",
 	"missed_question_hint": "Opens on Start, which searches all sources.",
 	"missed_searched": "Searched:",
@@ -899,6 +904,42 @@
 	"missed_remove_title": "Remove \"{question}\" from the list?",
 	"missed_remove_consequence": "It comes back when an agent asks it again without a result.",
 	"missed_removed": "Entry removed.",
+	"missed_remove_listed": "Remove the {count: number} listed",
+	"missed_remove_listed_title": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Remove {count: number} entry from the list?",
+				"countPlural=other": "Remove {count: number} entries from the list?"
+			}
+		}
+	],
+	"missed_remove_listed_consequence": "All entries that match \"{search}\", on all pages. One comes back when an agent asks it again without a result.",
+	"missed_removed_listed": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} entry removed.",
+				"countPlural=other": "{count: number} entries removed."
+			}
+		}
+	],
+	"missed_list_heading": "Questions the documentation did not answer, or only in part ({count: number})",
+	"missed_list_asked": [
+		{
+			"declarations": ["input count", "input question", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{question} (asked once)",
+				"countPlural=other": "{question} (asked {count: number} times)"
+			}
+		}
+	],
+	"missed_list_nothing": "nothing found",
+	"missed_list_partly": "answered in part, without: {words}",
+	"missed_list_only": "searched only: {names}",
 	"settings_operator": "Set by the operator",
 	"settings_operator_lead": "These come from the environment grimoire was started with. To change one, set its variable and restart grimoire.",
 	"settings_schedule": "Global schedule",

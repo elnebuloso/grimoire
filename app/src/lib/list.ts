@@ -82,6 +82,11 @@ function compare(a: string | number | null, b: string | number | null): number {
 	return String(a).localeCompare(String(b), undefined, { sensitivity: 'base', numeric: true });
 }
 
+/** All rows a list shows, on every page, in its order. */
+export function listedRows<Row>(rows: Row[], params: ListParams, spec: ListSpec<Row>): Row[] {
+	return listPage(rows, { ...params, page: 1 }, spec, rows.length || 1).rows;
+}
+
 /** The rows of the page `params` ask for, searched, filtered and sorted. */
 export function listPage<Row>(
 	rows: Row[],

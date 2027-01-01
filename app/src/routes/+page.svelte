@@ -115,7 +115,7 @@
 				columns={[
 					{ label: m.source(), sort: 'name' },
 					{ label: m.visibility(), hint: visitor ? m.start_internal_hint() : undefined },
-					{ label: m.pages(), sort: 'pages', numeric: true }
+					{ label: m.pages(), sort: 'pages', numeric: true, descending: true }
 				]}
 			>
 				{#snippet row(source)}

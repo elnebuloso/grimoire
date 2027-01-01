@@ -1,34 +1,42 @@
 import type { PageServerLoad } from './$types';
 import { database } from '#lib/server/db/index.js';
-import { deadLinks, type DeadLink } from '#lib/server/admin/status.js';
-import { listPage, readListParams, type ListSpec } from '#lib/list.js';
-import { MISSING, linkListText } from '#lib/dead-links.js';
-
-const LINK_LIST: ListSpec<DeadLink> = {
-	search: (link) =>
-		`${link.name} ${link.source} ${link.file}#${link.anchor ?? ''} ${link.target} ${link.written ?? ''} ${link.includedFile ?? ''} ${MISSING[link.missing]()}`,
-	// Reached from the overview and from the status of a source.
-	filters: { source: (link) => String(link.sourceId) },
-	// Links of one source keep their order, by page and section.
-	sorts: { source: (link) => link.source }
-};
+import { deadLinks } from '#lib/server/admin/status.js';
+import { sourceStats } from '#lib/server/stats.js';
+import { listedRows, listPage, readListParams } from '#lib/list.js';
+import { LINK_LIST } from '#lib/dead-links.js';
+import { m } from '#lib/paraglide/messages.js';
 
 export const load: PageServerLoad = ({ url }) => {
-	const all = deadLinks(database());
+	const db = database();
+	const all = deadLinks(db);
 	const params = readListParams(url, LINK_LIST);
-	const links = listPage(all, params, LINK_LIST);
-	// Every dead link of the sources on this page, to copy: also those the search or the page leave out.
-	const bySource = Map.groupBy(all, (link) => link.sourceId);
-	const shown = new Set(links.rows.map((link) => link.sourceId));
+	const listed = Map.groupBy(listedRows(all, params, LINK_LIST), (link) => link.sourceId);
+	const chosen = params.filters.source;
+	const withDeadLinks = new Set(all.map((link) => String(link.sourceId)));
+	const sources = sourceStats(db).map(({ id, slug, name, lastSync }) => ({
+		id: String(id),
+		slug,
+		name,
+		neverSynced: lastSync === null
+	}));
+	const offered = sources
+		.filter(({ id }) => withDeadLinks.has(id) || id === chosen)
+		.toSorted((a, b) => a.name.localeCompare(b.name));
+	const nameCounts = Map.groupBy(offered, ({ name }) => name);
+	const options = offered.map(({ id, slug, name }) => ({
+		value: id,
+		label: nameCounts.get(name)!.length > 1 ? `${name} (${slug})` : name
+	}));
+	const source = offered.find(({ id }) => id === chosen);
+	// Else the select stands blank.
+	if (chosen && !source) options.push({ value: chosen, label: m.dead_links_unknown_source() });
 	return {
-		links,
-		sources: Object.fromEntries(
-			[...shown].map((id) => {
-				const ofSource = bySource.get(id)!;
-				return [id, { total: ofSource.length, text: linkListText(ofSource) }];
-			})
-		),
-		ofOneSource: params.filters.source !== undefined,
-		searched: params.search !== ''
+		links: listPage(all, params, LINK_LIST),
+		/** How many links of each source are listed, on all pages. */
+		counts: Object.fromEntries([...listed].map(([id, links]) => [id, links.length])),
+		options,
+		/** The source of the filter: null for one that does not exist, undefined without a filter. */
+		source: chosen ? (source ?? null) : undefined,
+		search: params.search
 	};
 };

@@ -10,24 +10,22 @@
 
 	let { data }: PageProps = $props();
 	type Link = PageProps['data']['links']['rows'][number];
+
+	const sourcePage = (id: string) => resolve('/manage/sources/[id]/[[tab=tab]]', { id });
+	// What is listed of one source, on all pages.
+	const listOf = (id: string) =>
+		`${resolve('/manage/dead-links/list')}?${new URLSearchParams({ source: id, search: data.search })}`;
 </script>
 
 <PageHead title={m.dead_links()}>{m.dead_links_lead()}</PageHead>
 
-{#if data.ofOneSource}
-	<p><a href={resolve('/manage/dead-links')}>{m.dead_links_all_sources()}</a></p>
-{/if}
-
 {#snippet source(link: Link)}
-	{@const { total, text } = data.sources[link.sourceId]}
+	{@const label = m.list_copy({ count: data.counts[link.sourceId] })}
+	{@const id = String(link.sourceId)}
 	<div class="source">
-		<SourceLabel
-			name={link.name}
-			slug={link.source}
-			href={resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(link.sourceId) })}
-		/>
+		<SourceLabel name={link.name} slug={link.source} href={sourcePage(id)} />
 		<div class="copy">
-			<CopyButton value={text} label={m.dead_links_copy({ count: total })} />
+			<CopyButton href={listOf(id)} {label} buttonLabel="{label}: {link.name}" />
 		</div>
 	</div>
 {/snippet}
@@ -38,12 +36,13 @@
 		list={data.links}
 		key={(link) => link.id}
 		search={m.dead_links_search()}
+		filters={[{ name: 'source', label: m.source(), options: data.options }]}
 		columns={[
 			{ label: m.dead_link_file() },
 			{ label: m.dead_link_target() },
 			{ label: m.dead_link_missing() }
 		]}
-		group={{ key: (link) => link.sourceId, head: source }}
+		group={{ key: (link) => link.sourceId, head: source, label: (link) => link.name }}
 	>
 		{#snippet row(link)}
 			<th scope="row">
@@ -59,11 +58,18 @@
 		{/snippet}
 		{#snippet empty()}
 			<p class="muted">
-				{data.searched
-					? m.list_no_match()
-					: data.ofOneSource
-						? m.dead_links_none_here()
-						: m.dead_links_none()}
+				{#if data.search}
+					{m.list_no_match()}
+				{:else if data.source === undefined}
+					{m.dead_links_none()}
+				{:else if data.source === null}
+					{m.dead_links_no_such_source()}
+				{:else if data.source.neverSynced}
+					{m.dead_links_never_synced({ name: data.source.name })}
+					<a href={sourcePage(data.source.id)}>{m.dead_links_open_source()}</a>
+				{:else}
+					{m.dead_links_none_in({ name: data.source.name })}
+				{/if}
 			</p>
 		{/snippet}
 	</DataTable>

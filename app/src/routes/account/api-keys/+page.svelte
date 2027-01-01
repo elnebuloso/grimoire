@@ -309,7 +309,7 @@
 			columns={[
 				{ label: m.field_name(), sort: 'name' },
 				{ label: m.apikeys_reads() },
-				{ label: m.apikeys_last_used_heading(), sort: 'used' },
+				{ label: m.apikeys_last_used_heading(), sort: 'used', descending: true },
 				{ label: m.requests_count(), hint: m.requests_hint() },
 				{ label: m.apikeys_valid_until_heading(), sort: 'validUntil' },
 				{ label: m.users_actions() }

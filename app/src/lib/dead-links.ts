@@ -1,11 +1,22 @@
 import { m } from '#lib/paraglide/messages.js';
 import type { DeadLink } from '#lib/server/admin/status.js';
+import type { ListSpec } from '#lib/list.js';
 
 /** What a dead link leads to instead of a page or section. */
 export const MISSING: Record<DeadLink['missing'], () => string> = {
 	page: m.dead_link_page_missing,
 	section: m.dead_link_section_missing,
 	outside: m.dead_link_outside
+};
+
+/** How the dead links are searched and filtered, on their page and in the list to copy. */
+export const LINK_LIST: ListSpec<DeadLink> = {
+	search: (link) =>
+		`${link.name} ${link.source} ${link.file}#${link.anchor ?? ''} ${link.target} ${link.written ?? ''} ${link.includedFile ?? ''} ${MISSING[link.missing]()}`,
+	// Reached from the overview and from the status of a source.
+	filters: { source: (link) => String(link.sourceId) },
+	// Links of one source keep their order, by page and section.
+	sorts: { source: (link) => link.source }
 };
 
 /** The file a dead link stands in, with its line where that is known. */

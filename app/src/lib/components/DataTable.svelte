@@ -23,6 +23,7 @@
 		search,
 		filters = [],
 		current,
+		actions,
 		empty
 	}: {
 		/** Names the table and its scroll region. */
@@ -30,7 +31,8 @@
 		list: ListPage<Row>;
 		/**
 		 * `sort` names the sort key of a sortable column; `numeric` aligns it to the end; `hint`
-		 * explains it below its label; `roomy` leaves it out in narrow windows, where the row
+		 * explains it below its label; `descending` sorts it that way on the first click, for
+		 * numbers and dates whose highest or latest is asked for; `roomy` leaves it out in narrow windows, where the row
 		 * has to hide its cell too.
 		 */
 		columns: {
@@ -38,19 +40,29 @@
 			sort?: string;
 			numeric?: boolean;
 			hint?: string;
+			descending?: boolean;
 			roomy?: boolean;
 		}[];
 		key: (row: Row) => string | number;
 		/** The cells of one row. */
 		row: Snippet<[Row]>;
-		/** Rows that follow each other with the same key stand under one head, given their first row. */
-		group?: { key: (row: Row) => string | number; head: Snippet<[Row]> };
+		/**
+		 * Rows that follow each other with the same key stand under one head, given their first row.
+		 * `label` names a head that holds more than its name, such as a button.
+		 */
+		group?: {
+			key: (row: Row) => string | number;
+			head: Snippet<[Row]>;
+			label?: (row: Row) => string;
+		};
 		/** Names the search field, inside it where no select stands beside it; no field without it. */
 		search?: string;
 		/** One stands beside the search as a select; several open from a button. */
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
 		current?: string;
+		/** What can be done with all that is listed, above the table; not shown when nothing is. */
+		actions?: Snippet;
 		/** Shown in place of the table when nothing is listed. */
 		empty: Snippet;
 	} = $props();
@@ -150,9 +162,10 @@
 		return list.sort.descending ? 'descending' : 'ascending';
 	}
 
-	function sortBy(column: { sort?: string }) {
-		const ascending = sortState(column) !== 'ascending';
-		show({ sort: `${ascending ? '' : '-'}${column.sort}` });
+	function sortBy(column: { sort?: string; descending?: boolean }) {
+		const sorted = sortState(column);
+		const descending = sorted === 'none' ? column.descending : sorted === 'ascending';
+		show({ sort: `${descending ? '-' : ''}${column.sort}` });
 	}
 
 	const ARROWS = { ascending: '↑', descending: '↓', none: '↕' };
@@ -259,6 +272,7 @@
 {#if list.total === 0}
 	{@render empty()}
 {:else}
+	{#if actions}<div class="actions">{@render actions()}</div>{/if}
 	<TableScroll {label}>
 		<table class:opens={current !== undefined}>
 			<thead bind:this={head}>
@@ -286,7 +300,9 @@
 				{#each list.rows as item, index (key(item))}
 					{#if group && (index === 0 || group.key(list.rows[index - 1]) !== group.key(item))}
 						<tr class="group"
-							><th scope="colgroup" colspan={columns.length}>{@render group.head(item)}</th></tr
+							><th scope="colgroup" colspan={columns.length} aria-label={group.label?.(item)}
+								>{@render group.head(item)}</th
+							></tr
 						>
 					{/if}
 					<tr data-key={key(item)} class:current={String(key(item)) === current}
@@ -394,6 +410,20 @@
 		flex: none;
 		min-height: 34px;
 		margin-block: -6px;
+	}
+	/* A name of any length, as in the list of sources. */
+	.tools select {
+		max-width: 20rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--s3);
+	}
+	/* After the last button: a message must not move one. */
+	.actions > :global([role='status']) {
+		order: 1;
 	}
 	/* A page may set the width, such as that of the table below. */
 	.search {

@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import ActionMenu from '#lib/components/ActionMenu.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { ActionResult } from '$app/forms';
 	import type { AskingKey } from '#lib/server/missed-queries.js';
 	import type { PageProps } from './$types';
 
@@ -16,7 +19,21 @@
 	const KEYS_SHOWN = 3;
 	const tryQuery = (question: string) => new URLSearchParams({ q: question }).toString();
 	const keyList = ({ name, owner }: AskingKey) =>
-		new URLSearchParams({ search: name, ...(owner && { owner }) }).toString();
+		// The list of keys searches in name and owner, one behind the other.
+		new URLSearchParams({ search: owner ? `${name} ${owner}` : name }).toString();
+
+	// A question has up to 500 characters, too many for a title or a name read aloud.
+	const NAME_LENGTH = 80;
+	function short(text: string) {
+		const characters = [...text];
+		if (characters.length <= NAME_LENGTH) return text;
+		return `${characters.slice(0, NAME_LENGTH).join('').trimEnd()}…`;
+	}
+
+	const removedListed = (result: ActionResult) =>
+		result.type === 'success'
+			? m.missed_removed_listed({ count: Number(result.data?.removed) })
+			: undefined;
 </script>
 
 {#snippet keys(asking: AskingKey[])}
@@ -40,13 +57,32 @@
 		columns={[
 			{ label: m.missed_question(), sort: 'question', hint: m.missed_question_hint() },
 			{ label: m.missed_unknown_words(), hint: m.missed_unknown_words_hint() },
-			{ label: m.missed_count(), sort: 'count', numeric: true },
-			{ label: m.missed_last_asked(), sort: 'asked' },
+			{ label: m.missed_count(), sort: 'count', numeric: true, descending: true },
+			{ label: m.missed_last_asked(), sort: 'asked', descending: true },
 			{ label: m.users_actions() }
 		]}
 	>
+		{#snippet actions()}
+			<CopyButton
+				href="{resolve('/manage/missed-queries/list')}{page.url.search}"
+				label={m.list_copy({ count: data.queries.total })}
+			/>
+			{#if data.search && data.queries.total > 1}
+				<ConfirmAction
+					action="?/removeListed"
+					title={m.missed_remove_listed_title({ count: data.queries.total })}
+					consequence={m.missed_remove_listed_consequence({ search: short(data.search) })}
+					label={m.missed_remove_listed({ count: data.queries.total })}
+					confirmLabel={m.missed_remove()}
+					success={removedListed}
+				>
+					<input type="hidden" name="search" value={data.search} />
+					<input type="hidden" name="upTo" value={data.upTo} />
+				</ConfirmAction>
+			{/if}
+		{/snippet}
 		{#snippet row(query)}
-			<td>
+			<th scope="row" class="text">
 				<a href="{resolve('/')}?{tryQuery(query.question)}">{query.question}</a>
 				<div class="note">
 					{m.missed_searched()}
@@ -76,8 +112,8 @@
 						{/if}
 					</div>
 				{/if}
-			</td>
-			<td>
+			</th>
+			<td class="text">
 				{#if query.unknownWords}<code>{query.unknownWords.join(', ')}</code>{:else}<span
 						class="muted">{m.missed_nothing_found()}</span
 					>{/if}
@@ -91,13 +127,13 @@
 			<td class="num">{query.count}</td>
 			<td class="when"><DateTime value={query.lastAskedAt} timeZone={data.timeZone} short /></td>
 			<td>
-				<ActionMenu label={m.source_actions_named({ name: query.question })}>
+				<ActionMenu label={m.source_actions_named({ name: short(query.question) })}>
 					<ConfirmAction
 						action="?/remove"
-						title={m.missed_remove_title({ question: query.question })}
+						title={m.missed_remove_title({ question: short(query.question) })}
 						consequence={m.missed_remove_consequence()}
 						label={m.missed_remove()}
-						buttonLabel={m.missed_remove_named({ question: query.question })}
+						buttonLabel={m.missed_remove_named({ question: short(query.question) })}
 						success={m.missed_removed()}
 					>
 						<input type="hidden" name="id" value={query.id} />
@@ -106,12 +142,21 @@
 			</td>
 		{/snippet}
 		{#snippet empty()}<p class="muted">
-				{data.filtered ? m.list_no_match() : m.missed_none()}
+				{data.search ? m.list_no_match() : m.missed_none()}
 			</p>{/snippet}
 	</DataTable>
 </section>
 
 <style>
+	/* The name of the search has to fit its field. */
+	.sheet {
+		--search-width: 22rem;
+	}
+	/* A question may hold a word without a place to break, such as a checksum. */
+	.text {
+		overflow-wrap: anywhere;
+	}
+
 	.note {
 		color: var(--muted);
 		font-size: var(--fs-3);

@@ -2,7 +2,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { createApiKey, revokeApiKey } from './api-keys';
 import { openDatabase } from './db/schema';
-import { listMissedQueries, recordMissedQuery, removeMissedQuery } from './missed-queries';
+import {
+	listMissedQueries,
+	recordMissedQuery,
+	removeMissedQueries,
+	removeMissedQuery
+} from './missed-queries';
 
 let db: DatabaseSync;
 
@@ -136,9 +141,46 @@ describe('missed queries', () => {
 		});
 		expect(all).toMatchObject({ count: 1, readable: 'all', outsideSources: null });
 
-		expect(removeMissedQuery(db, limited.id)).toBe(true);
+		removeMissedQuery(db, limited.id);
 		expect(listMissedQueries(db)).toEqual([all]);
-		expect(removeMissedQuery(db, limited.id)).toBe(false);
+		// Gone already.
+		removeMissedQuery(db, limited.id);
+		expect(listMissedQueries(db)).toEqual([all]);
+	});
+
+	it('counts spellings of a question as one entry, shown as last asked and removed together', () => {
+		const ask = (question: string, sources: string[] | null, days: number) =>
+			recordMissedQuery(db, { question, sources, readable: 'all' }, daysLater(days));
+		ask('Kubernetes ingress annotations?', null, 0);
+		ask('kubernetes ingress annotations', null, 1);
+		ask('kubernetes ingress annotations', ['platform-docs'], 2);
+
+		const [other, entry] = listMissedQueries(db);
+		expect(entry).toMatchObject({ question: 'kubernetes ingress annotations', count: 2 });
+		expect(other).toMatchObject({ sources: ['platform-docs'], count: 1 });
+
+		removeMissedQuery(db, entry.id);
+		expect(count()).toBe(1);
+		expect(listMissedQueries(db)).toEqual([other]);
+	});
+
+	it('removes several entries with every ask and spelling, and only them', () => {
+		const ask = (question: string, readable: 'all' | string[], days: number) =>
+			recordMissedQuery(db, { question, sources: null, readable }, daysLater(days));
+		ask('VPN?', 'all', 0);
+		ask('vpn', 'all', 1);
+		ask('vpn', ['wiki'], 2);
+		ask('sso', 'all', 3);
+		db.exec(
+			`INSERT INTO missed_queries (question, asked_at) VALUES ('old', '${daysLater(4).toISOString()}')`
+		);
+		const [old, sso, limited, vpn] = listMissedQueries(db);
+
+		removeMissedQueries(db, [vpn.id, old.id]);
+		expect(listMissedQueries(db)).toEqual([sso, limited]);
+		expect(count()).toBe(2);
+		removeMissedQueries(db, []);
+		expect(count()).toBe(2);
 	});
 
 	it('names every key that asked and its owner, of a revoked one only the name', () => {
@@ -175,7 +217,7 @@ describe('missed queries', () => {
 		const [entry] = listMissedQueries(db);
 		expect(entry.readable).toBeNull();
 		expect(entry.keys).toEqual([]);
-		expect(removeMissedQuery(db, entry.id)).toBe(true);
+		removeMissedQuery(db, entry.id);
 		expect(count()).toBe(0);
 	});
 

@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { recordMissedQuery } from '#lib/server/missed-queries.js';
+import { createApiKey } from '#lib/server/api-keys.js';
 import * as page from './+page.server';
+import { GET } from './list/+server';
 
 let db: DatabaseSync;
 
@@ -21,7 +23,7 @@ describe('queries without results page', () => {
 				locals: { user: ADMIN },
 				url: new URL(`https://grimoire.example/manage/missed-queries${search}`)
 			} as never);
-		expect(load()).toMatchObject({ queries: { rows: [], total: 0 }, filtered: false });
+		expect(load()).toMatchObject({ queries: { rows: [], total: 0 }, search: '' });
 
 		recordMissedQuery(
 			db,
@@ -31,7 +33,10 @@ describe('queries without results page', () => {
 		expect(load()).toMatchObject({
 			queries: { rows: [{ question: 'vpn', sources: ['platform-docs'], count: 1 }] }
 		});
-		expect(load('?search=kubernetes')).toMatchObject({ queries: { total: 0 }, filtered: true });
+		expect(load('?search=kubernetes')).toMatchObject({
+			queries: { total: 0 },
+			search: 'kubernetes'
+		});
 	});
 
 	it('searches and sorts every recorded question, not only the latest ones', () => {
@@ -75,12 +80,158 @@ describe('queries without results page', () => {
 		const [row] = load().queries.rows;
 		expect(row).toMatchObject({ readable: ['gone'], outsideSources: ['Platform docs'] });
 
-		await page.actions.remove({
-			request: new Request('https://grimoire.example/manage/missed-queries', {
-				method: 'POST',
-				body: new URLSearchParams({ id: String(row.id) })
-			})
-		} as never);
+		await post('remove', { id: String(row.id) });
 		expect(load().queries.rows).toEqual([]);
+		// Removed in another window meanwhile.
+		await post('remove', { id: String(row.id) });
+		expect(load().queries.rows).toEqual([]);
+	});
+});
+
+const NOW = new Date('2026-10-30T12:00:00.000Z');
+const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
+
+function post(action: 'remove' | 'removeListed', fields: Record<string, string>) {
+	return page.actions[action]({
+		request: new Request('https://grimoire.example/manage/missed-queries', {
+			method: 'POST',
+			body: new URLSearchParams(fields)
+		})
+	} as never);
+}
+
+function load(query = '') {
+	return page.load({
+		url: new URL(`https://grimoire.example/manage/missed-queries${query}`)
+	} as never) as {
+		queries: { rows: { question: string }[]; total: number };
+		upTo: string;
+	};
+}
+
+const found = (search: string) =>
+	load(`?${new URLSearchParams({ search })}`).queries.rows.map((query) => query.question);
+
+async function list(query = '') {
+	const response = await GET({
+		url: new URL(`https://grimoire.example/manage/missed-queries/list${query}`)
+	} as never);
+	return response.text();
+}
+
+/** A question of a limited key, with everything a row can show. */
+function askWithLimitedKey() {
+	db.exec(`INSERT INTO sources (slug, name, git_url, branch, path)
+		VALUES ('billing-docs', 'Invoices', 'https://git.example/b.git', 'main', ''),
+			('platform-docs', 'Handbook', 'https://git.example/p.git', 'main', '');
+		INSERT INTO users (id, email) VALUES (7, 'ann@example.com')`);
+	const { id } = createApiKey(db, 'laptop', 'all', null, 7) as { id: number };
+	recordMissedQuery(
+		db,
+		{
+			question: 'refund  window\nin days',
+			sources: null,
+			readable: ['billing-docs'],
+			unknownWords: ['refund'],
+			outsideSources: ['platform-docs'],
+			keyId: id
+		},
+		NOW
+	);
+}
+
+describe('search in the queries without results', () => {
+	it('finds what a row shows: words, sources by name and slug, key and owner', () => {
+		askWithLimitedKey();
+		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+
+		for (const search of [
+			'WINDOW',
+			'refund',
+			'invoices',
+			'billing-docs',
+			'Handbook',
+			'platform-docs',
+			'laptop',
+			'ann@example.com'
+		]) {
+			expect([search, found(search)]).toEqual([search, ['refund  window\nin days']]);
+		}
+		// A key that reads all sources shows no source, and no word spans two parts of a row.
+		expect(found('all')).toEqual([]);
+		expect(found('laptop ann')).toEqual([]);
+	});
+});
+
+describe('list of questions to copy', () => {
+	it('names the questions and what was missing, never the key or its owner', async () => {
+		askWithLimitedKey();
+		for (const minutes of [1, 2]) {
+			recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, later(minutes));
+		}
+
+		const text = await list();
+		expect(text.split('\n')).toEqual([
+			'Questions the documentation did not answer, or only in part (2)',
+			'- vpn (asked 2 times): nothing found',
+			'- refund window in days (asked once): answered in part, without: refund; searched only: Invoices'
+		]);
+		expect(text).not.toMatch(/laptop|ann@|example\.com|Handbook|platform-docs/);
+		// Found by its key, the text still does not name it.
+		const byKey = await list('?search=laptop');
+		expect(byKey).toContain('refund window');
+		expect(byKey).not.toContain('laptop');
+	});
+
+	it('holds what is listed, on all pages and in its order', async () => {
+		for (let ask = 0; ask < 30; ask++) {
+			recordMissedQuery(db, { question: `vpn ${ask}`, sources: null, readable: 'all' }, later(ask));
+		}
+		recordMissedQuery(db, { question: 'sso', sources: null, readable: 'all' }, later(40));
+
+		const lines = (await list('?search=vpn&sort=question&page=2')).split('\n');
+		expect(lines).toHaveLength(31);
+		expect(lines[1]).toBe('- vpn 0 (asked once): nothing found');
+		expect(lines[30]).toBe('- vpn 29 (asked once): nothing found');
+	});
+});
+
+describe('removing the entries listed', () => {
+	beforeEach(() => {
+		for (let ask = 0; ask < 30; ask++) {
+			recordMissedQuery(db, { question: `vpn ${ask}`, sources: null, readable: 'all' }, later(ask));
+		}
+		recordMissedQuery(db, { question: 'sso', sources: null, readable: 'all' }, later(30));
+	});
+
+	it('removes those that match, on all pages, and keeps what was asked since', async () => {
+		const { upTo } = load('?search=vpn');
+		recordMissedQuery(db, { question: 'vpn new', sources: null, readable: 'all' }, later(31));
+		recordMissedQuery(db, { question: 'vpn 3', sources: null, readable: 'all' }, later(32));
+
+		expect(await post('removeListed', { search: ' vpn ', upTo })).toEqual({ removed: 29 });
+		expect(load().queries.rows).toMatchObject([
+			{ question: 'vpn 3', count: 2 },
+			{ question: 'vpn new' },
+			{ question: 'sso' }
+		]);
+	});
+
+	it('keeps a new entry that got the ID of one removed since', async () => {
+		const { upTo } = load('?search=vpn');
+		db.exec('DELETE FROM missed_queries WHERE id = (SELECT max(id) FROM missed_queries)');
+		recordMissedQuery(db, { question: 'vpn new', sources: null, readable: 'all' }, later(31));
+
+		await post('removeListed', { search: 'vpn', upTo });
+		expect(load().queries.rows).toMatchObject([{ question: 'vpn new' }]);
+	});
+
+	it('removes nothing without a search or without the time of the list', async () => {
+		const { upTo } = load();
+		await expect(post('removeListed', { search: '  ', upTo })).rejects.toMatchObject({
+			status: 400
+		});
+		expect(await post('removeListed', { search: 'vpn' })).toEqual({ removed: 0 });
+		expect(load().queries.total).toBe(31);
 	});
 });
