@@ -17,7 +17,12 @@
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
 	import type { SyncErrorKind } from '#lib/server/sync/error-kind.js';
-	import { addExclusions, type OverlapFix, type SourceFields } from '#lib/source-fields.js';
+	import {
+		addExclusions,
+		repositoryPath,
+		type OverlapFix,
+		type SourceFields
+	} from '#lib/source-fields.js';
 
 	/**
 	 * The settings of a source. A saved one posts to `?/save`, with a connection test posting to
@@ -35,6 +40,7 @@
 		refusal,
 		access,
 		source,
+		synced = false,
 		globalSchedule,
 		timeZone,
 		nextCheck,
@@ -54,7 +60,15 @@
 		/** The answer of the last connection test. */
 		access?: { message: string } | Refusal;
 		/** The saved source; undefined for a new one. */
-		source?: { name: string; visibility: string; hasToken: boolean; schedule: string | null };
+		source?: {
+			name: string;
+			visibility: string;
+			hasToken: boolean;
+			schedule: string | null;
+			path: string;
+		};
+		/** Whether agents may know IDs of its pages. */
+		synced?: boolean;
 		globalSchedule: string;
 		timeZone: string;
 		/** When polling checks the source next; undefined while it is paused. */
@@ -449,16 +463,23 @@
 {/snippet}
 
 {#snippet path()}
+	{@const moved = source && synced && repositoryPath(shown.path) !== repositoryPath(source.path)}
 	<div class="stacked">
 		<TextField
 			label={m.field_path()}
 			name="path"
 			value={values.path}
 			mono
-			aria-describedby="path-hint"
+			aria-describedby={moved ? 'path-hint path-changed' : 'path-hint'}
 			error={errorAt('path')}
 		/>
 		<p class="hint" id="path-hint">{m.field_path_hint()}</p>
+		{#if source}
+			<!-- Present while empty: a live region announces only what is added to it. -->
+			<div role="status" class:sr-only={!moved}>
+				{#if moved}<p class="notice warn" id="path-changed">{m.field_path_changed()}</p>{/if}
+			</div>
+		{/if}
 	</div>
 {/snippet}
 

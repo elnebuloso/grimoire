@@ -1,11 +1,12 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { redactUrl } from '../redact-url';
 import { parseSchedule } from '../sync/schedule';
-import type {
-	OverlapFix,
-	SourceFields,
-	StoredSourceFields,
-	Visibility
+import {
+	repositoryPath,
+	type OverlapFix,
+	type SourceFields,
+	type StoredSourceFields,
+	type Visibility
 } from '#lib/source-fields.js';
 import { encryptSecret } from '../secret-encryption';
 import { m } from '#lib/paraglide/messages.js';
@@ -474,11 +475,6 @@ function checkGitUrl(gitUrl: string): string | undefined {
 		return m.error_git_url_credentials();
 	}
 	return undefined;
-}
-
-// A trailing slash changes nothing: `docs` and `docs/` are the same directory.
-function repositoryPath(path: string): string {
-	return path.trim().replace(/\/+$/, '');
 }
 
 // The URL ends up in `href`: only web addresses pass, never `javascript:` or a relative path, and

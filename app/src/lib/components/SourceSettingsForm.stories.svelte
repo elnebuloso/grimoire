@@ -14,7 +14,13 @@
 		removeToken: false,
 		encryptedToken: ''
 	};
-	const saved = { name: 'Billing docs', visibility: 'internal', hasToken: true, schedule: null };
+	const saved = {
+		name: 'Billing docs',
+		visibility: 'internal',
+		hasToken: true,
+		schedule: null,
+		path: 'docs'
+	};
 
 	const { Story } = defineMeta({
 		title: 'SourceSettingsForm',
@@ -304,6 +310,21 @@
 		<button onclick={() => (answer = { refusal: overlapping })}>Refuse the overlap</button>
 		<button onclick={() => (answer = { refusal: undefined })}>Accept</button>
 	{/snippet}
+</Story>
+
+<Story
+	name="Another path, which changes snippet IDs"
+	args={{ synced: true }}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByText('Repository'));
+		const path = canvas.getByRole('textbox', { name: /^Path in the repository/ });
+		await expect(path).not.toHaveAccessibleDescription(/snippet ID/);
+		await userEvent.clear(path);
+		await expect(path).toHaveAccessibleDescription(/Every snippet ID .* stop working/);
+		await expect(canvas.getByText(/^Every snippet ID/)).toBeVisible();
+	}}
+>
+	{#snippet template(args)}{@render withButtons(args)}{/snippet}
 </Story>
 
 <Story

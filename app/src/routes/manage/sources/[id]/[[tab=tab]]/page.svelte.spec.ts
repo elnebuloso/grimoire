@@ -49,6 +49,7 @@ function open(
 					docsUrl,
 					visibility: 'internal',
 					gitUrl: 'https://git.example.com/billing.git',
+					path: 'docs',
 					exclusions: [],
 					paused
 				},

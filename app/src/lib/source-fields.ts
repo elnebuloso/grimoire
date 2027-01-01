@@ -1,3 +1,8 @@
+/** The path of a source as it is stored: `docs` and `docs/` are the same directory. */
+export function repositoryPath(path: string): string {
+	return path.trim().replace(/\/+$/, '');
+}
+
 /** Who reads a source: the key of any user, or anyone without a key. */
 export const VISIBILITIES = ['internal', 'public'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];

@@ -180,6 +180,7 @@
 				: undefined,
 		access: answer?.access,
 		source: data.source,
+		synced: data.status !== undefined && data.status.lastSyncedAt !== null,
 		globalSchedule: data.globalSchedule,
 		timeZone: data.timeZone,
 		nextCheck: data.nextCheck,

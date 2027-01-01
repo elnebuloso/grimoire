@@ -119,7 +119,14 @@ function showSaved(refusal?: { error: string; field: string }) {
 		id: 'source',
 		values: VALUES,
 		refusal,
-		source: { name: 'Billing docs', visibility: 'internal', hasToken: true, schedule: null },
+		source: {
+			name: 'Billing docs',
+			visibility: 'internal',
+			hasToken: true,
+			schedule: null,
+			path: VALUES.path
+		},
+		synced: true,
 		globalSchedule: '*/15 * * * *',
 		timeZone: 'UTC',
 		instanceTitle: 'Acme Docs',
@@ -245,6 +252,35 @@ it('asks to confirm that no page is left, until the pages are chosen anew', asyn
 	expect(box()).toBeNull();
 });
 
+it('warns that another path changes snippet IDs, until it is the saved one again', async () => {
+	const { props, formElement, type, refuse } = showSaved();
+	const warned = () => formElement.querySelector('#path-changed') !== null;
+	props.source = { ...props.source, path: 'docs' };
+	props.values = { ...VALUES, path: 'docs' };
+	flushSync();
+	expect(warned()).toBe(false);
+
+	type('path', ' docs/ ');
+	expect(warned()).toBe(false);
+	type('path', '');
+	expect(warned()).toBe(true);
+
+	// What was sent comes back with the refusal: it is not saved.
+	type('path', 'handbook');
+	props.values = { ...VALUES, path: 'handbook' };
+	await refuse({ error: 'This name is taken.', field: 'name' });
+	expect(warned()).toBe(true);
+
+	props.source = { ...props.source, path: 'handbook' };
+	flushSync();
+	expect(warned()).toBe(false);
+
+	type('path', 'docs');
+	props.synced = false;
+	flushSync();
+	expect(warned()).toBe(false);
+});
+
 describe('the section where a sync error is fixed', () => {
 	const fieldOf = {
 		path: 'path',
@@ -284,7 +320,13 @@ describe('a field named by a link', () => {
 			props: {
 				id: 'source',
 				values: { ...NEW_SOURCE_FIELDS, removeToken: false, encryptedToken: '' },
-				source: { name: 'Billing docs', visibility: 'internal', hasToken: false, schedule: null },
+				source: {
+					name: 'Billing docs',
+					visibility: 'internal',
+					hasToken: false,
+					schedule: null,
+					path: ''
+				},
 				globalSchedule: '*/15 * * * *',
 				timeZone: 'UTC',
 				instanceTitle: 'Acme Docs'
