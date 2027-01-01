@@ -434,11 +434,11 @@ and code. The font files ship with the application.
   in the panel the headings in a tab and the sections of a form.
 - **Body** (400, 15px, 1.5): text. A lead and the sentence of an empty list are at most 60ch wide,
   a rendered page 72ch.
-- **Label** (500, 15px, 1.5): labels, names, menu entries and buttons; at 600 the headings below a
-  section title.
+- **Label** (500, 15px, 1.5): labels, names, the entries of the top and side menu, and buttons; at 600 the
+  headings below a section title. What opens from three dots or in the user menu is a list of texts at 400.
 - **Primary button** (600, 15px, 1.5): the filled buttons.
-- **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table, a field error, the
-  outcome of a copy and the lowest heading.
+- **Small** (400, 14px, 1.5): where a hit comes from and the links to the hits; at 500 the head of a
+  table, a field error, the outcome of a copy and the lowest heading.
 - **Hint** (400, 13px, 1.5): hints, the second line in a cell and options of a switch; at 500 or 600
   state marks, filter labels and the line that folds the rest of a block.
 - **Caption** (12px): the label of a switch, the line above the address in the user menu.
@@ -541,7 +541,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   marks what people cannot undo themselves, such as giving up their own admin role.
 - **Destructive:** filled red, only in the dialog that confirms. It does not change on hover.
 - **Size:** at least 40 px high with 14 px at the sides. Three dots, close, paging, "Clear
-  filters", a chosen filter and the × of a chosen source are at least 34 px.
+  filters", a chosen filter, the × of a chosen source and the button of the user menu are at least 34 px,
+  the entries of a menu 36 px.
 - **Disabled:** no fill, a dashed edge and muted text. A button that must keep the focus is
   `aria-disabled` instead and looks the same.
 - **An action not available outside a menu** keeps its place as such a button, with its reason in small
@@ -549,7 +550,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **What is on or off for the whole instance** is one button that acts at once, without a field to save. It
   names what it does, such as "Pause all syncs" or "Resume all syncs". A line below it says the state in
   both cases, so the button keeps its place: muted text while on, an attention note while off.
-- **Running:** a spinner before the label, and no second click. The button keeps its fill and edge, so it
+- **Running:** a spinner before the label, and no second click: a form is sent once, also on the pages that
+  are not hydrated. The button keeps its fill and edge, so it
   does not look disabled, and its width: the spinner takes its room from the padding.
 - **On a warning or an error note:** text and edge take the ink of the note, since the usual edge is too
   faint there.
@@ -563,7 +565,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   exception is the question field on Start, whose line grows from 2 to 3 px instead.
 - **Error:** an error edge of 2 px around the refused field or box alone, and the message right below it.
   The hint stays, below the message. Edge and message leave the field with its first change, as in the
-  forms of a source, an API key, an invitation, the account and the export, and on the pages of getting in.
+  forms of a source, an API key, an invitation, the account and the export, in a dialog that confirms and on
+  the pages of getting in.
 - **What a form lacks** is refused all at once, each at its field, as in the setup, in the export and when
   changing the password. The current password is checked only once nothing is missing.
 - **What a page does not keep** after a refusal is said only where it is easily overlooked, such as a chosen
@@ -607,13 +610,15 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **The search** finds the entries that hold every word typed, in any order and case.
 - **The controls of its row** are all 42 px high.
 - **One filter** is a labelled select beside the search.
+- **What needs looking after** is found by a filter "Status", such as the keys that are expired, expiring
+  soon or unused. An entry is listed under each that fits it.
 - **Several filters** open from one button beside the search, in one row at every width. It counts those
   set, such as "Filter (2)". Its popover holds a labelled select for each; a choice applies at once, and
   the popover closes with Escape, a click beside it or when the focus leaves it.
 - **The line with the hits** stands between the filters and the table and says how many entries there are,
   or which of them the page shows. After it come the filters set, in words such as "Status: Error", and
   "Clear filters", which empties the search too. A single select shows its choice itself, with "Clear
-  filters" beside it.
+  filters" beside it, unless the chip of a link from another page is set.
 - The line stands with nothing set too, so the table keeps its place. A list with a search alone leaves
   it out where the paging or the empty list says the same, and has "Clear filters" in the row of the
   search, which makes room for it.
@@ -624,13 +629,14 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **A filter set by a link in the page** shows where it was chosen, as a chip on the selected ground with
   an ×. "Clear filters" clears it too. The focus goes to the chip, and to the search once it is cleared.
 - **A filter set by a link from another page,** such as the keys of one user, lists exactly what the link
-  means. Its chip stands beside "Clear filters", with its name in muted text before it. Where room is
+  means. Its chip stands with "Clear filters" in the line with the hits, also where a single select stands
+  beside the search, so the table keeps its place. Its name stands before it in muted text. Where room is
   short, the value in the chip is cut before the names of the other filters; the whole value is its
   tooltip.
 - **With nothing found** the count is hidden, since the sentence in place of the table says it. It is still
   read aloud.
-- A list with a search alone may leave the search out while everything fits on one page. Once offered, the
-  search stays.
+- A list may leave out its search, and a single filter with it, while everything fits on one page. Once
+  offered, they stay.
 
 ### Question and answer
 
@@ -645,6 +651,9 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   error colour. Neither moves the field or the button.
 - **The answer** takes the place of the sources, with a link back to them. Its heading says how many hits it
   has, such as "Answer: 3 hits", or "Nothing found"; it is "Answer" alone where hits exist but none fits.
+- **An answer with three or more hits** begins with a link to each, which names the source where there are
+  several. The heading of the hit takes the focus and stands below the top menu. The address keeps the hit,
+  so it can be passed on and the back button works.
 - **Notes above the hits** say what limits the answer: that only public sources were searched, with the way
   to log in, and which words of a long question were left out. An attention note names the words no source
   contains and what was searched instead.
@@ -660,8 +669,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **In a dialog** copying it is the main action. **On a page** its copy button has no fill, since the page
   has its primary action already, and "Done" stands beside it. There it stays through search, filters and
   paging until it is dismissed.
-- **One not copied yet** is not lost without a question: closing, "Done" and leaving the page ask first.
-  Copying by hand counts too.
+- **One not copied yet** is not lost without a question: closing, "Done" and leaving the page ask first, and
+  the way back is named, such as "Back to the key". Copying by hand counts too.
 - **A long list** is fetched only when its copy button is clicked. When copying fails, the message links to
   the list, to be copied by hand.
 - **The outcome of a copy** stands 12 px beside its button: "Copied." in muted text, a failure in the error
@@ -695,7 +704,8 @@ Login, a new password, an invitation and the setup work without JavaScript: each
 - **The outcome of a step** is a note that takes the focus on arrival, since a new page announces nothing by
   itself. It stands below the title, or above the button of the form it refuses, one per page. It has no
   focus ring: reading starts there, nothing is used.
-- **A cancel** at an identity provider is a plain note, not an error: "Login cancelled."
+- **A cancel** at an identity provider is no error: a plain note here, "Login cancelled.", and a plain
+  message on the account page, "Cancelled. Nothing was linked."
 - **Without an outcome** the first field to fill in has the focus where the page has one form. It does not
   where a note above must be read first, such as that somebody else is logged in.
 - **A refused login** marks both fields and never says which was wrong. A blocked one marks none, since
@@ -771,15 +781,19 @@ Login, a new password, an invitation and the setup work without JavaScript: each
   text.
 - **A disclosure in a cell** has the weight and height of the cells beside it.
 - **The menu of a row** opens from three dots without a frame; hovering gives them a ground. It holds every
-  action on the row, also those that remove only a part of it, such as one login of a user. The
-  destructive ones come last.
+  action on the row, also those that remove only a part of it, such as one login of a user. The frequent
+  ones come first, such as "Sync now" and "Pause", the destructive ones last. The menu of an open source
+  leaves out what has a button in its panel.
+- **An open menu** keeps its entries as they were when it opened, so none changes under the pointer. The
+  second click of a double click does nothing: it would fall on what lies under the menu.
 - **An action not available** stays in the menu, muted and without an edge, with its reason in small muted
   text below it. A click on either leaves the menu open.
 - **Every menu and popover** opens below its button, or above it where there is room only there. It closes
   when the focus leaves it.
-- **When a row is removed,** the focus goes to the menu of the next row that has one, past the heads of
-  groups, else of the one before, else to the title of the page. In a list without such menus it goes to
-  the button of the next entry, else of the one before, else to the heading of the section.
+- **When a row is removed,** or an action makes a filter drop it, the focus goes to the menu of the next
+  row that has one, past the heads of groups, else of the one before, else to the title of the page. In a
+  list without such menus it goes to the button of the next entry, else of the one before, else to the
+  heading of the section.
 
 ### State marks and notes
 
@@ -839,9 +853,12 @@ Login, a new password, an invitation and the setup work without JavaScript: each
 - **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence;
   for several items their number, the filters that chose them and that all pages are meant.
 - **The consequence** begins with one paragraph that says what matters most. What else follows stands below
-  it, several things as a list: what ends, what stays and what is left to do elsewhere.
+  it, several things as a list: what ends, what stays and what is left to do elsewhere. Revoking a key
+  begins with the access that is lost; whose key it is and how much it was used follow.
 - **The way back** is "Cancel", or is named where that could mean something else, such as "Back to the
   link".
+- **An entry is renamed** in the form that changes the rest of it, not by an action of its own. In a dialog
+  the name comes first.
 - **Typing to confirm** is for what takes more from agents than the item it names: deleting a source or a
   user who has API keys, changing a slug. A slug must be typed exactly; in an address neither case nor
   spaces around it count.
@@ -856,7 +873,8 @@ Login, a new password, an invitation and the setup work without JavaScript: each
 
 ### Icons
 
-- Few, from Lucide, 18 px in the colour of the text. The GitHub mark in the footer is the only brand icon.
+- Few, from Lucide, 18 px in the colour of the text, the × of a chip 16 px. The GitHub mark in the footer
+  is the only brand icon.
 
 ### Motion
 
@@ -877,8 +895,10 @@ Login, a new password, an invitation and the setup work without JavaScript: each
 - **Actions:** a button names what it does, such as "Create a key" or "Revoke", never "OK".
 - **Success** is a text on the page near what was clicked, such as "Saved" beside the button; for an action
   on a row it stands below the title, for one on an open source in its panel. It stays until the next
-  action or page. Where the result may be out of view, the message ends with a link to it, such as "Show
-  it in the list".
+  action or page. Where the result may be out of view, also because the change took the entry out of the
+  list, the message ends with a link to it, such as "Show it in the list".
+- **What goes on after the click,** such as a sync started from the menu of a row, says there how it ended,
+  in place of the message that it started, also where a filter dropped the row meanwhile.
 - **A message below the title** stays in view while the page scrolls, directly below the top menu, in the
   panel directly below its head.
 - **Errors** say what failed and what to do about it, at the field they belong to.

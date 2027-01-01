@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T18:33:23Z",
+  "generatedAt": "2027-01-01T20:38:36Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -762,7 +762,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Labels, names, menu entries and buttons; at 600 the headings below a section title."
+        "purpose": "Labels, names, the entries of the top and side menu, and buttons; at 600 the headings below a section title."
       },
       "button-primary": {
         "displayName": "Primary button",
@@ -770,7 +770,7 @@
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Where a hit comes from; at 500 the head of a table, a field error, the outcome of a copy and the lowest heading."
+        "purpose": "Where a hit comes from and the links to the hits; at 500 the head of a table, a field error, the outcome of a copy and the lowest heading."
       },
       "hint": {
         "displayName": "Hint",
@@ -894,7 +894,7 @@
       "name": "Filter set by a link",
       "kind": "chip",
       "refersTo": "row-selected-dark",
-      "description": "A filter chosen from a link: a chip on the selected ground with an × that clears it. It stands where it was chosen, or beside \"Clear filters\" with its name before it when the link is on another page.",
+      "description": "A filter chosen from a link: a chip on the selected ground with an × that clears it. It stands where it was chosen, or with \"Clear filters\" in the line with the hits, its name before it, when the link is on another page.",
       "html": "<a class=\"ds-chip\" href=\"#\" aria-label=\"Clear the filter &quot;webhook&quot;\"><code>webhook</code><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></a> <span class=\"ds-linked\">Owner: <button class=\"ds-chip\" title=\"ada@example.com\" aria-label=\"Clear the filter &quot;ada@example.com&quot;\"><span>ada@example.com</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span>",
       "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-radius: var(--r-control); border: 1px solid transparent; text-decoration: none; cursor: pointer; } .ds-chip code { overflow: hidden; font: 0.9em var(--mono); text-overflow: ellipsis; white-space: nowrap; } .ds-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-linked { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font: 400 15px/1.5 var(--font); color: var(--muted); } .ds-linked .ds-chip { min-width: 0; max-width: 320px; } .ds-chip svg { flex: none; } .ds-chip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
     },
@@ -958,7 +958,7 @@
       "name": "Menu of a row",
       "kind": "custom",
       "refersTo": "menu-dark",
-      "description": "Every action on a row, behind three dots: the destructive ones last, one not available disabled with its reason below it.",
+      "description": "Every action on a row, behind three dots: the frequent ones first, the destructive ones last, one not available disabled with its reason below it. The entries stay as they were when it opened.",
       "html": "<div class=\"ds-menu\"><a href=\"#\">Your account</a><button aria-disabled=\"true\" aria-describedby=\"ds-menu-reason\">Give up admin role</button><p id=\"ds-menu-reason\">You are the last admin: make another user an admin first.</p><button class=\"ds-menu-danger\">Delete</button></div>",
       "css": ".ds-menu { display: grid; box-sizing: border-box; width: max-content; min-width: 192px; max-width: 384px; padding: 4px; color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: var(--r-menu); box-shadow: 0 12px 30px var(--shade); } .ds-menu :is(a, button) { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 36px; padding: 4px 14px; font: 400 15px/1.5 var(--font); text-align: start; text-decoration: none; color: inherit; background: none; border: 0; border-radius: var(--r-mark); cursor: pointer; transition: background-color var(--t); } .ds-menu :is(a, button:not([aria-disabled='true'])):is(:hover, :active) { background: var(--hover); } .ds-menu :is(a, button):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-menu button[aria-disabled='true'] { color: var(--muted); cursor: not-allowed; } .ds-menu .ds-menu-danger { color: var(--error); } .ds-menu p { max-width: 256px; margin: 0; padding: 4px 14px 8px; font: 400 13px/1.5 var(--font); color: var(--muted); }"
     }
@@ -1033,6 +1033,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "9398d6e75c4e4d117af4fb73d940b2adeb301d1aff1034654e5b56dced2bcae9"
+    "digest": "d026d9da159d112ccf8a3c1a4d3d8dca3b1d934cdf98589cdea74c5c39e1f9b7"
   }
 }
