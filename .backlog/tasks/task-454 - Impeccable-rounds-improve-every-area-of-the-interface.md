@@ -1,13 +1,13 @@
 ---
 id: TASK-454
 title: 'Impeccable rounds: improve every area of the interface'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T20:36:50Z'
+updated_date: '2027-01-01T20:59:23Z'
 field_updated_at:
-  status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T20:36:50.063Z'
+  status: '2027-01-01T20:59:23.060Z'
+  content: '2027-01-01T20:59:23.061Z'
 labels:
   - admin
 dependencies: []
@@ -22,6 +22,10 @@ workflow_history:
     status: In Progress
   - at: '2027-01-01T20:19:44Z'
     checked: {ac: [3]}
+  - at: '2027-01-01T20:59:23Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -32,8 +36,8 @@ The owner wants the interface improved step by step with Impeccable: critique an
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every area of the skill went through its rounds and ends without P0 and P1
-- [ ] #2 `document` refreshed `docs/DESIGN.md` afterwards, and no rule got lost
+- [x] #1 Every area of the skill went through its rounds and ends without P0 and P1
+- [x] #2 `document` refreshed `docs/DESIGN.md` afterwards, and no rule got lost
 - [x] #3 README.md describes keys, sources and the menu as they are
 <!-- AC:END -->
 
@@ -86,4 +90,6 @@ All eight areas went through their rounds and the three features are built; full
 Owner: the four noted breaks of rules are fixed now, then README and a last document run.
 
 The four breaks of rules are fixed (e5577e8), README updated (6fd4710), TASK-453 done. Checked by the agent: --changed 241 passed, storybook 474, manage.e2e.ts 31, lint clean. Next: last document run, then the full run.
+
+Full run on f5ae713: lint, tests, e2e and benchmark, see the last note of the run. All areas ended without P0 and P1, docs/DESIGN.md refreshed (aaed60b), README updated. Open beside this task: docs/HANDOFF.md is out of date; release on the owner's word.
 <!-- SECTION:NOTES:END -->
