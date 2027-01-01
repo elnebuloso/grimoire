@@ -32,6 +32,7 @@
 		/>
 		{#if form?.error && !form.field}<Outcome alert>{form.error}</Outcome>{/if}
 		<button class="primary">{m.forgot_submit()}</button>
+		<p><a href={resolve('/login')}>{m.forgot_back()}</a></p>
 	</form>
 {/if}
 

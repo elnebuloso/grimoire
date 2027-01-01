@@ -5,9 +5,10 @@ declare global {
 		interface Error {
 			/**
 			 * What the address led to, where that no longer exists: the setup, once it is done. `link`
-			 * for one from a mail that lost its token on the way.
+			 * for one from a mail that lost its token on the way, `reset-link` for one to set a password
+			 * where a new one can be requested.
 			 */
-			gone?: 'source' | 'setup' | 'link';
+			gone?: 'source' | 'setup' | 'link' | 'reset-link';
 		}
 		interface Locals {
 			/** Set by the access hook for a page the request may not open; its load throws it. */

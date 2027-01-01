@@ -16,6 +16,11 @@
 		creating?.again && !errorAmong(creating.problems) && !errorAmong(creating.problems, 'password')
 	);
 	const fileAgain = $derived(importing?.again && !errorAmong(importing.problems));
+	const passphraseError = $derived(errorAmong(importing?.problems, 'passphrase'));
+	// The focus is at the file first: what is wrong with the passphrase is read out with it.
+	const fileHint = $derived(
+		fileAgain ? `${passphraseError ? 'passphrase-error ' : ''}file-again` : undefined
+	);
 </script>
 
 <PageHead title={m.setup_title({ name: data.instanceTitle })} namesInstance
@@ -24,8 +29,7 @@
 		<a href="https://elnebuloso.github.io/grimoire/docker/#setup-token" target="_blank"
 			>{m.setup_token_handbook()}</a
 		>
-	</p>
-	<p>{m.setup_choose()}</p></PageHead
+	</p></PageHead
 >
 
 <div class="ways">
@@ -89,7 +93,7 @@
 					type="file"
 					required
 					accept=".grimoire-export"
-					aria-describedby={fileAgain ? 'file-again' : undefined}
+					aria-describedby={fileHint}
 					autofocus={fileAgain ? true : undefined}
 					error={errorAmong(importing?.problems, 'file')}
 				/>
@@ -100,7 +104,8 @@
 				name="passphrase"
 				secret="passphrase"
 				required
-				error={errorAmong(importing?.problems, 'passphrase')}
+				errorId="passphrase-error"
+				error={passphraseError}
 			/>
 			{#if errorAmong(importing?.problems)}<Outcome alert>{errorAmong(importing?.problems)}</Outcome
 				>{/if}

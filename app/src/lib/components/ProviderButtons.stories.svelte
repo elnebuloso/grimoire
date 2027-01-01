@@ -1,6 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import { expect } from 'storybook/test';
+	import { m } from '#lib/paraglide/messages.js';
 	import ProviderButtons from './ProviderButtons.svelte';
 
 	const { Story } = defineMeta({ title: 'ProviderButtons', component: ProviderButtons });
@@ -13,7 +14,8 @@
 			{ key: 'gitlab', label: 'GitLab' },
 			{ key: 'entra', label: 'Microsoft' }
 		],
-		fields: { next: '/account' }
+		fields: { next: '/account' },
+		lead: 'Or without a password:'
 	}}
 	play={async ({ canvas, canvasElement }) => {
 		const gitlab = canvas.getByRole('button', { name: 'Log in with GitLab' });
@@ -30,7 +32,8 @@
 	name="More than a login"
 	args={{
 		providers: [{ key: 'gitlab', label: 'GitLab' }],
-		lead: 'Or create the account without a password:'
+		lead: 'Or create the account without a password:',
+		label: m.login_continue_with
 	}}
 	play={async ({ canvas }) => {
 		const lead = canvas.getByText('Or create the account without a password:');

@@ -228,8 +228,14 @@ describe('with SMTP', () => {
 
 	it('claims no new password for a link that lost its token on the way', async () => {
 		const at = (path: string) => result(() => pages.done.load(event(path)));
-		const thrown = await at('/login/reset');
-		expect(isHttpError(thrown) && [thrown.status, thrown.body.gone]).toEqual([404, 'link']);
+		const gone = async () => {
+			const thrown = await at('/login/reset');
+			return isHttpError(thrown) && [thrown.status, thrown.body.gone];
+		};
+		expect(await gone()).toEqual([404, 'reset-link']);
+		// No new link can be requested there.
+		mail = undefined;
+		expect(await gone()).toEqual([404, 'link']);
 		expect(await at('/login/reset?done')).toBeUndefined();
 	});
 

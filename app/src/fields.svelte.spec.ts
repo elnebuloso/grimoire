@@ -46,6 +46,14 @@ describe('the refusal of a field on a page of getting in', () => {
 		expect(get('login-error').checkVisibility()).toBe(true);
 	});
 
+	it('stays when the change is in a field that only points to it', () => {
+		show();
+		get('email').removeAttribute('aria-invalid');
+		typeInto('email');
+		expect(get('password').ariaInvalid).toBe('true');
+		expect(get('login-error').checkVisibility()).toBe(true);
+	});
+
 	it('is left to the page itself elsewhere', () => {
 		show('');
 		typeInto('email');

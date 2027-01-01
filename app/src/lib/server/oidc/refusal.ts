@@ -46,7 +46,8 @@ export function refusedLogin(
 	let reason = authMessage(problem);
 	if (noSignup) reason = m.auth_oidc_no_signup();
 	if (cancelled && invited) reason = m.invite_cancelled();
-	const aboutEmail = emailTaken || (problem === 'oidc-not-allowed' && !noSignup);
+	const aboutEmail =
+		emailTaken || problem === 'oidc-claims' || (problem === 'oidc-not-allowed' && !noSignup);
 	const named =
 		provider && email && aboutEmail ? { label: `${provider.label} (${email})` } : provider;
 	return {

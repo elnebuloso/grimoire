@@ -30,6 +30,8 @@
 	// themselves.
 	document.addEventListener('input', ({ target }) => {
 		if (!target.closest('[data-getting-in]')) return;
+		// Described by the refusal of another field, as the file by that of its passphrase.
+		if (!target.hasAttribute('aria-invalid')) return;
 		for (const id of target.getAttribute('aria-describedby')?.split(' ') ?? []) {
 			const message = document.getElementById(id);
 			if (message?.getAttribute('role') !== 'alert') continue;

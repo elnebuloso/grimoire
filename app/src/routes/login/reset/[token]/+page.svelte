@@ -34,7 +34,7 @@
 		{/if}
 	</p>
 {:else}
-	<PageHead title={m.reset_title()}><p>{m.reset_lead()}</p></PageHead>
+	<PageHead title={m.reset_title()}><p id="reset-lead">{m.reset_lead()}</p></PageHead>
 	<form method="post" novalidate>
 		<TextField
 			label={m.field_new_password()}
@@ -42,6 +42,8 @@
 			secret="password"
 			required
 			minlength={data.minPasswordLength}
+			autofocus={form ? undefined : true}
+			aria-describedby="reset-lead"
 			error={fieldError(form, 'password')}
 		/>
 		<FormError message={form?.field ? undefined : form?.error} />

@@ -19,7 +19,7 @@ export type LoginDecision =
 	| { action: 'create'; email: string; identity: Identity }
 	| { action: 'link'; identity: Identity }
 	| { action: 'accept-invitation'; identity: Identity }
-	/** `email` where the refusal is about the address the provider sent. */
+	/** `email` where the login page names the address the provider sent. */
 	| { action: 'refuse'; reason: OidcRefusal; email?: string };
 
 /** What the decision needs to know from the database. */
@@ -41,15 +41,17 @@ export function decideLogin(
 	accounts: KnownAccounts,
 	flow: Pick<OidcFlow, 'link' | 'invite'> = {}
 ): LoginDecision {
+	const email = typeof claims.email === 'string' ? normalizeEmail(claims.email) : '';
 	if (!hasRequiredClaims(claims, provider.requiredClaims)) {
-		return { action: 'refuse', reason: 'oidc-claims' };
+		// Tells which of several accounts at the provider was refused; only a login page shows it.
+		const named = !flow.link && !flow.invite && looksLikeEmail(email);
+		return { action: 'refuse', reason: 'oidc-claims', email: named ? email : undefined };
 	}
 	const identity = { issuer: String(claims.iss), subject: String(claims.sub) };
 	if (flow.link) return { action: 'link', identity };
 	if (flow.invite) return { action: 'accept-invitation', identity };
 	const linked = accounts.linkedUser(identity.issuer, identity.subject);
 	if (linked !== undefined) return { action: 'login', userId: linked };
-	const email = typeof claims.email === 'string' ? normalizeEmail(claims.email) : '';
 	if (!looksLikeEmail(email)) return { action: 'refuse', reason: 'oidc-no-email' };
 	// Checked before the account exists: otherwise an unverified address would tell anyone whether
 	// it has an account here.

@@ -102,6 +102,9 @@ export const handleAccess: Handle = async ({ event, resolve }) => {
 		return response;
 	}
 	if (target === '/login' && event.route.id !== '/logout') redirect(303, loginReturningTo(event));
+	// Who is logged in has the link mailed from the account; the rule of the login would send them home.
+	if (event.locals.user && event.route.id === '/login/forgot')
+		redirect(303, '/account?forgotten=wrong');
 	if (target) redirect(303, target);
 	return resolve(event);
 };

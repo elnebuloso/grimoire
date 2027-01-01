@@ -113,20 +113,23 @@ describe('a login refused at a provider', () => {
 		const refusedFor = (email: string, at = new Date()) =>
 			new Map([[REFUSED_COOKIE, sealRefusedEmail(email, KEY, at)!]]);
 
-		it.each(['oidc-not-allowed', 'oidc-email-taken'])('names it once with %s', (problem) => {
-			const cookies = refusedFor('ada@example.com');
-			const search = `?problem=${problem}&provider=gitlab`;
-			expect(loadAt(search, cookies)).toMatchObject({
-				problem: { message: expect.stringMatching(/^GitLab \(ada@example\.com\): /) }
-			});
-			expect(setHeaders).toHaveBeenLastCalledWith({ 'cache-control': 'no-store' });
-			expect(loadAt(search, cookies)).toMatchObject({
-				problem: { message: expect.stringMatching(/^GitLab: /) }
-			});
-		});
+		it.each(['oidc-not-allowed', 'oidc-email-taken', 'oidc-claims'])(
+			'names it once with %s',
+			(problem) => {
+				const cookies = refusedFor('ada@example.com');
+				const search = `?problem=${problem}&provider=gitlab`;
+				expect(loadAt(search, cookies)).toMatchObject({
+					problem: { message: expect.stringMatching(/^GitLab \(ada@example\.com\): /) }
+				});
+				expect(setHeaders).toHaveBeenLastCalledWith({ 'cache-control': 'no-store' });
+				expect(loadAt(search, cookies)).toMatchObject({
+					problem: { message: expect.stringMatching(/^GitLab: /) }
+				});
+			}
+		);
 
 		it.each([
-			['a refusal about something else', '?problem=oidc-claims&provider=gitlab'],
+			['a refusal about something else', '?problem=oidc-failed&provider=gitlab'],
 			['a provider that creates no accounts', '?problem=oidc-not-allowed&provider=entra'],
 			['no provider', '?problem=oidc-not-allowed'],
 			['no refusal', '']
@@ -134,6 +137,19 @@ describe('a login refused at a provider', () => {
 			const cookies = refusedFor('ada@example.com');
 			expect(JSON.stringify(loadAt(search, cookies))).not.toContain('ada@example.com');
 			expect(cookies.size).toBe(0);
+		});
+
+		it('fills it in once, only where it has an account to log in to', () => {
+			const cookies = refusedFor('ada@example.com');
+			const taken = '?problem=oidc-email-taken&provider=gitlab';
+			expect(loadAt(taken, cookies)).toMatchObject({ refusedEmail: 'ada@example.com' });
+			expect(loadAt(taken, cookies)).toMatchObject({ refusedEmail: undefined });
+			for (const problem of ['oidc-not-allowed', 'oidc-claims']) {
+				const search = `?problem=${problem}&provider=gitlab`;
+				expect(loadAt(search, refusedFor('ada@example.com'))).toMatchObject({
+					refusedEmail: undefined
+				});
+			}
 		});
 
 		it('shows nothing of an old or a forged cookie', () => {

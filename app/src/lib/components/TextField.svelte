@@ -12,6 +12,7 @@
 		secret,
 		value,
 		error,
+		errorId: givenErrorId,
 		'aria-describedby': hintId,
 		...input
 	}: {
@@ -26,11 +27,14 @@
 		secret?: 'password' | 'passphrase';
 		/** Why the field was refused, shown below it. */
 		error?: string;
+		/** The ID of that message, where another field points to it too. */
+		errorId?: string;
 	} & HTMLInputAttributes = $props();
 
-	const errorId = $props.id();
-	const labelId = `${errorId}-label`;
-	const inputId = `${errorId}-input`;
+	const id = $props.id();
+	const errorId = $derived(givenErrorId ?? id);
+	const labelId = `${id}-label`;
+	const inputId = `${id}-input`;
 	const secretAttributes = $derived(
 		secret === 'password'
 			? ({ id: inputId, type: 'password', autocomplete: 'new-password' } as const)

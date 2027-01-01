@@ -36,22 +36,22 @@ the same link, also during the wait after too many wrong passwords.
 `Too many requests for a new password from your network.`: everyone behind the same address, such as an
 office, shares a limit of 5 requests an hour. Wait, or ask an admin for a link.
 
-Setting a new password logs you out everywhere.
+Setting a new password logs you out everywhere. Your API keys stay valid.
 
 ## Logging in through an identity provider
 
 A provider logs you in to the account it is linked to. If the login is refused, the login page names the
-provider and the reason, and the address the provider sent where that is the reason. It still leads to the
+provider and the reason, and the address the provider sent where it tells which account was refused. It still leads to the
 page you wanted; without one, a login with your password leads to **Account** where the reason tells you to
 link the provider there. An invitation you accept through a
 provider shows the reason itself and stays valid.
 
 | Message | What to do |
 |---|---|
-| `An account with this email address exists already.` | Log in with your password and [link the provider](#linking-a-provider-to-your-account). |
+| `An account with this email address exists already.` | Log in the way you usually do and [link the provider](#linking-a-provider-to-your-account). If you have no other way to log in, [set a password](#forgot-your-password). |
 | `No account can be created for this address.` | If you have an account, log in with your password and link the provider. Otherwise ask an admin for an invitation. |
 | `This identity provider creates no accounts here.` | If you have an account, log in with your password and link the provider. Otherwise ask an admin for an invitation. |
-| `The identity provider sent no email address, so no account can be created.` | Ask an admin for an invitation. |
+| `The identity provider sent no email address, so no account can be created.` | If you have an account, log in with your password and link the provider. Otherwise ask an admin for an invitation. |
 | `Your account at the identity provider may not log in here.` | Use the account of your organisation, or ask an admin which accounts may log in. |
 | `Login cancelled.` | You cancelled at the provider. Start again, or log in another way. On an invitation it reads `Cancelled. No account was created.` |
 | `The login at the identity provider did not complete.` | Start again, and finish within 10 minutes. |

@@ -127,9 +127,22 @@ describe('decideLogin', () => {
 		]) {
 			expect(decideLogin(claims, provider, linked)).toEqual({
 				action: 'refuse',
+				reason: 'oidc-claims',
+				email: 'ada@example.com'
+			});
+		}
+		for (const email of [undefined, 'not an address']) {
+			expect(decideLogin({ ...NEW_USER, email }, provider, linked)).toEqual({
+				action: 'refuse',
 				reason: 'oidc-claims'
 			});
 		}
+	});
+
+	it('names the address of a login without the required claims alike, with an account or not', () => {
+		const provider = { ...PROVIDER, requiredClaims: [['hd', 'example.com']] as [string, string][] };
+		const refuse = (known: KnownAccounts) => decideLogin(NEW_USER, provider, known);
+		expect(refuse(accounts({}, ['ada@example.com']))).toEqual(refuse(accounts()));
 	});
 
 	it.each([
@@ -152,7 +165,6 @@ describe('decideLogin', () => {
 	);
 
 	it.each([
-		['login', {}],
 		['link', { link: 'session-hash' }],
 		['invitation', { invite: 'invitation-token' }]
 	])('refuses a %s without the required claims', (_flow, flow) => {

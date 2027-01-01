@@ -498,6 +498,12 @@ describe('admin access guard', () => {
 			expect(await from(away)).toBe('/');
 	});
 
+	it('leads from the request of a password link to the account, which mails one too', async () => {
+		const session = await setUpAdmin();
+		const sent = await thrown(request('/login/forgot', session).run);
+		expect(isRedirect(sent) && sent.location).toBe('/account?forgotten=wrong');
+	});
+
 	it('says on the setup once done that the instance is set up, as a missing page', async () => {
 		const { load } = await import('./setup/+page.server');
 		const answer = await thrown(() => load({ locals: { accessDenied: 404 } } as never));

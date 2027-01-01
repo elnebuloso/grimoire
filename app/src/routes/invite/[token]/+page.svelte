@@ -10,6 +10,9 @@
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	// Not past the note that somebody else is logged in, which a screen reader would then skip.
+	const startsAtPassword = $derived(!form && !data.loggedInAs);
 </script>
 
 {#if !data.email || form?.linkInvalid}
@@ -47,6 +50,7 @@
 			secret="password"
 			required
 			minlength={data.minPasswordLength}
+			autofocus={startsAtPassword ? true : undefined}
 			error={fieldError(form, 'password')}
 		/>
 		<FormError message={form?.field ? undefined : form?.error} />
@@ -56,5 +60,6 @@
 		providers={data.providers}
 		fields={{ invite: data.token }}
 		lead={m.invite_providers_lead()}
+		label={m.login_continue_with}
 	/>
 {/if}

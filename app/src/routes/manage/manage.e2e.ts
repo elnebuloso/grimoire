@@ -258,8 +258,8 @@ test('logs in through an identity provider, creating an account only where it ma
 }) => {
 	await page.goto('/account');
 	await expect(page).toHaveURL('/login?next=%2Faccount');
-	await expect(page.getByText('No account yet? An admin invites you')).toContainText(
-		'your first login with GitLab can create one too, if your address is allowed here.'
+	await expect(page.getByText('No account yet? Ask an admin for an invitation')).toContainText(
+		'your first login with GitLab can create the account too, if your address is allowed here.'
 	);
 	await logInThrough(page, 'GitLab', 'ada', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page).toHaveURL('/account');
@@ -284,8 +284,9 @@ test('logs in through an identity provider, creating an account only where it ma
 	);
 	await logInThrough(page, 'GitLab', 'mallory', { email: 'ada@e2e.example', email_verified: true });
 	await expect(page.getByRole('alert')).toHaveText(
-		'GitLab (ada@e2e.example): An account with this email address exists already. Log in with your password, then link the provider under Account. If your account has no password yet, set one.'
+		'GitLab (ada@e2e.example): An account with this email address exists already. Log in the way you usually do, then link the provider under Account. If you have no other way to log in, set a password.'
 	);
+	await expect(page.getByLabel('Email address')).toHaveValue('ada@e2e.example');
 	await logInThrough(page, 'GitLab', 'eve', { email: 'eve@e2e.example', email_verified: false });
 	await expect(page.getByRole('alert')).toHaveText(
 		'GitLab (eve@e2e.example): No account can be created for this address. If you have an account here already, log in and link the provider under Account; otherwise ask an admin for an invitation.'
@@ -295,7 +296,7 @@ test('logs in through an identity provider, creating an account only where it ma
 		email_verified: true
 	});
 	await expect(page.getByRole('alert')).toHaveText(
-		'Microsoft: Your account at the identity provider may not log in here. Ask an admin which accounts may.'
+		'Microsoft (grace@e2e.example): Your account at the identity provider may not log in here. Ask an admin which accounts may.'
 	);
 	// Still logged out: no user menu in the header.
 	await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
@@ -749,7 +750,7 @@ test('imports the export on the setup page of an empty instance with another key
 	// The browser dropped the file as well: it comes first, and says so.
 	await expect(importing.getByLabel('Export file')).toBeFocused();
 	await expect(importing.getByLabel('Export file')).toHaveAccessibleDescription(
-		'Choose the file and enter the passphrase again: the page keeps neither.'
+		/The passphrase is wrong, .* Choose the file and enter the passphrase again: the page keeps neither\./
 	);
 
 	await expect(importing.getByLabel('Setup token')).toHaveValue(setupToken('import-server.log'));

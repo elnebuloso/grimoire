@@ -5,18 +5,19 @@
 	/**
 	 * One button per identity provider; each posts a form that starts the login there, so it works
 	 * without JavaScript. `fields` go along as hidden inputs, such as the page to return to.
-	 * `lead` says above them what they do where that is more than a login; the buttons then lead on
-	 * instead of naming a login. Nothing is shown without
-	 * providers.
+	 * `lead` stands above them; `label` names a button by its provider, by default as a login.
+	 * Nothing is shown without providers.
 	 */
 	let {
 		providers,
 		fields = {},
-		lead
+		lead,
+		label = m.login_with
 	}: {
 		providers: { key: string; label: string }[];
 		fields?: Record<string, string>;
 		lead?: string;
+		label?: (values: { provider: string }) => string;
 	} = $props();
 </script>
 
@@ -28,11 +29,7 @@
 				{#each Object.entries(fields) as [name, value] (name)}
 					<input type="hidden" {name} {value} />
 				{/each}
-				<button
-					>{lead
-						? m.login_continue_with({ provider: provider.label })
-						: m.login_with({ provider: provider.label })}</button
-				>
+				<button>{label({ provider: provider.label })}</button>
 			</form>
 		{/each}
 	</div>

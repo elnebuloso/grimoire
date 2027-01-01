@@ -47,13 +47,16 @@ export const load: PageServerLoad = ({ url, cookies, setHeaders }) => {
 	const providers = oidcProviders();
 	const email = takeRefusedEmail(cookies);
 	if (email) setHeaders({ 'cache-control': 'no-store' });
+	const problem = refusedLogin(url, { email });
 	return {
 		resetByMail: mailer() !== undefined,
 		providers: providers.map(({ key, label }) => ({ key, label })),
 		// The names of those whose first login can create an account.
 		signUpWith: providers.filter(createsAccounts).map(({ label }) => label),
 		next: returnPath(url),
-		problem: refusedLogin(url, { email }),
+		problem,
+		// Filled in where the account with this address is the one to log in to.
+		refusedEmail: problem?.emailTaken ? email : undefined,
 		// Set when a form was sent after its session had ended.
 		ended: url.searchParams.has('ended'),
 		loggedOut: url.searchParams.has('logged-out'),

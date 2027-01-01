@@ -56,7 +56,7 @@
 	{/if}
 {/if}
 
-<!-- An outcome above comes first in the page and takes the focus before the empty address does. -->
+<!-- An outcome above comes first in the page and takes the focus before the address does. -->
 <form method="post" novalidate>
 	<TextField
 		label={m.field_email()}
@@ -64,7 +64,7 @@
 		type="email"
 		required
 		autocomplete="username"
-		value={form?.email ?? ''}
+		value={form?.email ?? data.refusedEmail ?? ''}
 		error={errorAmong(form?.problems, 'email')}
 		autofocus={form ? undefined : true}
 		{...both}
@@ -99,7 +99,11 @@
 	</p>
 </form>
 
-<ProviderButtons providers={data.providers} fields={{ next: data.next }} />
+<ProviderButtons
+	providers={data.providers}
+	fields={{ next: data.next }}
+	lead={m.login_providers_lead()}
+/>
 
 <p class="muted no-account">{noAccountYet(data.signUpWith)}</p>
 
