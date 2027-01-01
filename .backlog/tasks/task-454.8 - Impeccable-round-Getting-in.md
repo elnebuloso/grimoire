@@ -4,10 +4,10 @@ title: 'Impeccable round: Getting in'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T15:22:11Z'
+updated_date: '2027-01-01T15:31:00Z'
 field_updated_at:
-  content: '2027-01-01T15:22:11.929Z'
   status: '2027-01-01T15:22:11.929Z'
+  content: '2027-01-01T15:31:00.190Z'
 labels:
   - admin
 dependencies: []
@@ -41,4 +41,6 @@ Rounds of the skill impeccable-rounds for /login, forgotten password, reset, /in
 Found while documenting settings and account, not for the critics: the setup page (create and import) refuses one problem at a time where the other forms name all at once; on the pages of getting in an error stays while its field is corrected (they are not hydrated); ConfirmDialog.svelte and SlugAction.svelte keep the error until the form is sent again.
 
 Started. Images before exist (login, forgot, reset, invite, invalid, notfound, setup, dark and light). First: blind critique A.
+
+Second instance with an empty database for /setup: a copy of the code on port 5199, script setup-env.sh in the scratchpad. First blind critique: 27/40, no P0 or P1, 14 P2, 16 P3. Next: measuring critique with audit, then round 1.
 <!-- SECTION:NOTES:END -->
