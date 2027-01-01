@@ -6,3 +6,4 @@
 - Success is a text on the page, never a toast.
 - Language and theme are in the footer for everyone and kept by the browser, not by the account.
 - The look stays: night blue, flat, dark first, IBM Plex.
+- The passphrase of an export and of its import is a text field that only looks masked, not a password field: browsers take two equal password fields for a new password of the account and may save it over the login. That a screen reader reads it out is accepted.
