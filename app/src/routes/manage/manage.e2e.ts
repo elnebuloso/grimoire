@@ -780,6 +780,9 @@ test('links the documentation of a source only once its URL is set', async ({ pa
 	await openSection(page, 'Name and description');
 	await page.getByLabel('Documentation site').fill(docsUrl);
 	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Source Auth Service saved.')).toBeVisible();
+	// The link stands aside while the source syncs, and saving started one.
+	await expect(syncing(page)).toHaveCount(0, { timeout: 15_000 });
 
 	await expect(page.getByRole('link', { name: 'Documentation', exact: true })).toHaveAttribute(
 		'href',
