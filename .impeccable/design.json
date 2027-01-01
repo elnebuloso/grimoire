@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T23:46:54Z",
+  "generatedAt": "2027-01-01T02:41:11Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -770,11 +770,11 @@
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Where a hit comes from; at 500 the head of a table, a field error and the lowest heading."
+        "purpose": "Where a hit comes from; at 500 the head of a table, a field error, the outcome of a copy and the lowest heading."
       },
       "hint": {
         "displayName": "Hint",
-        "purpose": "Hints and options of a switch; at 500 or 600 state marks and filter labels."
+        "purpose": "Hints, the second line in a cell and options of a switch; at 500 or 600 state marks, filter labels and the line that folds the rest of a block."
       },
       "caption": {
         "displayName": "Caption",
@@ -1002,6 +1002,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "731cea83da23c6368e0566544f47c33907678fad439bb024159231fe4c1fb8e4"
+    "digest": "641e9628dc860df70e54a3f159bd900e85b7548e145ee893fccb4c1e4673caf9"
   }
 }

@@ -397,7 +397,7 @@ person. Every colour has a role and a value in each scheme.
 - **Error** (dark `#FFB3B0`, light `#8C1826`): something is broken or was refused. It also colours the
   text of a button that leads to something destructive.
 - **Attention** (dark `#F2D489`, light `#5C3F00`): something waits for a person but is not broken, such as
-  a paused source, a duplicate or the warnings of a sync.
+  a paused source, a duplicate, the warnings of a sync or a key that expires soon.
 - **Destructive** (dark `#FF5C6C`, light `#A51D2B`): the button that deletes, and the number of errors in
   the side menu.
 
@@ -435,12 +435,13 @@ and code. The font files ship with the application.
 - **Label** (500, 15px, 1.5): labels, names, menu entries and buttons; at 600 the headings below a
   section title.
 - **Primary button** (600, 15px, 1.5): the filled buttons.
-- **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table, a field error and
-  the lowest heading.
-- **Hint** (400, 13px, 1.5): hints and options of a switch; at 500 or 600 state marks and filter labels.
+- **Small** (400, 14px, 1.5): where a hit comes from; at 500 the head of a table, a field error, the
+  outcome of a copy and the lowest heading.
+- **Hint** (400, 13px, 1.5): hints, the second line in a cell and options of a switch; at 500 or 600
+  state marks, filter labels and the line that folds the rest of a block.
 - **Caption** (12px): the label of a switch, the line above the address in the user menu.
 - **Code** (mono, 13.5px, 1.6): blocks and multi-line fields. In a line of text code is 0.9em, in a
-  single-line field 14px.
+  single-line field and in a secret 14px, in a value beside its copy button 13px.
 - **Slug** (mono, 12.5px): the slug below or behind the name of a source and in the head of its
   panel, and the original text of a sync error.
 
@@ -530,8 +531,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Others:** an edge and no fill; the edge turns to ink on hover.
 - **Leading to something destructive:** the text in the error colour, in a menu or a list.
 - **Destructive:** filled red, only in the dialog that confirms. It does not change on hover.
-- **Size:** at least 40 px high with 14 px at the sides. Three dots, close, paging and "Clear
-  filters" are at least 34 px.
+- **Size:** at least 40 px high with 14 px at the sides. Three dots, close, paging, "Clear
+  filters" and the × of a chosen source are at least 34 px.
 - **Disabled:** no fill, a dashed edge and muted text. A button that must keep the focus is
   `aria-disabled` instead and looks the same.
 - **Running:** a spinner before the label, and no second click. The spinner takes its room from the
@@ -552,6 +553,9 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Required:** a star behind the label in the long form of a source.
 - **Checkbox and radio:** 18 px, the label after them. They are drawn: the ground and edge of a field, when
   ticked filled with ink, the mark in the field colour. In forced colours the native ones stay.
+- **Choosing sources:** a search with at most eight matches below it, each with a checkbox. The chosen ones
+  are gathered below the matches, on the selected ground with a × each, so the search keeps its place.
+  Where eight or fewer can be chosen, the checkboxes alone say it.
 
 ### Search and filters
 
@@ -566,6 +570,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - The line stands with nothing set too, so the table keeps its place. A list with a search alone leaves
   it out where the paging or the empty list says the same, and has "Clear filters" in the row of the
   search, which makes room for it.
+- A list with a search alone may leave the search out while everything fits on one page. Once offered, the
+  search stays.
 
 ### Question and answer
 
@@ -576,7 +582,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **A running question** shows on its button; what is in view stays. A changed question can be asked
   meanwhile and takes its place.
 - **Whose answer is in view** is said below the button when a question takes long or fails: "The answer
-  shown is still the one to …". The failure itself stands below the title.
+  shown is still the one to …". The failure itself stands there too, above that note, with "!" in the
+  error colour. Neither moves the field or the button.
 - **The answer** takes the place of the sources, with a link back to them. Its heading says how many hits it
   has, such as "Answer: 3 hits", or "Nothing found"; it is "Answer" alone where hits exist but none fits.
 - **Notes above the hits** say what limits the answer: that only public sources were searched, with the way
@@ -584,7 +591,21 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   contains and what was searched instead.
 - **Hits that did not fit** are listed below the others, each a link with its source.
 - **A wide table in an answer** scrolls sideways by itself, by keyboard too, before its words break.
-- **A visitor** gets a lead below the heading of Start that says what is searched; who is logged in does not.
+- **A visitor** gets a lead 16 px below the heading of Start that says what is searched; who is logged in
+  does not.
+
+### Secrets and commands
+
+- **A secret shown once** stands on the ground of a field with an edge, in mono, beside its copy button. One
+  click selects it whole.
+- **The outcome of a copy** stands 12 px beside its button: "Copied." in muted text, a failure in the error
+  colour with "!" and what to do instead. Below a secret, and below a single value to copy, it has a line
+  of its own that always stands there, so nothing moves.
+- **Where the browser offers no clipboard** the copy button is left out; the value can be selected by hand.
+- **The block that connects an agent** says what to run and how to see that it worked, then shows the
+  command as a block of code with its copy button below. What only some need, such as the address and
+  header for other clients, is folded below a small muted line.
+- **A command with a placeholder** says above it what goes in its place.
 
 ### Navigation
 
@@ -602,6 +623,7 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - Links are underlined, faintly until hovered.
 - Names that open an entry in the list of sources are not; they are underlined on hover. Source names on
   Start lead to other sites and look like any link.
+- A link that opens a new tab says so in its text, such as "Connecting agents (new tab)".
 - A total that leads to its page is a link over its whole cell, since a figure alone is hard to hit.
 
 ### Tables
@@ -619,7 +641,13 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   state never.
 - In windows up to 1240 px the list of sources leaves out the last check. Beside the panel it keeps name
   and status only.
+- **A second line in a cell** is small and muted, such as "created Oct 30, 2026" below "never used".
+- **A date in a cell** does not wrap. What it means stands below it at weight 500, without a well:
+  "! expired" in the error colour, "expires soon" in the attention colour.
+- **A disclosure in a cell** has the weight and height of the cells beside it.
 - **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
+- **When a row is removed,** the focus goes to the menu of the next row, else of the one before, else to the
+  title of the page.
 
 ### State marks and notes
 
@@ -674,6 +702,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **The message of an action on a source** stands below these buttons on "Status", on the other tabs below
   the tabs.
 - **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence.
+- **The buttons of a dialog** stay in view at its foot while the content scrolls behind them. When its
+  content is replaced, the dialog starts at its top.
+- **A dialog whose request may have created something** waits for the answer: "Cancel", Escape and a click
+  beside it do not close it meanwhile. When no answer comes, it says that the thing may exist and where to
+  look. One that shows a key not copied yet asks before it closes.
 
 ### Icons
 
@@ -698,10 +731,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Actions:** a button names what it does, such as "Create a key" or "Revoke", never "OK".
 - **Success** is a text on the page near what was clicked, such as "Saved" beside the button; for an action
   on a row it stands below the title, for one on an open source in its panel. It stays until the next
-  action or page.
+  action or page. Where the result may be out of view, the message ends with a link to it, such as "Show
+  it in the list".
 - **Errors** say what failed and what to do about it, at the field they belong to.
 - **Empty lists** say why they are empty and offer the action that changes it. Where it fills an empty
-  page, it is the primary button, below the sentence.
+  page, it is the primary button, below the sentence. On the first login that sentence is the welcome.
 - **What was not done is said too:** sources not searched, pages left out, access wider than chosen.
 - **Languages:** every text exists in English and German.
 
