@@ -332,7 +332,7 @@
 	"auth_new_password_too_short": "Das neue Passwort braucht mindestens {min} Zeichen.",
 	"auth_blocked": "Zu viele fehlgeschlagene Anmeldungen. Versuche es später erneut.",
 	"auth_wrong_credentials": "Falsche E-Mail-Adresse oder falsches Passwort.",
-	"auth_wrong_current_password": "Falsches aktuelles Passwort. Hast du es vergessen, melde dich ab und wähle „Passwort vergessen?“, oder bitte einen Admin um einen Passwort-Link.",
+	"auth_wrong_current_password": "Falsches aktuelles Passwort. Hast du es vergessen, melde dich ab und wähle „Passwort vergessen?“, oder bitte jemand anderen mit Admin-Rolle um einen Passwort-Link.",
 	"slug_preview": "Slug: {slug}",
 	"slug_preview_empty": "–",
 	"error_name_missing": "Gib einen Namen ein.",
@@ -689,8 +689,8 @@
 			}
 		}
 	],
-	"invite_link_only": "Es ist kein Mailserver eingerichtet: Schicke {email} diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage.",
-	"invite_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schicke diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage. Den Grund findet der Betreiber im Server-Log.",
+	"invite_link_only": "Es ist kein Mailserver eingerichtet: Schick {email} diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage.",
+	"invite_mail_failed": "Die Mail an {email} konnte nicht gesendet werden: Schick diesen Link selbst. Er wird nur jetzt angezeigt und gilt 7 Tage. Den Grund findet der Betreiber im Server-Log.",
 	"invite_error_no_answer": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Die Einladung kann trotzdem schon bestehen und die Mail unterwegs sein. Schließ diesen Dialog und sieh in der Liste nach, bevor du es noch einmal versuchst.",
 	"link_error_no_answer_mailed": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Die Mail kann trotzdem unterwegs sein. Frag {email}, bevor du noch eine sendest: Jeder neue Link macht den vorherigen ungültig.",
 	"link_error_no_answer_unmailed": "Der Server hat nicht geantwortet oder einen Fehler gemeldet. Frühere Links funktionieren vielleicht nicht mehr, und ein neuer lässt sich nicht mehr anzeigen. Erzeuge noch einen.",
@@ -856,6 +856,8 @@
 	"invitations_resend_consequence_expired": "Der zuvor gesendete Link ist abgelaufen. Ein neuer wird gesendet, er gilt 7 Tage.",
 	"invitations_vouch": "Wer die Einladung annimmt, wird Admin, solange du dann selbst noch einer bist: Du bürgst jetzt für die Rolle.",
 	"invitations_role_stays": "Die Rolle bleibt, wie sie ist. Um sie zu ändern, zieh die Einladung zurück und lade die Adresse neu ein.",
+	"invitations_vouch_again": "Das vergibt die Admin-Rolle wieder: Wer die Einladung annimmt, wird Admin, solange du dann selbst noch einer bist. Du bürgst jetzt für die Rolle.",
+	"invitations_as_user": "Um stattdessen als Nutzer einzuladen, zieh die Einladung zurück und lade die Adresse neu ein.",
 	"users_promote_title": "{email} zum Admin machen?",
 	"users_promote_consequence": "Admins verwalten die Quellen, Nutzer, alle API-Keys und die Einstellungen dieser Instanz.",
 	"users_demote_title": "{email} die Admin-Rolle entziehen?",
@@ -882,8 +884,19 @@
 	],
 	"users_unlink_title": "Anmeldung von {email} mit {provider} entfernen?",
 	"users_unlink_consequence": "Darüber ist keine Anmeldung mehr möglich, bis der Anmeldedienst wieder verknüpft ist, und jede Sitzung endet.",
+	"users_unlink_keys": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} API-Key funktioniert weiter: Agents, die ihn benutzen, behalten den Zugriff, bis du ihn unter „Alle API-Keys“ widerrufst.",
+				"countPlural=other": "{count: number} API-Keys funktionieren weiter: Agents, die sie benutzen, behalten den Zugriff, bis du sie unter „Alle API-Keys“ widerrufst."
+			}
+		}
+	],
 	"users_delete_title": "{email} löschen?",
 	"users_delete_consequence": "Der Account und alle seine Sitzungen enden sofort. Das lässt sich nicht rückgängig machen.",
+	"users_delete_admin": "Dieser Nutzer ist Admin: Die Rolle endet mit dem Account.",
 	"users_delete_keys": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

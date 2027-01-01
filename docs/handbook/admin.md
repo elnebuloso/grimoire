@@ -204,7 +204,8 @@ last admin cannot give up the role.
 
 The menu of a user's row removes their login through an identity provider, which ends all their
 sessions. Without a password or another provider, the list then says `No way to log in`: a password
-link lets them in, and once one is created, the list says until when it works. You remove a login of
+link lets them in, and once one is created, the list says until when it works. Their API keys keep
+working: revoke them under **All API keys** if they should end too. You remove a login of
 your own under **Account**, which keeps the last one.
 
 ### Deleting a user

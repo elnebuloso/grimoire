@@ -1,7 +1,8 @@
 import { m } from '#lib/paraglide/messages.js';
 
-/** What deleting a user means, with what they have: API keys, and a login that may bring them back. */
+/** What deleting a user means, with what they have: a role, API keys, a login that may bring them back. */
 export function deleteConsequence(user: {
+	roles: string[];
 	keys: number;
 	/** A provider they log in through creates accounts. */
 	mayReturn: boolean;
@@ -9,6 +10,7 @@ export function deleteConsequence(user: {
 }): string[] {
 	return [
 		m.users_delete_consequence(),
+		...(user.roles.includes('admin') ? [m.users_delete_admin()] : []),
 		...(user.keys > 0 ? [m.users_delete_keys({ count: user.keys })] : []),
 		...(user.mayReturn ? [m.users_delete_provider()] : []),
 		...lapsing(user.adminInvitations)
@@ -21,6 +23,24 @@ export function demoteConsequence(user: { adminInvitations: number }, own: boole
 		own ? m.users_give_up_consequence() : m.users_demote_consequence(),
 		...lapsing(user.adminInvitations, own)
 	];
+}
+
+/** What a new link for an invitation means: mailed again, or without a mail server to be passed on. */
+export function resendConsequence(
+	invitation: { expired: boolean; role: string | null; roleLapsed: boolean },
+	mailed: boolean
+): string[] {
+	const { expired, role, roleLapsed } = invitation;
+	const resent = expired
+		? m.invitations_resend_consequence_expired()
+		: m.invitations_resend_consequence();
+	const created = expired
+		? m.invitations_new_link_consequence_expired()
+		: m.invitations_new_link_consequence();
+	const link = mailed ? resent : created;
+	// First what the list said is missing.
+	if (roleLapsed) return [m.invitations_vouch_again(), link, m.invitations_as_user()];
+	return [link, ...(role === 'admin' ? [m.invitations_vouch()] : []), m.invitations_role_stays()];
 }
 
 /** Invitations give the admin role only while who sent them is an admin. */
@@ -41,6 +61,15 @@ export const canLogIn = (user: { hasPassword: boolean; links: Link[] }) =>
  * (`mailed`), who has no other login can still have a link to set a password sent to them.
  */
 export function unlinkConsequence(
+	user: { hasPassword: boolean; keys: number; links: (Link & { issuer: string })[] },
+	link: Link & { issuer: string },
+	mailed: boolean
+): string[] {
+	const keys = user.keys > 0 ? [m.users_unlink_keys({ count: user.keys })] : [];
+	return [unlinkedLogin(user, link, mailed), ...keys];
+}
+
+function unlinkedLogin(
 	user: { hasPassword: boolean; links: (Link & { issuer: string })[] },
 	link: Link & { issuer: string },
 	mailed: boolean

@@ -41,7 +41,8 @@
 		consequence: string | string[];
 		confirmLabel?: string;
 		danger?: boolean;
-		typed?: { value: string; label: string };
+		/** As `ConfirmDialog` takes it. */
+		typed?: { value: string; label: string; email?: boolean };
 		/** Asks for the current password in the dialog, posted as `current`. */
 		password?: boolean;
 		/** Whether the account that is asked has one; if not, the dialog says so and stays locked. */

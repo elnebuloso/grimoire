@@ -332,7 +332,7 @@
 	"auth_new_password_too_short": "The new password needs at least {min} characters.",
 	"auth_blocked": "Too many failed logins. Try again later.",
 	"auth_wrong_credentials": "Wrong email address or password.",
-	"auth_wrong_current_password": "Wrong current password. If you forgot it, log out and choose \"Forgot your password?\", or ask an admin for a password link.",
+	"auth_wrong_current_password": "Wrong current password. If you forgot it, log out and choose \"Forgot your password?\", or ask someone else who is an admin for a password link.",
 	"slug_preview": "Slug: {slug}",
 	"slug_preview_empty": "–",
 	"error_name_missing": "Enter a name.",
@@ -856,6 +856,8 @@
 	"invitations_resend_consequence_expired": "The link sent before has expired. A new one is sent, which works for 7 days.",
 	"invitations_vouch": "Whoever accepts becomes an admin, as long as you still are one then: you now vouch for the role.",
 	"invitations_role_stays": "The role stays as it is. To change it, withdraw the invitation and invite the address anew.",
+	"invitations_vouch_again": "This gives the admin role again: whoever accepts becomes an admin, as long as you still are one then. You now vouch for the role.",
+	"invitations_as_user": "To invite as a user instead, withdraw the invitation and invite the address anew.",
 	"users_promote_title": "Make {email} an admin?",
 	"users_promote_consequence": "Admins manage the sources, users, all API keys and the settings of this instance.",
 	"users_demote_title": "Remove the admin role of {email}?",
@@ -882,8 +884,19 @@
 	],
 	"users_unlink_title": "Remove the login of {email} with {provider}?",
 	"users_unlink_consequence": "They can no longer log in through it until they link it again, and every session of theirs ends.",
+	"users_unlink_keys": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count: number} API key keeps working: agents using it keep their access until you revoke it under \"All API keys\".",
+				"countPlural=other": "{count: number} API keys keep working: agents using them keep their access until you revoke them under \"All API keys\"."
+			}
+		}
+	],
 	"users_delete_title": "Delete {email}?",
 	"users_delete_consequence": "The account and all its sessions end at once. This cannot be undone.",
+	"users_delete_admin": "This user is an admin: the role goes with the account.",
 	"users_delete_keys": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

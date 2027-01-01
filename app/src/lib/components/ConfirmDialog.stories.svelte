@@ -139,12 +139,40 @@
 		const field = canvas.getByLabelText('Type billing-docs to confirm');
 		await waitFor(() => expect(field).toHaveFocus());
 		await expect(confirm).toBeDisabled();
+		// Exact: the server refuses anything else.
+		await userEvent.type(field, 'Billing-docs');
+		await expect(confirm).toBeDisabled();
+		await userEvent.clear(field);
 		await userEvent.type(field, 'billing-doc');
 		await expect(confirm).toBeDisabled();
 		await userEvent.type(field, 's');
 		await expect(confirm).toBeEnabled();
 		await userEvent.click(confirm);
 		await expect(args.onconfirm).toHaveBeenCalledOnce();
+	}}
+/>
+
+<Story
+	name="Locked until the address is typed, in any case"
+	args={{
+		title: 'Delete anna@example.com?',
+		consequence: 'The account and all its sessions end at once. This cannot be undone.',
+		confirmLabel: 'Delete',
+		danger: true,
+		typed: {
+			value: 'anna@example.com',
+			label: 'Type anna@example.com to confirm',
+			email: true
+		}
+	}}
+	play={async ({ canvas }) => {
+		const confirm = canvas.getByRole('button', { name: 'Delete' });
+		const field = canvas.getByLabelText('Type anna@example.com to confirm');
+		await waitFor(() => expect(field).toHaveFocus());
+		await userEvent.type(field, ' Anna@Example.co');
+		await expect(confirm).toBeDisabled();
+		await userEvent.type(field, 'm ');
+		await expect(confirm).toBeEnabled();
 	}}
 />
 

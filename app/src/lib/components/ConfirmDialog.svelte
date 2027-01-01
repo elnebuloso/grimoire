@@ -36,8 +36,11 @@
 		/** Names the way back where "Cancel" could mean something else. */
 		cancelLabel?: string;
 		danger?: boolean;
-		/** Text to type before the button unlocks, posted as `confirmation`. */
-		typed?: { value: string; label: string };
+		/**
+		 * Text to type before the button unlocks, posted as `confirmation`. Of an `email` address,
+		 * neither case nor spaces around it count.
+		 */
+		typed?: { value: string; label: string; email?: boolean };
 		/** Asks for the current password, posted as `current`. */
 		password?: boolean;
 		/** Whether the account that is asked has one. */
@@ -57,8 +60,10 @@
 	let box = $state<HTMLDivElement>();
 	const typedError = $derived(typed && fieldError(refusal, 'confirmation'));
 	const passwordError = $derived(password ? fieldError(refusal, 'current') : undefined);
+	const comparable = (text: string) => (typed?.email ? text.trim().toLowerCase() : text);
 	const locked = $derived(
-		(typed !== undefined && typedValue !== typed.value) || (password && !hasPassword)
+		(typed !== undefined && comparable(typedValue) !== comparable(typed.value)) ||
+			(password && !hasPassword)
 	);
 
 	// Closed meanwhile, it would seem cancelled. Not for good, though: an answer may never come.

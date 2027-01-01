@@ -104,6 +104,11 @@ describe('deleteUser', () => {
 		expect(listUsers(db)).toHaveLength(1);
 	});
 
+	it('takes the address in any case and with spaces around it', () => {
+		expect(deleteUser(db, WRITER, ADMIN, ' Writer@Example.com ')).toBeUndefined();
+		expect(listUsers(db)).toHaveLength(1);
+	});
+
 	it('refuses to delete the own account, and the last admin', () => {
 		expect(deleteUser(db, ADMIN, ADMIN)).toEqual({ error: 'self' });
 		// Only reachable when the deleting account lost the role meanwhile.

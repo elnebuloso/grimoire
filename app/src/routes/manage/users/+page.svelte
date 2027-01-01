@@ -23,6 +23,7 @@
 		deleteConsequence,
 		demoteConsequence,
 		passwordLinkTexts,
+		resendConsequence,
 		unlinkConsequence
 	} from '#lib/user-actions.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -422,7 +423,11 @@
 					consequence={deleteConsequence(user)}
 					danger
 					typed={user.keys > 0
-						? { value: user.email, label: m.confirm_type_email({ email: user.email }) }
+						? {
+								value: user.email,
+								label: m.confirm_type_email({ email: user.email }),
+								email: true
+							}
 						: undefined}
 					label={m.users_delete()}
 					buttonLabel={m.users_delete_named({ email: user.email })}
@@ -467,13 +472,7 @@
 					password={invitation.role === 'admin'}
 					hasPassword={data.hasPassword}
 					title={m.invitations_resend_title({ email: invitation.email })}
-					consequence={[
-						invitation.expired
-							? m.invitations_resend_consequence_expired()
-							: m.invitations_resend_consequence(),
-						...(invitation.role === 'admin' ? [m.invitations_vouch()] : []),
-						m.invitations_role_stays()
-					]}
+					consequence={resendConsequence(invitation, data.mailConfigured)}
 					label={m.invitations_resend()}
 					buttonLabel={m.invitations_resend_named({ email: invitation.email })}
 					success={invitationSent}
@@ -490,13 +489,7 @@
 					password={invitation.role === 'admin'}
 					hasPassword={data.hasPassword}
 					title={m.invitations_new_link_title({ email: invitation.email })}
-					consequence={[
-						invitation.expired
-							? m.invitations_new_link_consequence_expired()
-							: m.invitations_new_link_consequence(),
-						...(invitation.role === 'admin' ? [m.invitations_vouch()] : []),
-						m.invitations_role_stays()
-					]}
+					consequence={resendConsequence(invitation, data.mailConfigured)}
 					label={m.invitations_new_link()}
 					buttonLabel={m.invitations_new_link_named({ email: invitation.email })}
 					success={invitationSent}

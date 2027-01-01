@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { inTransaction } from '../db/transaction.ts';
-import type { Role } from '../auth/auth.ts';
+import { normalizeEmail, type Role } from '../auth/auth.ts';
 
 export interface UserSummary {
 	id: number;
@@ -112,7 +112,7 @@ export function deleteUser(
 			.get(userId) as { email: string; hasKeys: number } | undefined;
 		if (!user) return { error: 'unknown-user' as const };
 		if (isLastAdmin(db, userId)) return { error: 'last-admin' as const };
-		if (user.hasKeys && confirmation !== user.email) {
+		if (user.hasKeys && normalizeEmail(confirmation) !== normalizeEmail(user.email)) {
 			return { error: 'unconfirmed' as const, email: user.email };
 		}
 		db.prepare('DELETE FROM users WHERE id = ?').run(userId);
