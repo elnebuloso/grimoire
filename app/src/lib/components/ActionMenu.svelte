@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
-	import { placeBelow } from '#lib/popover.js';
+	import { placePopover } from '#lib/popover.js';
 
 	/**
 	 * The rare and destructive actions of one row, behind a button. A native popover: Escape and a
@@ -29,7 +29,7 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 	id={menuId}
 	class="menu"
 	popover="auto"
-	onbeforetoggle={(event) => placeBelow(event, button, menu, 4)}
+	onbeforetoggle={(event) => placePopover(event, button, menu, 4)}
 	onclick={(event) => {
 		const unavailable = '[aria-disabled="true"], [aria-disabled="true"] + *';
 		if (!(event.target as Element).closest(unavailable)) menu?.hidePopover();
@@ -64,6 +64,7 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 		display: none;
 		width: max-content;
 		min-width: 12rem;
+		max-width: 24rem;
 		padding: var(--s1);
 		color: var(--ink);
 		background: var(--panel);
@@ -87,6 +88,9 @@ action not available, or on its reason, leaves the menu open: the reason is ther
 		justify-content: start;
 		width: 100%;
 		min-height: 36px;
+		padding-block: var(--s1);
+		text-align: start;
+		overflow-wrap: anywhere;
 		border: 0;
 		border-radius: var(--r-mark);
 		font-weight: 400;

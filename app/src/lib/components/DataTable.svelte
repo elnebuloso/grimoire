@@ -7,7 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { pageNumbers, type ListPage } from '#lib/list.js';
-	import { placeBelow } from '#lib/popover.js';
+	import { placePopover } from '#lib/popover.js';
 
 	/**
 	 * A list as a table, its search, filters, sort and page held in the URL: the server applies
@@ -246,7 +246,7 @@
 				popover="auto"
 				role="group"
 				aria-label={m.list_filters()}
-				onbeforetoggle={(event) => placeBelow(event, filterButton, filterPopover, 4)}
+				onbeforetoggle={(event) => placePopover(event, filterButton, filterPopover, 4)}
 				ontoggle={returnFocus}
 				onfocusout={closeOnLeave}
 			>

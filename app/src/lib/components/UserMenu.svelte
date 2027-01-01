@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import CircleUserRound from '@lucide/svelte/icons/circle-user-round';
 	import { m } from '#lib/paraglide/messages.js';
-	import { placeBelow } from '#lib/popover.js';
+	import { placePopover } from '#lib/popover.js';
 
 	/**
 	 * The logged-in user's menu: their address, account and log out. A native popover, so Escape and a click beside it close it and focus returns to the button.
@@ -24,7 +24,7 @@
 	id={menuId}
 	class="menu"
 	popover="auto"
-	onbeforetoggle={(event) => placeBelow(event, button, menu, 6)}
+	onbeforetoggle={(event) => placePopover(event, button, menu, 6)}
 >
 	<p class="muted">{m.header_logged_in_as()}</p>
 	<h2>{email}</h2>

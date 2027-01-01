@@ -1,8 +1,9 @@
 /**
- * Places an opening popover `gap` pixels below the end edge of its button. A popover sits in the
- * top layer, away from its button; page coordinates keep it with the page as it scrolls.
+ * Places an opening popover `gap` pixels below the end edge of its button, or above it where the
+ * window has room only there. A popover sits in the top layer, away from its button; page
+ * coordinates keep it with the page as it scrolls.
  */
-export function placeBelow(
+export function placePopover(
 	event: ToggleEvent,
 	button: HTMLElement | undefined,
 	popover: HTMLElement | undefined,
@@ -10,6 +11,16 @@ export function placeBelow(
 ) {
 	if (event.newState !== 'open' || !button || !popover) return;
 	const rect = button.getBoundingClientRect();
-	popover.style.top = `${rect.bottom + window.scrollY + gap}px`;
+	const scrolled = window.scrollY;
+	popover.style.top = `${rect.bottom + scrolled + gap}px`;
 	popover.style.right = `${document.documentElement.clientWidth - rect.right - window.scrollX}px`;
+	// It has no height before it is open; this frame still comes before the browser paints it.
+	requestAnimationFrame(() => {
+		if (!popover.matches(':popover-open')) return;
+		const height = popover.offsetHeight;
+		const above = rect.top - gap - height;
+		if (rect.bottom + gap + height > window.innerHeight && above >= 0) {
+			popover.style.top = `${above + scrolled}px`;
+		}
+	});
 }
