@@ -1,13 +1,13 @@
 ---
 id: TASK-454.7
 title: 'Impeccable round: Settings'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T15:15:04Z'
+updated_date: '2027-01-01T15:22:11Z'
 field_updated_at:
-  status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T15:15:04.609Z'
+  status: '2027-01-01T15:22:11.082Z'
+  content: '2027-01-01T15:22:11.082Z'
 labels:
   - admin
 dependencies: []
@@ -21,6 +21,10 @@ workflow_history:
   - at: '2027-01-01T11:41:08Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T15:22:11Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -31,8 +35,8 @@ Rounds of the skill impeccable-rounds for /manage/settings and /account. The not
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The last critique names no P0 and no P1
-- [ ] #2 Images before and after in dark and light are there for the owner
+- [x] #1 The last critique names no P0 and no P1
+- [x] #2 Images before and after in dark and light are there for the owner
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -71,4 +75,6 @@ Measured: detector 0, audit 19/20, 1 P2, 3 P3 (M1 to M4), fixed together with th
 M1 to M4 and the owner's decisions 1, 3, 4, 6, 7 committed (12201cf, 39d91f0). Checked by the agent: --changed 435 passed, stories 62, manage.e2e.ts 31, lint clean. Next: decisions 8, 10, 11, 13, then the full run.
 
 Owner's decisions 8, 13, 11 and 10 committed (9e23a81, 83f2a6b, 2bc5dcd). Checked by the agent: --changed 425 passed, storybook 452, manage.e2e.ts 31, lint clean. For document: a dialog keeps a fixed distance from the top and grows downwards. Full run started.
+
+Full run on 2bc5dcd: lint clean, 1937 tests, 37 e2e, all passed. Result: critiques 27, 30, 28, 30 of 40; P1 3 to 0; audit 18 to 19 of 20; ended by the stop rule (two critiques without progress).
 <!-- SECTION:NOTES:END -->

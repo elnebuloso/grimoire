@@ -1,12 +1,13 @@
 ---
 id: TASK-454.8
 title: 'Impeccable round: Getting in'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T14:26:07Z'
+updated_date: '2027-01-01T15:22:11Z'
 field_updated_at:
-  content: '2027-01-01T14:26:07.331Z'
+  content: '2027-01-01T15:22:11.929Z'
+  status: '2027-01-01T15:22:11.929Z'
 labels:
   - admin
 dependencies: []
@@ -17,6 +18,9 @@ ordinal: 524000
 workflow_history:
   - at: '2026-12-31T18:32:51Z'
     status: To Do
+  - at: '2027-01-01T15:22:11Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -35,4 +39,6 @@ Rounds of the skill impeccable-rounds for /login, forgotten password, reset, /in
 
 <!-- SECTION:NOTES:BEGIN -->
 Found while documenting settings and account, not for the critics: the setup page (create and import) refuses one problem at a time where the other forms name all at once; on the pages of getting in an error stays while its field is corrected (they are not hydrated); ConfirmDialog.svelte and SlugAction.svelte keep the error until the form is sent again.
+
+Started. Images before exist (login, forgot, reset, invite, invalid, notfound, setup, dark and light). First: blind critique A.
 <!-- SECTION:NOTES:END -->
