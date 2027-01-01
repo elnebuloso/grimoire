@@ -1,7 +1,7 @@
-// What the fields of a form do by themselves: show and hide what is typed into a secret one
-// (TextField.svelte), set the caret of a refused one and drop its refusal once it is corrected. Not
-// part of the bundle: the pages of getting in are not hydrated, so a handler of a component would
-// never run there.
+// What the fields and forms do by themselves: show and hide what is typed into a secret field
+// (TextField.svelte), set the caret of a refused one, drop its refusal once it is corrected and send
+// a form once. Not part of the bundle: the pages of getting in are not hydrated, so a handler of a
+// component would never run there.
 (() => {
 	const BUTTON = 'button[data-hidden-as]';
 
@@ -52,6 +52,29 @@
 	// The focus stays in the field that is typed into.
 	document.addEventListener('mousedown', (event) => {
 		if (event.target.closest(BUTTON)) event.preventDefault();
+	});
+	// A form is sent once: a double click would use up the link of an invitation and then be told that
+	// it is used. Only on the pages of getting in, as above.
+	const sending = new Map();
+	document.addEventListener(
+		'submit',
+		(event) => {
+			const { target, submitter } = event;
+			if (!target.closest('[data-getting-in]')) return;
+			if (sending.has(target)) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				return;
+			}
+			sending.set(target, submitter);
+			submitter?.setAttribute('aria-busy', 'true');
+		},
+		{ capture: true }
+	);
+	// On the way back a browser may show the page as it was left.
+	window.addEventListener('pageshow', () => {
+		for (const submitter of sending.values()) submitter?.removeAttribute('aria-busy');
+		sending.clear();
 	});
 	// Before the form is sent: the browser keeps what it sends of a text field for later forms.
 	document.addEventListener(

@@ -51,6 +51,7 @@
 				class:mono
 				class:masked={secret === 'passphrase'}
 				defaultValue={value}
+				spellcheck={mono ? false : undefined}
 				{...secretAttributes}
 				{...input}
 				{...errorAttributes(error, errorId, hintId)}

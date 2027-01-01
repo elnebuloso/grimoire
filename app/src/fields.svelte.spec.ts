@@ -61,3 +61,40 @@ describe('the refusal of a field on a page of getting in', () => {
 		expect(get('login-error').checkVisibility()).toBe(true);
 	});
 });
+
+describe('a form on a page of getting in', () => {
+	const show = (attributes = 'data-getting-in') => {
+		document.body.innerHTML = `<div ${attributes}><form><button>Create the account</button></form></div>`;
+		// The page of the test must stay: this stands for the browser that sends the form.
+		let sent = 0;
+		document.querySelector('form')!.addEventListener('submit', (event) => {
+			if (!event.defaultPrevented) sent++;
+			event.preventDefault();
+		});
+		return { button: document.querySelector('button')!, sent: () => sent };
+	};
+
+	it('is sent once, however often its button is pressed, and shows that it is', () => {
+		const { button, sent } = show();
+		button.click();
+		button.click();
+		expect(sent()).toBe(1);
+		expect(button.ariaBusy).toBe('true');
+	});
+
+	it('can be sent again on the way back to its page', () => {
+		const { button, sent } = show();
+		button.click();
+		window.dispatchEvent(new Event('pageshow'));
+		expect(button.ariaBusy).toBeNull();
+		button.click();
+		expect(sent()).toBe(2);
+	});
+
+	it('is left to the page itself elsewhere', () => {
+		const { button, sent } = show('');
+		button.click();
+		button.click();
+		expect(sent()).toBe(2);
+	});
+});
