@@ -81,6 +81,17 @@ describe('users page', () => {
 		expect(emails('?tab=invitations')).toHaveLength(4);
 	});
 
+	it('tells of open invitations also where a search hides them', () => {
+		const load = () =>
+			page.load({
+				locals: { user: ADMIN },
+				url: new URL('https://grimoire.example/manage/users?search=nobody')
+			} as never);
+		expect(load()).toMatchObject({ hasInvitations: false });
+		inviteUser(db, 'new@example.com', 1);
+		expect(load()).toMatchObject({ hasInvitations: true, users: { total: 0 } });
+	});
+
 	it('tells the last admin and one without a password, whatever the list shows', () => {
 		const load = () =>
 			page.load({

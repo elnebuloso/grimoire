@@ -64,6 +64,8 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	const rows: Row[] = [...invitations, ...users];
 	return {
 		users: listPage(rows, readListParams(url, USER_LIST), USER_LIST),
+		// Before search and filters, so the heads of the list do not come and go with them.
+		hasInvitations: invitations.length > 0,
 		// The own account offers no delete: an admin cannot delete themselves.
 		me: locals.user!.id,
 		// Counted over all users, not those listed; the page is an admin's, so the last one is its reader.

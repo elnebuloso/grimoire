@@ -187,9 +187,9 @@ last admin cannot give up the role.
 
 ### Removing a login
 
-Removing a user's login through an identity provider ends all their sessions. Without a password or
-another provider, the list then says `no way to log in`: a password link lets them in. You remove a
-login of your own under **Account**, which keeps the last one.
+The menu of a user's row removes their login through an identity provider, which ends all their
+sessions. Without a password or another provider, the list then says `no way to log in`: a password
+link lets them in. You remove a login of your own under **Account**, which keeps the last one.
 
 ### Deleting a user
 

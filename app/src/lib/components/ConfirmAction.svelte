@@ -59,8 +59,8 @@
 	// The refresh after the action replaced this form, as a role change swaps the action, or
 	// removed its row: the dialog went without closing, so the focus is seen to here. In a list it
 	// stays at the place of the row, on the menu of the next one.
-	function leftPage(trigger: HTMLElement | null, rows: (Element | null | undefined)[]) {
-		const menus = rows.map((row) => row?.querySelector<HTMLElement>('[popovertarget]'));
+	function leftPage(trigger: HTMLElement | null, rows: Element[]) {
+		const menus = rows.map((row) => row.querySelector<HTMLElement>('[popovertarget]'));
 		const target = [trigger, ...menus].find((button) => button?.isConnected);
 		(target ?? document.querySelector('h1'))?.focus();
 	}
@@ -93,7 +93,10 @@
 		const menu = input.formElement.closest<HTMLElement>('[popover]');
 		const trigger = menu && document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`);
 		const row = input.formElement.closest('tr');
-		const rows = [row, row?.nextElementSibling, row?.previousElementSibling];
+		// The rows after it, then those before it, the nearest first: a head among them has no menu.
+		const all = [...(row?.parentElement?.children ?? [])];
+		const place = all.findIndex((other) => other === row);
+		const rows = [...all.slice(place), ...all.slice(0, place).reverse()];
 		const done = submit(input);
 		return async (output) => {
 			try {

@@ -244,8 +244,8 @@
 	<th scope="row"
 		>{user.email}{#if own}&nbsp;<span class="note">{m.users_you()}</span>{/if}</th
 	>
-	<td>{isAdmin(user) ? m.users_role_admin() : m.users_role_user()}</td>
-	<td>
+	<td class="role">{isAdmin(user) ? m.users_role_admin() : m.users_role_user()}</td>
+	<td class="login">
 		{#if !canLogIn(user)}
 			<p class="no-way-in">{m.users_sign_in_none()}</p>
 			{#if !own}<p class="note">{m.users_sign_in_none_hint()}</p>{/if}
@@ -254,38 +254,20 @@
 			{#if user.hasPassword}<li>{m.users_sign_in_password()}</li>{/if}
 			{#each user.links as link (link.issuer)}
 				<li>
-					{link.label}
-					{#if !link.configured}<span class="muted">{m.account_provider_unconfigured()}</span>{/if}
-					<!-- Of the own account only under Account, which keeps the last way in. -->
-					{#if !own}
-						<ConfirmAction
-							action="?/unlink"
-							title={m.users_unlink_title({ provider: link.label, email: user.email })}
-							consequence={unlinkConsequence(user, link)}
-							danger
-							label={m.users_unlink()}
-							buttonLabel={m.users_unlink_named({
-								provider: link.label,
-								email: user.email
-							})}
-							success={m.users_identity_unlinked({
-								provider: link.label,
-								email: user.email
-							})}
-						>
-							<input type="hidden" name="id" value={user.id} />
-							<input type="hidden" name="issuer" value={link.issuer} />
-						</ConfirmAction>
+					{#if link.configured}{link.label}{:else}
+						{link.label} <span class="muted">{m.account_provider_unconfigured()}</span>
 					{/if}
 				</li>
 			{/each}
 		</ul>
 	</td>
 	<td class="num">
-		<a
-			href="{resolve('/manage/api-keys')}?search={encodeURIComponent(user.email)}"
-			aria-label={m.users_keys_count({ count: user.keys, email: user.email })}>{user.keys}</a
-		>
+		{#if user.keys > 0}
+			<a
+				href="{resolve('/manage/api-keys')}?search={encodeURIComponent(user.email)}"
+				aria-label={m.users_keys_count({ count: user.keys, email: user.email })}>{user.keys}</a
+			>
+		{:else}<span class="muted">0</span>{/if}
 	</td>
 	<td class="action">
 		<ActionMenu label={m.users_actions_named({ email: user.email })}>
@@ -319,6 +301,7 @@
 					<input type="hidden" name="id" value={user.id} />
 				</ConfirmAction>
 			{/if}
+			<!-- The own logins go only under Account, which keeps the last way in. -->
 			{#if !own}
 				<ConfirmAction
 					action="?/passwordLink"
@@ -335,6 +318,21 @@
 				>
 					<input type="hidden" name="id" value={user.id} />
 				</ConfirmAction>
+				{#each user.links as link (link.issuer)}
+					<ConfirmAction
+						action="?/unlink"
+						title={m.users_unlink_title({ provider: link.label, email: user.email })}
+						consequence={unlinkConsequence(user, link)}
+						danger
+						confirmLabel={m.users_unlink()}
+						label={m.account_provider_unlink({ provider: link.label })}
+						buttonLabel={m.users_unlink_named({ provider: link.label, email: user.email })}
+						success={m.users_identity_unlinked({ provider: link.label, email: user.email })}
+					>
+						<input type="hidden" name="id" value={user.id} />
+						<input type="hidden" name="issuer" value={link.issuer} />
+					</ConfirmAction>
+				{/each}
 				<ConfirmAction
 					action="?/delete"
 					title={m.users_delete_title({ email: user.email })}
@@ -354,15 +352,15 @@
 
 {#snippet invitationCells(invitation: InvitationRow)}
 	<th scope="row">{invitation.email}</th>
-	<td>
+	<td class="role">
 		{invitation.role === 'admin' ? m.users_role_admin() : m.users_role_user()}
-		{#if invitation.roleLapsed}<p class="note">{m.invitations_role_lapsed()}</p>{/if}
 	</td>
-	<td class="muted">
+	<td class="login muted">
 		{#if invitation.expired}<span class="expired">{m.invitations_expired()}</span
 			>{:else}{m.invitations_open({
 				when: ago(invitation.daysAgo)
 			})}{/if}
+		{#if invitation.roleLapsed}<p class="note">{m.invitations_role_lapsed()}</p>{/if}
 	</td>
 	<td class="num"></td>
 	<td class="action">
@@ -408,6 +406,12 @@
 			</ConfirmAction>
 		</ActionMenu>
 	</td>
+{/snippet}
+
+{#snippet groupHead(entry: Row)}
+	<span class="group"
+		>{entry.kind === 'invitation' ? m.users_group_invitations() : m.users_group_accounts()}</span
+	>
 {/snippet}
 
 {#snippet linkOnce(
@@ -491,6 +495,7 @@
 			{ label: m.users_keys(), numeric: true },
 			{ label: m.users_actions() }
 		]}
+		group={data.hasInvitations ? { key: (row) => row.kind, head: groupHead } : undefined}
 	>
 		{#snippet row(entry)}
 			{#if entry.kind === 'invitation'}
@@ -616,23 +621,41 @@
 		margin-bottom: var(--s3);
 	}
 	.sign-in {
-		display: grid;
-		gap: var(--s1);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.sign-in li {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--s2);
-		align-items: center;
+		display: inline;
+	}
+	.sign-in li:not(:last-child)::after {
+		content: ', ';
 	}
 	.expired {
 		color: var(--error);
 		font-weight: 500;
 	}
+	/* So that the error is not told by its colour alone. */
+	.expired::before {
+		content: '! ' / '';
+	}
+	.group {
+		font-weight: 600;
+	}
+	/* Of their own, so no column moves with the rows a search, a filter or the sort shows. */
+	th {
+		width: 36%;
+		overflow-wrap: anywhere;
+	}
+	.role {
+		width: 14%;
+	}
+	.login {
+		width: 34%;
+		overflow-wrap: anywhere;
+	}
+	.num,
 	.action {
-		width: 1%;
+		width: 8%;
 	}
 </style>

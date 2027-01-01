@@ -1320,8 +1320,9 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await asAdmin(page);
 	await invite(page, writer);
 	await expect(message(page)).toContainText(`Invitation sent to ${writer}.`);
-	// Open invitations stand above the users.
-	const first = page.getByRole('row').nth(1);
+	// Open invitations stand above the accounts, each under a head.
+	await expect(page.getByRole('row').nth(1)).toHaveText('Invitations');
+	const first = page.getByRole('row').nth(2);
 	await expect(first).toContainText(writer);
 	await expect(first).toContainText('invited today, not accepted yet');
 
@@ -1493,6 +1494,14 @@ test('keeps a link to pass on until it is copied, and says what the list does no
 	await other.getByRole('button', { name: 'Withdraw the invitation to hidden@' }).click();
 	await other.getByRole('dialog').getByRole('button', { name: 'Withdraw' }).click();
 	await expect(message(other)).toContainText('withdrawn');
+	// The heads go with the only invitation; the focus is on the first account, past its head.
+	await expect(other.getByRole('row', { name: 'Accounts', exact: true })).toHaveCount(0);
+	await expect(
+		other
+			.getByRole('row')
+			.nth(1)
+			.getByRole('button', { name: /^Actions for / })
+	).toBeFocused();
 	await other.close();
 	await actions.click();
 	await page.getByRole('button', { name: 'Send again to hidden@example.com' }).click();
@@ -1540,11 +1549,14 @@ test('accepts an invitation through an identity provider for the invited address
 	const signIn = row.getByRole('cell').nth(1);
 	await expect(signIn).toContainText('GitLab');
 	await expect(signIn).not.toContainText('Password');
+	const partnerActions = page.getByRole('button', { name: `Actions for ${partner}` });
+	await partnerActions.click();
 	await page.getByRole('button', { name: `Remove GitLab from ${partner}` }).click();
 	await expect(page.getByRole('dialog')).toContainText('It is their only way to log in');
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
 	await expect(signIn).not.toContainText('GitLab');
 	await expect(signIn).toContainText('no way to log in');
+	await expect(partnerActions).toBeFocused();
 
 	// Without any way to log in left, the admin sends a link to set a password.
 	await page.getByRole('button', { name: `Actions for ${partner}` }).click();
