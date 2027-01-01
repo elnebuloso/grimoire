@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:32:43Z'
-updated_date: '2027-01-01T06:29:25Z'
+updated_date: '2027-01-01T06:36:31Z'
 field_updated_at:
   status: '2027-01-01T02:50:03.900Z'
   assignee: '2027-01-01T02:50:03.900Z'
-  content: '2027-01-01T06:29:25.064Z'
+  content: '2027-01-01T06:36:31.332Z'
 labels:
   - admin
 dependencies: []
@@ -78,4 +78,6 @@ Round 4 committed (9b7ab9d): F1, F3 to F13, F15, F17, F18 and the dialog of the 
 Fifth blind critique: 32/40 (26, 30, 30, 31, 32), no P0 or P1, 3 P2, 17 P3. Fixed next: F1 to F4, F6, F7, F10 to F16, F18, F19. F1 needs no migration after all: the search joins its words with OR, so a question that found nothing misses every searched word, which the recorded question tells; the owner decision noted in round 4 is dropped. Left out: F5 (earlier critiques asked for the note in the row), F8 and F9 (the room is kept on purpose, so the table does not move: the owner's wish), F17 (seen with made-up data only), F20 (an open menu covers what lies below it). The sixth critique is the last one by the stop rule.
 
 Round 5 committed (a560d21): F1 to F4, F6, F7, F10 to F14, F16, F18, F19. F15 left: the page list of a source is searched in the browser by file and title only, not by address. F10: the column still moves up to 15 px when the scrollbar of the page comes or goes. Checked by the agent: --changed 542 passed, lint clean. The lookup of sources for the record changed (query.ts), so the full run at the end of the area includes the benchmark. For document: an empty list hides the visible count; a chosen word is a chip on the selected ground. Next: sixth and last blind critique.
+
+Sixth blind critique: 32/40 (26, 30, 30, 31, 32, 32), no P0 or P1, 2 P2, 14 P3. Six critiques are made, so the stop rule ends the area at 32 of the 36 wanted. Closing fixes: F1 (an excluded page reads as missing), F2 (a new path changes the IDs without a warning), F3 (all explanations always shown: still table and no hole), F4, F5, F7, F8, F9, F12, F13, F14. Left out: F6 (the file is not checked outside the source), F10 (kept in round 5 as well), F11 (the back button keeps the filters), F15 (the dialog says what is lost). For the owner: F16, copying the dead links of all sources at once; it puts links of several teams into one text, recommended no.
 <!-- SECTION:NOTES:END -->
