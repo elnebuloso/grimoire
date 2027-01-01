@@ -372,8 +372,8 @@ person. Every colour has a role and a value in each scheme.
 ### Tertiary
 
 - **Bookmark** (dark `#F5785A`, light `#CF4526`): coral says "you are here": in the top menu, in the side
-  menu and at the open source in the list. The one other place is the line under the focused question
-  field. In forced colours the bookmark takes the colour of text.
+  menu, in the user menu and at the open source in the list. The one other place is the line under the
+  focused question field. In forced colours the bookmark takes the colour of text.
 
 ### Neutral
 
@@ -517,7 +517,8 @@ Large surfaces are square, small controls slightly rounded.
 - **Fully round:** only the number in the side menu and radios.
 - **The question field on Start** has no box, only a line below it, 2 px and on focus 3 px.
 - **The bookmark** is a ribbon with a notch. It hangs from the top edge in the top menu, 13 by 17 px, and
-  lies on its side, coming from the left edge, in the side menu and in a list, 24 by 14 px.
+  lies on its side, coming from the left edge, in the side menu and in a list, 24 by 14 px,
+  and in the user menu, 12 by 14 px.
 
 ### Named Rules
 
@@ -540,6 +541,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   filters", a chosen filter and the × of a chosen source are at least 34 px.
 - **Disabled:** no fill, a dashed edge and muted text. A button that must keep the focus is
   `aria-disabled` instead and looks the same.
+- **An action not available outside a menu** keeps its place as such a button, with its reason in small
+  muted text below it, such as removing the only way to log in.
+- **What is on or off for the whole instance** is one button that acts at once, without a field to save. It
+  names what it does, such as "Pause all syncs" or "Resume all syncs". A line below it says the state in
+  both cases, so the button keeps its place: muted text while on, an attention note while off.
 - **Running:** a spinner before the label, and no second click. The button keeps its fill and edge, so it
   does not look disabled, and its width: the spinner takes its room from the padding.
 - **On a warning or an error note:** text and edge take the ink of the note, since the usual edge is too
@@ -548,10 +554,17 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 ### Fields
 
-- **Style:** the label above, the field cut into the page with an edge, a hint in small muted text below.
+- **Style:** the label above, 4 px (`s1`) away, the field cut into the page with an edge, a hint in
+  small muted text below.
 - **Hover and focus:** the edge turns muted, then the link colour, with the focus ring; selects too.
 - **Error:** an error edge of 2 px around the refused field or box alone, and the message right below it in
-  place of the hint. In the form of a source both leave the field with its first change.
+  place of the hint. Both leave the field with its first change, as in the forms of a source, an API key,
+  an invitation, the account and the export.
+- **What a form lacks** is refused all at once, each at its field, as in the export and when changing the
+  password. The current password is checked only once nothing is missing.
+- **A stored value that cannot be read,** such as an access token, is said in the label and in an error text
+  below the field, without the error edge: nothing was refused, and an error would take the focus from who
+  opens the form. It goes once the value is replaced or removed.
 - **Read-only:** no fill, a dashed edge and muted text.
 - **Search:** only the search field of a list carries its name inside, and not where a labelled select
   stands beside it.
@@ -562,6 +575,15 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **The own password,** asked for before something risky, has a field where the account has one. Where it
   has none, an attention note stands in place of the field, with a link to where to set one, and the
   button stays disabled.
+- **A refused current password** offers the way to a new one where the instance sends mail, on the account
+  page and in the export: "Forgot it?" stands below the field, also while too many wrong ones block it, and
+  stays while the password is typed again. On the account page a button mails the link; elsewhere a link
+  leads there in a new tab, so the form keeps what it holds.
+- **A new password or passphrase** is hidden as it is typed, with an eye within the edge of the field that
+  shows it and hides it again. Sending the form hides it too. The focus ring of the eye lies inside the
+  field.
+- **A passphrase** is a text field that only looks masked, not a password field: browsers would offer to
+  save it as the password of the account.
 - **Checkbox and radio:** 18 px, the label after them. They are drawn: the ground and edge of a field, when
   ticked filled with ink, the mark in the field colour. In forced colours the native ones stay.
 - **Choosing sources:** a search with at most eight matches below it, each with a checkbox. The chosen ones
@@ -648,6 +670,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   its own beside "Sources", as high as the entry, and leads to the sources with a sync error.
 - **Tabs** stand below the title. The current one has ink text and an ink line, not a bookmark; the others
   have no line.
+- **User menu:** the address, the account and the way out. While the account page is open, its entry has
+  weight 500 and the bookmark beside it, in the edge of the menu.
 - **Switches** for language and theme: options on a surface ground, the chosen one on the selected ground.
 
 ### Links
@@ -655,8 +679,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - Links are underlined, faintly until hovered.
 - Names that open an entry in the list of sources are not; they are underlined on hover. Source names on
   Start lead to other sites and look like any link.
-- A link that opens a new tab says so in its text, such as "Connecting agents (new tab)". The German label
-  of a link into the handbook says that it is in English: "Hilfe (englisch)".
+- A link that opens a new tab says so in its text, such as "Connecting agents (new tab)". Links
+  beside a form that holds a secret, such as the export, open one, since what is typed would be gone with
+  the page.
+- The German label of a link into the handbook says that it is in English: "Agents verbinden (englisch)".
+  The one exception is "Hilfe" in the top menu.
 - **A link that means one field** opens the section the field is in and puts the focus on it. One that means
   an entry to change opens its form.
 - **The next step fits the reader:** a link where they can take it themselves, such as on a key of their
@@ -710,7 +737,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Every menu and popover** opens below its button, or above it where there is room only there. It closes
   when the focus leaves it.
 - **When a row is removed,** the focus goes to the menu of the next row that has one, past the heads of
-  groups, else of the one before, else to the title of the page.
+  groups, else of the one before, else to the title of the page. In a list without such menus it goes to
+  the button of the next entry, else of the one before, else to the heading of the section.
 
 ### State marks and notes
 
@@ -724,7 +752,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **A running sync** says how far it is: in percent in the list of sources, in its panel in pages, such as
   "syncing, 40 of 120". The overview says only how many run or wait.
 - **Notes:** running text on a well with a line of 4 px on the left, for an error or something that needs
-  attention, or on the selected ground for something under way. An error note begins with "!".
+  attention, or on the selected ground for something under way. An error note begins with "!" and
+  may end in links to where it is fixed, such as the sources whose token cannot be read.
 - **A warning before saving a source** stands in the form as an attention note, with a checkbox below it
   that names the consequence, such as "Save anyway, although no page is left". Nothing is saved until the
   box is ticked or the cause is gone; saving again without either puts an error at the box.
@@ -812,6 +841,10 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **A message below the title** stays in view while the page scrolls, directly below the top menu, in the
   panel directly below its head.
 - **Errors** say what failed and what to do about it, at the field they belong to.
+- **A form sent after the session ended** is never a success: the login says that nothing was changed and
+  leads back to the page. A page that keeps the user for what is not saved says it itself.
+- **The next runs of a schedule** follow each other in one text. A day is named once, at its first run, and
+  a line breaks only between runs, never within one.
 - **Empty lists** say why they are empty and offer the action that changes it. Where it fills an empty
   page, it is the primary button, below the sentence. On the first login that sentence is the welcome.
 - **A search without a hit** names what was searched and whether filters limit it, and offers the next step

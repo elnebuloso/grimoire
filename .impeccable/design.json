@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T11:13:49Z",
+  "generatedAt": "2027-01-01T14:25:00Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -864,7 +864,15 @@
       "refersTo": "field-dark",
       "description": "The label above, the message right below the field.",
       "html": "<label class=\"ds-field\"><span>Branch</span><input value=\"\" aria-invalid=\"true\"></label><p class=\"ds-field-error\">Enter the branch.</p>",
-      "css": ".ds-field { display: grid; gap: 6px; font: 500 15px/1.5 var(--font); color: var(--ink); } .ds-field input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-field input:hover { border-color: var(--muted); } .ds-field input:focus-visible { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 2px; } .ds-field input[aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); } .ds-field-error { margin: 6px 0 0; font: 500 14px/1.5 var(--font); color: var(--error); } .ds-field-error::before { content: '! ' / ''; }"
+      "css": ".ds-field { display: grid; gap: 4px; font: 500 15px/1.5 var(--font); color: var(--ink); } .ds-field input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-field input:hover { border-color: var(--muted); } .ds-field input:focus-visible { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 2px; } .ds-field input[aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); } .ds-field-error { margin: 4px 0 0; font: 500 14px/1.5 var(--font); color: var(--error); } .ds-field-error::before { content: '! ' / ''; }"
+    },
+    {
+      "name": "Field for a new secret",
+      "kind": "input",
+      "refersTo": "field-dark",
+      "description": "A new password, hidden as it is typed, with an eye within the edge that shows it. A passphrase looks the same but is a masked text field, not a password field.",
+      "html": "<div class=\"ds-secret\"><label><span>New password</span><input type=\"password\" autocomplete=\"new-password\" value=\"example-only\"></label><button type=\"button\" aria-pressed=\"false\" aria-label=\"Show what is typed\" title=\"Show what is typed\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></div>",
+      "css": ".ds-secret { position: relative; } .ds-secret label { display: grid; gap: 4px; font: 500 15px/1.5 var(--font); color: var(--ink); } .ds-secret input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 44px 9px 11px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-control); transition: border-color var(--t); } .ds-secret input:hover { border-color: var(--muted); } .ds-secret input:focus-visible { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 2px; } .ds-secret button { position: absolute; right: 1px; bottom: 1px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--muted); background: none; border: 0; border-radius: var(--r-control); cursor: pointer; transition: color var(--t); } .ds-secret button:is(:hover, :active) { color: var(--ink); } .ds-secret button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }"
     },
     {
       "name": "Checkbox and radio",
@@ -934,7 +942,7 @@
       "name": "Notes",
       "kind": "custom",
       "refersTo": "note-attention-dark",
-      "description": "Running text with a thick line on the left: under way, needs attention, error. An error begins with \"!\"; a button on a warning or an error takes its ink.",
+      "description": "Running text with a thick line on the left: under way, needs attention, error. An error begins with \"!\" and may end in links to where it is fixed; a button on a warning or an error takes its ink.",
       "html": "<p class=\"ds-note\">Connection works. 12 pages found.</p><p class=\"ds-note ds-note-warn\">All syncs are paused; polling checks no source.</p><div class=\"ds-note ds-note-alert\"><p>The repository has no branch main.</p><button>Copy</button></div>",
       "css": ".ds-note { margin: 0 0 12px; padding: 12px 14px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-left: 4px solid var(--link); } .ds-note-warn { color: var(--attention-ink); background: var(--attention-well); border-color: var(--attention); } .ds-note-alert { color: var(--error-ink); background: var(--error-well); border-color: var(--error); } .ds-note > p { margin: 0 0 8px; } .ds-note-alert > p:first-child::before { content: '! ' / ''; } .ds-note button { min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: inherit; background: none; border: 1px solid currentColor; border-radius: var(--r-control); cursor: pointer; } .ds-note button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
     },
@@ -1025,6 +1033,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "dccfac55e1093a8ca9ee334fda53758e3d1d5593cc5d1f09b7c405727bfba137"
+    "digest": "46e7148b39186cd6387ba7ed04f4acc768b5246a92a5a28ccca2ab93a81b9c00"
   }
 }
