@@ -24,13 +24,6 @@
 	<p>{m.apikeys_admin_machines()}</p>
 </PageHead>
 
-{#if data.owner}
-	<p class="notice" role="status">
-		{m.apikeys_owner_filter({ owner: data.owner })}
-		<a href={resolve('/manage/api-keys')}>{m.apikeys_owner_filter_all()}</a>
-	</p>
-{/if}
-
 <section class="sheet only" aria-label={m.api_keys_all()}>
 	<DataTable
 		label={m.api_keys_all()}
@@ -39,10 +32,10 @@
 		search={m.apikeys_search()}
 		columns={[
 			{ label: m.apikeys_name_and_owner(), sort: 'name' },
-			{ label: m.sources() },
-			{ label: m.apikeys_valid_until_heading(), sort: 'validUntil' },
+			{ label: m.apikeys_reads() },
 			{ label: m.apikeys_last_used_heading(), sort: 'used' },
-			{ label: m.requests_count() },
+			{ label: m.requests_count(), hint: m.requests_hint() },
+			{ label: m.apikeys_valid_until_heading(), sort: 'validUntil' },
 			{ label: m.users_actions() }
 		]}
 	>
@@ -60,14 +53,6 @@
 			<td>
 				<KeyScope sources={key.sources} />
 			</td>
-			<td class:expired={key.expired}>
-				{#if !key.validUntil}
-					{m.apikeys_no_expiry()}
-				{:else}
-					{formatDate(key.validUntil, getLocale())}
-					{#if key.expired}<br />{m.apikeys_expired_short()}{/if}
-				{/if}
-			</td>
 			<td>
 				{#if key.lastUsedAt}<DateTime
 						value={key.lastUsedAt}
@@ -76,6 +61,14 @@
 					/>{:else}{m.apikeys_never_used()}{/if}
 			</td>
 			<td><RequestsPerDay days={key.requests} /></td>
+			<td class:expired={key.expired}>
+				{#if !key.validUntil}
+					{m.apikeys_no_expiry()}
+				{:else}
+					{formatDate(key.validUntil, getLocale())}
+					{#if key.expired}<br />{m.apikeys_expired_short()}{/if}
+				{/if}
+			</td>
 			<td class="action">
 				<ActionMenu label={m.source_actions_named({ name: key.name })}>
 					<ConfirmAction
@@ -99,6 +92,9 @@
 </section>
 
 <style>
+	th code {
+		overflow-wrap: anywhere;
+	}
 	.action {
 		width: 1%;
 	}

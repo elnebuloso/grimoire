@@ -28,6 +28,48 @@
 </Story>
 
 <Story
+	name="A long name without a break"
+	play={async ({ canvas }) => {
+		const dialog = canvas.getByRole('dialog');
+		await waitFor(() => expect(dialog).toBeVisible());
+		await expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth);
+	}}
+>
+	{#snippet template()}
+		<Dialog open title={`Revoke the key ${'x'.repeat(80)}?`}>
+			<p>{'y'.repeat(200)}</p>
+		</Dialog>
+	{/snippet}
+</Story>
+
+<Story
+	name="Higher than the window"
+	play={async ({ canvas }) => {
+		const dialog = canvas.getByRole('dialog');
+		await waitFor(() => expect(dialog).toBeVisible());
+		const button = canvas.getByRole('button', { name: 'Create key' });
+		const edge = () => dialog.getBoundingClientRect().bottom;
+		await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+		await expect(button.getBoundingClientRect().bottom).toBeLessThan(edge());
+		// A field reached by key stops above the buttons, its focus ring included.
+		const last = canvas.getByRole('textbox', { name: 'Field 40' });
+		last.focus();
+		await expect(last.getBoundingClientRect().bottom + 4).toBeLessThan(
+			button.parentElement!.getBoundingClientRect().top + 1
+		);
+	}}
+>
+	{#snippet template()}
+		<Dialog open title="New key">
+			{#each Array.from({ length: 40 }, (_, index) => index + 1) as number (number)}
+				<label>Field {number} <input /></label>
+			{/each}
+			{#snippet actions()}<button class="primary">Create key</button>{/snippet}
+		</Dialog>
+	{/snippet}
+</Story>
+
+<Story
 	name="Asked before it closes"
 	play={async ({ canvas }) => {
 		open = true;

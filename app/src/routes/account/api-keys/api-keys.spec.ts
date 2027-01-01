@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
-import { listApiKeys, revokeApiKey, scopeForKey } from '#lib/server/api-keys.js';
+import { createApiKey, listApiKeys, revokeApiKey, scopeForKey } from '#lib/server/api-keys.js';
 import * as page from './+page.server';
 
 let db: DatabaseSync;
@@ -55,7 +55,7 @@ describe('create', () => {
 			url: PAGE_URL
 		} as never);
 		expect(data).toMatchObject({
-			keys: [{ name: 'ci', sources: ['platform-docs'] }],
+			keys: { rows: [{ name: 'ci', sources: ['platform-docs'] }] },
 			sources: [
 				{ slug: 'billing-docs', name: 'Billing docs', visibility: 'internal' },
 				{ slug: 'platform-docs', name: 'Platform docs', visibility: 'internal' }
@@ -83,13 +83,15 @@ describe('create', () => {
 			['validUntil', '2026-10-30']
 		]);
 		expect(page.load({ locals: { user: WRITER }, url: PAGE_URL } as never)).toMatchObject({
-			keys: [{ name: 'trial', validUntil: '2026-10-30', expired: false, lastUsedAt: null }],
+			keys: {
+				rows: [{ name: 'trial', validUntil: '2026-10-30', expired: false, lastUsedAt: null }]
+			},
 			today: '2026-10-30'
 		});
 
 		vi.setSystemTime(new Date('2026-10-31T00:00:00.000Z'));
 		expect(page.load({ locals: { user: WRITER }, url: PAGE_URL } as never)).toMatchObject({
-			keys: [{ expired: true }]
+			keys: { rows: [{ expired: true }] }
 		});
 	});
 
@@ -317,6 +319,28 @@ describe('update', () => {
 	});
 });
 
+describe('the list', () => {
+	it('has pages of 25, and tells how many keys there are beside those the search finds', () => {
+		for (let number = 1; number <= 26; number++) {
+			createApiKey(db, `key-${number}`, 'all', null, WRITER.id);
+		}
+		createApiKey(db, 'key-of-another', 'all', null, OTHER.id);
+		const load = (query: string) =>
+			page.load({ locals: { user: WRITER }, url: new URL(`${PAGE_URL}?${query}`) } as never);
+
+		expect(load('page=2')).toMatchObject({
+			keys: { rows: [{ name: 'key-26' }], total: 26, pageCount: 2 },
+			total: 26,
+			filtered: false
+		});
+		expect(load('search=KEY-7')).toMatchObject({
+			keys: { rows: [{ name: 'key-7' }], total: 1 },
+			total: 26,
+			filtered: true
+		});
+	});
+});
+
 describe('a broken database', () => {
 	it('is not reported as a deleted source', async () => {
 		db.close();
@@ -349,7 +373,8 @@ describe('keys of other users', () => {
 		const asOther = { locals: { user: OTHER }, url: PAGE_URL };
 
 		expect(page.load(asOther as never)).toMatchObject({
-			keys: [],
+			keys: { rows: [] },
+			total: 0,
 			sources: [
 				{ slug: 'billing-docs', name: 'Billing docs', visibility: 'internal' },
 				{ slug: 'platform-docs', name: 'Platform docs', visibility: 'internal' }

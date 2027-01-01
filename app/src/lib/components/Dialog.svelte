@@ -70,14 +70,18 @@
 		color: var(--ink);
 		background: var(--page);
 		border: 1px solid var(--edge);
+		/* A field reached by key stops above the buttons, which stay in view. */
+		scroll-padding-block-end: calc(40px + var(--s5) + var(--s4));
 	}
 	dialog::backdrop {
 		background: var(--backdrop);
 	}
 	.box {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s4);
 		padding: var(--s5);
+		overflow-wrap: anywhere;
 	}
 	h2 {
 		margin: 0;
@@ -87,5 +91,11 @@
 		flex-wrap: wrap;
 		justify-content: flex-end;
 		gap: var(--s2);
+		position: sticky;
+		inset-block-end: 0;
+		/* Its ground covers what scrolls below it; the margins take the padding back from the box. */
+		padding-block: var(--s2) var(--s5);
+		margin-block: calc(-1 * var(--s2)) calc(-1 * var(--s5));
+		background: var(--page);
 	}
 </style>

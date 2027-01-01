@@ -102,7 +102,7 @@
 	</td>
 	<td class="num">
 		<a
-			href="{resolve('/manage/api-keys')}?owner={encodeURIComponent(user.email)}"
+			href="{resolve('/manage/api-keys')}?search={encodeURIComponent(user.email)}"
 			aria-label={m.users_keys_count({ count: user.keys, email: user.email })}>{user.keys}</a
 		>
 	</td>

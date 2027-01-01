@@ -5,9 +5,9 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	/**
-	 * Picks sources out of hundreds by search: the chosen ones gathered above the field, the matches
-	 * below it. The form receives the chosen slugs under `name`. Further attributes, such as
-	 * `aria-invalid`, go on the search field.
+	 * Picks sources out of hundreds by search: the matches below the field, the chosen ones gathered
+	 * below them, so the field keeps its place. The form receives the chosen slugs under `name`.
+	 * Further attributes, such as `aria-invalid`, go on the search field.
 	 */
 	let {
 		sources,
@@ -42,6 +42,12 @@
 		);
 	});
 
+	const many = $derived(sources.length > MATCHES_SHOWN);
+	// With few sources their boxes say it all, but one deleted meanwhile has no box to untick.
+	const gathered = $derived(
+		chosen.length > 0 && (many || chosen.some((slug) => !byslug.has(slug)))
+	);
+
 	const status = $derived.by(() => {
 		if (matches.length === 0) return m.picker_no_match();
 		if (matches.length <= MATCHES_SHOWN) return '';
@@ -68,7 +74,39 @@
 
 <div class="picker" bind:this={picker} role="group" aria-label={label}>
 	{#each chosen as slug (slug)}<input type="hidden" {name} value={slug} />{/each}
-	{#if chosen.length > 0}
+	<input
+		type="search"
+		aria-label={m.picker_search()}
+		placeholder={m.picker_search()}
+		autocomplete="off"
+		bind:value={query}
+		onkeydown={(event) => {
+			// Enter in the search would submit the whole form.
+			if (event.key === 'Enter') event.preventDefault();
+		}}
+		{...search}
+	/>
+	<div class="results" class:many>
+		{#if matches.length > 0}
+			<ul class="matches" aria-label={m.picker_matches()}>
+				{#each matches.slice(0, MATCHES_SHOWN) as source (source.slug)}
+					<li>
+						<label>
+							<input
+								type="checkbox"
+								checked={chosen.includes(source.slug)}
+								onchange={(event) => toggle(source.slug, event.currentTarget.checked)}
+							/>
+							<SourceLabel name={source.name} slug={source.slug} />
+						</label>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<!-- Present while empty: a live region announces only what is added to one already in the page. -->
+		<p class="muted" class:sr-only={!status} role="status">{status}</p>
+	</div>
+	{#if gathered}
 		<ul class="chosen" aria-label={m.picker_chosen({ count: chosen.length })}>
 			{#each chosen as slug (slug)}
 				{@const source = byslug.get(slug)}
@@ -84,42 +122,21 @@
 			{/each}
 		</ul>
 	{/if}
-	<input
-		type="search"
-		aria-label={m.picker_search()}
-		placeholder={m.picker_search()}
-		autocomplete="off"
-		bind:value={query}
-		onkeydown={(event) => {
-			// Enter in the search would submit the whole form.
-			if (event.key === 'Enter') event.preventDefault();
-		}}
-		{...search}
-	/>
-	{#if matches.length > 0}
-		<ul class="matches" aria-label={m.picker_matches()}>
-			{#each matches.slice(0, MATCHES_SHOWN) as source (source.slug)}
-				<li>
-					<label>
-						<input
-							type="checkbox"
-							checked={chosen.includes(source.slug)}
-							onchange={(event) => toggle(source.slug, event.currentTarget.checked)}
-						/>
-						<SourceLabel name={source.name} slug={source.slug} />
-					</label>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-	<!-- Present while empty: a live region announces only what is added to one already in the page. -->
-	<p class="muted" class:sr-only={!status} role="status">{status}</p>
 </div>
 
 <style>
 	.picker {
 		display: grid;
 		gap: var(--s3);
+	}
+	.results {
+		display: grid;
+		gap: var(--s3);
+		align-content: start;
+	}
+	/* Room for eight matches and the line below them, so nothing moves while the filter narrows them. */
+	.many {
+		min-height: 27.5rem;
 	}
 	ul {
 		display: grid;

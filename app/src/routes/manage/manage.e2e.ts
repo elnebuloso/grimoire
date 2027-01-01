@@ -1188,7 +1188,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	await page.getByRole('link', { name: EMAIL }).click();
 	await expect(page).toHaveURL(`/manage/users?search=${encodeURIComponent(EMAIL)}`);
 	await page.getByRole('link', { name: `1 API key of ${EMAIL}` }).click();
-	await expect(page.getByRole('status').filter({ hasText: `Keys of ${EMAIL}.` })).toBeVisible();
+	await expect(page.getByRole('searchbox')).toHaveValue(EMAIL);
 	await expect(page.getByRole('row', { name: /ci/ })).toBeVisible();
 
 	await page.goto('/account/api-keys');

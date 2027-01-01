@@ -38,11 +38,11 @@ describe('all API keys', () => {
 		).toMatchObject({ keys: { rows: [{ name: 'laptop' }], total: 1 }, filtered: true });
 	});
 
-	it('filters by the exact owner and tells an expired key', () => {
+	it('tells an expired key', () => {
 		createApiKey(db, 'old', 'all', '2020-01-31', 2);
 		expect(
 			page.load({
-				url: new URL('https://grimoire.example/manage/api-keys?owner=writer@example.com')
+				url: new URL('https://grimoire.example/manage/api-keys?search=writer@example.com')
 			} as never)
 		).toMatchObject({
 			keys: {
@@ -51,15 +51,8 @@ describe('all API keys', () => {
 					{ name: 'old', validUntil: '2020-01-31', expired: true }
 				],
 				total: 2
-			},
-			owner: 'writer@example.com',
-			filtered: true
+			}
 		});
-		expect(
-			page.load({
-				url: new URL('https://grimoire.example/manage/api-keys?owner=writer')
-			} as never)
-		).toMatchObject({ keys: { total: 0 } });
 	});
 
 	it("revokes another user's key, and leaves the others alone when it is already gone", async () => {

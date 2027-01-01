@@ -9,12 +9,11 @@ describe('messages', () => {
 	});
 
 	it('count one in the singular, and a thousand in the plural', () => {
-		const requests = (count: number, locale: 'en' | 'de') =>
-			m.requests_summary({ count }, { locale });
-		expect(requests(1, 'en')).toBe('1 request in the last 90 days');
-		expect(requests(1, 'de')).toBe('1 Anfrage in den letzten 90 Tagen');
+		const entries = (count: number, locale: 'en' | 'de') => m.list_count({ count }, { locale });
+		expect(entries(1, 'en')).toBe('1 entry');
+		expect(entries(1, 'de')).toBe('1 Eintrag');
 		// Written as text it would be "1.000", which reads as one.
-		expect(requests(1000, 'de')).toBe('1.000 Anfragen in den letzten 90 Tagen');
+		expect(entries(1000, 'de')).toBe('1.000 Einträge');
 		const page = (snippets: number, tokens: number) =>
 			m.source_page_line({ title: 'Deploy', snippets, tokens }, { locale: 'en' });
 		expect(page(1, 1200)).toBe('Deploy: 1 snippet, 1,200 tokens');

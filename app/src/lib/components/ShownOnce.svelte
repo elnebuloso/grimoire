@@ -37,7 +37,12 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--s3);
+		gap: var(--s2) var(--s3);
+	}
+	/* A line of its own that always stands there, so "Copied." moves nothing. */
+	.secret > :global([role='status']) {
+		flex-basis: 100%;
+		min-height: 1lh;
 	}
 	output {
 		flex: 1 1 18rem;

@@ -31,16 +31,19 @@
 		await expect(matches.getAllByRole('checkbox')).toHaveLength(3);
 
 		await userEvent.click(matches.getByRole('checkbox', { name: /Billing/ }));
-		await expect(canvas.getByRole('list', { name: 'Chosen sources (1)' })).toHaveTextContent(
-			'billing-docs'
-		);
 		await expect(sent(canvasElement)).toEqual(['billing-docs']);
+		// Its box says it already.
+		await expect(canvas.queryByRole('list', { name: /Chosen sources/ })).toBeNull();
 	}}
 />
 
 <Story
 	name="Chosen"
-	args={{ sources: few, selected: ['platform-docs', 'auth-service'], label: 'Only these sources' }}
+	args={{
+		sources: [...few, ...many.slice(0, 6)],
+		selected: ['platform-docs', 'auth-service'],
+		label: 'Only these sources'
+	}}
 	play={async ({ canvas, canvasElement }) => {
 		await expect(sent(canvasElement)).toEqual(['platform-docs', 'auth-service']);
 		await expect(canvas.getByRole('checkbox', { name: /Platform/ })).toBeChecked();
@@ -57,6 +60,18 @@
 />
 
 <Story
+	name="A chosen source deleted meanwhile"
+	args={{ sources: few, selected: ['payroll', 'auth-service'], label: 'Only these sources' }}
+	play={async ({ canvas, canvasElement }) => {
+		// No box is left to untick it.
+		await userEvent.click(canvas.getByRole('button', { name: 'Remove payroll' }));
+		await expect(sent(canvasElement)).toEqual(['auth-service']);
+		await expect(canvas.queryByRole('list', { name: /Chosen sources/ })).toBeNull();
+		await expect(canvas.getByRole('searchbox')).toHaveFocus();
+	}}
+/>
+
+<Story
 	name="Hundreds of sources"
 	args={{ sources: many, label: 'Only these sources' }}
 	play={async ({ canvas, canvasElement }) => {
@@ -65,11 +80,17 @@
 
 		// Three given sources, found by search without scrolling.
 		const search = canvas.getByRole('searchbox', { name: 'Filter sources by name or slug' });
+		const top = search.getBoundingClientRect().top;
+		const results = canvas.getByRole('status').parentElement!;
+		const height = results.offsetHeight;
 		for (const number of ['042', '137', '404']) {
 			await userEvent.clear(search);
 			await userEvent.type(search, `team-${number}{Enter}`);
 			await userEvent.click(canvas.getByRole('checkbox', { name: new RegExp(`Team ${number}`) }));
+			await expect(results.offsetHeight).toBe(height);
 		}
+		await expect(search.getBoundingClientRect().top).toBe(top);
+		await expect(canvas.getByRole('list', { name: 'Chosen sources (3)' })).toBeVisible();
 		await expect(sent(canvasElement)).toEqual(['team-042-docs', 'team-137-docs', 'team-404-docs']);
 	}}
 />

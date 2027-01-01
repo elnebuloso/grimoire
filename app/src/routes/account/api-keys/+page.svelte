@@ -24,7 +24,7 @@
 	import { formatDate } from '#lib/time-zone.js';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { connectCommand } from '#lib/connect-command.js';
-	import { wholeList } from '#lib/list.js';
+	import { PAGE_SIZE } from '#lib/list.js';
 	import { say } from '#lib/message.svelte.js';
 	import { revokeConsequence } from '#lib/revoke-consequence.js';
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
@@ -37,7 +37,12 @@
 		sources: string[];
 		validUntil: string;
 	}
-	type Key = PageProps['data']['keys'][number];
+	type Key = PageProps['data']['keys']['rows'][number];
+
+	// Once offered the search stays: going with the last key too many, it would leave its filter set
+	// or take the focus with it.
+	let offered = false;
+	const searchable = $derived.by(() => (offered ||= data.total > PAGE_SIZE || data.filtered));
 
 	const NEW_KEY = { name: '', allSources: true, sources: [] as string[], validUntil: '' };
 
@@ -254,7 +259,7 @@
 
 <PageHead title={m.api_keys()}>
 	{#snippet action()}
-		{#if data.keys.length > 0}
+		{#if data.total > 0}
 			<button type="button" class="primary" aria-haspopup="dialog" onclick={openNew}
 				>{m.apikeys_new()}</button
 			>
@@ -277,19 +282,20 @@
 {/if}
 
 <section class="sheet only" aria-label={m.api_keys()}>
-	{#if data.keys.length === 0}
+	{#if data.total === 0}
 		<EmptyState text={m.apikeys_none()} action={{ label: m.apikeys_new(), onclick: openNew }} />
 	{:else}
 		<DataTable
 			label={m.apikeys_list()}
-			list={wholeList(data.keys)}
+			list={data.keys}
 			key={(key) => key.id}
+			search={searchable ? m.apikeys_search_own() : undefined}
 			columns={[
-				{ label: m.field_name() },
+				{ label: m.field_name(), sort: 'name' },
 				{ label: m.apikeys_reads() },
-				{ label: m.apikeys_last_used_heading() },
-				{ label: m.requests_count() },
-				{ label: m.apikeys_valid_until_heading() },
+				{ label: m.apikeys_last_used_heading(), sort: 'used' },
+				{ label: m.requests_count(), hint: m.requests_hint() },
+				{ label: m.apikeys_valid_until_heading(), sort: 'validUntil' },
 				{ label: m.users_actions() }
 			]}
 		>
@@ -334,8 +340,7 @@
 					</ActionMenu>
 				</td>
 			{/snippet}
-			<!-- Replaced by the state above, which also offers to create one. -->
-			{#snippet empty()}{/snippet}
+			{#snippet empty()}<p class="muted">{m.list_no_match()}</p>{/snippet}
 		</DataTable>
 	{/if}
 </section>
@@ -481,6 +486,9 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--s2) var(--s3);
+	}
+	th code {
+		overflow-wrap: anywhere;
 	}
 	.action {
 		width: 1%;

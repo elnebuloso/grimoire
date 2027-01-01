@@ -440,6 +440,11 @@ details > summary {
 	font-weight: 600;
 	cursor: pointer;
 }
+/* In a cell it reads like the cells beside it. */
+td > details > summary {
+	padding-block: 0;
+	font-weight: 400;
+}
 
 /* Tables */
 

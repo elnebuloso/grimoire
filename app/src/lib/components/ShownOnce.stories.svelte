@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { expect, waitFor } from 'storybook/test';
+	import { expect, userEvent, waitFor } from 'storybook/test';
 	import ShownOnce from './ShownOnce.svelte';
 
 	const { Story } = defineMeta({ title: 'ShownOnce', component: ShownOnce });
@@ -27,11 +27,20 @@
 		const button = canvas.getByRole('button', { name: 'Copy key' });
 		await waitFor(() => expect(button).toHaveFocus());
 		await expect(button).toHaveAccessibleDescription('It is not shown again.');
+		// Whether the browser allows it or not, the line that says so moves nothing.
+		const block = button.parentElement!;
+		const height = block.offsetHeight;
+		await userEvent.click(button);
+		await waitFor(() => expect(block.querySelector('[role="status"]')).not.toBeEmptyDOMElement());
+		await expect(block.offsetHeight).toBe(height);
 	}}
 >
 	{#snippet template(args)}
-		<p id="once">It is not shown again.</p>
-		<ShownOnce {...args} />
+		<!-- As wide as in a dialog. -->
+		<div style:width="460px">
+			<p id="once">It is not shown again.</p>
+			<ShownOnce {...args} />
+		</div>
 	{/snippet}
 </Story>
 

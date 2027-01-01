@@ -432,12 +432,13 @@
 		min-width: 1ch;
 	}
 	/* The rows come from the page that uses the table, out of reach of scoped styles. The space
-	beside the first and last cell keeps the shade of a row off its text. */
-	table :global(:is(th, td):first-child) {
+	beside the first and last cell keeps the shade of a row off its text. Only its own rows: a cell
+	may hold a table too. */
+	tr > :global(:is(th, td):first-child) {
 		min-width: 12rem;
 		padding-inline-start: var(--s3);
 	}
-	table :global(:is(th, td):last-child) {
+	tr > :global(:is(th, td):last-child) {
 		padding-inline-end: var(--s3);
 	}
 	/* Holds the bookmark, and lets a page stretch the link of a row over all of it. */
@@ -445,7 +446,7 @@
 		position: relative;
 	}
 	/* Kept free while no row is open too, so nothing moves when one is. */
-	table.opens :global(:is(th, td):first-child) {
+	table.opens tr > :global(:is(th, td):first-child) {
 		padding-inline-start: 34px;
 	}
 	/* The open row, marked where the others have their space. */

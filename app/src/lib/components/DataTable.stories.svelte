@@ -440,6 +440,39 @@
 	{/snippet}
 </Story>
 
+<Story
+	name="A table in a cell"
+	play={async ({ canvas }) => {
+		const padding = (name: string) =>
+			getComputedStyle(canvas.getByRole('cell', { name })).paddingInlineStart;
+		await expect(padding('a1')).toBe('12px');
+		await expect(padding('Monday')).toBe('0px');
+		await expect(getComputedStyle(canvas.getByRole('cell', { name: 'Monday' })).minWidth).not.toBe(
+			'192px'
+		);
+	}}
+>
+	{#snippet template()}
+		<DataTable
+			label="Members"
+			list={wholeList(['a1'])}
+			columns={[{ label: 'Name' }, { label: 'Days' }]}
+			key={(name) => name}
+			row={memberWithDays}
+			empty={nobody}
+		/>
+	{/snippet}
+</Story>
+
+{#snippet memberWithDays(name: string)}
+	<td>{name}</td>
+	<td aria-label="Days">
+		<table>
+			<thead><tr><th scope="col">Day</th><th scope="col">Hours</th></tr></thead>
+			<tbody><tr><td>Monday</td><td>8</td></tr></tbody>
+		</table>
+	</td>
+{/snippet}
 {#snippet teamHead(name: string)}Team {name[0].toUpperCase()}{/snippet}
 {#snippet member(name: string)}<td>{name}</td>{/snippet}
 {#snippet nobody()}<p>Nobody</p>{/snippet}

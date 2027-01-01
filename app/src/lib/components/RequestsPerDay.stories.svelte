@@ -16,7 +16,7 @@
 		]
 	}}
 	play={async ({ canvas }) => {
-		const summary = canvas.getByText('1,150 requests in the last 90 days');
+		const summary = canvas.getByText('1,150');
 		await expect(canvas.getByRole('table', { hidden: true })).not.toBeVisible();
 		await userEvent.click(summary);
 		const rows = canvas.getAllByRole('row').slice(1);
@@ -30,10 +30,28 @@
 />
 
 <Story
+	name="Every day"
+	args={{
+		days: Array.from({ length: 90 }, (_, index) => ({
+			day: new Date(Date.UTC(2026, 10, 3) - index * 86_400_000).toISOString().slice(0, 10),
+			requests: 1000 + index
+		}))
+	}}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByText('94,005'));
+		const days = canvas.getByRole('region', { name: 'Requests per day' });
+		await expect(days.offsetHeight).toBeLessThanOrEqual(320);
+		await expect(days.scrollHeight).toBeGreaterThan(days.clientHeight);
+		// The scrollbar covers no number.
+		await expect(days.scrollWidth).toBe(days.clientWidth);
+	}}
+/>
+
+<Story
 	name="No requests"
 	args={{ days: [] }}
 	play={async ({ canvas }) => {
-		await expect(canvas.getByText('No requests in the last 90 days')).toBeVisible();
+		await expect(canvas.getByText('0')).toBeVisible();
 		await expect(canvas.queryByRole('table')).toBeNull();
 	}}
 />

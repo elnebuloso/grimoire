@@ -9,8 +9,6 @@ type Key = ReturnType<typeof listApiKeys>[number] & { expired: boolean };
 
 const KEY_LIST: ListSpec<Key> = {
 	search: (key) => `${key.name} ${key.owner ?? ''}`,
-	// Reached from the users list, by the exact address.
-	filters: { owner: (key) => key.owner ?? '' },
 	sorts: {
 		name: (key) => key.name,
 		validUntil: (key) => key.validUntil,
@@ -28,8 +26,7 @@ export const load: PageServerLoad = ({ url }) => {
 	}));
 	return {
 		keys: listPage(keys, params, KEY_LIST),
-		owner: params.filters.owner,
-		filtered: params.search !== '' || params.filters.owner !== undefined
+		filtered: params.search !== ''
 	};
 };
 

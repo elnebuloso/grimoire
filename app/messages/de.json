@@ -253,6 +253,7 @@
 	"list_search_sources": "Nach Name, Slug oder Beschreibung filtern",
 	"users_search": "Nach E-Mail filtern",
 	"apikeys_search": "Nach Name oder Besitzer filtern",
+	"apikeys_search_own": "Nach Name filtern",
 	"missed_search": "Abfragen filtern",
 	"list_no_match": "Nichts passt zu den Filtern.",
 	"source_sync_now": "Jetzt synchronisieren",
@@ -490,8 +491,6 @@
 	"apikeys_valid_until_heading": "Gültig bis",
 	"apikeys_no_expiry": "unbegrenzt",
 	"apikeys_expired_short": "abgelaufen",
-	"apikeys_owner_filter": "Keys von {owner}.",
-	"apikeys_owner_filter_all": "Alle Keys anzeigen",
 	"users_keys": "Keys",
 	"apikeys_updated": "{name} geändert. Der Key selbst bleibt gleich.",
 	"apikeys_error_valid_until": "Gib das Datum als JJJJ-MM-TT ein.",
@@ -564,17 +563,7 @@
 	"apikeys_admin_lead": "Jeder Key jedes Nutzers. Widerrufe einen, der bekannt wurde oder nicht mehr gebraucht wird; ändern kann ihn nur sein Besitzer.",
 	"apikeys_no_owner": "niemand",
 	"apikeys_last_used_heading": "Zuletzt benutzt",
-	"requests_none": "Keine Anfragen in den letzten 90 Tagen",
-	"requests_summary": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count: number} Anfrage in den letzten 90 Tagen",
-				"countPlural=other": "{count: number} Anfragen in den letzten 90 Tagen"
-			}
-		}
-	],
+	"requests_hint": "letzte 90 Tage",
 	"requests_per_day": "Anfragen pro Tag",
 	"requests_day": "Tag",
 	"requests_count": "Anfragen",

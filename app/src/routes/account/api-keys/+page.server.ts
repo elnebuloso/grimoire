@@ -11,20 +11,36 @@ import {
 	updateApiKey
 } from '#lib/server/api-keys.js';
 import { m } from '#lib/paraglide/messages.js';
+import { listPage, readListParams, type ListSpec } from '#lib/list.js';
 import { MAX_NAME_LENGTH } from '#lib/slug.js';
 import { dateIn } from '#lib/time-zone.js';
 import { connectTarget } from '#lib/server/connect.js';
+
+type Key = ReturnType<typeof listApiKeys>[number] & { expired: boolean };
+
+const KEY_LIST: ListSpec<Key> = {
+	search: (key) => key.name,
+	sorts: {
+		name: (key) => key.name,
+		validUntil: (key) => key.validUntil,
+		used: (key) => key.lastUsedAt
+	}
+};
 
 // Every user manages their own keys here. The access hook lets
 // only logged-in users onto account pages.
 export const load: PageServerLoad = ({ locals, url }) => {
 	const today = dateIn(TZ, new Date());
 	const db = database();
+	const params = readListParams(url, KEY_LIST);
+	const keys = listApiKeys(db, locals.user!.id).map((key) => ({
+		...key,
+		expired: isExpired(key.validUntil, today)
+	}));
 	return {
-		keys: listApiKeys(db, locals.user!.id).map((key) => ({
-			...key,
-			expired: isExpired(key.validUntil, today)
-		})),
+		keys: listPage(keys, params, KEY_LIST),
+		total: keys.length,
+		filtered: params.search !== '',
 		sources: sourceChoices(db),
 		today,
 		...connectTarget(url)

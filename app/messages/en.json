@@ -253,6 +253,7 @@
 	"list_search_sources": "Filter by name, slug or description",
 	"users_search": "Filter by email",
 	"apikeys_search": "Filter by name or owner",
+	"apikeys_search_own": "Filter by name",
 	"missed_search": "Filter the queries",
 	"list_no_match": "Nothing matches the filters.",
 	"source_sync_now": "Sync now",
@@ -490,8 +491,6 @@
 	"apikeys_valid_until_heading": "Valid until",
 	"apikeys_no_expiry": "no end",
 	"apikeys_expired_short": "expired",
-	"apikeys_owner_filter": "Keys of {owner}.",
-	"apikeys_owner_filter_all": "Show every key",
 	"users_keys": "Keys",
 	"apikeys_updated": "{name} changed. The key itself stays the same.",
 	"apikeys_error_valid_until": "Enter the date as YYYY-MM-DD.",
@@ -564,17 +563,7 @@
 	"apikeys_admin_lead": "Every key of every user. Revoke one that leaked or is no longer needed; only its owner can change it.",
 	"apikeys_no_owner": "nobody",
 	"apikeys_last_used_heading": "Last used",
-	"requests_none": "No requests in the last 90 days",
-	"requests_summary": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count: number} request in the last 90 days",
-				"countPlural=other": "{count: number} requests in the last 90 days"
-			}
-		}
-	],
+	"requests_hint": "last 90 days",
 	"requests_per_day": "Requests per day",
 	"requests_day": "Day",
 	"requests_count": "Requests",
