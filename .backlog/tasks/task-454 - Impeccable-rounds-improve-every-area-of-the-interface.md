@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:41:29Z'
+updated_date: '2027-01-01T18:31:35Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:41:29.047Z'
+  content: '2027-01-01T18:31:35.557Z'
 labels:
   - admin
 dependencies: []
@@ -74,4 +74,6 @@ Decided, 8: every dialog keeps its top edge at a fixed distance from the top and
 Decided, 9: no last login in the list of users; it misleads (agents go on with a key), is data about employees and needs a migration. The filter of unused keys serves the purpose.
 
 Decided, 10: the invitation mail begins with who invites ('{inviter} hat dich als {email} zu {name} eingeladen.'). The owner leaves the rest to the orchestrator, who looks at each recommendation critically and asks only when unsure. So decided: 11 yes, the present password is refused as the new one when it is changed on Account; 12 NO, against the first recommendation: one provider has at most one link per account, the address would be one more stored piece of personal data, go stale and need a migration; 13 yes, the three position checks leave the e2e tests; 14 to 19 no, as recommended (19 by itself is not worth a migration); 20 no lead on Start for people logged in; 21 the thicker question line stays and docs/DESIGN.md names it as the exception. No further migration. To be built: 8, 10, 11, 13; for document: 7, 21.
+
+Owner: stop before the second pass begins; first a talk about what is open and the backlog.
 <!-- SECTION:NOTES:END -->
