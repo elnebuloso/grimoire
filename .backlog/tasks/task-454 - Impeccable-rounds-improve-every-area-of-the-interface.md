@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:37:35Z'
+updated_date: '2027-01-01T14:38:19Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:37:35.370Z'
+  content: '2027-01-01T14:38:19.433Z'
 labels:
   - admin
 dependencies: []
@@ -62,4 +62,6 @@ Decided, 2: no mark at the Edit tab; the input survives a change of tab and leav
 Decided, 3: the list of tokens per Git host leaves the section Access of a source; one link into the handbook (admin.md#access-tokens-per-git-host, new tab) at the end of its lead takes its place. To be built.
 
 Decided, 4: a source that does not exist says 'Diese Quelle gibt es nicht mehr.' and leads to the sources. To be built.
+
+Decided, 5: sync warnings stay under housekeeping, all of them.
 <!-- SECTION:NOTES:END -->
