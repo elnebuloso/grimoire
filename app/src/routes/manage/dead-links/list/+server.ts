@@ -6,7 +6,7 @@ import { LINK_LIST, linkListText } from '#lib/dead-links.js';
 import { listedRows, readListParams } from '#lib/list.js';
 import { m } from '#lib/paraglide/messages.js';
 
-/** The dead links the page lists for the same search and source, on all its pages, as text to copy. */
+/** The dead links the page lists for the same search, source and problem, on all its pages, as text to copy. */
 export const GET: RequestHandler = ({ url }) => {
 	const db = database();
 	const all = deadLinks(db);
@@ -21,6 +21,7 @@ export const GET: RequestHandler = ({ url }) => {
 			linkListText(ofSource, {
 				total: totals.get(id)!.length,
 				search: params.search,
+				problem: params.filters.problem,
 				lastSync: lastSync.get(id) ?? null,
 				timeZone: TZ
 			})

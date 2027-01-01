@@ -96,13 +96,14 @@ done. Sources are indexed one after the other, so a large one delays the others.
 - **Would an agent find it?** Ask on the start page. Logged in, you search all sources and get what an
   agent gets; the search is not recorded.
 - **How was a page split?** Open it on the **Pages** tab of its source.
-- **Which links lead nowhere?** `Management > Dead links` lists them by source. Filter by source, file,
-  target or problem; **Copy list** beside a source copies those of its links that are listed, on all
-  pages, for the people who own the documentation. The time of its last sync tells whether a repair is
-  in already; "Error" or "Paused" beside it means that none gets in until that is settled, and leads to
-  the source. A file name opens the file on GitHub, GitLab, Bitbucket, Codeberg, Gitea and Forgejo, if
-  the host name tells which it is; else the repository and its branch stand beside the source. A source
-  that was never synced is not checked.
+- **Which links lead nowhere?** `Management > Dead links` lists them by source. Search by source, file,
+  target or problem, or choose a source and a problem behind **Filter**. "Widen the path" at a link that
+  leads outside its source opens the path in the settings of that source. **Copy list** beside a source
+  copies those of its links that are listed, on all pages, for the people who own the documentation. The
+  time of its last sync tells whether a repair is in already; "Error" or "Paused" beside it means that none
+  gets in until that is settled, and leads to the source. A file name opens the file on GitHub, GitLab,
+  Bitbucket, Codeberg, Gitea and Forgejo, if the host name tells which it is; else the repository and its
+  branch stand beside the source. A source that was never synced is not checked.
 
 ## Queries without results
 
@@ -110,30 +111,34 @@ done. Sources are indexed one after the other, so a large one delays the others.
 search matches words, not synonyms, so the documentation lacks the topic or names it differently.
 
 1. Look at **Outcome**. "Nothing found" means the agent got no answer; "Answered in part, without:" names
-   the words no searched source contains. A product name is usually a missing topic, a misspelling a typo
-   of the agent, and a word in another language a question the agent has to repeat in that of the
-   documentation. The select **Outcome** beside the search lists only one of the two. A missing word
-   filters the list by it, so you see everything asked about a topic; **Often missing** above the list
-   names those missing in the most of the questions listed.
+   the words no searched source contains. "Only similar words found, instead of:" means that none of its
+   words occur there: the agent got sections about words spelled much like them, rarely an answer. A
+   product name is usually a missing topic, a misspelling a typo of the agent, and a word in another
+   language a question the agent has to repeat in that of the documentation. The select **Outcome** beside
+   the search lists only one of the three. A missing word lists the questions that miss it; the × beside it
+   above the list ends that. **Often missing** names the words missing in the most of the questions,
+   whichever of them is chosen.
 2. Look whether the words were found in another source. If the agent did not search it, sharpen the short
    descriptions of both sources; their names lead there. If the key does not read it, ask its owner,
    who is named with the key, to add the source to the key.
-3. Once the documentation has changed, open the question on Start to check it. Start searches all
-   sources, so it may find what the agent missed in those it searched.
+3. Once the documentation has changed, open the question on Start to check it. Start searches all sources,
+   so it may find what the agent missed in those it searched; the row says so where that can be.
 
 Each question has one row, which counts all its asks; questions that differ only in capitals or the
 closing mark are the same. It was asked across all sources, unless a line says what was searched. Where
 keys with other sources got another result, the row names each result with what was searched and the
 keys it is about, and the filter lists the question under each of them.
 
-The search looks at everything a row shows: question, missing words, sources, keys and their owners.
+The search looks at everything a row shows: question, outcome, missing words, sources, keys and their
+owners. Several words find the rows that hold all of them, in any order, as in every list.
 
 - **Copy list** copies the questions listed, on all pages, with what was missing and the sources that
   hold the words, for whoever writes the documentation. Its heading says what the list was filtered by.
   It names neither keys nor owners.
-- **Remove the n listed** appears once a search or an outcome lists more than one. It removes them on all
-  pages, and how often and with which keys they were asked is lost; a question comes back when an agent
-  asks it again without a result. The menu of a row removes a single one.
+- **Remove the n listed** appears once a search, an outcome or a missing word lists more than one. It
+  removes them on all pages, each with all its outcomes, and how often and with which keys they were asked
+  is lost; a question comes back when an agent asks it again without a result. The menu of a row removes a
+  single one.
 
 Questions are stored as agents sent them, up to 500 characters, and are deleted after 30 days.
 Questions asked without an API key are not recorded. Once a key is revoked, its name stays beside its

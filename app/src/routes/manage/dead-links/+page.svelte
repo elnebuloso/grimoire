@@ -18,7 +18,8 @@
 	const sourcePage = (id: string) => resolve('/manage/sources/[id]/[[tab=tab]]', { id });
 	// What is listed of one source, on all pages.
 	const listOf = (id: string) =>
-		`${resolve('/manage/dead-links/list')}?${new URLSearchParams({ source: id, search: data.search })}`;
+		`${resolve('/manage/dead-links/list')}?${new URLSearchParams({ source: id, search: data.search, problem: data.problem ?? '' })}`;
+	const narrowed = $derived(data.search || data.problem);
 </script>
 
 <PageHead title={m.dead_links()}
@@ -79,11 +80,12 @@
 	</div>
 {/snippet}
 
-<section class="sheet only" aria-label={m.dead_links()}>
+<section class="sheet only">
 	{#if data.problems.length > 0}
+		<!-- Those not listed keep their room, so the table stays where it is when a filter changes. -->
 		<dl>
 			{#each data.problems as problem (problem)}
-				<div>
+				<div class:absent={!data.listedProblems.includes(problem)}>
 					<dt>{MISSING[problem]()}</dt>
 					<dd>{FIX[problem]()}</dd>
 				</div>
@@ -95,7 +97,14 @@
 		list={data.links}
 		key={(link) => link.id}
 		search={m.dead_links_search()}
-		filters={[{ name: 'source', label: m.source(), options: data.options }]}
+		filters={[
+			{ name: 'source', label: m.source(), options: data.options },
+			{
+				name: 'problem',
+				label: m.dead_link_missing(),
+				options: Object.entries(MISSING).map(([value, label]) => ({ value, label: label() }))
+			}
+		]}
 		columns={[
 			{ label: m.dead_link_file() },
 			{ label: m.dead_link_target() },
@@ -118,11 +127,21 @@
 			<td><code>{@render path(link.written ?? link.target)}</code></td>
 			<td class="problem">
 				{MISSING[link.missing]()}
+				{#if link.missing === 'outside'}<div class="hint">
+						<a
+							href="{resolve('/manage/sources/[id]/[[tab=tab]]', {
+								id: String(link.sourceId),
+								tab: 'settings'
+							})}#path"
+							aria-label={m.dead_link_widen_path_of({ name: link.name })}
+							>{m.dead_link_widen_path()}</a
+						>
+					</div>{/if}
 			</td>
 		{/snippet}
 		{#snippet empty()}
 			<p class="muted">
-				{#if data.search}
+				{#if narrowed}
 					{m.list_no_match()}
 				{:else if data.source === undefined}
 					{m.dead_links_none()}
@@ -135,10 +154,10 @@
 					{m.dead_links_none_in({ name: data.source.name })}
 				{/if}
 			</p>
-			{#if !data.search && data.source}{@render synced(data.source.id)}{/if}
+			{#if !narrowed && data.source}{@render synced(data.source.id)}{/if}
 		{/snippet}
 	</DataTable>
-	{#if !data.search && data.source === undefined && data.unchecked.length > 0}
+	{#if !narrowed && data.source === undefined && data.unchecked.length > 0}
 		<div class="muted">
 			{m.dead_links_unchecked({ count: data.unchecked.length })}
 			{@render names(data.unchecked.slice(0, UNCHECKED_SHOWN))}
@@ -212,6 +231,10 @@
 		gap: var(--s1);
 		color: var(--muted);
 		font-size: var(--fs-3);
+	}
+	.absent {
+		order: 1;
+		visibility: hidden;
 	}
 	dt,
 	dd {

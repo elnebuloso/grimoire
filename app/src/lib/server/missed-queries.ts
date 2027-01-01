@@ -1,5 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { ListSpec } from '#lib/list.js';
+import { MISSED_OUTCOMES } from '#lib/copied-lists.js';
+import { matchesSearch, type ListSpec } from '#lib/list.js';
+import { m } from '#lib/paraglide/messages.js';
+import { searchedWords } from '#lib/server/search/query.js';
 
 // Questions can carry internal details, so they are kept only as long as they help.
 const KEEP_DAYS = 30;
@@ -12,6 +15,8 @@ const FREQUENT_WORDS = 5;
 
 /** What one or more keys got for a question, with the sources they asked. */
 export interface MissedOutcome {
+	/** `similar` when every word was missing, so all hits are for other words the search took instead. */
+	result: 'nothing' | 'similar' | 'partly';
 	/** The slugs asked for, sorted; null for a query across all sources. */
 	sources: string[] | null;
 	/** The slugs the keys could read, sorted; null for asks from before this was recorded. */
@@ -148,6 +153,13 @@ interface ScopeRow {
 	keys: string;
 }
 
+function resultOf(question: string, unknownWords: string[] | null): MissedOutcome['result'] {
+	if (!unknownWords) return 'nothing';
+	return searchedWords(question).every((word) => unknownWords.includes(word))
+		? 'similar'
+		: 'partly';
+}
+
 /** What came of asks that all got the same, with everything they searched between them. */
 function outcomeOf(rows: ScopeRow[]): MissedOutcome {
 	const parsed = <T>(json: string | null): T | null => (json === null ? null : JSON.parse(json));
@@ -167,10 +179,12 @@ function outcomeOf(rows: ScopeRow[]): MissedOutcome {
 	// One that searched everything makes what the others searched tell nothing.
 	const everywhere =
 		lists.length < searched.length || scopes.every(({ sources }) => sources === null);
+	const unknownWords = parsed<string[]>(rows[0].unknownWords);
 	return {
+		result: resultOf(rows[0].question, unknownWords),
 		sources: everywhere ? null : union(lists),
 		readable,
-		unknownWords: parsed(rows[0].unknownWords),
+		unknownWords,
 		otherSources: parsed(rows[0].otherSources),
 		outsideSources: parsed(rows[0].outsideSources),
 		keys: union(rows.map((row) => JSON.parse(row.keys) as string[]))
@@ -211,35 +225,39 @@ export function sourceNames(db: DatabaseSync): (slug: string) => string {
 	return (slug) => names.get(slug) ?? slug;
 }
 
-// Line by line, so nothing is found across two of them.
+// Line by line, so no word is found across two of them.
 function shownText({ question, outcomes }: MissedQuery, nameOf: (slug: string) => string) {
 	return [
 		question,
-		...outcomes.flatMap(({ sources, readable, unknownWords, otherSources, outsideSources }) => {
-			const slugs = [
-				sources,
-				readable === 'all' ? null : readable,
-				otherSources,
-				outsideSources
-			].flatMap((list) => list ?? []);
-			return [...(unknownWords ?? []), ...slugs, ...slugs.map(nameOf)];
-		})
+		...outcomes.flatMap(
+			({ result, sources, readable, unknownWords, otherSources, outsideSources }) => {
+				const slugs = [
+					sources,
+					readable === 'all' ? null : readable,
+					otherSources,
+					outsideSources
+				].flatMap((list) => list ?? []);
+				return [MISSED_OUTCOMES[result](), ...(unknownWords ?? []), ...slugs, ...slugs.map(nameOf)];
+			}
+		)
 	];
 }
 
 const keyText = ({ outcomes }: MissedQuery) =>
-	outcomes.flatMap(({ keys }) => keys.flatMap(({ name, owner }) => [name, owner ?? '']));
+	outcomes.flatMap(({ keys }) =>
+		keys.flatMap(({ name, owner, revoked }) => [
+			name,
+			revoked ? m.missed_key_revoked() : (owner ?? m.missed_key_no_owner())
+		])
+	);
 
-/** Whether `search` finds the question by nothing but a key or its owner. */
+/** Whether `search` finds the question only with the help of a key or its owner. */
 export function foundByKey(
 	query: MissedQuery,
 	search: string,
 	nameOf: (slug: string) => string
 ): boolean {
-	return !shownText(query, nameOf)
-		.join('\n')
-		.toLocaleLowerCase()
-		.includes(search.toLocaleLowerCase());
+	return !matchesSearch(shownText(query, nameOf).join('\n'), search);
 }
 
 /** How the list is searched, filtered and sorted; the search finds what a row shows, sources by slug too. */
@@ -247,8 +265,8 @@ export function queryList(nameOf: (slug: string) => string): ListSpec<MissedQuer
 	return {
 		search: (query) => [...shownText(query, nameOf), ...keyText(query)].join('\n'),
 		filters: {
-			outcome: (query) =>
-				query.outcomes.map(({ unknownWords }) => (unknownWords ? 'partly' : 'nothing'))
+			outcome: (query) => query.outcomes.map(({ result }) => result),
+			missing: (query) => query.outcomes.flatMap(({ unknownWords }) => unknownWords ?? [])
 		},
 		sorts: {
 			question: (query) => query.question,

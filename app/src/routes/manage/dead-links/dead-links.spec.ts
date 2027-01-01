@@ -78,6 +78,20 @@ describe('dead links page', () => {
 		expect(load('?source=1')).toMatchObject({ source: { name: 'Platform auth' } });
 	});
 
+	it('filters by problem, whatever the language, and tells which problems are listed', async () => {
+		addDeadLink(1, 'a.md', 'gone');
+		addDeadLink(1, 'b.md', '../shared/caution.md');
+
+		expect(load('?problem=outside')).toMatchObject({
+			links: { rows: [{ target: '../shared/caution.md' }], total: 1 },
+			problems: ['page', 'outside'],
+			listedProblems: ['outside']
+		});
+		expect((await list('?source=1&problem=outside')).split('\n')[0]).toBe(
+			'Dead links in Platform auth (1 of 2, filtered by Problem: Outside the source)'
+		);
+	});
+
 	it('offers the sources with a dead link, two of one name with their slugs, and the one chosen', () => {
 		db.exec(`INSERT INTO sources (id, slug, name, git_url, branch, path)
 			VALUES (3, 'auth-old', 'Platform auth', 'https://git.example.com/o.git', 'main', ''),

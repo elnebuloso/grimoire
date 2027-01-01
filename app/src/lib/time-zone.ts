@@ -52,7 +52,13 @@ export function formatRecentDateTime(iso: string, locale: string, timeZone: stri
 		day: 'numeric',
 		hour: 'numeric',
 		minute: '2-digit'
-	}).format(new Date(iso));
+	})
+		.formatToParts(new Date(iso))
+		.map(({ value }, index, parts) =>
+			// A narrow column must not part a time from its "AM".
+			parts[index + 1]?.type === 'dayPeriod' ? '\u00A0' : value
+		)
+		.join('');
 }
 
 /** The calendar date, `YYYY-MM-DD`, of an instant in a time zone. */

@@ -39,7 +39,7 @@ describe('formatDateTime', () => {
 	});
 
 	it('shows a time of the last weeks with the month by name, without year and zone', () => {
-		expect(formatRecentDateTime(instant, 'en', 'UTC')).toBe('Oct 29, 6:06 PM');
+		expect(formatRecentDateTime(instant, 'en', 'UTC')).toBe('Oct 29, 6:06\u00A0PM');
 		expect(formatRecentDateTime(instant, 'de', 'Europe/Berlin')).toBe('29. Okt., 19:06');
 	});
 

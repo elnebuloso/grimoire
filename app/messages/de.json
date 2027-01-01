@@ -514,15 +514,19 @@
 	"apikeys_error_valid_until_past": "Das Datum muss heute oder später sein.",
 	"missed_title": "Abfragen ohne Treffer",
 	"missed_words": "Fehlt oft:",
-	"missed_word_filter": "Nach „{word}“ filtern",
+	"missed_word_filter": "Nach dem fehlenden Wort „{word}“ filtern",
+	"missed_word": "Fehlendes Wort",
+	"missed_word_clear": "Filter „{word}“ aufheben",
 	"missed_intro": "Was Agents in den letzten 30 Tagen mit einem API-Key gefragt haben und die durchsuchte Dokumentation nicht oder nur teilweise beantwortet hat.",
 	"missed_handbook_link": "So liest du diese Liste",
 	"missed_none": "Keine Abfrage ohne Treffer in den letzten 30 Tagen. Hier erscheinen Fragen von Agents, die nichts finden oder Wörter enthalten, die keine durchsuchte Quelle kennt.",
-	"missed_count": "Anzahl",
+	"missed_count": "Wie oft gefragt",
 	"missed_nothing_found": "Nichts gefunden",
 	"missed_partly": "Teilweise beantwortet, ohne:",
 	"missed_outcome": "Ergebnis",
 	"missed_answered_partly": "Teilweise beantwortet",
+	"missed_similar": "Nur ähnliche Wörter gefunden, statt:",
+	"missed_similar_only": "Nur ähnliche Wörter gefunden",
 	"missed_found_in": "Steht in",
 	"missed_found_elsewhere": ", wo der Agent nicht gesucht hat. Schärfe die Kurzbeschreibungen.",
 	"missed_found_outside": [
@@ -930,6 +934,8 @@
 	"dead_link_in_section": "im Abschnitt",
 	"dead_link_outside": "Außerhalb der Quelle",
 	"dead_link_outside_hint": "Agents können ihm nicht folgen. Verlinke die Webadresse oder erweitere den Pfad der Quelle.",
+	"dead_link_widen_path": "Pfad erweitern",
+	"dead_link_widen_path_of": "Pfad erweitern: {name}",
 	"dead_links_outside_note": "Außerhalb der Quelle: Agents können diese Dateien nicht öffnen. Verlinke stattdessen ihre Webadresse.",
 	"dead_link_included": "eingebunden in {file}",
 	"list_copy": "Liste kopieren ({count: number})",
@@ -978,9 +984,17 @@
 			}
 		}
 	],
-	"missed_remove_listed_search": "Alle Einträge, die zu „{search}“ passen, auf allen Seiten.",
-	"missed_remove_listed_outcome": "Alle Einträge mit dem Ergebnis „{outcome}“, auf allen Seiten.",
-	"missed_remove_listed_both": "Alle Einträge, die zu „{search}“ passen und das Ergebnis „{outcome}“ haben, auf allen Seiten.",
+	"missed_remove_listed_filters": "Alle Einträge auf allen Seiten, gefiltert nach {filters}.",
+	"missed_remove_listed_others": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Einer davon hat auch ein Ergebnis, das nicht zu diesen Filtern passt; es wird mit entfernt.",
+				"countPlural=other": "{count: number} davon haben auch Ergebnisse, die nicht zu diesen Filtern passen; sie werden mit entfernt."
+			}
+		}
+	],
 	"missed_remove_listed_consequence": "Wie oft und mit welchen Keys jeweils gefragt wurde, geht verloren. Ein Eintrag kommt wieder, wenn ein Agent erneut ohne Treffer danach fragt.",
 	"missed_removed_listed": [
 		{
@@ -1006,6 +1020,7 @@
 	],
 	"missed_list_nothing": "nichts gefunden",
 	"missed_list_partly": "teilweise beantwortet, ohne: {words}",
+	"missed_list_similar": "nur ähnliche Wörter gefunden, statt: {words}",
 	"missed_list_only": "nur durchsucht: {names}",
 	"missed_list_elsewhere": "steht, wo der Agent nicht gesucht hat: {names}",
 	"missed_list_outside": "steht, wo der Agent nicht lesen darf: {names}",

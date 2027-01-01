@@ -22,6 +22,7 @@
 		group,
 		search,
 		filters = [],
+		linked = [],
 		current,
 		actions,
 		empty
@@ -59,6 +60,8 @@
 		search?: string;
 		/** One stands beside the search as a select; several open from a button. */
 		filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
+		/** Filters that links of the page set, cleared with the others. */
+		linked?: string[];
 		/** The key of the row open beside the table, empty for none; absent where rows do not open. */
 		current?: string;
 		/**
@@ -118,7 +121,7 @@
 		if (field) field.value = params.get('search') ?? '';
 	});
 
-	const filterNames = $derived(['search', ...filters.map((filter) => filter.name)]);
+	const filterNames = $derived(['search', ...filters.map((filter) => filter.name), ...linked]);
 	const filtered = $derived(filterNames.some((name) => params.get(name)));
 
 	// A single select fits every width and shows its choice itself; a button would only hide it.
@@ -350,6 +353,10 @@
 		flex-wrap: wrap;
 		align-items: end;
 		gap: var(--s4);
+	}
+	/* One height: the text in an input makes it half a pixel higher than a select. */
+	.tools :is(input, select, button) {
+		height: 42px;
 	}
 	/* Beside an open source too: one row, the name of the search readable in its field. */
 	.gathered {

@@ -124,8 +124,9 @@ function load(query = '') {
 	return page.load({
 		url: new URL(`https://grimoire.example/manage/missed-queries${query}`)
 	} as never) as {
-		queries: { rows: { question: string }[]; total: number };
+		queries: { rows: { question: string; startSearchesMore: boolean }[]; total: number };
 		words: string[] | null;
+		withOthers: number;
 		upTo: string;
 	};
 }
@@ -174,13 +175,19 @@ describe('search in the queries without results', () => {
 			'Handbook',
 			'platform-docs',
 			'laptop',
-			'ann@example.com'
+			'ann@example.com',
+			'answered in part',
+			'Handbook laptop window'
 		]) {
 			expect([search, found(search)]).toEqual([search, ['refund  window\nin days']]);
 		}
 		// A key that reads all sources shows no source, and no word spans two parts of a row.
 		expect(found('all')).toEqual([]);
-		expect(found('laptop ann')).toEqual([]);
+		expect(found('laptopann')).toEqual([]);
+		expect(found('nothing found')).toEqual(['vpn']);
+
+		db.exec('DELETE FROM api_keys');
+		expect(found('revoked')).toEqual(['refund  window\nin days']);
 	});
 });
 
@@ -207,6 +214,9 @@ describe('list of questions to copy', () => {
 		expect(byKey).toContain('refund window');
 		expect(byKey).not.toContain('laptop');
 		expect(byKey.split('\n')[0]).toMatch(/\(1 of 2, filtered by a key or its owner\)$/);
+		expect((await list('?search=refund+laptop')).split('\n')[0]).toMatch(
+			/filtered by a key or its owner\)$/
+		);
 	});
 
 	it('says in the heading what it was filtered by, and out of how many', async () => {
@@ -219,6 +229,18 @@ describe('list of questions to copy', () => {
 		);
 		expect(await heading('?outcome=nothing')).toMatch(
 			/\(1 of 2, filtered by Outcome: Nothing found\)$/
+		);
+		expect(await heading('?missing=refund')).toMatch(
+			/\(1 of 2, filtered by Missing word: refund\)$/
+		);
+	});
+
+	it('says where only similar words were found', async () => {
+		const question = 'terraform helm';
+		const unknownWords = ['terraform', 'helm'];
+		recordMissedQuery(db, { question, sources: null, readable: 'all', unknownWords }, NOW);
+		expect((await list('?outcome=similar')).split('\n')[1]).toBe(
+			'- terraform helm (asked once): only similar words found, instead of: terraform, helm'
 		);
 	});
 
@@ -343,6 +365,21 @@ describe('removing the entries listed', () => {
 		expect(await post('removeListed', { outcome: 'gone', upTo })).toEqual({ removed: 0 });
 	});
 
+	it('removes those that miss a word, not those that hold it elsewhere', async () => {
+		const unknownWords = ['sso'];
+		recordMissedQuery(
+			db,
+			{ question: 'sso login', sources: null, readable: 'all', unknownWords },
+			later(40)
+		);
+		const { upTo, queries } = load('?missing=sso');
+		expect(queries.total).toBe(1);
+		expect(load('?search=sso').queries.total).toBe(2);
+
+		expect(await post('removeListed', { missing: 'sso', upTo })).toEqual({ removed: 1 });
+		expect(load('?search=sso').queries.rows).toMatchObject([{ question: 'sso' }]);
+	});
+
 	it('removes nothing without a search, an outcome or the time of the list', async () => {
 		const { upTo } = load();
 		await expect(post('removeListed', { search: '  ', outcome: '', upTo })).rejects.toMatchObject({
@@ -363,12 +400,33 @@ describe('a question with several outcomes', () => {
 
 		ask('mac on linux', 'all', ['linux', 'mac']);
 		ask('mac', 'all', ['mac']);
-		expect(load('?outcome=partly').queries.total).toBe(4);
+		expect(load('?outcome=partly').queries.total).toBe(2);
+		expect(load('?outcome=similar').queries.total).toBe(2);
 		expect(load('?outcome=nothing').queries.rows).toMatchObject([
 			{ question: 'vpn linux', count: 2 }
 		]);
 		expect(load().words).toEqual(['mac', 'linux']);
 		expect(load('?search=vpn').words).toEqual([]);
+		// The one chosen leaves the others to go on with.
+		expect(load('?missing=linux').words).toEqual(['mac', 'linux']);
+
+		// How many go with an outcome nobody asked for when those listed are removed.
+		expect(load('?outcome=partly').withOthers).toBe(1);
+		expect(load('?outcome=similar').withOthers).toBe(0);
+		expect(load('?missing=linux').withOthers).toBe(1);
+		expect(load('?search=linux').withOthers).toBe(0);
+	});
+
+	it('says that Start searches more only where a source with pages was left out', () => {
+		askWithLimitedKey();
+		db.exec(`INSERT INTO pages (source_id, file, title, content) VALUES (1, 'a.md', 'T', '')`);
+		const searchesMore = () => load('?search=refund').queries.rows[0].startSearchesMore;
+		expect(searchesMore()).toBe(false);
+		db.exec(`INSERT INTO pages (source_id, file, title, content) VALUES (2, 'a.md', 'T', '')`);
+		expect(searchesMore()).toBe(true);
+
+		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+		expect(load('?search=vpn').queries.rows[0].startSearchesMore).toBe(false);
 	});
 
 	it('has no line of missing words where none is missing twice', () => {

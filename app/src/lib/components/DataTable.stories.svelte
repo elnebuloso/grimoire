@@ -256,7 +256,7 @@
 		sveltekit_experimental: {
 			state: {
 				page: {
-					url: new URL('http://localhost/?search=Source&status=synced&sort=pages&page=2')
+					url: new URL('http://localhost/?search=Source&status=synced&word=helm&sort=pages&page=2')
 				}
 			}
 		}
@@ -265,6 +265,12 @@
 		const urls = recordNavigation();
 		const field = canvas.getByRole('searchbox', { name: 'Filter by name' });
 		await expect(field).toHaveValue('Source');
+		const heights = [
+			field,
+			canvas.getByRole('combobox', { name: 'Status' }),
+			canvas.getByRole('button', { name: 'Clear filters' })
+		].map((control) => control.getBoundingClientRect().height);
+		await expect(new Set(heights).size).toBe(1);
 
 		await userEvent.click(canvas.getByRole('button', { name: 'Clear filters' }));
 		await expect(urls.at(-1)!.search).toBe('?sort=pages');
@@ -280,6 +286,7 @@
 			key={(source) => source.id}
 			search="Filter by name"
 			{filters}
+			linked={['word']}
 		>
 			{#snippet row(source)}<td>{source.name}</td><td class="num">{source.pages}</td><td
 				></td>{/snippet}

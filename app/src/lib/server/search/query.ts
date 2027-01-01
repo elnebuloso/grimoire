@@ -560,6 +560,11 @@ const STOPWORDS = new Set(
 	).split(' ')
 );
 
+/** The words of `query` a search looks for: without those that name nothing, and no more than fit. */
+export function searchedWords(query: string): string[] {
+	return searchTerms(query).searched;
+}
+
 function searchTerms(query: string): { searched: string[]; leftOut: string[] } {
 	const words = query.match(SEARCH_WORD) ?? [];
 	const distinct = [...new Set(words.map((word) => word.toLowerCase()))];

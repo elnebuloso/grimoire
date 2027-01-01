@@ -35,7 +35,13 @@ describe('missed queries', () => {
 		ask('release process', ['platform-docs'], 0);
 		ask('vpn', ['platform-docs'], 2);
 
-		const nothing = { unknownWords: null, otherSources: null, outsideSources: null, keys: [] };
+		const nothing = {
+			result: 'nothing',
+			unknownWords: null,
+			otherSources: null,
+			outsideSources: null,
+			keys: []
+		};
 		expect(listMissedQueries(db)).toEqual([
 			{
 				id: 4,
@@ -76,6 +82,26 @@ describe('missed queries', () => {
 			{ question: 'vpn setup', count: 2, outcomes: [{ unknownWords: null }] },
 			{ question: 'sso jwt', count: 1, outcomes: [{ unknownWords: ['jwt'] }] }
 		]);
+	});
+
+	it('tells hits for similar words alone from an answer in part, by the words a search looks for', () => {
+		const ask = (question: string, unknownWords: string[]) =>
+			recordMissedQuery(db, { question, sources: null, readable: 'all', unknownWords }, NOW);
+		ask('How do I use Helm and terraform?', ['terraform', 'helm']);
+		ask('install helm', ['helm']);
+		// No more than 16 words are searched, the shortest left out.
+		const words = Array.from({ length: 16 }, (_, index) => `missing${index}`);
+		ask(`vpn ${words.join(' ')}`, words);
+
+		expect(
+			Object.fromEntries(
+				listMissedQueries(db).map(({ question, outcomes }) => [question, outcomes[0].result])
+			)
+		).toEqual({
+			'How do I use Helm and terraform?': 'similar',
+			'install helm': 'partly',
+			[`vpn ${words.join(' ')}`]: 'similar'
+		});
 	});
 
 	it('tells apart what keys with different sources got, each with its own sources and keys', () => {

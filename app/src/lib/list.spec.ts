@@ -112,11 +112,19 @@ describe('listPage', () => {
 		);
 	});
 
+	it('finds the rows that hold every word, in any order', () => {
+		const names = (query: string) =>
+			listPage(SOURCES, params(query), SPEC).rows.map((row) => row.name);
+		expect(names('search=499++source')).toEqual(['Source 499']);
+		expect(names('search=source+499+gone')).toEqual([]);
+	});
+
 	it('searches without regard to case and filters by the exact value', () => {
 		const found = listPage(SOURCES, params('search=SOURCE 12&status=synced'), SPEC);
-		// "Source 121" is index 120, failing; "Source 112" does not hold the text.
+		// "Source 121" is index 120, failing.
 		expect(found.rows.map((row) => row.name)).toEqual([
 			'Source 12',
+			'Source 112',
 			'Source 120',
 			'Source 122',
 			'Source 123',
@@ -125,7 +133,10 @@ describe('listPage', () => {
 			'Source 126',
 			'Source 127',
 			'Source 128',
-			'Source 129'
+			'Source 129',
+			'Source 212',
+			'Source 312',
+			'Source 412'
 		]);
 	});
 

@@ -11,7 +11,8 @@ export const load: PageServerLoad = ({ url }) => {
 	const db = database();
 	const all = deadLinks(db);
 	const params = readListParams(url, LINK_LIST);
-	const listed = Map.groupBy(listedRows(all, params, LINK_LIST), (link) => link.sourceId);
+	const listedLinks = listedRows(all, params, LINK_LIST);
+	const listed = Map.groupBy(listedLinks, (link) => link.sourceId);
 	const chosen = params.filters.source;
 	const withDeadLinks = new Set(all.map((link) => String(link.sourceId)));
 	const sources = sourceStats(db).map(({ id, slug, name, error, paused, lastSync }) => ({
@@ -45,10 +46,12 @@ export const load: PageServerLoad = ({ url }) => {
 			[...listed].map(([id, links]) => [id, links.find((link) => link.repository)?.repository])
 		),
 		problems: problemsIn(all),
+		listedProblems: problemsIn(listedLinks),
 		/** The sources whose links nobody checked. */
 		unchecked: sources.filter(({ neverSynced }) => neverSynced),
 		/** The source of the filter: null for one that does not exist, undefined without a filter. */
 		source: chosen ? (source ?? null) : undefined,
-		search: params.search
+		search: params.search,
+		problem: params.filters.problem
 	};
 };

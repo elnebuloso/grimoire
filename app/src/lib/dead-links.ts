@@ -31,7 +31,7 @@ export const LINK_LIST: ListSpec<DeadLink> = {
 	search: (link) =>
 		`${link.name} ${link.source} ${link.file}#${link.anchor ?? ''} ${link.target} ${link.written ?? ''} ${link.includedFile ?? ''} ${MISSING[link.missing]()}`,
 	// Reached from the overview and from the status of a source.
-	filters: { source: (link) => String(link.sourceId) },
+	filters: { source: (link) => String(link.sourceId), problem: (link) => link.missing },
 	// Links of one source keep their order, by page and section.
 	sorts: { source: (link) => link.source }
 };
@@ -49,22 +49,33 @@ function place(link: DeadLink): string {
 
 /**
  * The dead links of one source as text, for the people who own its documentation: `total` counts those the
- * `search` left out too.
+ * `search` and the `problem` left out too.
  */
 export function linkListText(
 	links: DeadLink[],
 	{
 		total,
 		search,
+		problem,
 		lastSync,
 		timeZone
-	}: { total: number; search: string; lastSync: string | null; timeZone: string }
+	}: {
+		total: number;
+		search: string;
+		problem?: string;
+		lastSync: string | null;
+		timeZone: string;
+	}
 ): string {
 	const repository = links.find((link) => link.repository)?.repository;
 	return [
 		m.dead_links_of({
 			name: links[0].name,
-			count: listedCount(links.length, total, [search && m.list_filter_search({ search })])
+			count: listedCount(links.length, total, [
+				search && m.list_filter_search({ search }),
+				// Listed are only links with a problem there is.
+				problem && `${m.dead_link_missing()}: ${MISSING[links[0].missing]()}`
+			])
 		}),
 		...(lastSync
 			? [`${m.source_last_sync()}: ${formatDateTime(lastSync, getLocale(), timeZone)}`]

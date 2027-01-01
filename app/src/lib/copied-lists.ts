@@ -4,8 +4,17 @@ import { getLocale } from '#lib/paraglide/runtime.js';
 /** What came of a question, by the value of the filter that lists it. */
 export const MISSED_OUTCOMES: Record<string, () => string> = {
 	nothing: m.missed_nothing_found,
+	similar: m.missed_similar_only,
 	partly: m.missed_answered_partly
 };
+
+/** The filters of the questions beside the search, in words. */
+export function missedFilters(outcome?: string, missing?: string): string[] {
+	return [
+		...(outcome ? [`${m.missed_outcome()}: ${MISSED_OUTCOMES[outcome]?.() ?? outcome}`] : []),
+		...(missing ? [`${m.missed_word()}: ${missing}`] : [])
+	];
+}
 
 /**
  * How many entries a copied list holds, for its heading: with a filter also of how many, and what it was

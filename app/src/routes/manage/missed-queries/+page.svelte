@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import PageHead from '#lib/components/PageHead.svelte';
@@ -8,7 +9,7 @@
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
-	import { MISSED_OUTCOMES } from '#lib/copied-lists.js';
+	import { MISSED_OUTCOMES, missedFilters } from '#lib/copied-lists.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ActionResult } from '$app/forms';
 	import type { AskingKey } from '#lib/server/missed-queries.js';
@@ -19,12 +20,11 @@
 
 	const KEYS_SHOWN = 3;
 	const OUTCOMES_SHOWN = 3;
-	const narrowed = ({ sources, readable }: Outcome) => sources !== undefined || readable !== 'all';
-	// The other filters and the sort stay.
-	const wordQuery = (word: string) =>
+	// The other filters, the search and the sort stay.
+	const wordQuery = (word?: string) =>
 		new URLSearchParams([
-			...[...page.url.searchParams].filter(([name]) => name !== 'search' && name !== 'page'),
-			['search', word]
+			...[...page.url.searchParams].filter(([name]) => name !== 'missing' && name !== 'page'),
+			...(word ? [['missing', word]] : [])
 		]).toString();
 	const tryQuery = (question: string) => new URLSearchParams({ q: question }).toString();
 	const keyList = ({ name, owner }: AskingKey) =>
@@ -40,14 +40,21 @@
 	}
 
 	// What the entries to remove have in common, as the filters say it.
-	const listed = $derived.by(() => {
-		const search = short(data.search);
-		if (!data.outcome) return m.missed_remove_listed_search({ search });
-		const outcome = MISSED_OUTCOMES[data.outcome]?.() ?? data.outcome;
-		return data.search
-			? m.missed_remove_listed_both({ search, outcome })
-			: m.missed_remove_listed_outcome({ outcome });
-	});
+	const listed = $derived(
+		m.missed_remove_listed_filters({
+			filters: [
+				...(data.search ? [m.list_filter_search({ search: short(data.search) })] : []),
+				...missedFilters(data.outcome, data.missing && short(data.missing))
+			].join(', ')
+		})
+	);
+	const removal = $derived(
+		[
+			listed,
+			...(data.withOthers > 0 ? [m.missed_remove_listed_others({ count: data.withOthers })] : []),
+			m.missed_remove_listed_consequence()
+		].join(' ')
+	);
 
 	const removedListed = (result: ActionResult) =>
 		result.type === 'success'
@@ -118,9 +125,15 @@
 	{/if}
 {/snippet}
 
-{#snippet result({ unknownWords, otherSources, outsideSources, keys: asking }: Outcome)}
+{#snippet result({
+	result: came,
+	unknownWords,
+	otherSources,
+	outsideSources,
+	keys: asking
+}: Outcome)}
 	{@const owners = new Set(asking.flatMap(({ owner }) => owner ?? [])).size}
-	{#if unknownWords}{m.missed_partly()}
+	{#if unknownWords}{came === 'similar' ? m.missed_similar() : m.missed_partly()}
 		{@render wordLinks(unknownWords)}{:else}{m.missed_nothing_found()}{/if}
 	{#if otherSources}<div class="note">
 			{m.missed_found_in()}
@@ -151,19 +164,29 @@
 	</p></PageHead
 >
 
-<section class="sheet only" aria-label={m.missed_title()}>
-	{#if data.words}
-		<!-- It stays while a filter leaves no such word, so the list keeps its place. -->
+<section class="sheet only">
+	{#if data.words || data.missing}
+		<!-- It stands without such a word too, so the list keeps its place when one is chosen in a row. -->
 		<p class="words">
-			{#if data.words.length > 0}<span>{m.missed_words()}</span>{/if}
+			{#if data.words?.length}<span>{m.missed_words()}</span>{/if}
 			{#each data.words as word (word)}
 				<a
 					href="{resolve('/manage/missed-queries')}?{wordQuery(word)}"
 					aria-label={m.missed_word_filter({ word })}
-					aria-current={data.search === word ? 'true' : undefined}
+					aria-current={data.missing === word ? 'true' : undefined}
 					title={word}><code>{word}</code></a
 				>
 			{/each}
+			{#if data.missing}
+				<span class="chosen">
+					{m.missed_word()}:
+					<a
+						href="{resolve('/manage/missed-queries')}?{wordQuery()}"
+						aria-label={m.missed_word_clear({ word: data.missing })}
+						title={data.missing}><code>{data.missing}</code><X size={16} aria-hidden="true" /></a
+					>
+				</span>
+			{/if}
 		</p>
 	{/if}
 	<DataTable
@@ -181,6 +204,7 @@
 				}))
 			}
 		]}
+		linked={['missing']}
 		columns={[
 			{ label: m.missed_question(), sort: 'question', hint: m.missed_question_hint() },
 			{ label: m.missed_outcome(), hint: m.missed_unknown_words_hint() },
@@ -194,12 +218,12 @@
 				href="{resolve('/manage/missed-queries/list')}{page.url.search}"
 				label={m.list_copy({ count: data.queries.total })}
 			/>
-			{#if (data.search || data.outcome) && data.queries.total > 1}
+			{#if (data.search || data.outcome || data.missing) && data.queries.total > 1}
 				<div class="remove">
 					<ConfirmAction
 						action="?/removeListed"
 						title={m.missed_remove_listed_title({ count: data.queries.total })}
-						consequence="{listed} {m.missed_remove_listed_consequence()}"
+						consequence={removal}
 						label={m.missed_remove_listed({ count: data.queries.total })}
 						confirmLabel={m.missed_remove()}
 						danger
@@ -207,6 +231,7 @@
 					>
 						<input type="hidden" name="search" value={data.search} />
 						<input type="hidden" name="outcome" value={data.outcome ?? ''} />
+						<input type="hidden" name="missing" value={data.missing ?? ''} />
 						<input type="hidden" name="upTo" value={data.upTo} />
 					</ConfirmAction>
 				</div>
@@ -214,16 +239,18 @@
 		{/snippet}
 		{#snippet row(query)}
 			{@const several = query.outcomes.length > 1}
-			{@const elsewhere = query.outcomes.some(narrowed)}
 			<th scope="row" class="text">
 				<a
 					class="question"
 					href="{resolve('/')}?{tryQuery(query.question)}"
 					title={query.question}
-					aria-describedby={elsewhere ? `start-${query.id}` : undefined}>{query.question}</a
+					aria-describedby={query.startSearchesMore ? `start-${query.id}` : undefined}
+					>{query.question}</a
 				>
 				{#if !several}{@render asked(query.outcomes[0])}{/if}
-				{#if elsewhere}<div class="note" id="start-{query.id}">{m.missed_start_all()}</div>{/if}
+				{#if query.startSearchesMore}<div class="note" id="start-{query.id}">
+						{m.missed_start_all()}
+					</div>{/if}
 			</th>
 			<td class="text missing">
 				{#if several}
@@ -261,7 +288,7 @@
 			</td>
 		{/snippet}
 		{#snippet empty()}<p class="muted">
-				{data.search || data.outcome ? m.list_no_match() : m.missed_none()}
+				{data.search || data.outcome || data.missing ? m.list_no_match() : m.missed_none()}
 			</p>{/snippet}
 	</DataTable>
 </section>
@@ -284,6 +311,7 @@
 	.words {
 		display: flex;
 		gap: var(--s3);
+		min-width: 0;
 		min-height: 1lh;
 		color: var(--muted);
 		white-space: nowrap;
@@ -295,6 +323,25 @@
 	.words a {
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	.words .chosen {
+		display: flex;
+		gap: var(--s1);
+		margin-inline-start: auto;
+		max-width: 40%;
+		color: var(--ink);
+	}
+	.chosen a {
+		display: flex;
+		align-items: center;
+		gap: var(--s1);
+	}
+	.chosen code {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.chosen :global(svg) {
+		flex: none;
 	}
 	.words [aria-current] {
 		color: var(--ink);

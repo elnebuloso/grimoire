@@ -10,7 +10,7 @@ import {
 	type MissedQuery
 } from '#lib/server/missed-queries.js';
 import { listedRows, readListParams } from '#lib/list.js';
-import { listedCount, MISSED_OUTCOMES } from '#lib/copied-lists.js';
+import { listedCount, missedFilters } from '#lib/copied-lists.js';
 import { m } from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { dateIn, formatDate } from '#lib/time-zone.js';
@@ -28,7 +28,7 @@ export const GET: RequestHandler = ({ url }) => {
 	const all = listMissedQueries(db);
 	const queries = listedRows(all, params, spec);
 	const { search } = params;
-	const { outcome } = params.filters;
+	const { outcome, missing } = params.filters;
 	const text = [
 		m.missed_list_heading({
 			name: INSTANCE_TITLE,
@@ -37,7 +37,7 @@ export const GET: RequestHandler = ({ url }) => {
 				queries.some((query) => foundByKey(query, search, nameOf))
 					? m.missed_list_by_key()
 					: search && m.list_filter_search({ search }),
-				outcome && `${m.missed_outcome()}: ${MISSED_OUTCOMES[outcome]?.() ?? outcome}`
+				...missedFilters(outcome, missing)
 			])
 		}),
 		...queries.map((query) => line(query, nameOf))
@@ -63,7 +63,9 @@ function result(outcome: MissedOutcome, nameOf: (slug: string) => string): strin
 	const names = (slugs: string[]) => slugs.map(nameOf).join(', ');
 	return [
 		outcome.unknownWords
-			? m.missed_list_partly({ words: outcome.unknownWords.join(', ') })
+			? (outcome.result === 'similar' ? m.missed_list_similar : m.missed_list_partly)({
+					words: outcome.unknownWords.join(', ')
+				})
 			: m.missed_list_nothing(),
 		searched && m.missed_list_only({ names: names(searched) || m.apikeys_no_sources() }),
 		// Else somebody writes a page that exists.

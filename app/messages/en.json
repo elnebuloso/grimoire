@@ -514,7 +514,9 @@
 	"apikeys_error_valid_until_past": "The date must be today or later.",
 	"missed_title": "Queries without results",
 	"missed_words": "Often missing:",
-	"missed_word_filter": "Filter by \"{word}\"",
+	"missed_word_filter": "Filter by the missing word \"{word}\"",
+	"missed_word": "Missing word",
+	"missed_word_clear": "Clear the filter \"{word}\"",
 	"missed_intro": "What agents asked with an API key in the last 30 days and the searched documentation did not answer, or only in part.",
 	"missed_handbook_link": "How to read this list",
 	"missed_none": "No query without results in the last 30 days. Questions of agents that find nothing, or hold words no searched source has, will appear here.",
@@ -523,6 +525,8 @@
 	"missed_partly": "Answered in part, without:",
 	"missed_outcome": "Outcome",
 	"missed_answered_partly": "Answered in part",
+	"missed_similar": "Only similar words found, instead of:",
+	"missed_similar_only": "Only similar words found",
 	"missed_found_in": "Found in",
 	"missed_found_elsewhere": ", where the agent did not search. Sharpen the short descriptions.",
 	"missed_found_outside": [
@@ -930,6 +934,8 @@
 	"dead_link_in_section": "in section",
 	"dead_link_outside": "Outside the source",
 	"dead_link_outside_hint": "Agents cannot follow it. Link to its web address, or widen the path of the source.",
+	"dead_link_widen_path": "Widen the path",
+	"dead_link_widen_path_of": "Widen the path: {name}",
 	"dead_links_outside_note": "Outside the source: agents cannot open these files. Link to their web address instead.",
 	"dead_link_included": "included in {file}",
 	"list_copy": "Copy list ({count: number})",
@@ -978,10 +984,18 @@
 			}
 		}
 	],
-	"missed_remove_listed_search": "All entries that match \"{search}\", on all pages.",
-	"missed_remove_listed_outcome": "All entries with the outcome \"{outcome}\", on all pages.",
-	"missed_remove_listed_both": "All entries that match \"{search}\" and have the outcome \"{outcome}\", on all pages.",
-	"missed_remove_listed_consequence": "How often each was asked, and with which keys, is lost. One comes back when an agent asks it again without a result.",
+	"missed_remove_listed_filters": "All entries on all pages, filtered by {filters}.",
+	"missed_remove_listed_others": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "One of them also has an outcome these filters do not list; it is removed too.",
+				"countPlural=other": "{count: number} of them also have outcomes these filters do not list; those are removed too."
+			}
+		}
+	],
+	"missed_remove_listed_consequence": "How often each was asked, and with which keys, is lost. An entry comes back when an agent asks it again without a result.",
 	"missed_removed_listed": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -1006,6 +1020,7 @@
 	],
 	"missed_list_nothing": "nothing found",
 	"missed_list_partly": "answered in part, without: {words}",
+	"missed_list_similar": "only similar words found, instead of: {words}",
 	"missed_list_only": "searched only: {names}",
 	"missed_list_elsewhere": "found where the agent did not search: {names}",
 	"missed_list_outside": "found where the agent may not read: {names}",

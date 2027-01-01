@@ -90,6 +90,15 @@ export function listedRows<Row>(rows: Row[], params: ListParams, spec: ListSpec<
 	return listPage(rows, { ...params, page: 1 }, spec, rows.length || 1).rows;
 }
 
+/** Whether `text` holds every word of `search`, in any order and case. */
+export function matchesSearch(text: string, search: string): boolean {
+	const searched = text.toLocaleLowerCase();
+	return search
+		.toLocaleLowerCase()
+		.split(/\s+/)
+		.every((word) => searched.includes(word));
+}
+
 /** The rows of the page `params` ask for, searched, filtered and sorted. */
 export function listPage<Row>(
 	rows: Row[],
@@ -97,10 +106,9 @@ export function listPage<Row>(
 	spec: ListSpec<Row>,
 	pageSize = PAGE_SIZE
 ): ListPage<Row> {
-	const needle = params.search.toLocaleLowerCase();
 	const matching = rows.filter(
 		(row) =>
-			(!needle || !spec.search || spec.search(row).toLocaleLowerCase().includes(needle)) &&
+			(!params.search || !spec.search || matchesSearch(spec.search(row), params.search)) &&
 			Object.entries(params.filters).every(([name, value]) =>
 				[spec.filters?.[name]?.(row)].flat().includes(value)
 			)
