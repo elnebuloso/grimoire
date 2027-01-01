@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T11:41:08Z'
+updated_date: '2027-01-01T11:46:06Z'
 field_updated_at:
-  content: '2027-01-01T11:41:08.718Z'
   status: '2027-01-01T11:41:08.718Z'
+  content: '2027-01-01T11:46:06.753Z'
 labels:
   - admin
 dependencies: []
@@ -41,4 +41,6 @@ Rounds of the skill impeccable-rounds for /manage/settings and /account. The not
 Found while checking the users page, not for the critics: Account tells the only admin without a password and without a mail server to ask an admin; the export in Settings uses the same password check and so answers 'Wrong current password.' where none is set.
 
 Started. Images before exist (settings, account, dark and light). First: blind critique A.
+
+First blind critique: 27/40, P1 3 (a refusal of a provider stands out of view; the export asks an admin without a password for it; Account says 24 hours for a link that lasts one), 8 P2, 9 P3. Next: measuring critique with audit, then the check of the findings.
 <!-- SECTION:NOTES:END -->
