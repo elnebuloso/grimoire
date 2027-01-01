@@ -457,8 +457,21 @@ describe('admin access guard', () => {
 		expect(isRedirect(page) && page.location).toBe(
 			'/login?next=%2Fmanage%2Fsources%3Fstate%3Dfailed'
 		);
-		expect(isRedirect(action) && action.location).toBe('/login?next=%2Fmanage%2Fsources%2F3');
+		expect(isRedirect(action) && action.location).toBe('/login?next=%2Fmanage%2Fsources%2F3&ended');
 		expect(isRedirect(logout) && logout.location).toBe('/login');
+	});
+
+	it('leads back to the page whose form posts to an endpoint, never to the endpoint', async () => {
+		await setUpAdmin();
+		for (const [endpoint, page] of [
+			['/account/link', '/account'],
+			['/manage/settings/export', '/manage/settings']
+		]) {
+			const sent = await thrown(request(endpoint, undefined, endpoint, { method: 'POST' }).run);
+			expect(isRedirect(sent) && sent.location).toBe(
+				`/login?next=${encodeURIComponent(page)}&ended`
+			);
+		}
 	});
 
 	it('keeps an idle session alive on what its user does, not on what a page does by itself', async () => {

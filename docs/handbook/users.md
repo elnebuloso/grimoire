@@ -13,15 +13,19 @@ The link works once and for 7 days; if it is no longer valid, ask an admin to se
 ## Logging in
 
 A login ends after 60 minutes without activity, and after 12 hours in any case. A page left open does
-not count as activity, although it keeps itself up to date.
+not count as activity, although it keeps itself up to date. What you send from a page after that changes
+nothing: the login page says so and leads back to the page.
 
-`Too many failed logins.`: after 5 wrong passwords for one account within 15 minutes, even the right one
-is refused. Wait up to 15 minutes.
+`Too many wrong passwords.`: after 5 wrong passwords for one account within 15 minutes, at the login or
+where a page asks for your current password, even the right one is refused. Wait up to 15 minutes.
 
 ## Forgot your password?
 
 The link is mailed to you, works once and for one hour. If the login page does not offer it, grimoire
 sends no mail: ask an admin for a password link.
+
+Logged in, enter any current password under **Account**: once it is refused, **Send me a link** mails you
+the same link.
 
 Setting a new password logs you out everywhere.
 

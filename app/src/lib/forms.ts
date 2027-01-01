@@ -1,10 +1,22 @@
 import type { ActionResult, SubmitFunction } from '$app/forms';
 // Not `refreshAll`: Storybook's stand-in for `$app/navigation` lacks it, and every component with a
 // form imports this module. Both rerun all loads; `invalidateAll` also clears `page.state`, unused here.
-import { invalidateAll } from '$app/navigation';
+import { goto, invalidateAll } from '$app/navigation';
 import { tick } from 'svelte';
 import { m } from '#lib/paraglide/messages.js';
+import { isLogin, loginReturningTo } from '#lib/login-address.js';
 import { clearMessage, say } from '#lib/message.svelte.js';
+
+/**
+ * To the login, which says that the session had ended and that nothing was changed, and from there
+ * back to this page as it is open. A page that keeps the user for what is not saved says it itself,
+ * in the `Message` named `at`.
+ */
+export async function logInAgain(at?: string) {
+	// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved there
+	await goto(loginReturningTo(location, { ended: true }), { refreshAll: true });
+	if (!isLogin(location.href)) say(m.login_session_ended(), { at, failed: true });
+}
 
 /** What a submit function hands back to run once the action answered. */
 export type SubmitResult = Exclude<Awaited<ReturnType<SubmitFunction>>, void>;
@@ -72,7 +84,8 @@ interface SubmitOptions {
  * done. On the same page the text is taken after the refresh, so it can read the page's new data. A
  * refusal moves the focus to the field it names, once the page marked it. A server that fails or
  * cannot be reached is a message too: the page would give way to the error page, with all that was
- * entered. Else the focus stays where it was, or on the button that was pressed. A button marked
+ * entered. Nor is the way to the login a success: the session had ended, and the action never ran.
+ * Else the focus stays where it was, or on the button that was pressed. A button marked
  * `aria-disabled` posts nothing.
  */
 export function submitWithMessage({
@@ -114,6 +127,10 @@ export function submitWithMessage({
 			let text: string | undefined;
 			let place = at;
 			try {
+				if (result.type === 'redirect' && isLogin(result.location)) {
+					await logInAgain(at);
+					return;
+				}
 				if (result.type === 'redirect' && result.location === location.pathname) {
 					// Back to the page it was sent from: refreshed in place.
 					await invalidateAll();

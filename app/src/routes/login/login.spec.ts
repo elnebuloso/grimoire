@@ -25,6 +25,11 @@ function loadAt(search: string) {
 	return load({ url: new URL(`https://grimoire.example/login${search}`) } as never);
 }
 
+it('says that a session had ended only after a form was sent', () => {
+	expect(loadAt('?next=%2Faccount&ended')).toMatchObject({ ended: true });
+	expect(loadAt('?next=%2Faccount')).toMatchObject({ ended: false });
+});
+
 describe('login after an import', () => {
 	it('names the sources the import found unable to sync', () => {
 		expect(loadAt('?imported&refused=billing-docs')).toMatchObject({

@@ -111,10 +111,18 @@ function inBackground({ route, request, cookies }: RequestEvent): boolean {
 	return request.method === 'GET' && cookies.get(REFRESH_COOKIE) !== undefined;
 }
 
-/** The login, which sends the user back to the page they asked for; a form's action name is dropped. */
-function loginReturningTo({ url, request }: RequestEvent): string {
-	const page = request.method === 'GET' ? url.pathname + url.search : url.pathname;
-	return `/login?next=${encodeURIComponent(page)}`;
+/**
+ * The login, which sends the user back to the page they asked for. After a form it says that nothing
+ * was changed and leads back to the page of that form: without the name of the action, and for an
+ * endpoint such as `/account/link` to the page above it.
+ */
+function loginReturningTo({ url, request, route }: RequestEvent): string {
+	if (request.method === 'GET')
+		return `/login?next=${encodeURIComponent(url.pathname + url.search)}`;
+	const page = SERVER_ROUTES.includes(route.id ?? '')
+		? url.pathname.slice(0, url.pathname.lastIndexOf('/'))
+		: url.pathname;
+	return `/login?next=${encodeURIComponent(page)}&ended`;
 }
 
 // Sets the language of the request, so pages and the messages of form actions use it.

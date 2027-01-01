@@ -24,6 +24,10 @@
 	</p>
 </PageHead>
 
+{#if data.ended && !form?.error}
+	<p class="notice" role="status">{m.login_session_ended()}</p>
+{/if}
+
 {#if data.imported && !form?.error}
 	<p class="notice" role="status">{m.login_imported()}</p>
 	{#if data.refused.length > 0}

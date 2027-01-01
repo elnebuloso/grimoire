@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ActionResult } from '$app/forms';
-import { invalidateAll } from '$app/navigation';
+import { goto, invalidateAll } from '$app/navigation';
 import { focusRefusal, submitWithMessage } from './forms';
 import { clearMessage, message, say } from './message.svelte';
 
-vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(async () => {}) }));
+vi.mock('$app/navigation', () => ({
+	goto: vi.fn(async () => {}),
+	invalidateAll: vi.fn(async () => {})
+}));
 
 /** A form with a field and a submit button, as a page renders it. */
 function form() {
@@ -31,6 +34,7 @@ async function submit(options: Parameters<typeof submitWithMessage>[0], result: 
 beforeEach(() => {
 	clearMessage();
 	vi.mocked(invalidateAll).mockClear();
+	vi.mocked(goto).mockClear();
 });
 
 describe('submitWithMessage', () => {
@@ -106,6 +110,27 @@ describe('submitWithMessage', () => {
 		expect(update).toHaveBeenCalledWith({ reset: false });
 		expect(invalidateAll).not.toHaveBeenCalled();
 	});
+
+	// As `enhance` reports it: the address the browser followed the redirect to, or a path.
+	it.each([`${location.origin}/login?next=%2Faccount&ended`, '/login?next=%2Faccount&ended'])(
+		'takes the way to the login, %s, for an ended session and never for a success',
+		async (address) => {
+			const onsuccess = vi.fn();
+			const { update } = await submit(
+				{ success: () => 'Password changed.', at: 'password', atNextPage: 'panel', onsuccess },
+				{ type: 'redirect', status: 303, location: address }
+			);
+
+			expect(onsuccess).not.toHaveBeenCalled();
+			expect(update).not.toHaveBeenCalled();
+			// Back to the page as it was open, not to the address of the action.
+			const next = encodeURIComponent(location.pathname + location.search);
+			expect(goto).toHaveBeenCalledWith(`/login?next=${next}&ended`, { refreshAll: true });
+			// Still here, where leaving was refused for the sake of what is not saved.
+			expect(message.current).toMatchObject({ at: 'password', failed: true });
+			expect(message.current?.text).toContain('nothing was changed');
+		}
+	);
 
 	it('says so where the form wants it on the page it leads to', async () => {
 		await submit(

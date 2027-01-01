@@ -29,6 +29,8 @@ export const load: PageServerLoad = ({ url }) => {
 		providers: oidcProviders().map(({ key, label }) => ({ key, label })),
 		next: url.searchParams.get('next') ?? '',
 		problem: isAuthProblem(problem) ? authMessage(problem) : undefined,
+		// Set when a form was sent after its session had ended.
+		ended: url.searchParams.has('ended'),
 		// Set by an import on the setup page.
 		imported: url.searchParams.has('imported'),
 		// The sources that import found unable to sync; only existing ones, so a link cannot put

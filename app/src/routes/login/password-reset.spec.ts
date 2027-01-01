@@ -128,7 +128,14 @@ describe('with SMTP', () => {
 		// Three links an hour reach one address, as for a forgotten password.
 		await sendLink();
 		await sendLink();
-		expect(await sendLink()).toMatchObject({ status: 429 });
+		// Those links still work, which the refusal says.
+		expect(await sendLink()).toMatchObject({
+			status: 429,
+			data: { error: expect.stringContaining('still works') }
+		});
+		expect(
+			await pages.reset.load(event('/login/reset/x', undefined, { token: linkToken() }))
+		).toMatchObject({ valid: true });
 	});
 
 	it('tells a logged-in account when its link could not be mailed', async () => {

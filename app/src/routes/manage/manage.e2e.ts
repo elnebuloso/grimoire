@@ -1742,7 +1742,7 @@ test('links a provider to an existing account with its password, and removes it 
 	await page.getByRole('button', { name: 'Remove login with GitLab' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
 	await expect(message(page)).toContainText(
-		'Login with GitLab removed. Your sessions in other browsers have ended; this one stays logged in.'
+		'Login with GitLab removed. You are now logged out everywhere else and stay logged in here.'
 	);
 	await expect(page.getByRole('heading', { name: 'Identity providers' })).toBeFocused();
 	await elsewhere.reload();
@@ -1757,8 +1757,10 @@ test('changes the password and logs in with the new one', async ({ page }) => {
 	await asAdmin(page);
 	await page.getByRole('button', { name: EMAIL }).click();
 	await page.getByRole('link', { name: 'Account' }).click();
-	await expect(page.getByLabel('Email address')).toHaveValue(EMAIL);
-	await expect(page.getByLabel('Email address')).toHaveAttribute('autocomplete', 'username');
+	// For password managers only: the address stands in the lead.
+	await expect(
+		page.locator('form[action="?/password"] input[autocomplete="username"]')
+	).toHaveValue(EMAIL);
 
 	// Linking a provider asks for it as well.
 	const change = page.getByRole('region', { name: 'Change the password' });
@@ -1768,6 +1770,19 @@ test('changes the password and logs in with the new one', async ({ page }) => {
 	await expect(change.getByLabel('Current password')).toHaveAttribute('aria-invalid', 'true');
 	await expect(change.getByLabel('Current password')).toBeFocused();
 	await expect(page.getByLabel('New password')).not.toHaveAttribute('aria-invalid');
+
+	// With the session over nothing changes, and the login says so and leads back here.
+	await change.getByLabel('Current password').fill(PASSWORD);
+	await page.getByLabel('New password').fill(newPassword);
+	await page.context().clearCookies({ name: 'grimoire_session' });
+	await page.getByRole('button', { name: 'Change password' }).click();
+	await expect(page).toHaveURL('/login?next=%2Faccount&ended');
+	await expect(page.getByText('Your session had ended, so nothing was changed.')).toBeVisible();
+	await expect(page.getByText('Password changed.')).toHaveCount(0);
+	await page.getByLabel('Email address').fill(EMAIL);
+	await page.getByLabel('Password').fill(PASSWORD);
+	await page.getByRole('button', { name: 'Log in', exact: true }).click();
+	await expect(page).toHaveURL('/account');
 
 	await change.getByLabel('Current password').fill(PASSWORD);
 	await page.getByLabel('New password').fill(newPassword);
