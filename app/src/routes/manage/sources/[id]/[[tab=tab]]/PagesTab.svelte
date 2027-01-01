@@ -121,7 +121,7 @@
 		gap: var(--s2);
 		counter-increment: snippet;
 	}
-	/* The usual ground of code is that of the panel. */
+	/* The usual ground of code is hardly told from that of the panel. */
 	.snippets pre {
 		background: var(--page);
 	}

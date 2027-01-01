@@ -4,15 +4,15 @@ name: grimoire
 description: Night blue, designed dark first; one coral bookmark marks where you are.
 colors:
   page-dark: "#0D1320"
-  page-light: "#DCE1EA"
+  page-light: "#FFFFFF"
   surface-dark: "#131B2C"
-  surface-light: "#E8ECF2"
+  surface-light: "#EEF0F4"
   panel-dark: "#182136"
-  panel-light: "#E8ECF2"
+  panel-light: "#F6F7F9"
   field-dark: "#0A0F1A"
-  field-light: "#F1F3F7"
+  field-light: "#FFFFFF"
   line-dark: "#27324C"
-  line-light: "#BCC5D5"
+  line-light: "#D9DDE6"
   edge-dark: "#65749A"
   edge-light: "#66738F"
   ink-dark: "#E3E8F2"
@@ -30,17 +30,17 @@ colors:
   bookmark-dark: "#F5785A"
   bookmark-light: "#CF4526"
   selected-dark: "#1F2A45"
-  selected-light: "#C9D3E6"
+  selected-light: "#D8E0EF"
   error-dark: "#FFB3B0"
   error-light: "#8C1826"
   error-well-dark: "#551A25"
-  error-well-light: "#F0CDD1"
+  error-well-light: "#FAE3E5"
   error-ink-dark: "#FFE4E2"
   error-ink-light: "#4F121B"
   attention-dark: "#F2D489"
   attention-light: "#5C3F00"
   attention-well-dark: "#3D3214"
-  attention-well-light: "#EBDBAE"
+  attention-well-light: "#F7EBC8"
   attention-ink-dark: "#F4E4BC"
   attention-ink-light: "#443003"
   destructive-dark: "#FF5C6C"
@@ -53,7 +53,7 @@ colors:
   hover-dark: "rgb(255 255 255 / 0.07)"
   hover-light: "rgb(23 32 58 / 0.06)"
   shade-dark: "rgb(0 0 0 / 0.4)"
-  shade-light: "rgb(23 32 58 / 0.15)"
+  shade-light: "rgb(23 32 58 / 0.12)"
   backdrop: "rgb(0 0 0 / 0.63)"
 typography:
   question:
@@ -378,8 +378,9 @@ person. Every colour has a role and a value in each scheme.
 ### Neutral
 
 - **Page, surface, panel, field:** the grounds. The page is the darkest blue but for the fields, which
-  are cut into it. The light scheme has a blue-grey page and no pure white anywhere. Blocks of code
-  stand on the surface, in the panel on the page: the surface is hardly told from the panel.
+  are cut into it. In the light scheme page and fields are white, and the edge alone sets a field
+  apart. Blocks of code stand on the surface, in the panel on the page: the surface is hardly told from
+  the panel.
 - **Line and edge:** a line divides and may be faint; an edge outlines something that can be used and
   keeps 3:1 against its ground. Scrollbars have the edge colour and no track.
 - **Ink and muted:** text, and text that steps back. "ok" is muted text, not green: what works needs no
@@ -488,8 +489,8 @@ and a line, not by boxes.
 The page is flat: no raised cards, no glossy edges, no pressed-in shadows. Only what lies over the page
 has depth.
 
-- **The panel** is a little lighter than the page, with a line and a soft shadow on its left edge, because
-  the list beside it stays bright.
+- **The panel** is a little lighter than the page in dark and a hair darker in light, with a line and a
+  soft shadow on its left edge, because the list beside it stays bright.
 - **A dialog** has the colour of the page and an edge; the dimmed page sets it apart, not a shadow.
 - **A menu** has the colour of the panel, an edge and a soft shadow. So has a popover, which may hold
   fields.
@@ -752,7 +753,6 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 ### Don't:
 
 - **Don't** use coral for a button, a link, a tab, the paging or decoration.
-- **Don't** use pure white in the light scheme.
 - **Don't** confirm success with a toast.
 - **Don't** combine violet with gold or use beige backgrounds.
 - **Don't** move towards near-black with green or a centred column with a table: that is context7.com.

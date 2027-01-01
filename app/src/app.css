@@ -42,11 +42,11 @@
 }
 
 :root {
-	--page: light-dark(#dce1ea, #0d1320);
-	--surface: light-dark(#e8ecf2, #131b2c);
-	--panel: light-dark(#e8ecf2, #182136);
-	--field: light-dark(#f1f3f7, #0a0f1a);
-	--line: light-dark(#bcc5d5, #27324c);
+	--page: light-dark(#ffffff, #0d1320);
+	--surface: light-dark(#eef0f4, #131b2c);
+	--panel: light-dark(#f6f7f9, #182136);
+	--field: light-dark(#ffffff, #0a0f1a);
+	--line: light-dark(#d9dde6, #27324c);
 	--edge: light-dark(#66738f, #65749a);
 	--ink: light-dark(#1a2338, #e3e8f2);
 	--muted: light-dark(#46526b, #9fabc5);
@@ -55,12 +55,12 @@
 	--on-button: light-dark(#f1f3f7, #0d1320);
 	--link: light-dark(#25448f, #a9bff7);
 	--bookmark: light-dark(#cf4526, #f5785a);
-	--selected: light-dark(#c9d3e6, #1f2a45);
+	--selected: light-dark(#d8e0ef, #1f2a45);
 	--error: light-dark(#8c1826, #ffb3b0);
-	--error-well: light-dark(#f0cdd1, #551a25);
+	--error-well: light-dark(#fae3e5, #551a25);
 	--error-ink: light-dark(#4f121b, #ffe4e2);
 	--attention: light-dark(#5c3f00, #f2d489);
-	--attention-well: light-dark(#ebdbae, #3d3214);
+	--attention-well: light-dark(#f7ebc8, #3d3214);
 	--attention-ink: light-dark(#443003, #f4e4bc);
 	--destructive: light-dark(#a51d2b, #ff5c6c);
 	--on-destructive: light-dark(#fbf3f4, #1a0606);
@@ -68,7 +68,7 @@
 	--logo-ribbon: light-dark(#f5785a, #f5785a);
 
 	--hover: light-dark(rgb(23 32 58 / 0.06), rgb(255 255 255 / 0.07));
-	--shade: light-dark(rgb(23 32 58 / 0.15), rgb(0 0 0 / 0.4));
+	--shade: light-dark(rgb(23 32 58 / 0.12), rgb(0 0 0 / 0.4));
 	--backdrop: rgb(0 0 0 / 0.63);
 	--lift: 0 12px 30px var(--shade);
 
@@ -270,7 +270,8 @@ input[type='radio'] {
 	height: 18px;
 	margin: 0;
 }
-/* Drawn here: the ground of a native one is pure white. In forced colours the native one stays. */
+/* Drawn here to take its ground, edge and mark from the tokens. In forced colours the native one
+stays. */
 @media (forced-colors: none) {
 	input:is([type='checkbox'], [type='radio']) {
 		appearance: none;

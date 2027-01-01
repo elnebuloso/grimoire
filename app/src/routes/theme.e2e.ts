@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { THEME_COOKIE } from '../lib/theme.ts';
 
 // The page colour of each scheme, from `app.css`.
-const LIGHT_PAGE = 'rgb(220, 225, 234)';
+const LIGHT_PAGE = 'rgb(255, 255, 255)';
 const DARK_PAGE = 'rgb(13, 19, 32)';
 
 test.use({ colorScheme: 'dark' });

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T02:41:11Z",
+  "generatedAt": "2027-01-01T03:19:22Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -22,7 +22,7 @@
       "page-light": {
         "role": "neutral",
         "displayName": "Page, light",
-        "canonical": "#DCE1EA",
+        "canonical": "#FFFFFF",
         "tonalRamp": [
           "oklch(15% 0.02 265)",
           "oklch(26% 0.035 265)",
@@ -52,7 +52,7 @@
       "surface-light": {
         "role": "neutral",
         "displayName": "Surface, light",
-        "canonical": "#E8ECF2",
+        "canonical": "#EEF0F4",
         "tonalRamp": [
           "oklch(15% 0.02 265)",
           "oklch(26% 0.035 265)",
@@ -82,7 +82,7 @@
       "panel-light": {
         "role": "neutral",
         "displayName": "Panel, light",
-        "canonical": "#E8ECF2",
+        "canonical": "#F6F7F9",
         "tonalRamp": [
           "oklch(15% 0.02 265)",
           "oklch(26% 0.035 265)",
@@ -112,7 +112,7 @@
       "field-light": {
         "role": "neutral",
         "displayName": "Field, light",
-        "canonical": "#F1F3F7",
+        "canonical": "#FFFFFF",
         "tonalRamp": [
           "oklch(15% 0.02 265)",
           "oklch(26% 0.035 265)",
@@ -142,7 +142,7 @@
       "line-light": {
         "role": "neutral",
         "displayName": "Line, light",
-        "canonical": "#BCC5D5",
+        "canonical": "#D9DDE6",
         "tonalRamp": [
           "oklch(15% 0.02 265)",
           "oklch(26% 0.035 265)",
@@ -262,7 +262,7 @@
       "selected-light": {
         "role": "neutral",
         "displayName": "Selected, light",
-        "canonical": "#C9D3E6",
+        "canonical": "#D8E0EF",
         "tonalRamp": [
           "oklch(15% 0.02 265)",
           "oklch(26% 0.035 265)",
@@ -472,7 +472,7 @@
       "error-well-light": {
         "role": "error",
         "displayName": "Error well, light",
-        "canonical": "#F0CDD1",
+        "canonical": "#FAE3E5",
         "tonalRamp": [
           "oklch(15% 0.045 21)",
           "oklch(26% 0.09 21)",
@@ -562,7 +562,7 @@
       "attention-well-light": {
         "role": "attention",
         "displayName": "Attention well, light",
-        "canonical": "#EBDBAE",
+        "canonical": "#F7EBC8",
         "tonalRamp": [
           "oklch(15% 0.03 87)",
           "oklch(26% 0.05 87)",
@@ -727,7 +727,7 @@
       "shade-light": {
         "role": "overlay",
         "displayName": "Shadow colour, light",
-        "canonical": "rgb(23 32 58 / 0.15)"
+        "canonical": "rgb(23 32 58 / 0.12)"
       },
       "backdrop": {
         "role": "overlay",
@@ -992,7 +992,6 @@
     ],
     "donts": [
       "Don't use coral for a button, a link, a tab, the paging or decoration.",
-      "Don't use pure white in the light scheme.",
       "Don't confirm success with a toast.",
       "Don't combine violet with gold or use beige backgrounds.",
       "Don't move towards near-black with green or a centred column with a table: that is context7.com.",
@@ -1002,6 +1001,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "641e9628dc860df70e54a3f159bd900e85b7548e145ee893fccb4c1e4673caf9"
+    "digest": "05f4ab55a1e88bd10e9f87efad2d4f61518552360bcc155156eeb62c12043df9"
   }
 }
