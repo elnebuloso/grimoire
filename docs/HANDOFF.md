@@ -9,7 +9,6 @@
 - The Impeccable rounds and the design rules are finished (TASK-453, TASK-454). The owner wants no second pass.
 - Local development is one instance, `make dev` on port 5173, shared by the owner and the agent (TASK-455). Tell the owner
   before `make dev-reset`: it logs them out. An empty instance to try `/setup` was left out.
-- What was in `app/.agent/` lies in `app/data/old-agent-env/`; nothing uses it, the owner may have it deleted.
 
 ## Next, in the owner's order
 
