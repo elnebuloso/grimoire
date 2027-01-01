@@ -75,7 +75,9 @@
 			},
 			onfailure: (data) => {
 				if (data?.gone) open = false;
-				else refusal = data;
+				else if (open) refusal = data;
+				// Closed when no answer came for long.
+				else if (data) say(data.error, { at, failed: true });
 			}
 		})
 	);
@@ -87,7 +89,7 @@
 	{action}
 	novalidate
 	use:enhance={(input) => {
-		busy = true;
+		if (busy) return input.cancel();
 		refusal = undefined;
 		// The button of the menu the action sits in, as it is before the page refreshes.
 		const menu = input.formElement.closest<HTMLElement>('[popover]');
@@ -97,10 +99,13 @@
 		const all = [...(row?.parentElement?.children ?? [])];
 		const place = all.findIndex((other) => other === row);
 		const rows = [...all.slice(place), ...all.slice(0, place).reverse()];
-		const done = submit(input);
+		// Without the button, which would be disabled and lose the focus: the dialog marks it.
+		const done = submit({ ...input, submitter: null });
+		if (typeof done !== 'function') return;
+		busy = true;
 		return async (output) => {
 			try {
-				if (typeof done === 'function') await done(output);
+				await done(output);
 				if (output.result.type === 'failure' && output.result.data?.gone) {
 					await invalidateAll();
 					say(String(output.result.data.error), { at, failed: true });

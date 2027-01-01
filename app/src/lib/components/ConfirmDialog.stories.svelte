@@ -178,9 +178,45 @@
 		danger: true,
 		busy: true
 	}}
-	play={async ({ canvas }) => {
+	play={async ({ args, canvas }) => {
 		const confirm = canvas.getByRole('button', { name: 'Revoke' });
-		await expect(confirm).toBeDisabled();
 		await expect(confirm).toHaveAttribute('aria-busy', 'true');
+		// It keeps the focus, but takes no second click.
+		await userEvent.click(confirm);
+		await expect(confirm).toHaveFocus();
+		await expect(args.onconfirm).not.toHaveBeenCalled();
+		// Nothing closes the dialog before the answer.
+		await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+		const dialog = canvas.getByRole('dialog');
+		await userEvent.click(dialog);
+		await expect(dialog).toBeVisible();
+	}}
+/>
+
+<Story
+	name="Running without an answer"
+	args={{
+		title: 'Revoke the key laptop?',
+		consequence: 'Agents using it lose access at once.',
+		confirmLabel: 'Revoke',
+		danger: true,
+		busy: true
+	}}
+	beforeEach={() => {
+		// The long wait passes at once; the other timers stay as they are.
+		const real = window.setTimeout;
+		window.setTimeout = ((run: () => void, delay?: number, ...rest: unknown[]) =>
+			real(run, delay === 20_000 ? 0 : delay, ...rest)) as typeof window.setTimeout;
+		return () => (window.setTimeout = real);
+	}}
+	play={async ({ canvas }) => {
+		const cancel = canvas.getByRole('button', { name: 'Cancel' });
+		await waitFor(() => expect(cancel).toBeEnabled());
+		await expect(canvas.getByRole('button', { name: 'Revoke' })).toHaveAttribute(
+			'aria-busy',
+			'true'
+		);
+		await userEvent.click(cancel);
+		await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
 	}}
 />

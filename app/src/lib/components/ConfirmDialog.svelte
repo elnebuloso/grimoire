@@ -40,7 +40,7 @@
 		hasPassword?: boolean;
 		formId?: string;
 		onconfirm?: () => void;
-		/** The action is running. */
+		/** The action is running: the dialog waits for its answer. */
 		busy?: boolean;
 		/** Why the action was refused. */
 		refusal?: Refusal;
@@ -55,6 +55,15 @@
 		(typed !== undefined && typedValue !== typed.value) || (password && !hasPassword)
 	);
 
+	// Closed meanwhile, it would seem cancelled. Not for good, though: an answer may never come.
+	let waiting = $state(false);
+	$effect(() => {
+		waiting = busy;
+		if (!busy) return;
+		const timer = setTimeout(() => (waiting = false), 20_000);
+		return () => clearTimeout(timer);
+	});
+
 	// Every opening starts empty, with new fields, and on the safe choice: cancel, or the first field
 	// to type into.
 	$effect(() => {
@@ -64,7 +73,7 @@
 	});
 </script>
 
-<Dialog bind:open {title}>
+<Dialog bind:open {title} mayClose={() => !waiting}>
 	<div class="body" bind:this={box}>
 		<p>{consequence}</p>
 		{#if typed}
@@ -88,16 +97,17 @@
 		<FormError message={typedError || passwordError ? undefined : refusal?.error} />
 	</div>
 	{#snippet actions()}
-		<button type="button" bind:this={cancel} onclick={() => (open = false)}
+		<button type="button" bind:this={cancel} disabled={waiting} onclick={() => (open = false)}
 			>{m.dialog_cancel()}</button
 		>
 		<button
 			type={formId ? 'submit' : 'button'}
 			form={formId}
 			class={danger ? 'destructive' : 'primary'}
-			disabled={locked || busy}
+			disabled={locked}
+			aria-disabled={busy || undefined}
 			aria-busy={busy || undefined}
-			onclick={formId ? undefined : onconfirm}>{confirmLabel}</button
+			onclick={formId || busy ? undefined : onconfirm}>{confirmLabel}</button
 		>
 	{/snippet}
 </Dialog>
