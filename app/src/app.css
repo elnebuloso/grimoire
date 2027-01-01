@@ -399,10 +399,10 @@ button.destructive {
 	font-weight: 600;
 }
 /* With :hover, to win over the hover of the filled buttons above. */
-button:disabled,
-button:disabled:hover,
-button[aria-disabled='true'],
-button[aria-disabled='true']:hover {
+button:disabled:where(:not([aria-busy='true'])),
+button:disabled:where(:not([aria-busy='true'])):hover,
+button[aria-disabled='true']:where(:not([aria-busy='true'])),
+button[aria-disabled='true']:where(:not([aria-busy='true'])):hover {
 	color: var(--muted);
 	background: none;
 	border: 1px dashed var(--edge);
@@ -534,7 +534,7 @@ p.notice.alert::before,
 	font-weight: 500;
 }
 /* The usual edge of a button is too faint on these wells. */
-.notice:is(.warn, .alert) button:not(:disabled) {
+.notice:is(.warn, .alert) button:is(:not(:disabled), [aria-busy='true']) {
 	color: inherit;
 	border-color: currentColor;
 }
