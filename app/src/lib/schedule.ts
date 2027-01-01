@@ -1,4 +1,5 @@
 import { Cron } from 'croner';
+import { dateIn } from './time-zone';
 
 /**
  * The next `count` runs of a cron schedule after `after`, read in `timeZone`, as the sync
@@ -22,22 +23,29 @@ export function upcomingRuns(
 	}
 }
 
-/** The next runs of a schedule as text in the time zone of the instance; undefined as above. */
+/**
+ * The next runs of a schedule as text in the time zone of the instance; undefined as above. Each is
+ * in one piece and names its day only when it is not that of the run before.
+ */
 export function describeRuns(
 	expression: string,
 	locale: string,
 	timeZone: string,
 	after: Date
 ): string | undefined {
-	const format = new Intl.DateTimeFormat(locale, {
-		timeZone,
+	const time = { timeZone, hour: '2-digit', minute: '2-digit' } as const;
+	const format = new Intl.DateTimeFormat(locale, time);
+	const formatWithDay = new Intl.DateTimeFormat(locale, {
+		...time,
 		weekday: 'short',
 		day: 'numeric',
-		month: 'short',
-		hour: '2-digit',
-		minute: '2-digit'
+		month: 'short'
 	});
+	const sameDay = (run: Date, other?: Date) =>
+		other !== undefined && dateIn(timeZone, run) === dateIn(timeZone, other);
 	return upcomingRuns(expression, timeZone, after)
-		?.map((run) => format.format(run))
+		?.map((run, index, runs) =>
+			(sameDay(run, runs[index - 1]) ? format : formatWithDay).format(run).replaceAll(' ', '\u00A0')
+		)
 		.join(' · ');
 }

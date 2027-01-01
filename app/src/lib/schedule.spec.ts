@@ -21,8 +21,16 @@ describe('describeRuns', () => {
 	it('names the next runs in the time zone of the instance', () => {
 		const after = new Date('2026-10-30T12:00:00.000Z');
 		expect(describeRuns('0 6 * * *', 'en', 'Europe/Berlin', after)).toMatch(
-			/^Sat, Oct 31, 06:00\sAM · Sun, Nov 1, 06:00\sAM · Mon, Nov 2, 06:00\sAM$/
+			/^Sat,\u00A0Oct\u00A031,\u00A006:00\sAM · Sun,\u00A0Nov\u00A01,\u00A006:00\sAM · Mon,\u00A0Nov\u00A02,\u00A006:00\sAM$/
 		);
 		expect(describeRuns('every morning', 'en', 'UTC', after)).toBeUndefined();
+	});
+
+	it('names a day once, as the time zone of the instance has it', () => {
+		const after = new Date('2026-10-30T22:30:00.000Z');
+		const runs = (timeZone: string) =>
+			describeRuns('*/20 * * * *', 'de', timeZone, after)?.replaceAll('\u00A0', ' ');
+		expect(runs('UTC')).toBe('Fr., 30. Okt., 22:40 · 23:00 · 23:20');
+		expect(runs('Europe/Berlin')).toBe('Fr., 30. Okt., 23:40 · Sa., 31. Okt., 00:00 · 00:20');
 	});
 });

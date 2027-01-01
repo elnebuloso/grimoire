@@ -191,6 +191,31 @@ function copyColumns(from: DatabaseSync, to: DatabaseSync, table: string, column
 	}
 }
 
+/** The sources among `slugs` whose token does not decrypt with `tokenKey`, which fails an export. */
+export function unreadableTokens(
+	db: DatabaseSync,
+	tokenKey: Buffer,
+	slugs: string[]
+): { id: number; slug: string }[] {
+	const rows = db
+		.prepare(
+			`SELECT id, slug, encrypted_token FROM sources
+			WHERE slug IN (SELECT value FROM json_each(?)) AND encrypted_token IS NOT NULL ORDER BY id`
+		)
+		.all(JSON.stringify(slugs)) as { id: number; slug: string; encrypted_token: string }[];
+	return rows
+		.filter((row) => readToken(row.encrypted_token, tokenKey) === undefined)
+		.map(({ id, slug }) => ({ id, slug }));
+}
+
+function readToken(encrypted: string, tokenKey: Buffer): string | undefined {
+	try {
+		return decryptSecret(encrypted, tokenKey);
+	} catch {
+		return undefined;
+	}
+}
+
 function decryptTokens(db: DatabaseSync, tokenKey: Buffer): string[] {
 	const rows = db
 		.prepare('SELECT id, slug, encrypted_token FROM sources WHERE encrypted_token IS NOT NULL')
@@ -199,11 +224,9 @@ function decryptTokens(db: DatabaseSync, tokenKey: Buffer): string[] {
 	const update = db.prepare('UPDATE sources SET encrypted_token = ? WHERE id = ?');
 	const unreadable: string[] = [];
 	for (const row of rows) {
-		try {
-			update.run(decryptSecret(row.encrypted_token, tokenKey), row.id);
-		} catch {
-			unreadable.push(row.slug);
-		}
+		const token = readToken(row.encrypted_token, tokenKey);
+		if (token === undefined) unreadable.push(row.slug);
+		else update.run(token, row.id);
 	}
 	return unreadable;
 }

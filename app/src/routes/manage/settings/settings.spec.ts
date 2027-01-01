@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { insertLinkedUser } from '#lib/server/oidc/identities.js';
-import * as settingsPage from './+page.server';
+import { deriveKeys, encryptSecret } from '#lib/server/secret-encryption.js';
 
 let db: DatabaseSync;
 
@@ -17,11 +18,14 @@ function load(query = '', userId = 1) {
 }
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
-vi.mock('$app/env/private', () => ({ SYNC_SCHEDULE: '0 6 * * *' }));
+const keys = deriveKeys(randomBytes(32));
+vi.mock('$app/env/private', () => ({ SYNC_SCHEDULE: '0 6 * * *', ENCRYPTION_KEY: keys }));
 let mail: object | undefined;
 let providers: object[] = [];
 vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => mail }));
 vi.mock('#lib/server/oidc/index.js', () => ({ oidcProviders: () => providers }));
+
+const settingsPage = await import('./+page.server');
 
 function save(fields: Record<string, string>) {
 	return settingsPage.actions.default({
@@ -81,14 +85,17 @@ describe('export refusals on the settings page', () => {
 	});
 
 	it('shows a refused current password at its field', () => {
-		expect(problemsOf('export=wrong-current-password')).toEqual([
-			{ error: expect.stringContaining('Wrong current password.'), field: 'current' }
-		]);
+		const refused = (way: string) => [{ error: expect.stringContaining(way), field: 'current' }];
+		mail = {};
+		expect(problemsOf('export=wrong-current-password')).toEqual(refused('on the login page'));
+		// Without a mail server the login page offers no way to a new one.
+		mail = undefined;
+		expect(problemsOf('export=wrong-current-password')).toEqual(refused('ask someone else'));
 	});
 
 	it('shows too many failed logins at the form, as the account page does', () => {
 		expect(problemsOf('export=blocked')).toEqual([
-			{ error: 'Too many failed logins. Try again later.' }
+			{ error: 'Too many failed logins. Wait up to 15 minutes, then try again.' }
 		]);
 	});
 
@@ -99,19 +106,31 @@ describe('export refusals on the settings page', () => {
 		]);
 	});
 
-	it('leads to the sources whose token is unreadable, and names nothing that is none', () => {
+	it('leads to the named sources whose token is still unreadable', () => {
 		db.exec(`INSERT INTO sources (id, slug, name, git_url, branch, path) VALUES
 			(4, 'billing-docs', 'Billing', 'https://git.example.com/billing.git', 'main', 'docs'),
 			(7, 'platform', 'Platform', 'https://git.example.com/platform.git', 'main', 'docs')`);
-		expect(problemsOf('export=unreadable-tokens&sources=billing-docs,made-up,platform')).toEqual([
-			{
-				error: expect.stringContaining('cannot be read with the encryption key'),
-				sources: [
-					{ id: 4, slug: 'billing-docs' },
-					{ id: 7, slug: 'platform' }
-				]
-			}
+		const setToken = (id: number, token: string | null) =>
+			db.prepare('UPDATE sources SET encrypted_token = ? WHERE id = ?').run(token, id);
+		const query = 'export=unreadable-tokens&sources=billing-docs,made-up,platform,platform';
+		const unreadable = encryptSecret('glpat-old', deriveKeys(randomBytes(32)).sourceTokens);
+		const error = expect.stringContaining('cannot be read with the encryption key');
+		const billing = { id: 4, slug: 'billing-docs' };
+		const platform = { id: 7, slug: 'platform' };
+
+		setToken(4, unreadable);
+		setToken(7, unreadable);
+		expect(problemsOf(query)).toEqual([{ error, sources: [billing, platform] }]);
+		// Only what the refusal named is looked at.
+		expect(problemsOf('export=unreadable-tokens&sources=platform')).toEqual([
+			{ error, sources: [platform] }
 		]);
+		expect(problemsOf('')).toEqual([]);
+
+		setToken(4, encryptSecret('glpat-new', keys.sourceTokens));
+		expect(problemsOf(query)).toEqual([{ error, sources: [platform] }]);
+		setToken(7, null);
+		expect(problemsOf(query)).toEqual([]);
 	});
 
 	it('shows nothing without a known refusal', () => {

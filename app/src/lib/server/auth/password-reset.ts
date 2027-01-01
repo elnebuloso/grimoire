@@ -19,7 +19,7 @@ const ADMIN_LINK_MINUTES = 24 * 60;
 // Enough for a typo and a second try; more from one client or for one address floods a mailbox.
 const MAX_REQUESTS_PER_CLIENT = 5;
 const MAX_REQUESTS_PER_ADDRESS = 3;
-const REQUEST_WINDOW_MINUTES = 60;
+export const REQUEST_WINDOW_MINUTES = 60;
 
 const clientRequests = createAttemptLimit(MAX_REQUESTS_PER_CLIENT, REQUEST_WINDOW_MINUTES);
 const addressRequests = createAttemptLimit(MAX_REQUESTS_PER_ADDRESS, REQUEST_WINDOW_MINUTES);

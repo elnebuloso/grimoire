@@ -23,7 +23,7 @@
 	);
 
 	let exporting = $state(false);
-	let exportFailed = $state(false);
+	let exportFailed = $state('');
 	let exportButton = $state<HTMLButtonElement>();
 	let problems = $state.raw(untrack(() => data.exportProblems));
 	const exportError = (field: string) =>
@@ -36,7 +36,7 @@
 		event.preventDefault();
 		const form = event.currentTarget as HTMLFormElement;
 		exporting = true;
-		exportFailed = false;
+		exportFailed = '';
 		clearMessage();
 		try {
 			const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
@@ -50,7 +50,7 @@
 				link.click();
 				URL.revokeObjectURL(link.href);
 				form.reset();
-				say(m.export_downloaded(), { at: 'export' });
+				say(m.export_downloaded({ file: fileName }), { at: 'export' });
 				problems = [];
 				if (data.exportProblems.length > 0) await forget();
 			} else if (refusal) {
@@ -66,10 +66,10 @@
 				if (!formProblem?.sources) await forget();
 				await focusRefusal(form, problems[0]?.field);
 			} else {
-				fail();
+				fail(m.export_failed());
 			}
 		} catch {
-			fail();
+			fail(m.error_server_failed());
 		} finally {
 			exporting = false;
 			// Disabling the button dropped the focus; a field that took it meanwhile keeps it.
@@ -78,9 +78,9 @@
 		}
 	}
 
-	function fail() {
+	function fail(reason: string) {
 		problems = [];
-		exportFailed = true;
+		exportFailed = reason;
 	}
 
 	/** Takes the refusal out of the address, not off the page. */
@@ -91,7 +91,10 @@
 
 <section class="sheet" aria-labelledby="syncs">
 	<h2 id="syncs">{m.settings_syncs()}</h2>
-	<p class="muted">{m.settings_syncs_paused_hint()}</p>
+	<p class="muted">
+		{#if !data.settings.syncsPaused}{m.settings_syncs_lead()}{/if}
+		{m.settings_syncs_hint()}
+	</p>
 	<form
 		method="post"
 		use:enhance={submitWithMessage({
@@ -146,7 +149,13 @@
 
 <section class="sheet" aria-labelledby="export">
 	<h2 id="export">{m.export_title()}</h2>
-	<p class="muted">{m.export_lead()}</p>
+	<p class="muted">
+		{m.export_lead()}
+		<!-- In a tab of its own: a passphrase typed below would be gone with the page. -->
+		<a href="https://elnebuloso.github.io/grimoire/moving/" target="_blank"
+			>{m.export_handbook_link()}</a
+		>
+	</p>
 	<p class="notice warn">{m.export_warning()}</p>
 	<form
 		method="post"
@@ -155,28 +164,35 @@
 		onsubmit={exportInstance}
 		oninput={(event) => {
 			const { name } = event.target as HTMLInputElement;
-			problems = problems.filter(({ field }) => field !== name);
+			// That the two differ stands at the second, and a change of the first may settle it.
+			problems = problems.filter(
+				({ field }) => field !== name && !(field === 'repeat' && name === 'passphrase')
+			);
 		}}
 	>
-		<CurrentPassword hasPassword={data.hasPassword} error={exportError('current')} />
-		<TextField
-			label={m.export_passphrase({ min: data.minPassphraseLength })}
-			name="passphrase"
-			type="password"
-			required
-			minlength={data.minPassphraseLength}
-			autocomplete="new-password"
-			error={exportError('passphrase')}
+		<CurrentPassword
+			hasPassword={data.hasPassword}
+			noteId="export-needs-password"
+			error={exportError('current')}
 		/>
-		<TextField
-			label={m.export_passphrase_repeat()}
-			name="repeat"
-			type="password"
-			required
-			autocomplete="new-password"
-			error={exportError('repeat')}
-		/>
-		<FormError message={exportFailed ? m.export_failed() : formProblem?.error}>
+		{#if data.hasPassword}
+			<TextField
+				label={m.export_passphrase({ min: data.minPassphraseLength })}
+				name="passphrase"
+				secret="passphrase"
+				required
+				minlength={data.minPassphraseLength}
+				error={exportError('passphrase')}
+			/>
+			<TextField
+				label={m.export_passphrase_repeat()}
+				name="repeat"
+				secret="passphrase"
+				required
+				error={exportError('repeat')}
+			/>
+		{/if}
+		<FormError message={exportFailed || formProblem?.error}>
 			{#each formProblem?.sources ?? [] as { id, slug }, index (id)}{index > 0 ? ', ' : ''}<a
 					href="{resolve('/manage/sources/[id]/[[tab=tab]]', {
 						id: String(id),
@@ -189,6 +205,7 @@
 				bind:this={exportButton}
 				class="primary"
 				disabled={exporting || !data.hasPassword}
+				aria-describedby={data.hasPassword ? undefined : 'export-needs-password'}
 				aria-busy={exporting || undefined}>{m.export_submit()}</button
 			>
 		</Message>

@@ -51,7 +51,9 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 	if ('problem' in opened && locals.user) redirect(303, homeOf(locals.user));
 	const linking = 'flow' in opened ? opened.flow.link : opened.expired?.link;
 	const refuse = (problem: AuthProblem) => ({
-		next: `${linking ? '/account' : '/login'}?problem=${problem}`
+		next: linking
+			? `/account?problem=${problem}&provider=${provider.key}`
+			: `/login?problem=${problem}`
 	});
 	const client = clientKey(getClientAddress());
 	if (!answers.take(client, now)) {

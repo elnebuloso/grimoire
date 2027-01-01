@@ -224,7 +224,9 @@ describe('with SMTP', () => {
 			await pages.forgot.actions.default(event('/login/forgot', { email: EMAIL }))
 		).toMatchObject({
 			status: 429,
-			data: { error: 'Too many requests for a new password. Try again later.' }
+			data: {
+				error: 'Too many requests for a new password. Wait up to 60 minutes, then try again.'
+			}
 		});
 	});
 });

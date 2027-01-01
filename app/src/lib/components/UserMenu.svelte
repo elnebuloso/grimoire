@@ -7,7 +7,10 @@
 	/**
 	 * The logged-in user's menu: their address, account and log out. A native popover, so Escape and a click beside it close it and focus returns to the button; it closes too when the focus moves on.
 	 */
-	let { email }: { email: string } = $props();
+	let {
+		email,
+		current = false
+	}: { email: string; /** The account page is open. */ current?: boolean } = $props();
 
 	const menuId = $props.id();
 	let button = $state<HTMLButtonElement>();
@@ -31,7 +34,11 @@
 	<p class="muted">{m.header_logged_in_as()}</p>
 	<h2>{email}</h2>
 	<!-- A link inside the menu is no click beside it: close the menu for the page it opens. -->
-	<a href={resolve('/account')} onclick={() => menu?.hidePopover()}>{m.account_title()}</a>
+	<a
+		href={resolve('/account')}
+		aria-current={current ? 'page' : undefined}
+		onclick={() => menu?.hidePopover()}>{m.account_title()}</a
+	>
 	<!-- Not enhanced: logging out leads to the login page, a plain form page. -->
 	<form method="post" action="/logout">
 		<button>{m.header_log_out()}</button>
@@ -102,6 +109,20 @@
 	}
 	a {
 		margin-bottom: calc(-1 * var(--s3));
+	}
+	/* The bookmark lies in the edge of the menu, beside the entry, as in the side menu. */
+	a[aria-current] {
+		position: relative;
+		font-weight: 500;
+	}
+	a[aria-current]::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: calc(-1 * var(--s2));
+		width: 12px;
+		height: 14px;
+		background: var(--bookmark);
+		clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%);
 	}
 	a:hover,
 	form button:hover {

@@ -82,13 +82,23 @@ describe('linking a provider', () => {
 	});
 
 	it('lets Enter in the password field start one only where there is no choice', () => {
-		const pressed = () => document.querySelector<HTMLButtonElement>('form[action$="link"] button')!;
+		// The first submit button of the form, which Enter presses.
+		const pressed = () =>
+			document.querySelector<HTMLButtonElement>('form[action$="link"] button:not([type])')!;
 		show({ linkable });
-		expect(pressed().disabled).toBe(true);
 		expect(pressed().checkVisibility()).toBe(false);
+		const { submitted, done } = recordSubmits();
+		pressed().click();
+		flushSync();
+		expect(submitted.mock.results.map(({ value }) => value)).toEqual([false]);
+		expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+			'Choose the identity provider'
+		);
+		button('Link Google').click();
+		done();
+		expect(submitted.mock.results.at(-1)!.value).toBe('google');
 		unmount(account);
 		show({ linkable: linkable.slice(0, 1) });
 		expect(pressed().value).toBe('entra');
-		expect(pressed().disabled).toBe(false);
 	});
 });

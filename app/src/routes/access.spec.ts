@@ -20,6 +20,7 @@ vi.mock('$app/env/private', () => ({
 	INSTANCE_TITLE: 'grimoire',
 	GRIMOIRE_VERSION: '0.0.0'
 }));
+vi.mock('#lib/server/mail/index.js', () => ({ mailer: () => undefined }));
 
 const PASSWORD = 'correct horse battery';
 
@@ -307,8 +308,26 @@ describe('password action', () => {
 
 		expect(result).toMatchObject({
 			status: 400,
-			data: { error: expect.stringContaining('Wrong current password.') }
+			data: {
+				problems: [{ error: expect.stringContaining('Wrong current password.'), field: 'current' }]
+			}
 		});
+	});
+
+	it('names all an incomplete change lacks at once, without checking a password', async () => {
+		const session = await setUpAdmin();
+		// More often than wrong passwords would be let through.
+		for (let tries = 0; tries < 6; tries++) {
+			const result = await admin.password({
+				request: formRequest('/account', { current: '', password: 'too short' }),
+				cookies: fakeCookies({ grimoire_session: session }),
+				getClientAddress: () => 'incomplete'
+			} as never);
+			expect(result).toMatchObject({
+				status: 400,
+				data: { problems: [{ field: 'current' }, { field: 'password' }] }
+			});
+		}
 	});
 });
 

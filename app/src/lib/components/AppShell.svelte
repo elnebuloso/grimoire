@@ -59,7 +59,7 @@
 		<AreaSwitch current={area} {loggedIn} mayManage={user?.mayManage ?? false} />
 		<a class="help" href={HANDBOOK}>{m.header_help()}</a>
 		{#if loggedIn && user}
-			<UserMenu email={user.name} />
+			<UserMenu email={user.name} current={area === 'account'} />
 		{:else}
 			<!-- A full request: the login page loads no data, so a client-side navigation would never
 			reach the server hook that sends a first visit on to the setup. -->

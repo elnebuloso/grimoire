@@ -32,8 +32,11 @@
 	// The provider the browser is leaving for.
 	let leavingFor = $state('');
 	function link(event: SubmitEvent) {
-		if (leavingFor) event.preventDefault();
-		else leavingFor = (event.submitter as HTMLButtonElement).value;
+		const { value } = event.submitter as HTMLButtonElement;
+		if (leavingFor || !value) event.preventDefault();
+		if (leavingFor) return;
+		if (value) leavingFor = value;
+		else problem = { error: m.account_provider_choose() };
 	}
 	$effect(() => {
 		if (!data.linked && !data.problem) return;
@@ -41,7 +44,12 @@
 		problem = data.problem;
 		goto(resolve('/account'), { replace: true, reset: false }).then(async () => {
 			// Without a field of its own, the refusal is followed by the password for another try.
-			if (problem && linkForm) return focusRefusal(linkForm, problem.field ?? 'current');
+			if (problem && linkForm) {
+				await focusRefusal(linkForm, problem.field ?? 'current');
+				// With its buttons, which start the other try.
+				linkForm.scrollIntoView({ block: 'nearest' });
+				return;
+			}
 			await tick();
 			providersTitle?.focus({ preventScroll: true });
 			providers?.scrollIntoView({ block: 'nearest' });
@@ -51,8 +59,10 @@
 		if (form) problem = undefined;
 	});
 
-	// As the password was refused, until the field is changed.
-	let refusal = $derived(form);
+	// As the password was refused, each until its field is changed.
+	let refusals = $derived(form?.problems ?? []);
+	const passwordError = (field: string) =>
+		refusals.map((refusal) => fieldError(refusal, field)).find(Boolean);
 	const nameOf = (event: Event) => (event.target as HTMLInputElement).name;
 </script>
 
@@ -68,24 +78,27 @@
 </PageHead>
 
 {#if !data.hasPassword}
-	{#if data.resetByMail}
-		<form
-			class="notice no-password"
-			method="post"
-			action="?/passwordLink"
-			use:enhance={submitWithMessage({
-				at: 'password-link',
-				success: () =>
-					m.account_password_link_sent({ email: data.email, minutes: data.passwordLinkMinutes })
-			})}
-		>
-			<p>{m.password_none_reset()}</p>
-			<FormError message={form?.error} />
-			<Message at="password-link"><button>{m.password_none_send_link()}</button></Message>
-		</form>
-	{:else}
-		<p class="notice">{m.password_none_ask_admin()}</p>
-	{/if}
+	<section class="sheet" aria-labelledby="no-password-title">
+		<h2 id="no-password-title">{m.field_password()}</h2>
+		{#if data.resetByMail}
+			<form
+				class="notice no-password"
+				method="post"
+				action="?/passwordLink"
+				use:enhance={submitWithMessage({
+					at: 'password-link',
+					success: () =>
+						m.account_password_link_sent({ email: data.email, minutes: data.passwordLinkMinutes })
+				})}
+			>
+				<p>{m.password_none_reset()}</p>
+				<FormError message={form?.error} />
+				<Message at="password-link"><button>{m.password_none_send_link()}</button></Message>
+			</form>
+		{:else}
+			<p class="notice">{m.password_none_ask_admin()}</p>
+		{/if}
+	</section>
 {:else}
 	<section class="sheet" aria-labelledby="password-title">
 		<h2 id="password-title">{m.password_title()}</h2>
@@ -95,7 +108,7 @@
 			action="?/password"
 			novalidate
 			oninput={(event) => {
-				if (refusal?.field === nameOf(event)) refusal = null;
+				refusals = refusals.filter(({ field }) => field !== nameOf(event));
 			}}
 			use:enhance={submitWithMessage({
 				reset: true,
@@ -113,23 +126,22 @@
 				value={data.email}
 			/>
 			<TextField
-				label={m.password_current()}
+				label={m.password_current_own()}
 				name="current"
 				type="password"
 				required
 				autocomplete="current-password"
-				error={fieldError(refusal, 'current')}
+				error={passwordError('current')}
 			/>
 			<TextField
 				label={m.password_new()}
 				name="password"
-				type="password"
+				secret="password"
 				required
 				minlength={data.minPasswordLength}
-				autocomplete="new-password"
-				error={fieldError(refusal, 'password')}
+				error={passwordError('password')}
 			/>
-			<FormError message={refusal?.field ? undefined : refusal?.error} />
+			<FormError message={refusals.find(({ field }) => !field)?.error} />
 			<Message at="password"><button class="primary">{m.password_submit()}</button></Message>
 		</form>
 	</section>
@@ -201,7 +213,7 @@
 					<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
 					<input hidden autocomplete="username" value={data.email} />
 					<TextField
-						label={m.account_provider_password()}
+						label={m.password_current_own()}
 						name="current"
 						type="password"
 						required
@@ -210,9 +222,9 @@
 					/>
 					<FormError message={problem?.field ? undefined : problem?.error} />
 					<div class="buttons">
-						<!-- Enter presses the first button of a form: with several providers, none is chosen. -->
+						<!-- Enter presses the first button of a form: with several providers, it asks for one. -->
 						<!-- svelte-ignore a11y_consider_explicit_label -->
-						{#if data.linkable.length > 1}<button hidden disabled></button>{/if}
+						{#if data.linkable.length > 1}<button hidden></button>{/if}
 						{#each data.linkable as provider (provider.key)}
 							<button
 								name="provider"
@@ -233,8 +245,7 @@
 
 <style>
 	/* Forms of a single column: as wide as one reads, not as wide as the page. */
-	.sheet,
-	.no-password {
+	.sheet {
 		max-width: 30rem;
 	}
 	.no-password {
@@ -244,6 +255,10 @@
 	}
 	.no-password p {
 		margin: 0;
+	}
+	/* Scrolled to after a refusal: not flush with the edge of the window. */
+	form {
+		scroll-margin-block-end: var(--s5);
 	}
 	h2:focus {
 		outline: none;

@@ -33,7 +33,7 @@ const SESSION_MAX_HOURS = 12;
 // colleagues behind one office address share.
 const MAX_FAILED_LOGINS_PER_ACCOUNT = 5;
 const MAX_FAILED_LOGINS_PER_CLIENT = 50;
-const FAILED_LOGIN_MINUTES = 15;
+export const FAILED_LOGIN_MINUTES = 15;
 
 /**
  * Why a setup, login or password change was refused. A code rather than a text: `scripts/` load

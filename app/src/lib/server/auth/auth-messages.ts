@@ -1,19 +1,22 @@
 import { m } from '#lib/paraglide/messages.js';
 import type { Refusal } from '#lib/forms.js';
-import { MIN_PASSWORD_LENGTH, type AuthProblem } from './auth';
+import { mailer } from '#lib/server/mail/index.js';
+import { FAILED_LOGIN_MINUTES, MIN_PASSWORD_LENGTH, type AuthProblem } from './auth';
+import { REQUEST_WINDOW_MINUTES } from './password-reset';
 
 const MESSAGES: Record<AuthProblem, () => string> = {
 	'admin-exists': () => m.auth_admin_exists(),
 	'wrong-setup-token': () => m.auth_wrong_setup_token(),
 	'email-invalid': () => m.auth_email_invalid(),
 	'password-too-short': () => m.auth_password_too_short({ min: MIN_PASSWORD_LENGTH }),
-	blocked: () => m.auth_blocked(),
+	blocked: () => m.auth_blocked({ minutes: FAILED_LOGIN_MINUTES }),
 	'password-missing': () => m.auth_password_missing(),
 	'current-password-missing': () => m.auth_current_password_missing(),
 	'wrong-credentials': () => m.auth_wrong_credentials(),
-	'wrong-current-password': () => m.auth_wrong_current_password(),
+	'wrong-current-password': () =>
+		mailer() ? m.auth_wrong_current_password_mailed() : m.auth_wrong_current_password(),
 	'new-password-too-short': () => m.auth_new_password_too_short({ min: MIN_PASSWORD_LENGTH }),
-	'reset-blocked': () => m.auth_reset_blocked(),
+	'reset-blocked': () => m.auth_reset_blocked({ minutes: REQUEST_WINDOW_MINUTES }),
 	'reset-link-invalid': () => m.auth_reset_link_invalid(),
 	'invite-link-invalid': () => m.auth_invite_link_invalid(),
 	'account-exists': () => m.auth_account_exists(),

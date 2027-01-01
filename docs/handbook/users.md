@@ -15,8 +15,8 @@ The link works once and for 7 days; if it is no longer valid, ask an admin to se
 A login ends after 60 minutes without activity, and after 12 hours in any case. A page left open does
 not count as activity, although it keeps itself up to date.
 
-`Too many failed logins. Try again later.`: after 5 wrong passwords for one account within 15 minutes,
-even the right one is refused. Wait 15 minutes.
+`Too many failed logins.`: after 5 wrong passwords for one account within 15 minutes, even the right one
+is refused. Wait up to 15 minutes.
 
 ## Forgot your password?
 

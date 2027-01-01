@@ -1,9 +1,9 @@
 import type { Actions, PageServerLoad } from './$types';
-import { SYNC_SCHEDULE } from '$app/env/private';
+import { ENCRYPTION_KEY, SYNC_SCHEDULE } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { oidcProviders } from '#lib/server/oidc/index.js';
-import { MIN_PASSPHRASE_LENGTH } from '#lib/server/instance-export.js';
+import { MIN_PASSPHRASE_LENGTH, unreadableTokens } from '#lib/server/instance-export.js';
 import { readSettings, saveSettings } from '#lib/server/settings.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { Refusal } from '#lib/forms.js';
@@ -54,8 +54,12 @@ function exportRefusal(
 		return authRefusal(problem);
 	}
 	if (problem === 'unreadable-tokens') {
-		const find = database().prepare('SELECT id, slug FROM sources WHERE slug = ?');
-		const sources = slugs.split(',').flatMap((slug) => find.all(slug) as Fixable[]);
+		// Looked at anew: the way back from a source whose token was fixed leads to the others.
+		const sources = unreadableTokens(
+			database(),
+			ENCRYPTION_KEY.sourceTokens,
+			slugs.split(',')
+		) satisfies Fixable[];
 		if (sources.length > 0) return { error: m.export_unreadable_tokens(), sources };
 	}
 	return undefined;

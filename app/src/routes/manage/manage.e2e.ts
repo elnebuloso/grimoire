@@ -135,6 +135,14 @@ test('sets up the admin account with the token from the server log', async ({ pa
 	await expect(create.getByLabel('Email address')).toHaveAttribute('autocomplete', 'username');
 	await expect(create.getByLabel('Password')).toHaveAttribute('autocomplete', 'new-password');
 
+	// The page is not hydrated: the button works without the application's code.
+	const show = create.getByRole('button', { name: 'Show what is typed' });
+	await create.getByLabel('Password').fill(PASSWORD);
+	await show.click();
+	await expect(show).toHaveAttribute('aria-pressed', 'true');
+	await expect(create.getByLabel('Password')).toHaveAttribute('type', 'text');
+	await expect(create.getByLabel('Password')).toBeFocused();
+
 	await create.getByLabel('Setup token').fill('not-the-token');
 	await create.getByLabel('Email address').fill(EMAIL);
 	await create.getByLabel('Password').fill(PASSWORD);
@@ -1693,13 +1701,14 @@ test('links a provider to an existing account with its password, and removes it 
 }) => {
 	await asAdmin(page);
 	await page.goto('/account');
-	await page.getByLabel('Your password, to confirm').fill('wrong password');
+	const password = page.getByRole('region', { name: 'Identity providers' }).getByLabel('password');
+	await password.fill('wrong password');
 	await page.getByRole('button', { name: 'Link GitLab' }).click();
 	await expect(page.getByRole('alert')).toContainText('Wrong current password.');
 
 	// Cancelled at the provider: the provider's site sends the browser back, without the session
 	// cookie, and the user lands on the account page still logged in.
-	await page.getByLabel('Your password, to confirm').fill(PASSWORD);
+	await password.fill(PASSWORD);
 	await page.getByRole('button', { name: 'Link GitLab' }).click();
 	await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:4580\/gitlab\/authorize/);
 	const authorize = new URL(page.url()).searchParams;
@@ -1710,13 +1719,13 @@ test('links a provider to an existing account with its password, and removes it 
 	}).toString();
 	await page.evaluate((url) => (location.href = url), cancelled.href);
 	// The page drops `?problem=` from the address once it shows the message.
-	await expect(page).toHaveURL(/\/account(\?problem=oidc-failed)?$/);
+	await expect(page).toHaveURL(/\/account(\?problem=oidc-failed&provider=gitlab)?$/);
 	await expect(
-		page.getByText('The login at the identity provider did not complete.')
+		page.getByText('GitLab: The login at the identity provider did not complete.')
 	).toBeVisible();
 	await expect(page.getByRole('button', { name: EMAIL })).toBeVisible();
 
-	await page.getByLabel('Your password, to confirm').fill(PASSWORD);
+	await password.fill(PASSWORD);
 	await page.getByRole('button', { name: 'Link GitLab' }).click();
 	await page.locator('input[name="username"]').fill('admin-at-gitlab');
 	await page.locator('textarea[name="claims"]').fill('{}');
@@ -1751,14 +1760,16 @@ test('changes the password and logs in with the new one', async ({ page }) => {
 	await expect(page.getByLabel('Email address')).toHaveValue(EMAIL);
 	await expect(page.getByLabel('Email address')).toHaveAttribute('autocomplete', 'username');
 
-	await page.getByLabel('Current password').fill('not the password');
+	// Linking a provider asks for it as well.
+	const change = page.getByRole('region', { name: 'Change the password' });
+	await change.getByLabel('Current password').fill('not the password');
 	await page.getByLabel('New password').fill(newPassword);
 	await page.getByRole('button', { name: 'Change password' }).click();
-	await expect(page.getByLabel('Current password')).toHaveAttribute('aria-invalid', 'true');
-	await expect(page.getByLabel('Current password')).toBeFocused();
+	await expect(change.getByLabel('Current password')).toHaveAttribute('aria-invalid', 'true');
+	await expect(change.getByLabel('Current password')).toBeFocused();
 	await expect(page.getByLabel('New password')).not.toHaveAttribute('aria-invalid');
 
-	await page.getByLabel('Current password').fill(PASSWORD);
+	await change.getByLabel('Current password').fill(PASSWORD);
 	await page.getByLabel('New password').fill(newPassword);
 	await page.getByRole('button', { name: 'Change password' }).click();
 	await expect(message(page)).toContainText('Password changed.');

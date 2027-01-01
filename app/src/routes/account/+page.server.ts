@@ -12,9 +12,11 @@ import {
 	changePassword,
 	hasPassword,
 	MIN_PASSWORD_LENGTH,
-	SESSION_COOKIE
+	SESSION_COOKIE,
+	type AuthProblem
 } from '#lib/server/auth/auth.js';
 import { hasRoles } from '#lib/server/auth/access.js';
+import type { Refusal } from '#lib/forms.js';
 import { mailer } from '#lib/server/mail/index.js';
 import { authMessage, authRefusal, isAuthProblem } from '#lib/server/auth/auth-messages.js';
 import { describeLinks, oidcProviders, providerByKey } from '#lib/server/oidc/index.js';
@@ -28,6 +30,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	// Set on the way back from linking a provider.
 	const problem = url.searchParams.get('problem');
 	const linked = providerByKey(url.searchParams.get('linked'));
+	const refusedBy = providerByKey(url.searchParams.get('provider'));
 	return {
 		email: user.email,
 		admin: hasRoles(user, ['admin']),
@@ -39,24 +42,37 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		linkable: providers
 			.filter((provider) => !issuers.includes(provider.issuer))
 			.map(({ key, label }) => ({ key, label })),
-		problem: isAuthProblem(problem) ? authRefusal(problem) : undefined,
+		problem: isAuthProblem(problem) ? namingProvider(authRefusal(problem), refusedBy) : undefined,
 		linked: linked?.label
 	};
 };
 
+// Several can be linked, and the browser was at another site in between.
+const namingProvider = (refusal: Refusal, provider?: { label: string }): Refusal =>
+	provider
+		? {
+				...refusal,
+				error: m.account_provider_refused({ provider: provider.label, reason: refusal.error })
+			}
+		: refusal;
+
 export const actions = {
 	password: async ({ request, cookies, getClientAddress }) => {
 		const data = await request.formData();
+		const current = String(data.get('current') ?? '');
+		const password = String(data.get('password') ?? '');
+		// What the form itself lacks is said at once, before the current password is checked.
+		const lacks: AuthProblem[] = [];
+		if (!current) lacks.push('current-password-missing');
+		if (password.length < MIN_PASSWORD_LENGTH) lacks.push('new-password-too-short');
+		if (lacks.length > 0) return fail(400, { problems: lacks.map(authRefusal) });
 		const refused = await changePassword(
 			database(),
 			getClientAddress(),
 			cookies.get(SESSION_COOKIE)!,
-			{
-				current: String(data.get('current') ?? ''),
-				password: String(data.get('password') ?? '')
-			}
+			{ current, password }
 		);
-		if (refused) return fail(400, authRefusal(refused.error));
+		if (refused) return fail(400, { problems: [authRefusal(refused.error)] });
 		return { changed: true };
 	},
 	/** Mails the own address a link to set a password, as "forgot password" would. */

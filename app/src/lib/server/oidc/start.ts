@@ -13,7 +13,7 @@ import {
 
 /**
  * Sends the browser to `provider` to log in, keeping the flow in its cookie. A provider that
- * cannot be used sends it back to `page`, with the reason.
+ * cannot be used sends it back to `page` with the reason, while linking with its key too.
  */
 export async function redirectToProvider(
 	provider: OidcProvider,
@@ -28,7 +28,7 @@ export async function redirectToProvider(
 		log.warn(unavailableMessage(provider.key, failure as Error));
 		const problem =
 			failure instanceof ProviderMisconfigured ? 'oidc-misconfigured' : 'oidc-unavailable';
-		redirect(303, `${page}?problem=${problem}`);
+		redirect(303, `${page}?problem=${problem}${options.link ? `&provider=${provider.key}` : ''}`);
 	}
 	cookies.set(FLOW_COOKIE, sealFlow(started.flow, ENCRYPTION_KEY.oidcFlows), flowCookieOptions);
 	// To the provider's authorization endpoint, which discovery named; nowhere else off this site.

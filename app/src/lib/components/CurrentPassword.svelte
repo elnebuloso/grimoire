@@ -11,19 +11,23 @@
 	let {
 		hasPassword,
 		form,
+		noteId,
 		error
 	}: {
 		hasPassword: boolean;
 		/** The ID of the form it belongs to, when it stands outside. */
 		form?: string;
+		/** The ID of the note that stands in place of the field, for the button it keeps disabled. */
+		noteId?: string;
 		/** Why the password was refused. */
 		error?: string;
 	} = $props();
 </script>
 
 {#if hasPassword}
-	<!-- Tells a password manager whose password it is. Nameless, so it is not posted. -->
-	<input hidden autocomplete="username" value={page.data.user?.name} {form} />
+	<!-- Tells a password manager whose password it is. Nameless, so it is not posted; as
+	`defaultValue`, so a reset of the form leaves it. -->
+	<input hidden autocomplete="username" defaultValue={page.data.user?.name} {form} />
 	<TextField
 		label={m.password_current_own()}
 		name="current"
@@ -35,7 +39,7 @@
 		{error}
 	/>
 {:else}
-	<p class="notice warn">
+	<p class="notice warn" id={noteId}>
 		{m.password_needed()}
 		<a href={resolve('/account')}>{m.password_needed_link()}</a>
 	</p>

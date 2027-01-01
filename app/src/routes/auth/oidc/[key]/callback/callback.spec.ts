@@ -296,21 +296,29 @@ describe('a refused link of a logged-in user', () => {
 			})
 		);
 
-		expect(await answer('203.0.113.12', linking())).toBe('/account?problem=oidc-failed');
+		expect(await answer('203.0.113.12', linking())).toBe(
+			'/account?problem=oidc-failed&provider=gitlab'
+		);
 	});
 
 	it('returns to the account page when the provider is down or the flow expired', async () => {
 		finishFlow.mockRejectedValue(new ProviderUnavailable('token request failed: TypeError'));
 		const expired = linking({ expiresAt: new Date(Date.now() - 1000).toISOString() });
 
-		expect(await answer('203.0.113.12', linking())).toBe('/account?problem=oidc-unavailable');
-		expect(await answer('203.0.113.12', expired)).toBe('/account?problem=oidc-failed');
+		expect(await answer('203.0.113.12', linking())).toBe(
+			'/account?problem=oidc-unavailable&provider=gitlab'
+		);
+		expect(await answer('203.0.113.12', expired)).toBe(
+			'/account?problem=oidc-failed&provider=gitlab'
+		);
 	});
 
 	it('returns to the account page when the client is blocked', async () => {
 		finishFlow.mockRejectedValue(new Error('invalid_grant'));
 		for (let attempt = 0; attempt < 30; attempt++) await answer('203.0.113.13', linking());
 
-		expect(await answer('203.0.113.13', linking())).toBe('/account?problem=oidc-blocked');
+		expect(await answer('203.0.113.13', linking())).toBe(
+			'/account?problem=oidc-blocked&provider=gitlab'
+		);
 	});
 });

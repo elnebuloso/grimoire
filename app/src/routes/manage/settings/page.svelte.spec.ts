@@ -1,5 +1,5 @@
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import Settings from './+page.svelte';
 
 let settings: ReturnType<typeof mount>;
@@ -44,11 +44,55 @@ it('offers an admin without a password the way to one instead of the export', ()
 	show({ hasPassword: false });
 	expect(document.querySelector('input[name="current"]')).toBeNull();
 	expect(document.querySelector('a[href$="/account"]')).not.toBeNull();
-	expect(button('Download export')!.disabled).toBe(true);
+	expect(document.querySelector('input[name="passphrase"]')).toBeNull();
+	const locked = button('Download export')!;
+	expect(locked.disabled).toBe(true);
+	const reason = document.getElementById(locked.getAttribute('aria-describedby')!);
+	expect(reason?.textContent).toContain('This needs your own password');
 });
 
 it('leads to the token of each source that keeps the export from being made', () => {
 	show({ exportProblems: [{ error: 'Unreadable:', sources: [{ id: 4, slug: 'billing-docs' }] }] });
 	const link = document.querySelector('[role="alert"] a');
 	expect(link?.getAttribute('href')).toBe('/manage/sources/4/settings#token');
+});
+
+it('takes back that the passphrases differ once either is changed', () => {
+	for (const changed of ['passphrase', 'repeat']) {
+		show({ exportProblems: [{ error: 'They differ.', field: 'repeat' }] });
+		expect(document.body.textContent).toContain('They differ.');
+		const input = document.querySelector<HTMLInputElement>(`input[name="${changed}"]`)!;
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		expect(document.body.textContent).not.toContain('They differ.');
+		if (changed === 'passphrase') unmount(settings);
+	}
+});
+
+it('never offers the passphrase to a password manager, and keeps the account it belongs to', () => {
+	show({});
+	const form = button('Download export')!.form!;
+	// Any password field of a form counts as a password of the account, whatever its autocomplete.
+	expect(
+		[...form.querySelectorAll('input[type="password"]')].map((field) => field.getAttribute('name'))
+	).toEqual(['current']);
+	for (const name of ['passphrase', 'repeat']) {
+		const field = form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+		expect(field.autocomplete).toBe('off');
+		expect(getComputedStyle(field).getPropertyValue('-webkit-text-security')).toBe('disc');
+	}
+});
+
+it('says that no answer came, and points to the log only after an error', async () => {
+	const fetched = vi.spyOn(window, 'fetch');
+	show({});
+	const submit = () => button('Download export')!.click();
+	const alert = () => document.querySelector('[role="alert"]')?.textContent;
+	fetched.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+	submit();
+	await expect.poll(alert).toContain('The server did not answer');
+	fetched.mockResolvedValueOnce(new Response('', { status: 500 }));
+	submit();
+	await expect.poll(alert).toContain('the operator finds the reason');
+	fetched.mockRestore();
 });

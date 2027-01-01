@@ -22,8 +22,22 @@
 		const button = canvas.getByRole('button', { name: 'ada@example.com' });
 		await userEvent.click(button);
 		await expect(canvas.getByRole('heading', { name: 'ada@example.com' })).toBeVisible();
-		await expect(canvas.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
+		const account = canvas.getByRole('link', { name: 'Account' });
+		await expect(account).toHaveAttribute('href', '/account');
+		await expect(account).not.toHaveAttribute('aria-current');
 		const logOut = canvas.getByRole('button', { name: 'Log out' });
 		await expect(logOut.closest('form')).toHaveAttribute('action', '/logout');
+	}}
+/>
+
+<Story
+	name="On the account page"
+	args={{ email: 'ada@example.com', current: true }}
+	play={async ({ canvas }) => {
+		await userEvent.click(canvas.getByRole('button', { name: 'ada@example.com' }));
+		await expect(canvas.getByRole('link', { name: 'Account' })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
 	}}
 />
