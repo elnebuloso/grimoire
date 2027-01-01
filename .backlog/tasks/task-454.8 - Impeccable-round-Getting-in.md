@@ -4,10 +4,10 @@ title: 'Impeccable round: Getting in'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T15:38:18Z'
+updated_date: '2027-01-01T16:16:03Z'
 field_updated_at:
   status: '2027-01-01T15:22:11.929Z'
-  content: '2027-01-01T15:38:18.045Z'
+  content: '2027-01-01T16:16:03.953Z'
 labels:
   - admin
 dependencies: []
@@ -45,4 +45,6 @@ Started. Images before exist (login, forgot, reset, invite, invalid, notfound, s
 Second instance with an empty database for /setup: a copy of the code on port 5199, script setup-env.sh in the scratchpad. First blind critique: 27/40, no P0 or P1, 14 P2, 16 P3. Next: measuring critique with audit, then round 1.
 
 Measured: detector 0, audit 17/20, 6 P2, 4 P3; the P2 found by both critiques need no separate check, the fixing agent verifies each. Round 1 fixes F1 to F29 but F13 (security: a leaked reset link must not tell whose account it opens; recorded in ignore.md) and M1 to M10; left out too: F30 (rare; a switch is a form of its own). Decided: an accepted setup token goes back into the page that sent it, as it dies with the first account; cancelling at a provider is a plain note; / leads to /setup while there is no admin.
+
+Round 1 committed (15b6168): F1 to F29 but F13, M1 to M10. Checked by the agent: full make test 1966 passed, e2e 37, lint clean. Taken back by the orchestrator: the typed address in the URL of /login/forgot (would stand in logs and the history; only next travels) and the word joiners in 'E-Mail' (F27). Afterwards --changed 599 passed, lint clean. Security: setup token compared as before, next checked at every step and kept in the sealed flow, an accepted setup token goes back with no-store. For document: the outcome of a step takes the focus on arrival; a cancel is a plain note; errors without the side menu stand where other pages do; no bookmark outside an area; the eye button is hidden without JavaScript. Next: second blind critique.
 <!-- SECTION:NOTES:END -->
