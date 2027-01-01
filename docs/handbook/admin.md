@@ -74,6 +74,12 @@ the API keys limited to it to the other source: they lose a source that is delet
     `/sources/<slug>` in their configuration stop working at once. Renaming the source keeps the slug
     and breaks nothing.
 
+### Changing a path
+
+An ID also holds the path of its file below the path of the source. Widen that from `docs` to the whole
+repository, and `<source>/setup` becomes `<source>/docs/setup`: with the next sync, IDs that agents have
+stored stop working. The form says so once the path differs from the saved one.
+
 ## Syncing
 
 grimoire checks every source on a schedule, every 5 minutes unless the operator or the source sets
@@ -98,10 +104,11 @@ done. Sources are indexed one after the other, so a large one delays the others.
 - **How was a page split?** Open it on the **Pages** tab of its source.
 - **Which links lead nowhere?** `Management > Dead links` lists them by source. Search by source, file,
   target or problem, or choose a source and a problem behind **Filter**. "Widen the path" at a link that
-  leads outside its source opens the path in the settings of that source. **Copy list** beside a source
+  leads outside its source opens the path in the settings of that source; another path
+  [changes snippet IDs](#changing-a-path). **Copy list** beside a source
   copies those of its links that are listed, on all pages, for the people who own the documentation. The
   time of its last sync tells whether a repair is in already; "Error" or "Paused" beside it means that none
-  gets in until that is settled, and leads to the source. A file name opens the file on GitHub, GitLab,
+  gets in until a sync succeeds, and leads to the source. A file name opens the file on GitHub, GitLab,
   Bitbucket, Codeberg, Gitea and Forgejo, if the host name tells which it is; else the repository and its
   branch stand beside the source. A source that was never synced is not checked; the line
   above the list names those.
@@ -123,7 +130,7 @@ search matches words, not synonyms, so the documentation lacks the topic or name
 2. Look whether the words were found in another source, spelled as in the question. If the agent did not
    search it, sharpen the short descriptions of both sources; their names lead there. If the key does not
    read it, ask its owner, who is named with the key, to add the source to the key; for a key of your own
-   the row leads to it.
+   the row opens its form.
 3. Once the documentation has changed, open the question on Start to check it. Start searches all sources,
    so it may find what the agent missed in those it searched; the row says so where that can be.
 

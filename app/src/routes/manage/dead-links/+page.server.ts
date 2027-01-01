@@ -46,7 +46,6 @@ export const load: PageServerLoad = ({ url }) => {
 			[...listed].map(([id, links]) => [id, links.find((link) => link.repository)?.repository])
 		),
 		problems: problemsIn(all),
-		listedProblems: problemsIn(listedLinks),
 		/** The sources whose links nobody checked. */
 		unchecked: sources.filter(({ neverSynced }) => neverSynced),
 		/** The source of the filter: null for one that does not exist, undefined without a filter. */

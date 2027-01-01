@@ -42,14 +42,15 @@
 {/snippet}
 
 <!-- A source that fails or is paused gets no next sync, which a repaired link waits for. -->
-{#snippet synced(id: string)}
+{#snippet synced(id: string, listed = false)}
 	{@const { lastSync, state } = data.synced[id]}
 	{#if lastSync}
 		<div class="fact">
 			{m.source_last_sync()}: <DateTime value={lastSync} timeZone={data.timeZone} />
-			{#if state === 'error' || state === 'paused'}<a href={sourcePage(id)}
+			{#if state === 'error' || state === 'paused'}<a class="state" href={sourcePage(id)}
 					><StatusBadge {state} /></a
-				>{/if}
+				>{#if listed}
+					{m.dead_links_await_sync()}{/if}{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -63,14 +64,16 @@
 			<div class="name" title={link.name}>
 				<SourceLabel name={link.name} slug={link.source} href={sourcePage(id)} inline />
 			</div>
-			{@render synced(id)}
+			{@render synced(id, true)}
 			{#if repository}
-				<div class="fact" title="{repository.address} ({repository.branch})">
-					{m.source_section_repository()}:
-					{#if isWebUrl(repository.address)}<a href={repository.address} rel="external"
-							>{repository.address.replace(/^https?:\/\//, '')}</a
-						>{:else}{repository.address}{/if}
-					(<code>{repository.branch}</code>)
+				<div class="fact repository" title="{repository.address} ({repository.branch})">
+					<span>{m.source_section_repository()}:</span>
+					{#if isWebUrl(repository.address)}<a
+							class="address"
+							href={repository.address}
+							rel="external">{repository.address.replace(/^https?:\/\//, '')}</a
+						>{:else}<span class="address">{repository.address}</span>{/if}
+					<span class="branch">(<code>{repository.branch}</code>)</span>
 				</div>
 			{/if}
 		</div>
@@ -94,10 +97,10 @@
 		</div>
 	{/if}
 	{#if data.problems.length > 0}
-		<!-- Those not listed keep their room, so the table stays where it is when a filter changes. -->
+		<!-- Of all links, so the table stays where it is when a filter changes. -->
 		<dl>
 			{#each data.problems as problem (problem)}
-				<div class:absent={!data.listedProblems.includes(problem)}>
+				<div>
 					<dt>{MISSING[problem]()}</dt>
 					<dd>{FIX[problem]()}</dd>
 				</div>
@@ -237,10 +240,6 @@
 		color: var(--muted);
 		font-size: var(--fs-3);
 	}
-	.absent {
-		order: 1;
-		visibility: hidden;
-	}
 	dt,
 	dd {
 		display: inline;
@@ -256,7 +255,20 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.fact a {
-		margin-inline-start: var(--s1);
+	.state {
+		margin-inline: var(--s1);
+	}
+	.repository {
+		display: flex;
+		gap: var(--s1);
+	}
+	/* A long address gives way first, so the branch stays in view. */
+	.repository :is(.address, .branch) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.repository .branch {
+		flex: none;
+		max-width: 50%;
 	}
 </style>

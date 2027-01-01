@@ -166,7 +166,7 @@
 	keys: asking
 }: Outcome)}
 	{@const own = asking.filter(isOwn)}
-	{@const others = new Set(asking.flatMap((key) => (isOwn(key) ? [] : (key.owner ?? [])))).size}
+	{@const others = [...new Set(asking.flatMap((key) => (isOwn(key) ? [] : (key.owner ?? []))))]}
 	{FOUND[came]()}
 	{@render wordLinks(unknownWords)}
 	{#if otherSources}<div class="note">
@@ -179,12 +179,13 @@
 				count: asking.length || 1
 			})}
 			{#if own.length > 0}<a
-					href="{resolve('/account/api-keys')}{own.length === 1 ? `?${keyQuery(own[0])}` : ''}"
-					>{m.missed_add_to_own_key({ count: own.length })}</a
+					href="{resolve('/account/api-keys')}{own.length === 1
+						? `?${keyQuery(own[0])}&${new URLSearchParams({ edit: own[0].name })}`
+						: ''}">{m.missed_add_to_own_key({ count: own.length })}</a
 				>{/if}
-			{#if others > 0}{own.length > 0
-					? m.missed_ask_other_owner({ count: others })
-					: m.missed_ask_owner({ count: others })}{/if}
+			{#if others.length > 0}{own.length > 0
+					? m.missed_ask_other_owner({ count: others.length, owner: others[0] })
+					: m.missed_ask_owner({ count: others.length, owner: others[0] })}{/if}
 		</div>{/if}
 {/snippet}
 

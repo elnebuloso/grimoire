@@ -1208,6 +1208,12 @@ test('creates an API key that works for its source until it is revoked', async (
 	await expect(dialog).toBeHidden();
 	await expect(keyEntry).toContainText('all sources');
 
+	// The queries without results link here with the form of the key open; a reload does not open it again.
+	await page.goto('/account/api-keys?search=ci&edit=ci');
+	await expect(page.getByRole('dialog', { name: 'Change the key ci' })).toBeVisible();
+	await expect(page).toHaveURL('/account/api-keys?search=ci');
+	await page.goto('/account/api-keys', { waitUntil: 'networkidle' });
+
 	await page.getByRole('button', { name: 'Actions for ci' }).click();
 	await page.getByRole('button', { name: 'Revoke ci' }).click();
 	await expect(page.getByRole('dialog')).toContainText(/Last used on .+ with \d+ requests? /);

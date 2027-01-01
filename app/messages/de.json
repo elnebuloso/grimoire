@@ -515,7 +515,7 @@
 	"apikeys_error_valid_until": "Gib das Datum als JJJJ-MM-TT ein.",
 	"apikeys_error_valid_until_past": "Das Datum muss heute oder später sein.",
 	"missed_title": "Abfragen ohne Treffer",
-	"missed_words": "Fehlt oft (Fragen):",
+	"missed_words": "Fehlt oft (n Fragen):",
 	"missed_word_filter": "Nach dem fehlenden Wort „{word}“ filtern",
 	"missed_word": "Fehlendes Wort",
 	"missed_word_clear": "Filter „{word}“ aufheben",
@@ -544,20 +544,20 @@
 	],
 	"missed_ask_owner": [
 		{
-			"declarations": ["input count", "local countPlural = count: plural"],
+			"declarations": ["input count", "input owner", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Bitte den Besitzer, die Quelle aufzunehmen.",
+				"countPlural=one": "Bitte {owner}, die Quelle aufzunehmen.",
 				"countPlural=other": "Bitte die Besitzer, die Quelle aufzunehmen."
 			}
 		}
 	],
 	"missed_ask_other_owner": [
 		{
-			"declarations": ["input count", "local countPlural = count: plural"],
+			"declarations": ["input count", "input owner", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Bitte auch den anderen Besitzer darum.",
+				"countPlural=one": "Bitte auch {owner} darum.",
 				"countPlural=other": "Bitte auch die anderen Besitzer darum."
 			}
 		}
@@ -835,6 +835,7 @@
 	"source_indexed_commit": "Indexierter Commit",
 	"switch_failed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es noch einmal.",
 	"quoted_name": "„{name}“",
+	"field_path_changed": "Jede Snippet-ID enthält den Pfad der Datei unterhalb dieses Ordners. Wo er sich ändert, funktionieren IDs, die Agents gespeichert haben, mit dem nächsten Sync nicht mehr.",
 	"field_path_hint": "Der Ordner mit der Dokumentation, zum Beispiel docs. Leer heißt das ganze Repository, das können sehr viele Seiten sein.",
 	"field_name_hint": "Höchstens {max} Zeichen. Der Slug steht mit dem Anlegen fest: Ein späteres Umbenennen ändert ihn nicht.",
 	"source_step_repository": "Schritt 1 von 2: Repository",
@@ -952,14 +953,15 @@
 	"dead_link_missing": "Problem",
 	"dead_link_page_missing": "Seite fehlt",
 	"dead_link_section_missing": "Abschnitt fehlt",
-	"dead_link_page_hint": "Verschoben, gelöscht oder vertippt. Korrigiere oder entferne den Link.",
+	"dead_link_page_hint": "Verschoben, gelöscht, vertippt oder ausgeschlossen. Korrigiere oder entferne den Link oder ändere den Ausschluss.",
 	"dead_link_section_hint": "Die Seite gibt es, ihre Überschrift wurde wohl umbenannt. Verlinke die neue.",
 	"dead_link_in_section": "im Abschnitt",
 	"dead_link_outside": "Außerhalb der Quelle",
-	"dead_link_outside_hint": "Agents können ihm nicht folgen. Verlinke die Webadresse oder erweitere den Pfad der Quelle.",
+	"dead_link_outside_hint": "Agents können dem Link nicht folgen. Verlinke die Webadresse der Datei oder erweitere den Pfad der Quelle.",
 	"dead_link_widen_path": "Pfad erweitern",
 	"dead_link_widen_path_of": "Pfad erweitern: {name}",
 	"dead_links_outside_note": "Außerhalb der Quelle: Agents können diese Dateien nicht öffnen. Verlinke stattdessen ihre Webadresse.",
+	"dead_links_await_sync": "Repariertes bleibt bis zum Sync.",
 	"dead_link_included": "eingebunden in {file}",
 	"list_copy": "Liste kopieren ({count: number})",
 	"dead_links_of": "Tote Links in {name} ({count})",
@@ -1013,8 +1015,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Einer davon hat auch ein Ergebnis, das nicht zu diesen Filtern passt; es wird mit entfernt.",
-				"countPlural=other": "{count: number} davon haben auch Ergebnisse, die nicht zu diesen Filtern passen; sie werden mit entfernt."
+				"countPlural=one": "Einer davon hat auch andere Ergebnisse, die nicht zu diesen Filtern passen; sie werden mit entfernt.",
+				"countPlural=other": "{count: number} davon haben auch andere Ergebnisse, die nicht zu diesen Filtern passen; sie werden mit entfernt."
 			}
 		}
 	],

@@ -299,7 +299,7 @@
 							{#if column.sort}
 								<button class="sort" onclick={() => sortBy(column)}
 									>{column.label}<span class="arrow" aria-hidden="true"
-										>{ARROWS[sortState(column)]}</span
+										>&nbsp;<span>{ARROWS[sortState(column)]}</span></span
 									></button
 								>
 							{:else}{column.label}{/if}
@@ -462,9 +462,7 @@
 		overflow-wrap: anywhere;
 	}
 	.sort {
-		display: inline-flex;
-		align-items: end;
-		gap: var(--s1);
+		display: inline-block;
 		padding: 0;
 		text-align: inherit;
 		color: inherit;
@@ -492,7 +490,12 @@
 			display: none;
 		}
 	}
+	/* With the last word of a label that wraps. */
 	.arrow {
+		white-space: nowrap;
+	}
+	.arrow span {
+		display: inline-block;
 		min-width: 1ch;
 	}
 	/* The rows come from the page that uses the table, out of reach of scoped styles. The space

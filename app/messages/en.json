@@ -515,7 +515,7 @@
 	"apikeys_error_valid_until": "Enter the date as YYYY-MM-DD.",
 	"apikeys_error_valid_until_past": "The date must be today or later.",
 	"missed_title": "Queries without results",
-	"missed_words": "Often missing (questions):",
+	"missed_words": "Often missing (n questions):",
 	"missed_word_filter": "Filter by the missing word \"{word}\"",
 	"missed_word": "Missing word",
 	"missed_word_clear": "Clear the filter \"{word}\"",
@@ -544,20 +544,20 @@
 	],
 	"missed_ask_owner": [
 		{
-			"declarations": ["input count", "local countPlural = count: plural"],
+			"declarations": ["input count", "input owner", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Ask the owner to add the source.",
+				"countPlural=one": "Ask {owner} to add the source.",
 				"countPlural=other": "Ask the owners to add the source."
 			}
 		}
 	],
 	"missed_ask_other_owner": [
 		{
-			"declarations": ["input count", "local countPlural = count: plural"],
+			"declarations": ["input count", "input owner", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Ask the other owner to do so too.",
+				"countPlural=one": "Ask {owner} to do so too.",
 				"countPlural=other": "Ask the other owners to do so too."
 			}
 		}
@@ -835,6 +835,7 @@
 	"source_indexed_commit": "Indexed commit",
 	"switch_failed": "Your choice could not be saved. Try again.",
 	"quoted_name": "\"{name}\"",
+	"field_path_changed": "Every snippet ID holds the path of its file below this folder. Where that changes, IDs that agents have stored stop working with the next sync.",
 	"field_path_hint": "The folder of the documentation, such as docs. Empty means the whole repository, which can be a great many pages.",
 	"field_name_hint": "At most {max} characters. The slug is fixed on creation: renaming the source later keeps it.",
 	"source_step_repository": "Step 1 of 2: repository",
@@ -952,14 +953,15 @@
 	"dead_link_missing": "Problem",
 	"dead_link_page_missing": "Page missing",
 	"dead_link_section_missing": "Section missing",
-	"dead_link_page_hint": "Moved, deleted or mistyped. Correct the link or remove it.",
+	"dead_link_page_hint": "Moved, deleted, mistyped or excluded from the source. Correct or remove the link, or change the exclusion.",
 	"dead_link_section_hint": "The page is there, its heading was probably renamed. Link to the new one.",
 	"dead_link_in_section": "in section",
 	"dead_link_outside": "Outside the source",
-	"dead_link_outside_hint": "Agents cannot follow it. Link to its web address, or widen the path of the source.",
+	"dead_link_outside_hint": "Agents cannot follow the link. Link to the web address of the file, or widen the path of the source.",
 	"dead_link_widen_path": "Widen the path",
 	"dead_link_widen_path_of": "Widen the path: {name}",
 	"dead_links_outside_note": "Outside the source: agents cannot open these files. Link to their web address instead.",
+	"dead_links_await_sync": "Repaired links stay until a sync succeeds.",
 	"dead_link_included": "included in {file}",
 	"list_copy": "Copy list ({count: number})",
 	"dead_links_of": "Dead links in {name} ({count})",
@@ -1013,8 +1015,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "One of them also has an outcome these filters do not list; it is removed too.",
-				"countPlural=other": "{count: number} of them also have outcomes these filters do not list; those are removed too."
+				"countPlural=one": "One of them also has other outcomes, which these filters do not list; they are removed too.",
+				"countPlural=other": "{count: number} of them also have other outcomes, which these filters do not list; they are removed too."
 			}
 		}
 	],

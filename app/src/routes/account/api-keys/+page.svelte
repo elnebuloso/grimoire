@@ -131,13 +131,18 @@
 		if (!busy && navigation.type !== 'leave') askClose = true;
 	});
 
-	// The start page links here to create a key straight away.
+	// The start page links here to create a key straight away, the queries without results to change one.
 	afterNavigate(() => {
-		if (!page.url.searchParams.has('new')) return;
-		openNew();
+		const name = page.url.searchParams.get('edit');
+		if (!page.url.searchParams.has('new') && name === null) return;
+		const named = data.keys.rows.filter((key) => key.name === name);
+		if (name === null) openNew();
+		// Two keys may share a name: then the list shows both to choose from.
+		else if (named.length === 1) void openEdit(named[0]);
 		// Out of the address, or a reload would open the dialog again.
 		const url = new URL(page.url.href);
 		url.searchParams.delete('new');
+		url.searchParams.delete('edit');
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page with another query
 		void goto(url, { replace: true, reset: false });
 	});
