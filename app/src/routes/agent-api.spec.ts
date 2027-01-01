@@ -236,7 +236,9 @@ describe('GET /query', () => {
 	it('records the key of a query without results, and says nothing of it to the agent', async () => {
 		const { body } = await get(query, '/query?q=release+process');
 
-		expect(listMissedQueries(db)[0].keys).toEqual([{ name: 'all', owner: null, revoked: false }]);
+		expect(listMissedQueries(db)[0].outcomes[0].keys).toEqual([
+			{ name: 'all', owner: null, revoked: false }
+		]);
 		expect(body).toBe(
 			'No results for "release process". Try other terms, or look at a source\'s `index`.'
 		);
@@ -249,7 +251,10 @@ describe('GET /query', () => {
 		// An unknown source is a wrong request, not missing documentation.
 		await get(query, '/query?q=vpn&source=nope');
 
-		const recorded = listMissedQueries(db).map(({ question, sources }) => ({ question, sources }));
+		const recorded = listMissedQueries(db).map(({ question, outcomes }) => ({
+			question,
+			sources: outcomes[0].sources
+		}));
 		// Both were asked within the same millisecond, so the order between them is not fixed.
 		expect(recorded).toHaveLength(2);
 		expect(recorded).toEqual(
@@ -388,7 +393,7 @@ describe('POST /mcp', () => {
 		// A query without results is recorded: none ran.
 		expect(listMissedQueries(db)).toEqual([]);
 		await tool('query', { query: 'zebracrossing' });
-		expect(listMissedQueries(db)).toMatchObject([{ keys: [{ name: 'all' }] }]);
+		expect(listMissedQueries(db)).toMatchObject([{ outcomes: [{ keys: [{ name: 'all' }] }] }]);
 	});
 
 	it('rejects a missing or unknown key before any MCP message', async () => {
@@ -443,7 +448,7 @@ describe('POST /mcp', () => {
 		expect(listMissedQueries(db)).toEqual([]);
 		await tool('query', { query: 'release process', sources: ['platform-docs'] });
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'release process', sources: ['platform-docs'], count: 1 }
+			{ question: 'release process', count: 1, outcomes: [{ sources: ['platform-docs'] }] }
 		]);
 	});
 

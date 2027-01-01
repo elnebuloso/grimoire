@@ -300,7 +300,7 @@ describe('agentQuery', () => {
 		expect(result).toMatchObject({ missed: false, unknown: ['terraform'] });
 		expect(result.markdown).toMatch(/\n\nNot in any searched source: terraform$/);
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'rollback terraform', unknownWords: ['terraform'] }
+			{ question: 'rollback terraform', outcomes: [{ unknownWords: ['terraform'] }] }
 		]);
 	});
 
@@ -309,8 +309,8 @@ describe('agentQuery', () => {
 		agentQuery(db, { query: 'kubernetes', sources: ['platform-docs'] }, 'all');
 
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'kubernetes', otherSources: null },
-			{ question: 'invoices', unknownWords: null, otherSources: ['billing-docs'] }
+			{ question: 'kubernetes', outcomes: [{ otherSources: null }] },
+			{ question: 'invoices', outcomes: [{ unknownWords: null, otherSources: ['billing-docs'] }] }
 		]);
 	});
 
@@ -327,16 +327,18 @@ describe('agentQuery', () => {
 			expect(JSON.stringify(result)).not.toContain('billing-docs');
 		}
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'rollback invoices', unknownWords: ['invoices'] },
-			{ question: 'invoices', unknownWords: null }
+			{ question: 'rollback invoices', outcomes: [{ unknownWords: ['invoices'] }] },
+			{ question: 'invoices', outcomes: [{ unknownWords: null }] }
 		]);
 		for (const entry of listMissedQueries(db)) {
-			expect(entry).toMatchObject({
-				sources: null,
-				readable: ['platform-docs', 'wiki'],
-				otherSources: null,
-				outsideSources: ['billing-docs']
-			});
+			expect(entry.outcomes).toMatchObject([
+				{
+					sources: null,
+					readable: ['platform-docs', 'wiki'],
+					otherSources: null,
+					outsideSources: ['billing-docs']
+				}
+			]);
 		}
 	});
 
@@ -354,7 +356,7 @@ describe('agentQuery', () => {
 		);
 
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'kubernetes', sources: ['billing-docs', 'platform-docs'] }
+			{ question: 'kubernetes', outcomes: [{ sources: ['billing-docs', 'platform-docs'] }] }
 		]);
 	});
 });

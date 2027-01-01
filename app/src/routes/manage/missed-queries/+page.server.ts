@@ -2,10 +2,10 @@ import { error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { database } from '#lib/server/db/index.js';
 import {
+	frequentWords,
 	listMissedQueries,
 	queryList,
 	removeMissedQueries,
-	removeMissedQuery,
 	sourceNames
 } from '#lib/server/missed-queries.js';
 import { listedRows, listPage, readListParams } from '#lib/list.js';
@@ -26,17 +26,23 @@ export const load: PageServerLoad = ({ url }) => {
 		slugs?.map((slug) => ({ id: ids.get(slug), name: nameOf(slug) }));
 	const all = listMissedQueries(db);
 	const queries = listPage(all, params, spec);
+	const wordsOfAll = frequentWords(all);
 	return {
 		queries: {
 			...queries,
 			rows: queries.rows.map((query) => ({
 				...query,
-				sources: named(query.sources),
-				readable: query.readable === 'all' ? query.readable : named(query.readable),
-				otherSources: linked(query.otherSources),
-				outsideSources: linked(query.outsideSources)
+				outcomes: query.outcomes.map((outcome) => ({
+					...outcome,
+					sources: linked(outcome.sources),
+					readable: outcome.readable === 'all' ? outcome.readable : named(outcome.readable),
+					otherSources: linked(outcome.otherSources),
+					outsideSources: linked(outcome.outsideSources)
+				}))
 			}))
 		},
+		/** The words missing most often in what is listed; null where no list of this page has any. */
+		words: wordsOfAll.length > 0 ? frequentWords(listedRows(all, params, spec)) : null,
 		search: params.search,
 		outcome: params.filters.outcome,
 		/** When the latest of all was asked: what came later is not in the list yet. */
@@ -47,7 +53,7 @@ export const load: PageServerLoad = ({ url }) => {
 export const actions = {
 	remove: async ({ request }) => {
 		// One already gone is what was asked for.
-		removeMissedQuery(database(), Number((await request.formData()).get('id')));
+		removeMissedQueries(database(), [Number((await request.formData()).get('id'))]);
 	},
 	removeListed: async ({ request }) => {
 		const data = await request.formData();

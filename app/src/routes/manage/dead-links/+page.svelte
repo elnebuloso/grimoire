@@ -5,18 +5,14 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import SourceLabel from '#lib/components/SourceLabel.svelte';
-	import { linkFile, MISSING } from '#lib/dead-links.js';
+	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import { FIX, linkFile, MISSING } from '#lib/dead-links.js';
+	import { isWebUrl } from '#lib/source-fields.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	type Link = PageProps['data']['links']['rows'][number];
-
-	const HINT: Record<Link['missing'], () => string> = {
-		page: m.dead_link_page_hint,
-		section: m.dead_link_section_hint,
-		outside: m.dead_link_outside_hint
-	};
 
 	const UNCHECKED_SHOWN = 5;
 	const sourcePage = (id: string) => resolve('/manage/sources/[id]/[[tab=tab]]', { id });
@@ -25,7 +21,14 @@
 		`${resolve('/manage/dead-links/list')}?${new URLSearchParams({ source: id, search: data.search })}`;
 </script>
 
-<PageHead title={m.dead_links()}>{m.dead_links_lead()}</PageHead>
+<PageHead title={m.dead_links()}
+	><p>
+		{m.dead_links_lead()}
+		<a href="https://elnebuloso.github.io/grimoire/writing/#ids-and-links"
+			>{m.dead_links_handbook_link()}</a
+		>
+	</p></PageHead
+>
 
 <!-- A long path breaks after a slash first. -->
 {#snippet path(text: string)}{#each text.split('/') as part, index (index)}{#if index > 0}/<wbr
@@ -37,19 +40,39 @@
 		>{/each}
 {/snippet}
 
+<!-- A source that fails or is paused gets no next sync, which a repaired link waits for. -->
+{#snippet synced(id: string)}
+	{@const { lastSync, state } = data.synced[id]}
+	{#if lastSync}
+		<div class="fact">
+			{m.source_last_sync()}: <DateTime value={lastSync} timeZone={data.timeZone} />
+			{#if state === 'error' || state === 'paused'}<a href={sourcePage(id)}
+					><StatusBadge {state} /></a
+				>{/if}
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet source(link: Link)}
 	{@const label = m.list_copy({ count: data.counts[link.sourceId] })}
 	{@const id = String(link.sourceId)}
+	{@const repository = data.repositories[id]}
 	<div class="source">
-		<SourceLabel name={link.name} slug={link.source} href={sourcePage(id)} />
-		{#if data.lastSync[id]}
-			<span class="synced"
-				>{m.source_last_sync()}: <DateTime
-					value={data.lastSync[id]}
-					timeZone={data.timeZone}
-				/></span
-			>
-		{/if}
+		<div class="about">
+			<div class="name" title={link.name}>
+				<SourceLabel name={link.name} slug={link.source} href={sourcePage(id)} inline />
+			</div>
+			{@render synced(id)}
+			{#if repository}
+				<div class="fact" title="{repository.address} ({repository.branch})">
+					{m.source_section_repository()}:
+					{#if isWebUrl(repository.address)}<a href={repository.address} rel="external"
+							>{repository.address.replace(/^https?:\/\//, '')}</a
+						>{:else}{repository.address}{/if}
+					(<code>{repository.branch}</code>)
+				</div>
+			{/if}
+		</div>
 		<div class="copy">
 			<CopyButton href={listOf(id)} {label} buttonLabel="{label}: {link.name}" />
 		</div>
@@ -57,6 +80,16 @@
 {/snippet}
 
 <section class="sheet only" aria-label={m.dead_links()}>
+	{#if data.problems.length > 0}
+		<dl>
+			{#each data.problems as problem (problem)}
+				<div>
+					<dt>{MISSING[problem]()}</dt>
+					<dd>{FIX[problem]()}</dd>
+				</div>
+			{/each}
+		</dl>
+	{/if}
 	<DataTable
 		label={m.dead_links()}
 		list={data.links}
@@ -85,7 +118,6 @@
 			<td><code>{@render path(link.written ?? link.target)}</code></td>
 			<td class="problem">
 				{MISSING[link.missing]()}
-				<div class="hint">{HINT[link.missing]()}</div>
 			</td>
 		{/snippet}
 		{#snippet empty()}
@@ -103,38 +135,58 @@
 					{m.dead_links_none_in({ name: data.source.name })}
 				{/if}
 			</p>
-			{#if !data.search && data.source === undefined && data.unchecked.length > 0}
-				<div class="muted unchecked">
-					{m.dead_links_unchecked({ count: data.unchecked.length })}
-					{@render names(data.unchecked.slice(0, UNCHECKED_SHOWN))}
-					{#if data.unchecked.length > UNCHECKED_SHOWN}
-						<details>
-							<summary
-								>{m.key_scope_more({ count: data.unchecked.length - UNCHECKED_SHOWN })}</summary
-							>
-							{@render names(data.unchecked.slice(UNCHECKED_SHOWN))}
-						</details>
-					{/if}
-				</div>
-			{/if}
+			{#if !data.search && data.source}{@render synced(data.source.id)}{/if}
 		{/snippet}
 	</DataTable>
+	{#if !data.search && data.source === undefined && data.unchecked.length > 0}
+		<div class="muted">
+			{m.dead_links_unchecked({ count: data.unchecked.length })}
+			{@render names(data.unchecked.slice(0, UNCHECKED_SHOWN))}
+			{#if data.unchecked.length > UNCHECKED_SHOWN}
+				<details>
+					<summary>{m.key_scope_more({ count: data.unchecked.length - UNCHECKED_SHOWN })}</summary>
+					{@render names(data.unchecked.slice(UNCHECKED_SHOWN))}
+				</details>
+			{/if}
+		</div>
+	{/if}
 </section>
 
 <style>
 	.source {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--s3);
+	}
+	/* One line each, which a message beside the button shortens: wrapped, it would move the table. */
+	.about {
+		flex: 1;
+		/* Else a name of any length widens the table. */
+		contain: inline-size;
+	}
+	.name > :global(.label) {
+		display: flex;
+		flex-wrap: nowrap;
+	}
+	.name :global(.name) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.name :global(code) {
+		flex: none;
 	}
 	.copy {
 		display: flex;
 		flex-direction: row-reverse;
 		align-items: center;
 		gap: var(--s3);
-		/* Here the button keeps its place on a line of its own too, whatever is said beside it. */
-		margin-inline-start: auto;
+	}
+	.copy :global(button) {
+		flex: none;
+	}
+	.copy :global([role='status']) {
+		max-width: 14rem;
 	}
 	/* Else the section below the file takes the room of the target. */
 	th[scope='row'] {
@@ -146,17 +198,37 @@
 		overflow-wrap: anywhere;
 	}
 	.included,
-	.synced,
+	.fact,
 	.hint {
 		color: var(--muted);
 		font-size: var(--fs-3);
 		overflow-wrap: anywhere;
 	}
-	.unchecked {
-		margin-top: var(--s2);
-	}
-	/* Else a hint takes the room of the paths. */
 	.problem {
-		width: 28%;
+		white-space: nowrap;
+	}
+	dl {
+		display: grid;
+		gap: var(--s1);
+		color: var(--muted);
+		font-size: var(--fs-3);
+	}
+	dt,
+	dd {
+		display: inline;
+	}
+	dt {
+		font-weight: 600;
+	}
+	dt::after {
+		content: ':';
+	}
+	.fact {
+		overflow-x: clip;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.fact a {
+		margin-inline-start: var(--s1);
 	}
 </style>

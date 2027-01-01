@@ -3,6 +3,7 @@ import {
 	dateIn,
 	formatDate,
 	formatDateTime,
+	formatRecentDateTime,
 	formatShortDateTime,
 	parseTimeZone
 } from './time-zone';
@@ -35,6 +36,11 @@ describe('formatDateTime', () => {
 		expect(formatShortDateTime('2026-10-29T18:06:56.148Z', 'de', 'Europe/Berlin')).toBe(
 			'29.10.26, 19:06'
 		);
+	});
+
+	it('shows a time of the last weeks with the month by name, without year and zone', () => {
+		expect(formatRecentDateTime(instant, 'en', 'UTC')).toBe('Oct 29, 6:06 PM');
+		expect(formatRecentDateTime(instant, 'de', 'Europe/Berlin')).toBe('29. Okt., 19:06');
 	});
 
 	it('follows daylight saving time', () => {

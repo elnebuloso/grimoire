@@ -247,9 +247,11 @@
 		}
 	],
 	"list_filters_clear": "Filter zurücksetzen",
+	"list_filtered": "{count: number} von {total: number}, gefiltert nach {filters}",
+	"list_filter_search": "„{search}“",
 	"source_state_error": "Fehler",
 	"source_state_ok": "ok",
-	"key_scope_more": "und {count} weitere",
+	"key_scope_more": "und {count} mehr",
 	"list_search_sources": "Nach Name, Slug oder Beschreibung filtern",
 	"users_search": "Nach E-Mail filtern",
 	"apikeys_search": "Nach Name oder Besitzer filtern",
@@ -511,11 +513,12 @@
 	"apikeys_error_valid_until": "Gib das Datum als JJJJ-MM-TT ein.",
 	"apikeys_error_valid_until_past": "Das Datum muss heute oder später sein.",
 	"missed_title": "Abfragen ohne Treffer",
+	"missed_words": "Fehlt oft:",
+	"missed_word_filter": "Nach „{word}“ filtern",
 	"missed_intro": "Was Agents in den letzten 30 Tagen mit einem API-Key gefragt haben und die durchsuchte Dokumentation nicht oder nur teilweise beantwortet hat.",
 	"missed_handbook_link": "So liest du diese Liste",
 	"missed_none": "Keine Abfrage ohne Treffer in den letzten 30 Tagen. Hier erscheinen Fragen von Agents, die nichts finden oder Wörter enthalten, die keine durchsuchte Quelle kennt.",
 	"missed_count": "Anzahl",
-	"missed_unknown_words": "Was fehlte",
 	"missed_nothing_found": "Nichts gefunden",
 	"missed_partly": "Teilweise beantwortet, ohne:",
 	"missed_outcome": "Ergebnis",
@@ -527,8 +530,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": ", was dieser Key nicht liest.",
-				"countPlural=other": ", was diese Keys nicht lesen."
+				"countPlural=one": ". Das liest dieser Key nicht.",
+				"countPlural=other": ". Das lesen diese Keys nicht."
 			}
 		}
 	],
@@ -542,7 +545,7 @@
 			}
 		}
 	],
-	"missed_last_asked": "Zuletzt gefragt",
+	"missed_last_asked": "Zuletzt gefragt ({zone})",
 	"source_history": "Sync-Verlauf",
 	"source_history_none": "Es lief noch kein Sync.",
 	"source_history_runs": "{runs} Läufe",
@@ -550,7 +553,8 @@
 	"source_history_unchanged": "unverändert",
 	"source_history_failed": "fehlgeschlagen",
 	"source_history_cancelled": "abgebrochen",
-	"dead_links_lead": "Links in einer Seite, die zu keiner Seite und keiner Überschrift ihrer Quelle führen. Der Dateiname öffnet die Datei an der Zeile beim Git-Host; ein reparierter Link verschwindet hier mit dem nächsten Sync.",
+	"dead_links_lead": "Links in einer Seite, die zu keiner Seite und keiner Überschrift ihrer Quelle führen. Ein reparierter Link verschwindet hier mit dem nächsten Sync seiner Quelle.",
+	"dead_links_handbook_link": "Welche Links als tot gelten",
 	"dead_links_none": "Keine synchronisierte Quelle hat einen toten Link.",
 	"dead_links_unchecked": [
 		{
@@ -931,7 +935,7 @@
 	"list_copy": "Liste kopieren ({count: number})",
 	"dead_links_of": "Tote Links in {name} ({count})",
 	"missed_question_hint": "Ohne weitere Angabe über alle Quellen gefragt. Öffnet sich auf der Startseite.",
-	"missed_start_all": "Die Startseite durchsucht alle Quellen.",
+	"missed_start_all": "Die Startseite durchsucht alle Quellen und findet womöglich mehr.",
 	"missed_searched": "Durchsucht:",
 	"missed_searched_readable": [
 		{
@@ -943,7 +947,7 @@
 			}
 		}
 	],
-	"missed_unknown_words_hint": "Ein fehlendes Thema, ein Tippfehler oder eine andere Sprache als die der Dokumentation.",
+	"missed_unknown_words_hint": "Ein fehlendes Wort ist ein fehlendes Thema, ein Tippfehler oder aus einer anderen Sprache als die Dokumentation.",
 	"missed_key_reads": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -988,7 +992,8 @@
 			}
 		}
 	],
-	"missed_list_heading": "Fragen, die die Dokumentation in {name} in den 30 Tagen bis zum {date} nicht oder nur teilweise beantwortet hat ({count: number})",
+	"missed_list_heading": "Fragen, die die Dokumentation in {name} in den 30 Tagen bis zum {date} nicht oder nur teilweise beantwortet hat ({count})",
+	"missed_list_by_key": "einem Key oder seinem Besitzer",
 	"missed_list_asked": [
 		{
 			"declarations": ["input count", "input question", "local countPlural = count: plural"],

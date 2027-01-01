@@ -3,10 +3,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import { createApiKey, revokeApiKey } from './api-keys';
 import { openDatabase } from './db/schema';
 import {
+	countMissedQueries,
+	frequentWords,
 	listMissedQueries,
 	recordMissedQuery,
-	removeMissedQueries,
-	removeMissedQuery
+	removeMissedQueries
 } from './missed-queries';
 
 let db: DatabaseSync;
@@ -26,60 +27,30 @@ beforeEach(() => {
 });
 
 describe('missed queries', () => {
-	it('lists each question once per set of sources with how often and when it was last asked', () => {
-		recordMissedQuery(db, { question: 'release process', sources: null, readable: 'all' }, NOW);
-		recordMissedQuery(
-			db,
-			{ question: 'release process', sources: null, readable: 'all' },
-			daysLater(1)
-		);
-		recordMissedQuery(
-			db,
-			{ question: 'release process', sources: ['platform-docs'], readable: 'all' },
-			NOW
-		);
-		recordMissedQuery(
-			db,
-			{ question: 'vpn', sources: ['platform-docs'], readable: 'all' },
-			daysLater(2)
-		);
+	it('lists each question once with how often, when it was last asked and what came of it', () => {
+		const ask = (question: string, sources: string[] | null, days: number) =>
+			recordMissedQuery(db, { question, sources, readable: 'all' }, daysLater(days));
+		ask('release process', null, 0);
+		ask('release process', null, 1);
+		ask('release process', ['platform-docs'], 0);
+		ask('vpn', ['platform-docs'], 2);
 
+		const nothing = { unknownWords: null, otherSources: null, outsideSources: null, keys: [] };
 		expect(listMissedQueries(db)).toEqual([
 			{
 				id: 4,
 				question: 'vpn',
-				sources: ['platform-docs'],
 				count: 1,
 				lastAskedAt: '2026-11-01T12:00:00.000Z',
-				unknownWords: null,
-				otherSources: null,
-				outsideSources: null,
-				readable: 'all',
-				keys: []
+				outcomes: [{ ...nothing, sources: ['platform-docs'], readable: 'all' }]
 			},
 			{
 				id: 2,
 				question: 'release process',
-				sources: null,
-				count: 2,
+				count: 3,
 				lastAskedAt: '2026-10-31T12:00:00.000Z',
-				unknownWords: null,
-				otherSources: null,
-				outsideSources: null,
-				readable: 'all',
-				keys: []
-			},
-			{
-				id: 3,
-				question: 'release process',
-				sources: ['platform-docs'],
-				count: 1,
-				lastAskedAt: '2026-10-30T12:00:00.000Z',
-				unknownWords: null,
-				otherSources: null,
-				outsideSources: null,
-				readable: 'all',
-				keys: []
+				// Nothing in all sources: that one of them was asked alone too tells nothing more.
+				outcomes: [{ ...nothing, sources: null, readable: 'all' }]
 			}
 		]);
 	});
@@ -102,85 +73,113 @@ describe('missed queries', () => {
 		);
 
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'vpn setup', count: 2, unknownWords: null },
-			{ question: 'sso jwt', count: 1, unknownWords: ['jwt'] }
+			{ question: 'vpn setup', count: 2, outcomes: [{ unknownWords: null }] },
+			{ question: 'sso jwt', count: 1, outcomes: [{ unknownWords: ['jwt'] }] }
 		]);
 	});
 
-	it('records several sources sorted, so the same set in another order counts as one', () => {
-		recordMissedQuery(
-			db,
-			{ question: 'vpn', sources: ['platform-docs', 'billing-docs'], readable: 'all' },
-			NOW
+	it('tells apart what keys with different sources got, each with its own sources and keys', () => {
+		const keys = ['laptop', 'ci'].map(
+			(name) => (createApiKey(db, name, 'all', null, null) as { id: number }).id
 		);
-		recordMissedQuery(
-			db,
-			{ question: 'vpn', sources: ['billing-docs', 'platform-docs'], readable: 'all' },
-			NOW
-		);
+		const ask = (query: Partial<Parameters<typeof recordMissedQuery>[1]>, days: number) =>
+			recordMissedQuery(
+				db,
+				{ question: 'vpn linux', sources: null, readable: 'all', ...query },
+				daysLater(days)
+			);
+		ask({ unknownWords: ['linux'], keyId: keys[0] }, 0);
+		ask({ readable: ['wiki'], outsideSources: ['infra'], keyId: keys[1] }, 1);
+		ask({ sources: ['wiki'], unknownWords: ['linux', 'vpn'], otherSources: ['infra'] }, 2);
 
 		expect(listMissedQueries(db)).toMatchObject([
-			{ question: 'vpn', sources: ['billing-docs', 'platform-docs'], count: 2 }
+			{
+				count: 3,
+				outcomes: [
+					{ sources: ['wiki'], unknownWords: ['linux', 'vpn'], otherSources: ['infra'], keys: [] },
+					{
+						sources: null,
+						readable: ['wiki'],
+						unknownWords: null,
+						outsideSources: ['infra'],
+						keys: [{ name: 'ci' }]
+					},
+					{ readable: 'all', unknownWords: ['linux'], keys: [{ name: 'laptop' }] }
+				]
+			}
 		]);
 	});
 
-	it('keeps apart what keys with different sources asked, and removes one with all its asks', () => {
-		const question = 'vpn';
-		recordMissedQuery(db, { question, sources: null, readable: 'all' }, NOW);
-		recordMissedQuery(db, { question, sources: null, readable: ['wiki', 'billing-docs'] }, NOW);
-		recordMissedQuery(
-			db,
-			{ question, sources: null, readable: ['billing-docs', 'wiki'], outsideSources: ['infra'] },
-			daysLater(1)
+	it('keeps a key that lacks a source apart from one that could not have found it either', () => {
+		const ask = (readable: string[], outsideSources: string[] | null) =>
+			recordMissedQuery(db, { question: 'vpn', sources: null, readable, outsideSources }, NOW);
+		ask(['wiki'], ['infra']);
+		ask(['infra'], null);
+
+		const [{ count, outcomes }] = listMissedQueries(db);
+		expect(count).toBe(2);
+		expect(outcomes.map(({ readable, outsideSources }) => ({ readable, outsideSources }))).toEqual(
+			expect.arrayContaining([
+				{ readable: ['wiki'], outsideSources: ['infra'] },
+				{ readable: ['infra'], outsideSources: null }
+			])
 		);
-		const [limited, all] = listMissedQueries(db);
-		expect(limited).toMatchObject({
-			count: 2,
-			readable: ['billing-docs', 'wiki'],
-			outsideSources: ['infra']
+	});
+
+	it('gathers what keys that got the same searched between them', () => {
+		const ask = (question: string, sources: string[] | null, readable: 'all' | string[]) =>
+			recordMissedQuery(db, { question, sources, readable }, NOW);
+		ask('read', null, ['wiki', 'billing-docs']);
+		ask('read', null, ['infra', 'wiki']);
+		ask('asked', ['wiki', 'infra'], 'all');
+		ask('asked', ['billing-docs'], ['billing-docs', 'wiki']);
+		ask('both', ['infra'], ['infra', 'wiki']);
+		ask('both', null, ['wiki']);
+
+		const searched = Object.fromEntries(
+			listMissedQueries(db).map(({ question, outcomes }) => [
+				question,
+				outcomes.map(({ sources, readable }) => ({ sources, readable }))
+			])
+		);
+		expect(searched).toEqual({
+			read: [{ sources: null, readable: ['billing-docs', 'infra', 'wiki'] }],
+			asked: [{ sources: ['billing-docs', 'infra', 'wiki'], readable: 'all' }],
+			both: [{ sources: ['infra', 'wiki'], readable: ['infra', 'wiki'] }]
 		});
-		expect(all).toMatchObject({ count: 1, readable: 'all', outsideSources: null });
-
-		removeMissedQuery(db, limited.id);
-		expect(listMissedQueries(db)).toEqual([all]);
-		// Gone already.
-		removeMissedQuery(db, limited.id);
-		expect(listMissedQueries(db)).toEqual([all]);
 	});
 
-	it('counts spellings of a question as one entry, shown as last asked and removed together', () => {
-		const ask = (question: string, sources: string[] | null, days: number) =>
-			recordMissedQuery(db, { question, sources, readable: 'all' }, daysLater(days));
-		ask('Kubernetes ingress annotations?', null, 0);
-		ask('kubernetes ingress annotations', null, 1);
-		ask('kubernetes ingress annotations', ['platform-docs'], 2);
-
-		const [other, entry] = listMissedQueries(db);
-		expect(entry).toMatchObject({ question: 'kubernetes ingress annotations', count: 2 });
-		expect(other).toMatchObject({ sources: ['platform-docs'], count: 1 });
-
-		removeMissedQuery(db, entry.id);
-		expect(count()).toBe(1);
-		expect(listMissedQueries(db)).toEqual([other]);
-	});
-
-	it('removes several entries with every ask and spelling, and only them', () => {
+	it('removes a question with every ask, spelling and outcome, and only it', () => {
 		const ask = (question: string, readable: 'all' | string[], days: number) =>
 			recordMissedQuery(db, { question, sources: null, readable }, daysLater(days));
 		ask('VPN?', 'all', 0);
-		ask('vpn', 'all', 1);
-		ask('vpn', ['wiki'], 2);
-		ask('sso', 'all', 3);
-		db.exec(
-			`INSERT INTO missed_queries (question, asked_at) VALUES ('old', '${daysLater(4).toISOString()}')`
-		);
-		const [old, sso, limited, vpn] = listMissedQueries(db);
+		ask('vpn', ['wiki'], 1);
+		ask('sso', 'all', 2);
+		ask('jwt', 'all', 3);
+		const [jwt, sso, vpn] = listMissedQueries(db);
+		expect(countMissedQueries(db)).toBe(3);
+		expect(vpn).toMatchObject({ question: 'vpn', count: 2 });
 
-		removeMissedQueries(db, [vpn.id, old.id]);
-		expect(listMissedQueries(db)).toEqual([sso, limited]);
-		expect(count()).toBe(2);
+		removeMissedQueries(db, [vpn.id, jwt.id]);
+		expect(listMissedQueries(db)).toEqual([sso]);
+		expect(count()).toBe(1);
+		// Gone already, and none at all.
+		removeMissedQueries(db, [vpn.id]);
 		removeMissedQueries(db, []);
-		expect(count()).toBe(2);
+		expect(count()).toBe(1);
+	});
+
+	it('names the words missing in several questions, the most frequent first', () => {
+		const ask = (question: string, unknownWords: string[], readable: 'all' | string[] = 'all') =>
+			recordMissedQuery(db, { question, sources: null, readable, unknownWords }, NOW);
+		ask('a', ['helm', 'terraform']);
+		ask('b', ['helm', 'terraform']);
+		ask('c', ['terraform']);
+		// Often asked, but one question.
+		ask('d', ['vault']);
+		ask('d', ['vault', 'x'], ['wiki']);
+
+		expect(frequentWords(listMissedQueries(db))).toEqual(['terraform', 'helm']);
 	});
 
 	it('names every key that asked and its owner, of a revoked one only the name', () => {
@@ -201,10 +200,14 @@ describe('missed queries', () => {
 		expect(listMissedQueries(db)).toMatchObject([
 			{
 				count: 4,
-				keys: [
-					{ name: 'ci', owner: null, revoked: true },
-					{ name: 'laptop', owner: 'ann@example.com', revoked: false },
-					{ name: 'old', owner: null, revoked: true }
+				outcomes: [
+					{
+						keys: [
+							{ name: 'ci', owner: null, revoked: true },
+							{ name: 'laptop', owner: 'ann@example.com', revoked: false },
+							{ name: 'old', owner: null, revoked: true }
+						]
+					}
 				]
 			}
 		]);
@@ -215,9 +218,8 @@ describe('missed queries', () => {
 			`INSERT INTO missed_queries (question, asked_at) VALUES ('old', '${NOW.toISOString()}')`
 		);
 		const [entry] = listMissedQueries(db);
-		expect(entry.readable).toBeNull();
-		expect(entry.keys).toEqual([]);
-		removeMissedQuery(db, entry.id);
+		expect(entry.outcomes).toMatchObject([{ sources: null, readable: null, keys: [] }]);
+		removeMissedQueries(db, [entry.id]);
 		expect(count()).toBe(0);
 	});
 

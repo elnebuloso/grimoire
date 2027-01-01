@@ -9,6 +9,7 @@ let db: DatabaseSync;
 const ADMIN = { id: 1, email: 'admin@example.com', roles: ['admin'] };
 
 vi.mock('#lib/server/db/index.js', () => ({ database: () => db }));
+vi.mock('$app/env/private', () => ({ TZ: 'Europe/Berlin' }));
 
 function addDeadLink(sourceId: number, file: string, target: string) {
 	const pageId = db
@@ -38,6 +39,8 @@ beforeEach(() => {
 			(2, 'billing-docs', 'Billing docs', 'https://git.example.com/d.git', 'main', '');
 	`);
 });
+
+const PAGE_MISSING = 'Page missing: Moved, deleted or mistyped. Correct the link or remove it.';
 
 interface Loaded {
 	links: { rows: { source: string; target: string }[]; total: number; pageCount: number };
@@ -106,13 +109,19 @@ describe('dead links page', () => {
 		expect((load() as { source?: unknown }).source).toBeUndefined();
 	});
 
-	it('names the sources never synced only where no dead link is left, and since when a list is', () => {
+	it('names the sources never synced, and how a source with dead links is synced', () => {
 		const lastSync = '2026-10-30T12:00:00.000Z';
 		db.exec(`UPDATE sources SET last_synced_at = '${lastSync}' WHERE id = 1`);
-		expect(load()).toMatchObject({ unchecked: [{ id: '2', name: 'Billing docs' }] });
-
 		addDeadLink(1, 'a.md', 'x');
-		expect(load()).toMatchObject({ unchecked: [], lastSync: { 1: lastSync } });
+		expect(load()).toMatchObject({
+			unchecked: [{ id: '2', name: 'Billing docs' }],
+			synced: { 1: { lastSync, state: 'synced' } }
+		});
+
+		db.exec('UPDATE sources SET paused = 1 WHERE id = 1');
+		expect(load()).toMatchObject({ synced: { 1: { state: 'paused' } } });
+		db.exec("UPDATE sources SET error = 'x' WHERE id = 1");
+		expect(load()).toMatchObject({ synced: { 1: { state: 'error' } } });
 	});
 
 	it('copies what is listed, on all pages', async () => {
@@ -122,11 +131,11 @@ describe('dead links page', () => {
 		expect(load()).toMatchObject({ links: { pageCount: 2 }, counts: { 1: 30, 2: 1 } });
 		const all = (await list('?source=1')).split('\n');
 		expect(all[0]).toBe('Dead links in Platform auth (30)');
-		expect(all).toHaveLength(31);
+		expect(all.filter((line) => line.startsWith('- '))).toHaveLength(30);
 
 		expect(load('?search=page-1')).toMatchObject({ links: { total: 11 }, counts: { 1: 11 } });
 		const found = (await list('?source=1&search=page-1')).split('\n');
-		expect(found[0]).toBe('Dead links in Platform auth (11)');
+		expect(found[0]).toBe('Dead links in Platform auth (11 of 30, filtered by "page-1")');
 		expect(found).toContain('- page-17.md → gone-17 (Page missing)');
 		expect(found).not.toContain('- page-7.md → gone-7 (Page missing)');
 	});
@@ -138,23 +147,28 @@ describe('dead links page', () => {
 
 		expect(await list()).toBe(
 			[
-				'Dead links in Billing docs (1)\n- index.md → z (Page missing)',
-				'Dead links in Platform auth (1)\n- a.md → x (Page missing)'
+				`Dead links in Billing docs (1)\nRepository: https://git.example.com/d (main)\n- index.md → z (Page missing)\n${PAGE_MISSING}`,
+				`Dead links in Platform auth (1)\nRepository: https://git.example.com/a (main)\n- a.md → x (Page missing)\n${PAGE_MISSING}`
 			].join('\n\n')
 		);
 	});
 
-	it('says below the links of a source what to do about those that leave it', async () => {
+	it('says once below the links of a source what to do about each problem, and when they were checked', async () => {
+		db.exec("UPDATE sources SET last_synced_at = '2026-10-30T12:00:00.000Z' WHERE id = 1");
 		addDeadLink(1, 'a.md', '../shared/caution.md');
 		addDeadLink(1, 'b.md', 'x');
-		addDeadLink(2, 'index.md', 'z');
+		addDeadLink(1, 'c.md', 'y');
 
-		expect(await list()).toBe(
-			[
-				'Dead links in Billing docs (1)\n- index.md → z (Page missing)',
-				'Dead links in Platform auth (2)\n- a.md → ../shared/caution.md (Outside the source)\n- b.md → x (Page missing)\nOutside the source: agents cannot open these files. Link to their web address instead.'
-			].join('\n\n')
-		);
+		expect((await list()).split('\n')).toEqual([
+			'Dead links in Platform auth (3)',
+			'Last sync: Oct 30, 2026, 1:00 PM GMT+1',
+			'Repository: https://git.example.com/a (main)',
+			'- a.md → ../shared/caution.md (Outside the source)',
+			'- b.md → x (Page missing)',
+			'- c.md → y (Page missing)',
+			PAGE_MISSING,
+			'Outside the source: agents cannot open these files. Link to their web address instead.'
+		]);
 	});
 
 	it('names the link as written, its line and the file that includes it', async () => {
@@ -164,12 +178,26 @@ describe('dead links page', () => {
 			UPDATE links SET written = 'lost.md', line = 2, included_file = 'shared/note.md'
 			WHERE target = 'lost'`);
 
-		expect((await list('?source=1')).split('\n').slice(1)).toEqual([
+		expect((await list('?source=1')).split('\n').slice(2, 4)).toEqual([
 			'- a.md:7 → ./gone.md (Page missing)',
 			'- shared/note.md:2, included in b.md → lost.md (Page missing)'
 		]);
 		expect((load('?search=./gone') as Loaded).links.total).toBe(1);
 		expect((load('?search=shared/note') as Loaded).links.total).toBe(1);
+	});
+
+	it('names the repository, without credentials, only where the address of a file is not known', async () => {
+		db.exec("UPDATE sources SET git_url = 'https://bot:secret@gitlab.com/a/b.git' WHERE id = 1");
+		db.exec("UPDATE sources SET git_url = 'https://bot:secret@git.example.com/d.git' WHERE id = 2");
+		addDeadLink(1, 'a.md', 'gone');
+		addDeadLink(2, 'a.md', 'gone');
+
+		expect((load() as { repositories: unknown }).repositories).toEqual({
+			1: undefined,
+			2: { address: 'https://git.example.com/d', branch: 'main' }
+		});
+		expect(await list('?source=1')).not.toContain('Repository');
+		expect(JSON.stringify(load()) + (await list())).not.toContain('secret');
 	});
 
 	it('copies the address of a file on a known Git host, without credentials', async () => {

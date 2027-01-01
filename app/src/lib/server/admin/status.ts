@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { grimoireId } from '../grimoire-id';
-import { knownFileUrl } from '../reading-links';
+import { knownFileUrl, repositoryUrl } from '../reading-links';
 import { readSnippets, renderSnippet } from '../search/query';
 import { sourceStats } from '../stats';
 import { errorKind, type SyncErrorKind } from '../sync/error-kind';
@@ -49,6 +49,8 @@ export interface DeadLink {
 	written: string | null;
 	/** The file with the link on its Git host, at its line; undefined where the host's addresses are not known. */
 	href?: string;
+	/** Where the file lies when `href` does not say it: the repository, without credentials, and its branch. */
+	repository?: { address: string; branch: string };
 	target: string;
 	/** `outside`: the link leaves the path of the source, whether or not there is a file. */
 	missing: 'page' | 'section' | 'outside';
@@ -80,12 +82,14 @@ export function deadLinks(db: DatabaseSync, sourceId?: number): DeadLink[] {
 		const file = posix.join(path, link.file);
 		// Stored as written only when it leaves the source, else as the ID of the page it means.
 		const outside = link.target.split('#')[0].split('/').includes('..');
+		const href = isWebUrl(link.includedFile)
+			? link.includedFile
+			: knownFileUrl(gitUrl, branch, link.includedFile ?? file, link.line);
 		return {
 			...link,
 			file,
-			href: isWebUrl(link.includedFile)
-				? link.includedFile
-				: knownFileUrl(gitUrl, branch, link.includedFile ?? file, link.line),
+			href,
+			repository: href ? undefined : { address: repositoryUrl(gitUrl), branch },
 			missing: outside ? 'outside' : pageExists ? 'section' : 'page'
 		};
 	});

@@ -8,14 +8,24 @@
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
 	import DateTime from '#lib/components/DateTime.svelte';
+	import { MISSED_OUTCOMES } from '#lib/copied-lists.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ActionResult } from '$app/forms';
 	import type { AskingKey } from '#lib/server/missed-queries.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	type Outcome = PageProps['data']['queries']['rows'][number]['outcomes'][number];
 
 	const KEYS_SHOWN = 3;
+	const OUTCOMES_SHOWN = 3;
+	const narrowed = ({ sources, readable }: Outcome) => sources !== undefined || readable !== 'all';
+	// The other filters and the sort stay.
+	const wordQuery = (word: string) =>
+		new URLSearchParams([
+			...[...page.url.searchParams].filter(([name]) => name !== 'search' && name !== 'page'),
+			['search', word]
+		]).toString();
 	const tryQuery = (question: string) => new URLSearchParams({ q: question }).toString();
 	const keyList = ({ name, owner }: AskingKey) =>
 		// The list of keys searches in name and owner, one behind the other.
@@ -29,15 +39,11 @@
 		return `${characters.slice(0, NAME_LENGTH).join('').trimEnd()}…`;
 	}
 
-	const OUTCOMES: Record<string, () => string> = {
-		nothing: m.missed_nothing_found,
-		partly: m.missed_answered_partly
-	};
 	// What the entries to remove have in common, as the filters say it.
 	const listed = $derived.by(() => {
 		const search = short(data.search);
 		if (!data.outcome) return m.missed_remove_listed_search({ search });
-		const outcome = OUTCOMES[data.outcome]?.() ?? data.outcome;
+		const outcome = MISSED_OUTCOMES[data.outcome]?.() ?? data.outcome;
 		return data.search
 			? m.missed_remove_listed_both({ search, outcome })
 			: m.missed_remove_listed_outcome({ outcome });
@@ -59,15 +65,81 @@
 	{/each}
 {/snippet}
 
-{#snippet sourceLinks(sources: { id?: number; name: string }[], toDescription = false)}
+{#snippet sourceLinks(sources: { id?: number; name: string }[], tab: 'settings' | 'pages')}
 	{#each sources as { id, name }, index (index)}{index > 0
 			? ', '
 			: ''}{#if id === undefined}{name}{:else}<a
-				href="{resolve('/manage/sources/[id]/[[tab=tab]]', {
-					id: String(id),
-					tab: toDescription ? 'settings' : undefined
-				})}{toDescription ? '#description' : ''}">{name}</a
+				href="{resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(id), tab })}{tab ===
+				'settings'
+					? '#description'
+					: ''}">{name}</a
 			>{/if}{/each}
+{/snippet}
+
+{#snippet wordLinks(words: string[])}
+	{#each words as word, index (word)}{index > 0 ? ', ' : ''}<a
+			href="{resolve('/manage/missed-queries')}?{wordQuery(word)}"
+			aria-label={m.missed_word_filter({ word })}><code>{word}</code></a
+		>{/each}
+{/snippet}
+
+{#snippet asked({ sources, readable, otherSources, keys: asking }: Outcome)}
+	{@const count = asking.length || 1}
+	{#if sources}
+		<div class="note">
+			{m.missed_searched()}
+			{#if otherSources}{@render sourceLinks(sources, 'settings')}{:else}{sources
+					.map(({ name }) => name)
+					.join(', ')}{/if}
+		</div>
+		{#if readable && readable !== 'all'}
+			<div class="note">
+				<KeyScope label={m.missed_key_reads({ count })} sources={readable} names />
+			</div>
+		{/if}
+	{:else if !readable}
+		<div class="note">{m.missed_searched()} {m.missed_readable_unknown()}</div>
+	{:else if readable !== 'all'}
+		<div class="note">
+			<KeyScope label={m.missed_searched_readable({ count })} sources={readable} names />
+		</div>
+	{/if}
+	{#if asking.length > 0}
+		<div class="note">
+			{m.missed_asked_with()}
+			{@render keys(asking.slice(0, KEYS_SHOWN))}
+			{#if asking.length > KEYS_SHOWN}
+				<details>
+					<summary>{m.key_scope_more({ count: asking.length - KEYS_SHOWN })}</summary>
+					{@render keys(asking.slice(KEYS_SHOWN))}
+				</details>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet result({ unknownWords, otherSources, outsideSources, keys: asking }: Outcome)}
+	{@const owners = new Set(asking.flatMap(({ owner }) => owner ?? [])).size}
+	{#if unknownWords}{m.missed_partly()}
+		{@render wordLinks(unknownWords)}{:else}{m.missed_nothing_found()}{/if}
+	{#if otherSources}<div class="note">
+			{m.missed_found_in()}
+			{@render sourceLinks(otherSources, 'settings')}{m.missed_found_elsewhere()}
+		</div>{/if}
+	{#if outsideSources}<div class="note">
+			{m.missed_found_in()}
+			{@render sourceLinks(outsideSources, 'pages')}{m.missed_found_outside({
+				count: asking.length || 1
+			})}
+			{#if owners > 0}{m.missed_ask_owner({ count: owners })}{/if}
+		</div>{/if}
+{/snippet}
+
+<!-- With what was searched and by which keys: what holds for one of them does not for another. -->
+{#snippet results(outcomes: Outcome[])}
+	{#each outcomes as outcome, index (index)}
+		<li>{@render result(outcome)}{@render asked(outcome)}</li>
+	{/each}
 {/snippet}
 
 <PageHead title={m.missed_title()}
@@ -80,6 +152,20 @@
 >
 
 <section class="sheet only" aria-label={m.missed_title()}>
+	{#if data.words}
+		<!-- It stays while a filter leaves no such word, so the list keeps its place. -->
+		<p class="words">
+			{#if data.words.length > 0}<span>{m.missed_words()}</span>{/if}
+			{#each data.words as word (word)}
+				<a
+					href="{resolve('/manage/missed-queries')}?{wordQuery(word)}"
+					aria-label={m.missed_word_filter({ word })}
+					aria-current={data.search === word ? 'true' : undefined}
+					title={word}><code>{word}</code></a
+				>
+			{/each}
+		</p>
+	{/if}
 	<DataTable
 		label={m.missed_title()}
 		list={data.queries}
@@ -89,14 +175,17 @@
 			{
 				name: 'outcome',
 				label: m.missed_outcome(),
-				options: Object.entries(OUTCOMES).map(([value, label]) => ({ value, label: label() }))
+				options: Object.entries(MISSED_OUTCOMES).map(([value, label]) => ({
+					value,
+					label: label()
+				}))
 			}
 		]}
 		columns={[
 			{ label: m.missed_question(), sort: 'question', hint: m.missed_question_hint() },
-			{ label: m.missed_unknown_words(), hint: m.missed_unknown_words_hint() },
+			{ label: m.missed_outcome(), hint: m.missed_unknown_words_hint() },
 			{ label: m.missed_count(), sort: 'count', numeric: true, descending: true },
-			{ label: m.missed_last_asked(), sort: 'asked', descending: true },
+			{ label: m.missed_last_asked({ zone: data.timeZone }), sort: 'asked', descending: true },
 			{ label: m.users_actions() }
 		]}
 	>
@@ -113,6 +202,7 @@
 						consequence="{listed} {m.missed_remove_listed_consequence()}"
 						label={m.missed_remove_listed({ count: data.queries.total })}
 						confirmLabel={m.missed_remove()}
+						danger
 						success={removedListed}
 					>
 						<input type="hidden" name="search" value={data.search} />
@@ -123,67 +213,37 @@
 			{/if}
 		{/snippet}
 		{#snippet row(query)}
-			{@const keyCount = query.keys.length || 1}
-			{@const owners = new Set(query.keys.flatMap(({ owner }) => owner ?? [])).size}
-			{@const narrowed = query.sources !== null || query.readable !== 'all'}
+			{@const several = query.outcomes.length > 1}
+			{@const elsewhere = query.outcomes.some(narrowed)}
 			<th scope="row" class="text">
 				<a
 					class="question"
 					href="{resolve('/')}?{tryQuery(query.question)}"
 					title={query.question}
-					aria-describedby={narrowed ? `start-${query.id}` : undefined}>{query.question}</a
+					aria-describedby={elsewhere ? `start-${query.id}` : undefined}>{query.question}</a
 				>
-				{#if query.sources}
-					<div class="note">{m.missed_searched()} {query.sources.join(', ')}</div>
-					{#if query.readable && query.readable !== 'all'}
-						<div class="note">
-							<KeyScope
-								label={m.missed_key_reads({ count: keyCount })}
-								sources={query.readable}
-								names
-							/>
-						</div>
-					{/if}
-				{:else if !query.readable}
-					<div class="note">{m.missed_searched()} {m.missed_readable_unknown()}</div>
-				{:else if query.readable !== 'all'}
-					<div class="note">
-						<KeyScope
-							label={m.missed_searched_readable({ count: keyCount })}
-							sources={query.readable}
-							names
-						/>
-					</div>
-				{/if}
-				{#if narrowed}<div class="note" id="start-{query.id}">{m.missed_start_all()}</div>{/if}
-				{#if query.keys.length > 0}
-					<div class="note">
-						{m.missed_asked_with()}
-						{@render keys(query.keys.slice(0, KEYS_SHOWN))}
-						{#if query.keys.length > KEYS_SHOWN}
-							<details>
-								<summary>{m.key_scope_more({ count: query.keys.length - KEYS_SHOWN })}</summary>
-								{@render keys(query.keys.slice(KEYS_SHOWN))}
-							</details>
-						{/if}
-					</div>
-				{/if}
+				{#if !several}{@render asked(query.outcomes[0])}{/if}
+				{#if elsewhere}<div class="note" id="start-{query.id}">{m.missed_start_all()}</div>{/if}
 			</th>
 			<td class="text missing">
-				{#if query.unknownWords}{m.missed_partly()}
-					<code>{query.unknownWords.join(', ')}</code>{:else}{m.missed_nothing_found()}{/if}
-				{#if query.otherSources}<div class="note">
-						{m.missed_found_in()}
-						{@render sourceLinks(query.otherSources, true)}{m.missed_found_elsewhere()}
-					</div>{/if}
-				{#if query.outsideSources}<div class="note">
-						{m.missed_found_in()}
-						{@render sourceLinks(query.outsideSources)}{m.missed_found_outside({ count: keyCount })}
-						{#if owners > 0}{m.missed_ask_owner({ count: owners })}{/if}
-					</div>{/if}
+				{#if several}
+					<ul>
+						{@render results(query.outcomes.slice(0, OUTCOMES_SHOWN))}
+					</ul>
+					{#if query.outcomes.length > OUTCOMES_SHOWN}
+						<details>
+							<summary
+								>{m.key_scope_more({ count: query.outcomes.length - OUTCOMES_SHOWN })}</summary
+							>
+							<ul>
+								{@render results(query.outcomes.slice(OUTCOMES_SHOWN))}
+							</ul>
+						</details>
+					{/if}
+				{:else}{@render result(query.outcomes[0])}{/if}
 			</td>
 			<td class="num">{query.count}</td>
-			<td class="when"><DateTime value={query.lastAskedAt} timeZone={data.timeZone} short /></td>
+			<td class="when"><DateTime value={query.lastAskedAt} timeZone={data.timeZone} recent /></td>
 			<td>
 				<ActionMenu label={m.source_actions_named({ name: short(query.question) })}>
 					<ConfirmAction
@@ -192,6 +252,7 @@
 						consequence={m.missed_remove_consequence()}
 						label={m.missed_remove()}
 						buttonLabel={m.missed_remove_named({ question: short(query.question) })}
+						danger
 						success={m.missed_removed()}
 					>
 						<input type="hidden" name="id" value={query.id} />
@@ -215,9 +276,29 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* Else a long question leaves it too little to read. */
+	/* Else a long question leaves it too little to read: it may hold several outcomes. */
 	.missing {
-		width: 28%;
+		width: 36%;
+	}
+
+	.words {
+		display: flex;
+		gap: var(--s3);
+		min-height: 1lh;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.words span {
+		flex: none;
+	}
+	/* A long word gives way, so the line stays one. */
+	.words a {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.words [aria-current] {
+		color: var(--ink);
+		text-decoration: none;
 	}
 
 	/* Else one long question fills the window; its link opens all of it. */
@@ -233,6 +314,14 @@
 	.note {
 		color: var(--muted);
 		font-size: var(--fs-3);
+	}
+	ul {
+		display: grid;
+		gap: var(--s3);
+		list-style: none;
+	}
+	details ul {
+		margin-top: var(--s3);
 	}
 	.note code {
 		font-size: var(--fs-2);
@@ -259,6 +348,9 @@
 		}
 		.sheet :global(thead th:nth-child(n + 3)) {
 			width: 1px;
+		}
+		.missing {
+			width: 32%;
 		}
 	}
 </style>

@@ -5,27 +5,36 @@ import type { ListSpec } from '#lib/list.js';
 const KEEP_DAYS = 30;
 // An agent stuck in a loop must not fill the disk within those days.
 const MAX_ENTRIES = 10_000;
-// What makes asks one entry; case and the closing mark are spelling. Only ASCII letters fold.
-const ENTRY = "lower(rtrim(question, ' ?!.')), sources, readable_sources";
+// What makes asks one question; case and the closing mark are spelling. Only ASCII letters fold.
+const QUESTION = "lower(rtrim(question, ' ?!.'))";
+// As many as fit one line beside the side menu.
+const FREQUENT_WORDS = 5;
 
-export interface MissedQuery {
-	/** The latest ask; stands for all with the same question but for case and closing mark, the same sources and readable sources, by any key. */
-	id: number;
-	question: string;
+/** What one or more keys got for a question, with the sources they asked. */
+export interface MissedOutcome {
 	/** The slugs asked for, sorted; null for a query across all sources. */
 	sources: string[] | null;
-	/** The slugs the key could read, sorted; null for an entry from before this was recorded. */
+	/** The slugs the keys could read, sorted; null for asks from before this was recorded. */
 	readable: 'all' | string[] | null;
-	count: number;
-	lastAskedAt: string;
 	/** The searched words no source contained when it was last asked; null when it found nothing. */
 	unknownWords: string[] | null;
 	/** Other readable sources that held those words when it was last asked; null when none did. */
 	otherSources: string[] | null;
-	/** Sources the key could not read that held them; for admins only. Null when none did. */
+	/** Sources the keys could not read that held them; for admins only. Null when none did. */
 	outsideSources: string[] | null;
-	/** The keys it was asked with, by name; empty for an entry from before this was recorded. */
+	/** The keys it was asked with, by name; empty for asks from before this was recorded. */
 	keys: AskingKey[];
+}
+
+export interface MissedQuery {
+	/** The latest ask; stands for all with the same question but for case and closing mark. */
+	id: number;
+	question: string;
+	/** How often it was asked, whatever came of it. */
+	count: number;
+	lastAskedAt: string;
+	/** What came of it, each once, the latest first; several where it hung on what was searched. */
+	outcomes: MissedOutcome[];
 }
 
 export interface AskingKey {
@@ -75,16 +84,14 @@ export function recordMissedQuery(
 	).run(MAX_ENTRIES);
 }
 
-/**
- * The recorded questions, each once per set of sources asked for and readable, with how often it
- * was asked, latest first.
- */
+/** The recorded questions, each once, with how often it was asked and what came of it, latest first. */
 export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 	// With max() SQLite takes the bare columns from the row holding the maximum: the latest ask.
 	// `|| ''` makes each key a plain string; whether SQLite still knows it as JSON depends on its plan.
 	const rows = db
 		.prepare(
-			`SELECT missed_queries.id, question, sources, readable_sources AS readable, count(*) AS count,
+			`SELECT missed_queries.id, question, ${QUESTION} AS entry, sources,
+				readable_sources AS readable, count(*) AS count,
 				max(asked_at) AS lastAskedAt, unknown_words AS unknownWords,
 				other_sources AS otherSources, outside_sources AS outsideSources,
 				json_group_array(DISTINCT json_object('name', api_key_name, 'owner', users.email,
@@ -93,47 +100,104 @@ export function listMissedQueries(db: DatabaseSync): MissedQuery[] {
 			FROM missed_queries
 			LEFT JOIN api_keys ON api_keys.id = api_key_id
 			LEFT JOIN users ON users.id = api_keys.owner_id
-			GROUP BY ${ENTRY}
+			GROUP BY entry, sources, readable_sources
 			ORDER BY lastAskedAt DESC`
 		)
-		.all() as unknown as (Pick<MissedQuery, 'id' | 'question' | 'count' | 'lastAskedAt'> &
-		Record<
-			'sources' | 'readable' | 'unknownWords' | 'otherSources' | 'outsideSources',
-			string | null
-		> & { keys: string })[];
-	const parsed = (json: string | null) => (json === null ? null : JSON.parse(json));
-	return rows.map((row) => ({
-		...row,
-		sources: parsed(row.sources),
-		readable: parsed(row.readable),
-		unknownWords: parsed(row.unknownWords),
-		otherSources: parsed(row.otherSources),
-		outsideSources: parsed(row.outsideSources),
-		keys: (parsed(row.keys) as string[])
+		.all() as unknown as ScopeRow[];
+	return [...Map.groupBy(rows, (row) => row.entry).values()].map((scopes) => {
+		const [{ id, question, lastAskedAt }] = scopes;
+		// What the keys could read says something only where it changed what they got.
+		const outcomes = Map.groupBy(scopes, (row) =>
+			JSON.stringify([
+				row.unknownWords,
+				row.otherSources,
+				row.outsideSources,
+				row.readable === null
+			])
+		);
+		return {
+			id,
+			question,
+			count: scopes.reduce((sum, row) => sum + row.count, 0),
+			lastAskedAt,
+			outcomes: [...outcomes.values()].map(outcomeOf)
+		};
+	});
+}
+
+/** How many questions `listMissedQueries` lists. */
+export function countMissedQueries(db: DatabaseSync): number {
+	const { count } = db
+		.prepare(`SELECT count(DISTINCT ${QUESTION}) AS count FROM missed_queries`)
+		.get() as { count: number };
+	return count;
+}
+
+/** The asks of a question with the same sources asked for and readable; the lists as JSON. */
+interface ScopeRow {
+	id: number;
+	question: string;
+	entry: string;
+	count: number;
+	lastAskedAt: string;
+	sources: string | null;
+	readable: string | null;
+	unknownWords: string | null;
+	otherSources: string | null;
+	outsideSources: string | null;
+	keys: string;
+}
+
+/** What came of asks that all got the same, with everything they searched between them. */
+function outcomeOf(rows: ScopeRow[]): MissedOutcome {
+	const parsed = <T>(json: string | null): T | null => (json === null ? null : JSON.parse(json));
+	const union = (lists: string[][]) => [...new Set(lists.flat())].sort();
+	const scopes = rows.map((row) => ({
+		sources: parsed<string[]>(row.sources),
+		readable: parsed<'all' | string[]>(row.readable)
+	}));
+	const searched = scopes.map(({ sources, readable }) => sources ?? readable);
+	const lists = searched.filter(Array.isArray);
+	const readables = scopes.map(({ readable }) => readable);
+	const readable = readables.includes('all')
+		? 'all'
+		: readables.includes(null)
+			? null
+			: union(readables.filter(Array.isArray));
+	// One that searched everything makes what the others searched tell nothing.
+	const everywhere =
+		lists.length < searched.length || scopes.every(({ sources }) => sources === null);
+	return {
+		sources: everywhere ? null : union(lists),
+		readable,
+		unknownWords: parsed(rows[0].unknownWords),
+		otherSources: parsed(rows[0].otherSources),
+		outsideSources: parsed(rows[0].outsideSources),
+		keys: union(rows.map((row) => JSON.parse(row.keys) as string[]))
 			.map((key) => JSON.parse(key) as AskingKey)
 			.sort((a, b) => a.name.localeCompare(b.name))
-	}));
+	};
 }
 
-/** Removes an entry of the list with every ask it counts. */
-export function removeMissedQuery(db: DatabaseSync, id: number) {
-	db.prepare(
-		`DELETE FROM missed_queries
-		WHERE (${ENTRY}) IS (SELECT ${ENTRY} FROM missed_queries WHERE id = ?)`
-	).run(id);
+/** The words missing in the most of these questions, at least two, the most frequent first. */
+export function frequentWords(queries: MissedQuery[]): string[] {
+	const counts = new Map<string, number>();
+	for (const { outcomes } of queries) {
+		for (const word of new Set(outcomes.flatMap(({ unknownWords }) => unknownWords ?? [])))
+			counts.set(word, (counts.get(word) ?? 0) + 1);
+	}
+	return [...counts]
+		.filter(([, count]) => count > 1)
+		.sort(([, a], [, b]) => b - a)
+		.slice(0, FREQUENT_WORDS)
+		.map(([word]) => word);
 }
 
-/** Removes the entries with these IDs, as `listMissedQueries` gives them, with every ask they count. */
+/** Removes the questions with these IDs, as `listMissedQueries` gives them, with every ask they count. */
 export function removeMissedQueries(db: DatabaseSync, ids: number[]) {
-	// The asks are gathered per entry first: matching every ask with every entry takes minutes.
 	db.prepare(
-		`DELETE FROM missed_queries WHERE id IN (
-			SELECT ask.value
-			FROM (
-				SELECT id, max(asked_at), json_group_array(id) AS asks FROM missed_queries GROUP BY ${ENTRY}
-			) AS entry, json_each(entry.asks) AS ask
-			WHERE entry.id IN (SELECT value FROM json_each(?))
-		)`
+		`DELETE FROM missed_queries WHERE ${QUESTION} IN (
+			SELECT ${QUESTION} FROM missed_queries WHERE id IN (SELECT value FROM json_each(?)))`
 	).run(JSON.stringify(ids));
 }
 
@@ -147,26 +211,45 @@ export function sourceNames(db: DatabaseSync): (slug: string) => string {
 	return (slug) => names.get(slug) ?? slug;
 }
 
+// Line by line, so nothing is found across two of them.
+function shownText({ question, outcomes }: MissedQuery, nameOf: (slug: string) => string) {
+	return [
+		question,
+		...outcomes.flatMap(({ sources, readable, unknownWords, otherSources, outsideSources }) => {
+			const slugs = [
+				sources,
+				readable === 'all' ? null : readable,
+				otherSources,
+				outsideSources
+			].flatMap((list) => list ?? []);
+			return [...(unknownWords ?? []), ...slugs, ...slugs.map(nameOf)];
+		})
+	];
+}
+
+const keyText = ({ outcomes }: MissedQuery) =>
+	outcomes.flatMap(({ keys }) => keys.flatMap(({ name, owner }) => [name, owner ?? '']));
+
+/** Whether `search` finds the question by nothing but a key or its owner. */
+export function foundByKey(
+	query: MissedQuery,
+	search: string,
+	nameOf: (slug: string) => string
+): boolean {
+	return !shownText(query, nameOf)
+		.join('\n')
+		.toLocaleLowerCase()
+		.includes(search.toLocaleLowerCase());
+}
+
 /** How the list is searched, filtered and sorted; the search finds what a row shows, sources by slug too. */
 export function queryList(nameOf: (slug: string) => string): ListSpec<MissedQuery> {
 	return {
-		search: (query) => {
-			const slugs = [
-				query.sources,
-				query.readable === 'all' ? null : query.readable,
-				query.otherSources,
-				query.outsideSources
-			].flatMap((list) => list ?? []);
-			// Line by line, so nothing is found across two of them.
-			return [
-				query.question,
-				...(query.unknownWords ?? []),
-				...slugs,
-				...slugs.map(nameOf),
-				...query.keys.flatMap(({ name, owner }) => [name, owner ?? ''])
-			].join('\n');
+		search: (query) => [...shownText(query, nameOf), ...keyText(query)].join('\n'),
+		filters: {
+			outcome: (query) =>
+				query.outcomes.map(({ unknownWords }) => (unknownWords ? 'partly' : 'nothing'))
 		},
-		filters: { outcome: (query) => (query.unknownWords ? 'partly' : 'nothing') },
 		sorts: {
 			question: (query) => query.question,
 			count: (query) => query.count,

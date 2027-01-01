@@ -44,6 +44,17 @@ export function formatShortDateTime(iso: string, locale: string, timeZone: strin
 	}).format(new Date(iso));
 }
 
+/** A `formatDateTime` without year and zone, for times of the last weeks below a head that names the zone. */
+export function formatRecentDateTime(iso: string, locale: string, timeZone: string): string {
+	return new Intl.DateTimeFormat(locale, {
+		timeZone,
+		month: 'short',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: '2-digit'
+	}).format(new Date(iso));
+}
+
 /** The calendar date, `YYYY-MM-DD`, of an instant in a time zone. */
 export function dateIn(timeZone: string, instant: Date): string {
 	// en-CA writes dates as YYYY-MM-DD.

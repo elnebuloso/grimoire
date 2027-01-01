@@ -32,7 +32,9 @@ describe('queries without results page', () => {
 			new Date()
 		);
 		expect(load()).toMatchObject({
-			queries: { rows: [{ question: 'vpn', sources: ['platform-docs'], count: 1 }] }
+			queries: {
+				rows: [{ question: 'vpn', count: 1, outcomes: [{ sources: [{ name: 'platform-docs' }] }] }]
+			}
 		});
 		expect(load('?search=kubernetes')).toMatchObject({
 			queries: { total: 0 },
@@ -86,12 +88,16 @@ describe('queries without results page', () => {
 			} as never) as { queries: { rows: { id: number }[] } };
 		const [row] = load().queries.rows;
 		expect(row).toMatchObject({
-			readable: ['gone'],
-			otherSources: [
-				{ id: 1, name: 'Platform docs' },
-				{ id: undefined, name: 'gone' }
-			],
-			outsideSources: [{ id: 1, name: 'Platform docs' }]
+			outcomes: [
+				{
+					readable: ['gone'],
+					otherSources: [
+						{ id: 1, name: 'Platform docs' },
+						{ id: undefined, name: 'gone' }
+					],
+					outsideSources: [{ id: 1, name: 'Platform docs' }]
+				}
+			]
 		});
 
 		await post('remove', { id: String(row.id) });
@@ -119,6 +125,7 @@ function load(query = '') {
 		url: new URL(`https://grimoire.example/manage/missed-queries${query}`)
 	} as never) as {
 		queries: { rows: { question: string }[]; total: number };
+		words: string[] | null;
 		upTo: string;
 	};
 }
@@ -199,6 +206,45 @@ describe('list of questions to copy', () => {
 		const byKey = await list('?search=laptop');
 		expect(byKey).toContain('refund window');
 		expect(byKey).not.toContain('laptop');
+		expect(byKey.split('\n')[0]).toMatch(/\(1 of 2, filtered by a key or its owner\)$/);
+	});
+
+	it('says in the heading what it was filtered by, and out of how many', async () => {
+		askWithLimitedKey();
+		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+
+		const heading = async (query: string) => (await list(query)).split('\n')[0];
+		expect(await heading('?search=refund&outcome=partly')).toMatch(
+			/\(1 of 2, filtered by "refund", Outcome: Answered in part\)$/
+		);
+		expect(await heading('?outcome=nothing')).toMatch(
+			/\(1 of 2, filtered by Outcome: Nothing found\)$/
+		);
+	});
+
+	it('gives each outcome of a question a line of its own, with what was searched', async () => {
+		askWithLimitedKey();
+		recordMissedQuery(
+			db,
+			{ question: 'refund window in days', sources: null, readable: 'all' },
+			later(1)
+		);
+		recordMissedQuery(
+			db,
+			{
+				question: 'refund window in days',
+				sources: ['billing-docs'],
+				readable: 'all',
+				unknownWords: ['refund']
+			},
+			later(2)
+		);
+
+		expect((await list('?search=days')).split('\n').slice(1, 4)).toEqual([
+			'- refund window in days (asked 2 times):',
+			'  - answered in part, without: refund; searched only: Invoices',
+			'  - nothing found'
+		]);
 	});
 
 	it('names the sources nobody searched, a gone one by its slug', async () => {
@@ -254,6 +300,13 @@ describe('removing the entries listed', () => {
 		recordMissedQuery(db, { question: 'vpn new', sources: null, readable: 'all' }, later(31));
 		recordMissedQuery(db, { question: 'vpn 3', sources: null, readable: 'all' }, later(32));
 
+		// Another outcome of a question listed, which goes with it.
+		recordMissedQuery(
+			db,
+			{ question: 'VPN 4?', sources: null, readable: [], unknownWords: ['vpn'] },
+			later(4)
+		);
+
 		expect(await post('removeListed', { search: ' vpn ', upTo })).toEqual({ removed: 29 });
 		expect(load().queries.rows).toMatchObject([
 			{ question: 'vpn 3', count: 2 },
@@ -297,5 +350,29 @@ describe('removing the entries listed', () => {
 		});
 		expect(await post('removeListed', { search: 'vpn' })).toEqual({ removed: 0 });
 		expect(load().queries.total).toBe(31);
+	});
+});
+
+describe('a question with several outcomes', () => {
+	it('stands under each of them, and its missing words under the filter in use', () => {
+		const ask = (question: string, readable: 'all' | string[], unknownWords: string[] | null) =>
+			recordMissedQuery(db, { question, sources: null, readable, unknownWords }, NOW);
+		ask('vpn linux', 'all', ['linux']);
+		ask('vpn linux', ['wiki'], null);
+		ask('vpn mac', 'all', ['mac']);
+
+		ask('mac on linux', 'all', ['linux', 'mac']);
+		ask('mac', 'all', ['mac']);
+		expect(load('?outcome=partly').queries.total).toBe(4);
+		expect(load('?outcome=nothing').queries.rows).toMatchObject([
+			{ question: 'vpn linux', count: 2 }
+		]);
+		expect(load().words).toEqual(['mac', 'linux']);
+		expect(load('?search=vpn').words).toEqual([]);
+	});
+
+	it('has no line of missing words where none is missing twice', () => {
+		recordMissedQuery(db, { question: 'vpn', sources: null, readable: 'all' }, NOW);
+		expect(load().words).toBeNull();
 	});
 });

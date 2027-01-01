@@ -15,8 +15,8 @@ export interface ListParams {
 export interface ListSpec<Row> {
 	/** The text the search looks in. */
 	search?: (row: Row) => string;
-	/** The value of each filter a row has. */
-	filters?: Record<string, (row: Row) => string>;
+	/** The value of each filter a row has; several where it stands under each of them. */
+	filters?: Record<string, (row: Row) => string | string[]>;
 	/** Sort keys, the first the default. A null value sorts last. */
 	sorts: Record<string, (row: Row) => string | number | null>;
 	/** Rows that stand before all others, however the list is sorted. */
@@ -101,7 +101,9 @@ export function listPage<Row>(
 	const matching = rows.filter(
 		(row) =>
 			(!needle || !spec.search || spec.search(row).toLocaleLowerCase().includes(needle)) &&
-			Object.entries(params.filters).every(([name, value]) => spec.filters?.[name]?.(row) === value)
+			Object.entries(params.filters).every(([name, value]) =>
+				[spec.filters?.[name]?.(row)].flat().includes(value)
+			)
 	);
 	const key = spec.sorts[params.sort];
 	// Nulls stay last whichever way the list is sorted.

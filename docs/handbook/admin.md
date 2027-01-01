@@ -99,30 +99,38 @@ done. Sources are indexed one after the other, so a large one delays the others.
 - **Which links lead nowhere?** `Management > Dead links` lists them by source. Filter by source, file,
   target or problem; **Copy list** beside a source copies those of its links that are listed, on all
   pages, for the people who own the documentation. The time of its last sync tells whether a repair is
-  in already. A source that was never synced is not checked.
+  in already; "Error" or "Paused" beside it means that none gets in until that is settled, and leads to
+  the source. A file name opens the file on GitHub, GitLab, Bitbucket, Codeberg, Gitea and Forgejo, if
+  the host name tells which it is; else the repository and its branch stand beside the source. A source
+  that was never synced is not checked.
 
 ## Queries without results
 
 `Management > Queries without results` shows what agents asked and the documentation did not answer. The
 search matches words, not synonyms, so the documentation lacks the topic or names it differently.
 
-1. Look at **What was missing**. "Nothing found" means the agent got no answer; "Answered in part,
-   without:" names the words no searched source contains. A product name is usually a missing topic, a
-   misspelling a typo of the agent, and a word in another language a question the agent has to repeat in
-   that of the documentation. **Outcome** beside the search lists only one of the two.
+1. Look at **Outcome**. "Nothing found" means the agent got no answer; "Answered in part, without:" names
+   the words no searched source contains. A product name is usually a missing topic, a misspelling a typo
+   of the agent, and a word in another language a question the agent has to repeat in that of the
+   documentation. The select **Outcome** beside the search lists only one of the two. A missing word
+   filters the list by it, so you see everything asked about a topic; **Often missing** above the list
+   names those missing in the most of the questions listed.
 2. Look whether the words were found in another source. If the agent did not search it, sharpen the short
-   descriptions of both sources; the name of the source leads to its own. If the key does not read it,
-   ask its owner, who is named below the question, to add the source to the key.
+   descriptions of both sources; their names lead there. If the key does not read it, ask its owner,
+   who is named with the key, to add the source to the key.
 3. Once the documentation has changed, open the question on Start to check it. Start searches all
    sources, so it may find what the agent missed in those it searched.
 
-A question was asked across all sources, unless a line below it says what was searched. Questions that
-differ only in capitals or the closing mark count as one.
+Each question has one row, which counts all its asks; questions that differ only in capitals or the
+closing mark are the same. It was asked across all sources, unless a line says what was searched. Where
+keys with other sources got another result, the row names each result with what was searched and the
+keys it is about, and the filter lists the question under each of them.
 
 The search looks at everything a row shows: question, missing words, sources, keys and their owners.
 
 - **Copy list** copies the questions listed, on all pages, with what was missing and the sources that
-  hold the words, for whoever writes the documentation. It names neither keys nor owners.
+  hold the words, for whoever writes the documentation. Its heading says what the list was filtered by.
+  It names neither keys nor owners.
 - **Remove the n listed** appears once a search or an outcome lists more than one. It removes them on all
   pages, and how often and with which keys they were asked is lost; a question comes back when an agent
   asks it again without a result. The menu of a row removes a single one.

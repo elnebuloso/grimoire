@@ -247,6 +247,8 @@
 		}
 	],
 	"list_filters_clear": "Clear filters",
+	"list_filtered": "{count: number} of {total: number}, filtered by {filters}",
+	"list_filter_search": "\"{search}\"",
 	"source_state_error": "Error",
 	"source_state_ok": "ok",
 	"key_scope_more": "and {count} more",
@@ -511,11 +513,12 @@
 	"apikeys_error_valid_until": "Enter the date as YYYY-MM-DD.",
 	"apikeys_error_valid_until_past": "The date must be today or later.",
 	"missed_title": "Queries without results",
+	"missed_words": "Often missing:",
+	"missed_word_filter": "Filter by \"{word}\"",
 	"missed_intro": "What agents asked with an API key in the last 30 days and the searched documentation did not answer, or only in part.",
 	"missed_handbook_link": "How to read this list",
 	"missed_none": "No query without results in the last 30 days. Questions of agents that find nothing, or hold words no searched source has, will appear here.",
 	"missed_count": "Times asked",
-	"missed_unknown_words": "What was missing",
 	"missed_nothing_found": "Nothing found",
 	"missed_partly": "Answered in part, without:",
 	"missed_outcome": "Outcome",
@@ -542,7 +545,7 @@
 			}
 		}
 	],
-	"missed_last_asked": "Last asked",
+	"missed_last_asked": "Last asked ({zone})",
 	"source_history": "Sync history",
 	"source_history_none": "No sync has run yet.",
 	"source_history_runs": "{runs} runs",
@@ -550,7 +553,8 @@
 	"source_history_unchanged": "unchanged",
 	"source_history_failed": "failed",
 	"source_history_cancelled": "cancelled",
-	"dead_links_lead": "Links in a page that lead to no page or heading of their source. The file name opens the file at its line on the Git host; once a repaired link is synced, it leaves this list.",
+	"dead_links_lead": "Links in a page that lead to no page or heading of their source. A repaired link leaves this list with the next sync of its source.",
+	"dead_links_handbook_link": "Which links count as dead",
 	"dead_links_none": "No synced source has a dead link.",
 	"dead_links_unchecked": [
 		{
@@ -931,7 +935,7 @@
 	"list_copy": "Copy list ({count: number})",
 	"dead_links_of": "Dead links in {name} ({count})",
 	"missed_question_hint": "Asked across all sources, unless a line says otherwise. Opens on Start.",
-	"missed_start_all": "Start searches all sources.",
+	"missed_start_all": "Start searches all sources, so it may find more.",
 	"missed_searched": "Searched:",
 	"missed_searched_readable": [
 		{
@@ -943,7 +947,7 @@
 			}
 		}
 	],
-	"missed_unknown_words_hint": "A missing topic, a typo, or another language than the documentation.",
+	"missed_unknown_words_hint": "A missing word is a missing topic, a typo, or from another language than the documentation.",
 	"missed_key_reads": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -988,7 +992,8 @@
 			}
 		}
 	],
-	"missed_list_heading": "Questions the documentation in {name} did not answer, or only in part, in the 30 days up to {date} ({count: number})",
+	"missed_list_heading": "Questions the documentation in {name} did not answer, or only in part, in the 30 days up to {date} ({count})",
+	"missed_list_by_key": "a key or its owner",
 	"missed_list_asked": [
 		{
 			"declarations": ["input count", "input question", "local countPlural = count: plural"],
