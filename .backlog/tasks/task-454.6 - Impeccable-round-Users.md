@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T11:21:06Z'
+updated_date: '2027-01-01T11:33:52Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T11:21:06.810Z'
+  content: '2027-01-01T11:33:52.161Z'
 labels:
   - admin
 dependencies: []
@@ -81,4 +81,6 @@ Closing fixes committed (4dc6afc): F1, F2 (proved by a request), F4 to F6, F9. A
 docs/DESIGN.md refreshed (aff75d0); only additions. A date within a sentence in a cell may break before its time at any width, a date in a cell of its own only up to 1240 px: both rules stand.
 
 Measured: detector 0, audit 19/20, no P0 to P2, 3 P3, all fixed (e816f2a): key count linked over its cell, the lost role named for an expired invitation too, the gap below a label from the scale (4 px). Images: .playwright-mcp/compare-users-{dark,light}.png, compare-users-invite-{dark,light}.png, compare-users-invited-{dark,light}.png. Next: full run; no benchmark, as search, parsing and sync did not change since the last one.
+
+Owner: no '(englisch)' at the help link of the top menu; the links within pages keep it. docs/DESIGN.md still names 'Hilfe (englisch)' as its example: to be corrected by the next document run. Full run on e816f2a: lint clean, 1868 tests passed, e2e 1 failed (documentation link of a source looked for while a sync still ran, on a machine loaded by other projects; the test now waits for the sync), 13 did not run; to be repeated.
 <!-- SECTION:NOTES:END -->
