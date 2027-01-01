@@ -1,13 +1,13 @@
 ---
 id: TASK-453
 title: 'UI: three places that break the rules of docs/DESIGN.md'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T12:05:15Z'
-updated_date: '2027-01-01T20:18:00Z'
+updated_date: '2027-01-01T20:19:55Z'
 field_updated_at:
-  content: '2027-01-01T18:34:29.236Z'
-  status: '2027-01-01T20:18:00.438Z'
+  status: '2027-01-01T20:19:55.544Z'
+  content: '2027-01-01T20:19:55.544Z'
 labels:
   - admin
 dependencies: []
@@ -22,6 +22,12 @@ workflow_history:
   - at: '2027-01-01T20:18:00Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T20:19:44Z'
+    checked: {ac: [4]}
+  - at: '2027-01-01T20:19:55Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 3]}
 ---
 
 ## Description
@@ -37,14 +43,16 @@ Also found: `README.md` ("Connecting agents") still says a key adds "its owner's
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every error in the interface carries "!" and a word
+- [x] #1 Every error in the interface carries "!" and a word
 - [x] #2 A field with an error shows its message in place of the hint, or `docs/DESIGN.md` names the exception the owner agreed to
-- [ ] #3 A visitor sees one primary button on Start
-- [ ] #4 The README describes keys and the menu as they are
+- [x] #3 A visitor sees one primary button on Start
+- [x] #4 The README describes keys and the menu as they are
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Waits for the Impeccable rounds, decided by the owner on 2026-12-31: whether the agents find these places by themselves tests the procedure. Do not mention them in a brief.
+
+Checked at the end of the rounds: every place in the error colour that tells an error carries '! ' (StatusBadge, KeyExpiry, FieldError, AttentionList, QuestionForm, SegmentedSwitch, Message, CopyButton, notes in app.css, the users page); a visitor sees one primary button on Start, 'Search'. Criterion 2: the owner agreed that the hint stays beside the error, docs/DESIGN.md says so. README 6fd4710.
 <!-- SECTION:NOTES:END -->

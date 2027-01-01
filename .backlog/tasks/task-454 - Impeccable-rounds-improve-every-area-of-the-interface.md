@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T20:17:59Z'
+updated_date: '2027-01-01T20:19:44Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T20:17:59.859Z'
+  content: '2027-01-01T20:19:44.704Z'
 labels:
   - admin
 dependencies: []
@@ -20,6 +20,8 @@ workflow_history:
   - at: '2026-12-31T18:32:36Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T20:19:44Z'
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -32,7 +34,7 @@ The owner wants the interface improved step by step with Impeccable: critique an
 <!-- AC:BEGIN -->
 - [ ] #1 Every area of the skill went through its rounds and ends without P0 and P1
 - [ ] #2 `document` refreshed `docs/DESIGN.md` afterwards, and no rule got lost
-- [ ] #3 README.md describes keys, sources and the menu as they are
+- [x] #3 README.md describes keys, sources and the menu as they are
 <!-- AC:END -->
 
 ## Implementation Notes
