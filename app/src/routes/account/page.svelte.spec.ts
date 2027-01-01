@@ -162,6 +162,17 @@ describe('linking a provider', () => {
 		expect(pressed().value).toBe('entra');
 	});
 
+	it('says a cancel at the provider as a note, without marking a field', async () => {
+		show({ linkable, cancelled: 'Google: Cancelled.' });
+		await expect.poll(() => document.activeElement?.id).toBe('providers-title');
+		expect(message.current).toMatchObject({
+			text: 'Google: Cancelled.',
+			at: 'providers',
+			failed: false
+		});
+		expect(document.querySelector('[role="alert"], [aria-invalid]')).toBeNull();
+	});
+
 	it('shows the refusal in view, anew each time, in place of an earlier success', async () => {
 		show({ linkable });
 		say('Password changed.', { at: 'password' });

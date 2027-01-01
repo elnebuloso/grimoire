@@ -36,6 +36,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	const after = url.searchParams.get('forgotten');
 	const forgotten: Forgettable['forgotten'] =
 		mailer() && (after === 'wrong' || after === 'blocked') ? after : undefined;
+	const cancelled = problem === 'oidc-cancelled';
 	const refusedBy = providerByKey(url.searchParams.get('provider'));
 	return {
 		email: user.email,
@@ -48,10 +49,14 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		linkable: providers
 			.filter((provider) => !issuers.includes(provider.issuer))
 			.map(({ key, label }) => ({ key, label })),
-		problem: isAuthProblem(problem)
-			? refusedByProvider(currentPasswordRefusal(problem), refusedBy)
-			: undefined,
+		problem:
+			isAuthProblem(problem) && !cancelled
+				? refusedByProvider(currentPasswordRefusal(problem), refusedBy)
+				: undefined,
 		linked: linked?.label,
+		cancelled: cancelled
+			? providerMessage(m.account_provider_link_cancelled(), refusedBy)
+			: undefined,
 		forgotten
 	};
 };

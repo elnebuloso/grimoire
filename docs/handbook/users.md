@@ -65,6 +65,9 @@ on it logs you in to this account, whatever address it reports. Your sessions in
 You can remove the login through a provider there, unless it is your only way to log in: set a password
 first.
 
+If you cancel at the provider, **Account** says `Cancelled. Nothing was linked.`; start again there when you
+want to.
+
 ### Setting a first password
 
 An account created through an identity provider has no password. You need one to link another provider,

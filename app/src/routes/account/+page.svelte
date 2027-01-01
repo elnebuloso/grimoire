@@ -19,7 +19,10 @@
 	// Back from linking at the provider: the outcome comes in the address, shown once. A refusal
 	// stays on the page until the next action, not in the address.
 	let problem = $state<Forgettable | undefined>(untrack(() => data.problem));
-	// A success stands in the page as the server renders it until `say` takes it over.
+	const outcome = $derived(
+		data.linked ? m.account_provider_linked({ provider: data.linked }) : data.cancelled
+	);
+	// A success or a cancel stands in the page as the server renders it until `say` takes it over.
 	let said = $state(false);
 	const canLink = $derived(data.hasPassword && data.linkable.length > 0);
 	let linkForm = $state<HTMLFormElement>();
@@ -68,8 +71,8 @@
 		linkForm?.scrollIntoView({ block: 'nearest' });
 	}
 	$effect(() => {
-		if (!data.linked && !data.problem) return;
-		if (data.linked) say(m.account_provider_linked({ provider: data.linked }), { at: 'providers' });
+		if (!outcome && !data.problem) return;
+		if (outcome) say(outcome, { at: 'providers' });
 		said = true;
 		goto(resolve('/account'), { replace: true, reset: false }).then(async () => {
 			// Without a field of its own, the refusal is followed by the password for another try.
@@ -248,8 +251,8 @@
 						{/each}
 					</ul>{/if}
 			</div>
-			{#if data.linked && !said}
-				<p>{m.account_provider_linked({ provider: data.linked })}</p>
+			{#if outcome && !said}
+				<p>{outcome}</p>
 			{/if}
 		</Message>
 		{#if data.linkable.length > 0}

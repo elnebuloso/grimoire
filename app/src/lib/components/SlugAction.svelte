@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
 	import { MAX_SLUG_LENGTH } from '#lib/slug.js';
+	import ConfirmAction from './ConfirmAction.svelte';
 	import Dialog from './Dialog.svelte';
 	import FormError from './FormError.svelte';
 	import TextField from './TextField.svelte';
@@ -21,61 +23,62 @@
 	} = $props();
 
 	const formId = $props.id();
-	let open = $state(false);
-	let step = $state<'slug' | 'confirm'>('slug');
+	let checking = $state(false);
+	let confirming = $state(false);
 	let slug = $state('');
-	let typed = $state('');
 	let refusal = $state<Refusal>();
 	let field = $state<HTMLDivElement>();
 
 	function start() {
-		step = 'slug';
 		slug = source.slug;
-		typed = '';
 		refusal = undefined;
-		open = true;
+		checking = true;
 	}
 
-	// Each step starts in its field.
 	$effect(() => {
-		void step;
-		if (open) queueMicrotask(() => field?.querySelector('input')?.select());
+		if (checking) queueMicrotask(() => field?.querySelector('input')?.select());
 	});
 
-	const onfailure = (answer: Refusal | undefined) => {
-		refusal = answer;
-		// Taken by someone else meanwhile.
-		if (answer?.field === 'slug') step = 'slug';
-	};
+	// One dialog closes before the other opens: closing gives the focus back to the menu.
 	const check = submitWithMessage({
-		onsuccess: () => {
+		onsuccess: async () => {
+			if (!checking) return;
 			refusal = undefined;
-			step = 'confirm';
+			checking = false;
+			await tick();
+			confirming = true;
 		},
-		onfailure
+		onfailure: (answer) => (refusal = answer)
 	});
-	const change = submitWithMessage({
-		success: () => m.slug_changed(),
-		onsuccess: () => (open = false),
-		onfailure
-	});
+
+	/** Taken by someone else meanwhile: back to the field. */
+	function chooseAnother(answer: Refusal): boolean {
+		if (answer.field !== 'slug') return false;
+		confirming = false;
+		refusal = answer;
+		void tick().then(() => (checking = true));
+		return true;
+	}
 </script>
 
-<button
-	type="button"
-	aria-label={m.slug_change_named({ name: source.name })}
-	aria-haspopup="dialog"
-	onclick={start}>{m.slug_change_submit()}</button
+<ConfirmAction
+	bind:open={confirming}
+	action="{address}?/slug"
+	label={m.slug_change_submit()}
+	buttonLabel={m.slug_change_named({ name: source.name })}
+	title={m.slug_change_title({ name: source.name, slug: slug.trim() })}
+	consequence={m.slug_change_source_effects({ slug: source.slug })}
+	typed={{ value: source.slug, label: m.confirm_type_slug({ slug: source.slug }) }}
+	success={m.slug_changed()}
+	onask={start}
+	onrefused={chooseAnother}
 >
+	<input type="hidden" name="slug" value={slug} />
+</ConfirmAction>
 
-<Dialog
-	bind:open
-	title={step === 'slug'
-		? m.slug_change_heading()
-		: m.slug_change_title({ name: source.name, slug: slug.trim() })}
->
+<Dialog bind:open={checking} title={m.slug_change_heading()}>
 	<!-- Nothing while closed: every row of the list has one. -->
-	{#if open && step === 'slug'}
+	{#if checking}
 		<form id={formId} method="post" action="{address}?/checkSlug" novalidate use:enhance={check}>
 			<p>{m.slug_change_source_effects_short()}</p>
 			<div bind:this={field}>
@@ -88,37 +91,17 @@
 					mono
 					value={slug}
 					error={fieldError(refusal, 'slug')}
-					oninput={(event) => (slug = event.currentTarget.value)}
-				/>
-			</div>
-			<FormError message={refusal?.field ? undefined : refusal?.error} />
-		</form>
-	{:else if open}
-		<form id={formId} method="post" action="{address}?/slug" novalidate use:enhance={change}>
-			<p>{m.slug_change_source_effects({ slug: source.slug })}</p>
-			<input type="hidden" name="slug" value={slug} />
-			<div bind:this={field}>
-				<TextField
-					label={m.confirm_type_slug({ slug: source.slug })}
-					name="confirmation"
-					autocomplete="off"
-					mono
-					value=""
-					error={fieldError(refusal, 'confirmation')}
-					oninput={(event) => (typed = event.currentTarget.value)}
+					oninput={(event) => {
+						slug = event.currentTarget.value;
+						if (refusal?.field) refusal = undefined;
+					}}
 				/>
 			</div>
 			<FormError message={refusal?.field ? undefined : refusal?.error} />
 		</form>
 	{/if}
 	{#snippet actions()}
-		<button type="button" onclick={() => (open = false)}>{m.dialog_cancel()}</button>
-		{#if step === 'slug'}
-			<button class="primary" form={formId}>{m.dialog_continue()}</button>
-		{:else}
-			<button class="primary" form={formId} disabled={typed !== source.slug}
-				>{m.slug_change_submit()}</button
-			>
-		{/if}
+		<button type="button" onclick={() => (checking = false)}>{m.dialog_cancel()}</button>
+		<button class="primary" form={formId}>{m.dialog_continue()}</button>
 	{/snippet}
 </Dialog>

@@ -25,6 +25,9 @@ const times = (body: string, text: string) => body.split(text).length - 1;
 
 it('comes with the outcome of linking a provider, said once', () => {
 	expect(times(rendered({ linked: 'GitLab' }), 'GitLab is linked to your account.')).toBe(1);
+	const cancelled = rendered({ cancelled: 'GitLab: Cancelled.' });
+	expect(times(cancelled, 'GitLab: Cancelled.')).toBe(1);
+	expect(cancelled).not.toContain('role="alert"');
 	expect(times(rendered({ problem: { error: 'Not completed.' } }), 'Not completed.')).toBe(1);
 	const withoutPassword = { hasPassword: false, problem: { error: 'Not completed.' } };
 	expect(times(rendered(withoutPassword), 'Not completed.')).toBe(1);

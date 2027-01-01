@@ -69,7 +69,7 @@
 					<ConfirmAction
 						action="?/revoke"
 						title={m.apikeys_revoke_title({ name: key.name })}
-						consequence={`${key.owner ? m.apikeys_revoke_owner({ owner: key.owner }) : m.apikeys_revoke_no_owner()} ${revokeConsequence(key, data.timeZone)}`}
+						consequence={revokeConsequence(key, data.timeZone, key.owner)}
 						danger
 						label={m.apikeys_revoke()}
 						buttonLabel={m.apikeys_revoke_named({ name: key.name })}

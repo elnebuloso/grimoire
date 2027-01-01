@@ -451,6 +451,7 @@
 	bind:open={askClose}
 	title={m.apikeys_uncopied_title()}
 	consequence={m.apikeys_uncopied_consequence()}
+	cancelLabel={m.apikeys_uncopied_back()}
 	confirmLabel={m.apikeys_uncopied_confirm()}
 	danger
 	onconfirm={() => {

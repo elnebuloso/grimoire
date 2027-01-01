@@ -318,7 +318,7 @@ describe('a refused link of a logged-in user', () => {
 		);
 
 		expect(await answer('203.0.113.12', linking())).toBe(
-			'/account?problem=oidc-failed&provider=gitlab'
+			'/account?problem=oidc-cancelled&provider=gitlab'
 		);
 	});
 

@@ -232,6 +232,10 @@
 		await expect(field).toHaveAttribute('aria-invalid', 'true');
 		await expect(field).toHaveAccessibleDescription('Wrong current password.');
 		await expect(canvas.getAllByRole('alert')).toHaveLength(1);
+		// It goes with the first change of the field.
+		await userEvent.type(field, 'x');
+		await expect(field).not.toHaveAttribute('aria-invalid');
+		await expect(canvas.queryByRole('alert')).toBeNull();
 	}}
 />
 

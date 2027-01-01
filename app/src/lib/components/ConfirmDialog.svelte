@@ -58,8 +58,10 @@
 	let typedValue = $state('');
 	let cancel = $state<HTMLButtonElement>();
 	let box = $state<HTMLDivElement>();
-	const typedError = $derived(typed && fieldError(refusal, 'confirmation'));
-	const passwordError = $derived(password ? fieldError(refusal, 'current') : undefined);
+	// Until the field it is about changes.
+	let shown = $derived(refusal);
+	const typedError = $derived(typed && fieldError(shown, 'confirmation'));
+	const passwordError = $derived(password ? fieldError(shown, 'current') : undefined);
 	const comparable = (text: string) => (typed?.email ? text.trim().toLowerCase() : text);
 	const locked = $derived(
 		(typed !== undefined && comparable(typedValue) !== comparable(typed.value)) ||
@@ -87,7 +89,13 @@
 </script>
 
 <Dialog bind:open {title} mayClose={() => !waiting}>
-	<div class="body" bind:this={box}>
+	<div
+		class="body"
+		bind:this={box}
+		oninput={(event) => {
+			if (shown?.field === (event.target as HTMLInputElement).name) shown = undefined;
+		}}
+	>
 		<p>{first}</p>
 		{#if others.length > 1}
 			<ul>
@@ -96,25 +104,23 @@
 		{:else if others.length === 1}
 			<p>{others[0]}</p>
 		{/if}
-		{#if typed}
-			{#key open}
-				<TextField
-					label={typed.label}
-					name="confirmation"
-					form={formId}
-					autocomplete="off"
-					mono
-					value=""
-					error={typedError}
-					oninput={(event) => (typedValue = event.currentTarget.value)}
-				/>
-			{/key}
-		{/if}
 		<!-- Only while open: each opening starts with an empty field. -->
+		{#if typed && open}
+			<TextField
+				label={typed.label}
+				name="confirmation"
+				form={formId}
+				autocomplete="off"
+				mono
+				value=""
+				error={typedError}
+				oninput={(event) => (typedValue = event.currentTarget.value)}
+			/>
+		{/if}
 		{#if password && open}
 			<CurrentPassword {hasPassword} form={formId} error={passwordError} />
 		{/if}
-		<FormError message={typedError || passwordError ? undefined : refusal?.error} />
+		<FormError message={typedError || passwordError ? undefined : shown?.error} />
 	</div>
 	{#snippet actions()}
 		<button type="button" bind:this={cancel} disabled={waiting} onclick={() => (open = false)}

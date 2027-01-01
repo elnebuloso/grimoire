@@ -822,6 +822,7 @@
 	"account_providers_lead": "Log in through an identity provider instead of your password. Linking one asks for your password.",
 	"account_providers_lead_linked": "These identity providers are linked to your account.",
 	"account_provider_linked": "{provider} is linked to your account. You are now logged out everywhere else.",
+	"account_provider_link_cancelled": "Cancelled. Nothing was linked.",
 	"account_provider_unlinked": "Login with {provider} removed. You are now logged out everywhere else and stay logged in here.",
 	"account_provider_unconfigured": "(former identity provider)",
 	"account_provider_unlink": "Remove login with {provider}",
@@ -1078,6 +1079,7 @@
 	"apikeys_uncopied_title": "Close without copying?",
 	"apikeys_uncopied_consequence": "You have not copied the key, and it is never shown again. If you close now, you have to create a new one.",
 	"apikeys_uncopied_confirm": "Close anyway",
+	"apikeys_uncopied_back": "Back to the key",
 	"link_uncopied_leave_title": "Leave without copying?",
 	"link_uncopied_leave_confirm": "Leave anyway",
 	"link_uncopied_back": [

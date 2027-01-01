@@ -822,6 +822,7 @@
 	"account_providers_lead": "Melde dich über einen Anmeldedienst an statt mit deinem Passwort. Das Verknüpfen fragt nach deinem Passwort.",
 	"account_providers_lead_linked": "Diese Anmeldedienste sind mit deinem Account verknüpft.",
 	"account_provider_linked": "{provider} ist mit deinem Account verknüpft. Überall sonst bist du jetzt abgemeldet.",
+	"account_provider_link_cancelled": "Abgebrochen. Es wurde nichts verknüpft.",
 	"account_provider_unlinked": "Anmeldung mit {provider} entfernt. Überall sonst bist du jetzt abgemeldet, hier bleibst du angemeldet.",
 	"account_provider_unconfigured": "(früherer Anmeldedienst)",
 	"account_provider_unlink": "Anmeldung mit {provider} entfernen",
@@ -1078,6 +1079,7 @@
 	"apikeys_uncopied_title": "Ohne Kopieren schließen?",
 	"apikeys_uncopied_consequence": "Du hast den Key noch nicht kopiert, und er wird nie wieder angezeigt. Schließt du jetzt, musst du einen neuen anlegen.",
 	"apikeys_uncopied_confirm": "Trotzdem schließen",
+	"apikeys_uncopied_back": "Zurück zum Key",
 	"link_uncopied_leave_title": "Seite ohne Kopieren verlassen?",
 	"link_uncopied_leave_confirm": "Trotzdem verlassen",
 	"link_uncopied_back": [

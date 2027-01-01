@@ -1235,7 +1235,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	]) {
 		await leave();
 		await expect(question).toBeVisible();
-		await question.getByRole('button', { name: 'Cancel' }).click();
+		await question.getByRole('button', { name: 'Back to the key' }).click();
 		await expect(question).toBeHidden();
 		await expect(created).toBeVisible();
 	}
@@ -1787,10 +1787,9 @@ test('links a provider to an existing account with its password, and removes it 
 	await page.getByRole('button', { name: 'Link GitLab' }).click();
 	await cancelAtProvider(page);
 	// The page drops `?problem=` from the address once it shows the message.
-	await expect(page).toHaveURL(/\/account(\?problem=oidc-failed&provider=gitlab)?$/);
-	await expect(
-		page.getByText('GitLab: The login at the identity provider did not complete.')
-	).toBeVisible();
+	await expect(page).toHaveURL(/\/account(\?problem=oidc-cancelled&provider=gitlab)?$/);
+	await expect(page.getByText('GitLab: Cancelled. Nothing was linked.')).toBeVisible();
+	await expect(page.getByRole('alert')).toHaveCount(0);
 	await expect(page.getByRole('button', { name: EMAIL })).toBeVisible();
 
 	await password.fill(PASSWORD);

@@ -96,7 +96,7 @@ export const load: PageServerLoad = async ({ params, url, cookies, getClientAddr
 			return refuse('oidc-misconfigured');
 		}
 		log.info(message);
-		return refuse(cause === 'cancelled' && !flow.link ? 'oidc-cancelled' : 'oidc-failed');
+		return refuse(cause === 'cancelled' ? 'oidc-cancelled' : 'oidc-failed');
 	}
 
 	const db = database();

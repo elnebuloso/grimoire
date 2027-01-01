@@ -14,6 +14,7 @@
 	 * `Message` says it, as `gone` if given. `children` are the form's hidden inputs.
 	 */
 	let {
+		open = $bindable(false),
 		action,
 		label,
 		buttonLabel,
@@ -30,8 +31,11 @@
 		noAnswer,
 		at,
 		onsuccess,
+		onask = () => (open = true),
+		onrefused,
 		children
 	}: {
+		open?: boolean;
 		action: string;
 		/** The button that opens the dialog. */
 		label: string;
@@ -60,13 +64,19 @@
 		at?: string;
 		/** Runs once the dialog closed after a success, before that is said, with the answer. */
 		onsuccess?: (result: ActionResult) => unknown;
+		/** What the button does instead of opening the dialog, where something else comes before it. */
+		onask?: () => void;
+		/** Takes a refusal the open dialog cannot show, by returning true. */
+		onrefused?: (refusal: RefusalData) => boolean;
 		children?: Snippet;
 	} = $props();
 
 	const formId = $props.id();
-	let open = $state(false);
 	let busy = $state(false);
 	let refusal = $state<Refusal>();
+	$effect(() => {
+		if (open) refusal = undefined;
+	});
 
 	const submit = $derived(
 		submitWithMessage({
@@ -79,6 +89,7 @@
 			},
 			onfailure: (data) => {
 				if (data?.gone) open = false;
+				else if (open && data && onrefused?.(data)) return;
 				else if (open) refusal = data;
 				// Closed when no answer came for long.
 				else if (data) say(data.error, { at, failed: true });
@@ -128,10 +139,7 @@
 		class={danger ? 'danger' : undefined}
 		aria-label={buttonLabel}
 		aria-haspopup="dialog"
-		onclick={() => {
-			refusal = undefined;
-			open = true;
-		}}>{label}</button
+		onclick={onask}>{label}</button
 	>
 </form>
 
