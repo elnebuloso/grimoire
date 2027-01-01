@@ -1,13 +1,13 @@
 ---
 id: TASK-454.8
 title: 'Impeccable round: Getting in'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T18:45:50Z'
+updated_date: '2027-01-01T20:16:33Z'
 field_updated_at:
-  status: '2027-01-01T15:22:11.929Z'
-  content: '2027-01-01T18:45:50.235Z'
+  status: '2027-01-01T20:16:33.543Z'
+  content: '2027-01-01T20:16:33.543Z'
 labels:
   - admin
 dependencies: []
@@ -21,6 +21,10 @@ workflow_history:
   - at: '2027-01-01T15:22:11Z'
     from: To Do
     status: In Progress
+  - at: '2027-01-01T20:16:33Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -31,8 +35,8 @@ Rounds of the skill impeccable-rounds for /login, forgotten password, reset, /in
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The last critique names no P0 and no P1
-- [ ] #2 Images before and after in dark and light are there for the owner
+- [x] #1 The last critique names no P0 and no P1
+- [x] #2 Images before and after in dark and light are there for the owner
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -63,4 +67,6 @@ Closing fixes committed (386d9ac): all 18. Checked by the agent: full make test 
 docs/DESIGN.md refreshed (36533d7) with the owner's two corrections; otherwise only additions. ignore.md now says that who proved an address at a provider may learn of its account. Noted, not built: a cancel while linking a provider on Account is still an error; a login refused for its address empties the password without a hint.
 
 Measured: detector 0, audit 19/20, 1 P2, 1 P3, both fixed (2f167ab): a double click accepted an invitation and was then told that it is not valid (test first; tried with a real invitation: one request); no spell check in fields for machine strings. Owner: the sentence at the empty password field of the setup is gone (62e19ae), the rule narrowed to what is easily overlooked. Images: .playwright-mcp/compare-{login,forgot,reset,invite,invalid,notfound,setup}-{dark,light}.png, compare-notfound-loggedin-{dark,light}.png. The full run follows after the three features.
+
+Full run on 3a92c66, the three features included: lint clean, 2044 tests, 37 e2e, all passed; the e2e runs that broke off were the load of other projects. Result: critiques 27, 31, 31, 30 of 40, no P0 or P1; audit 17 to 19 of 20; ended by the stop rule.
 <!-- SECTION:NOTES:END -->

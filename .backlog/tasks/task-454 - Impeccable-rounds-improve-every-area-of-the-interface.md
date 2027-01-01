@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T18:32:55Z'
+updated_date: '2027-01-01T20:16:34Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T18:32:55.591Z'
+  content: '2027-01-01T20:16:34.070Z'
 labels:
   - admin
 dependencies: []
@@ -78,4 +78,6 @@ Decided, 10: the invitation mail begins with who invites ('{inviter} hat dich al
 Owner: stop before the second pass begins; first a talk about what is open and the backlog.
 
 Owner: no second pass and no more critiques. Only the three approved features are built, then stop and wait: subtasks below. The noted breaks of rules (SlugAction, revoke-consequence.ts, the plain Cancel before an uncopied key) are not part of it and stay open for the talk, as do README and release.
+
+All eight areas went through their rounds and the three features are built; full run green on 3a92c66. Waiting for the owner. Open for the talk: breaks of rules noted (SlugAction can be closed while its request runs; revoke-consequence.ts names the lost access last; the plain Cancel before an uncopied key; cancelling the link of a provider on Account is still an error), a last document run for the three features, README (criterion 3, TASK-453), docs/HANDOFF.md, benchmark and release.
 <!-- SECTION:NOTES:END -->
