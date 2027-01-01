@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T06:54:27Z",
+  "generatedAt": "2027-01-01T11:13:49Z",
   "title": "Design System: grimoire",
   "extensions": {
     "colorMeta": {
@@ -838,17 +838,17 @@
       "name": "Primary button",
       "kind": "button",
       "refersTo": "button-primary-dark",
-      "description": "The one main action of a page, panel, dialog or separate form.",
-      "html": "<button class=\"ds-btn-primary\">Create key</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 600 15px/1.5 var(--font); color: var(--on-button); background: var(--button); border: 1px solid var(--button); border-radius: var(--r-control); cursor: pointer; transition: background-color var(--t), border-color var(--t); } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--button-hover); border-color: var(--button-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn-primary:is(:disabled, [aria-disabled='true']), .ds-btn-primary:is(:disabled, [aria-disabled='true']):hover { color: var(--muted); background: none; border: 1px dashed var(--edge); cursor: not-allowed; }"
+      "description": "The one main action of a page, panel, dialog or separate form. Running, it shows a spinner and keeps its fill and its width.",
+      "html": "<button class=\"ds-btn-primary\">Create key</button> <button class=\"ds-btn-primary\" aria-disabled=\"true\" aria-busy=\"true\">Create key</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 600 15px/1.5 var(--font); color: var(--on-button); background: var(--button); border: 1px solid var(--button); border-radius: var(--r-control); cursor: pointer; transition: background-color var(--t), border-color var(--t); } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--button-hover); border-color: var(--button-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn-primary:is(:disabled, [aria-disabled='true']):where(:not([aria-busy='true'])), .ds-btn-primary:is(:disabled, [aria-disabled='true']):where(:not([aria-busy='true'])):hover { color: var(--muted); background: none; border: 1px dashed var(--edge); cursor: not-allowed; } .ds-btn-primary[aria-busy='true'] { gap: 4px; padding-inline: 6px; cursor: progress; } .ds-btn-primary[aria-busy='true']::before { content: ''; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: ds-spin-primary 0.8s linear infinite; } @keyframes ds-spin-primary { to { rotate: 1turn; } } @media (prefers-reduced-motion: reduce) { .ds-btn-primary[aria-busy='true']::before { animation-duration: 2.4s; } }"
     },
     {
       "name": "Button",
       "kind": "button",
       "refersTo": "button-dark",
-      "description": "Every other action: an edge and no fill. Running, it shows a spinner and keeps its width.",
+      "description": "Every other action: an edge and no fill. Running, it shows a spinner and keeps its edge and its width.",
       "html": "<button class=\"ds-btn\">Test connection</button> <button class=\"ds-btn\" aria-disabled=\"true\" aria-busy=\"true\">Sync now</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); cursor: pointer; transition: border-color var(--t); } .ds-btn:hover, .ds-btn:active { border-color: var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn:is(:disabled, [aria-disabled='true']), .ds-btn:is(:disabled, [aria-disabled='true']):hover { color: var(--muted); border: 1px dashed var(--edge); cursor: not-allowed; } .ds-btn[aria-busy='true'] { gap: 4px; padding-inline: 6px; cursor: progress; } .ds-btn[aria-busy='true']::before { content: ''; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: ds-spin 0.8s linear infinite; } @keyframes ds-spin { to { rotate: 1turn; } } @media (prefers-reduced-motion: reduce) { .ds-btn[aria-busy='true']::before { animation-duration: 2.4s; } }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; font: 500 15px/1.5 var(--font); color: var(--ink); background: none; border: 1px solid var(--edge); border-radius: var(--r-control); cursor: pointer; transition: border-color var(--t); } .ds-btn:hover, .ds-btn:active { border-color: var(--ink); } .ds-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-btn:is(:disabled, [aria-disabled='true']):where(:not([aria-busy='true'])), .ds-btn:is(:disabled, [aria-disabled='true']):where(:not([aria-busy='true'])):hover { color: var(--muted); border: 1px dashed var(--edge); cursor: not-allowed; } .ds-btn[aria-busy='true'] { gap: 4px; padding-inline: 6px; cursor: progress; } .ds-btn[aria-busy='true']::before { content: ''; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: ds-spin 0.8s linear infinite; } @keyframes ds-spin { to { rotate: 1turn; } } @media (prefers-reduced-motion: reduce) { .ds-btn[aria-busy='true']::before { animation-duration: 2.4s; } }"
     },
     {
       "name": "Destructive button",
@@ -886,9 +886,9 @@
       "name": "Filter set by a link",
       "kind": "chip",
       "refersTo": "row-selected-dark",
-      "description": "A filter chosen from a link in the page: a chip on the selected ground with an × that clears it, where it was chosen.",
-      "html": "<a class=\"ds-chip\" href=\"#\" aria-label=\"Clear the filter &quot;webhook&quot;\"><code>webhook</code><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></a>",
-      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-radius: var(--r-control); text-decoration: none; } .ds-chip code { overflow: hidden; font: 0.9em var(--mono); text-overflow: ellipsis; white-space: nowrap; } .ds-chip svg { flex: none; } .ds-chip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+      "description": "A filter chosen from a link: a chip on the selected ground with an × that clears it. It stands where it was chosen, or beside \"Clear filters\" with its name before it when the link is on another page.",
+      "html": "<a class=\"ds-chip\" href=\"#\" aria-label=\"Clear the filter &quot;webhook&quot;\"><code>webhook</code><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></a> <span class=\"ds-linked\">Owner: <button class=\"ds-chip\" title=\"ada@example.com\" aria-label=\"Clear the filter &quot;ada@example.com&quot;\"><span>ada@example.com</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--selected); border-radius: var(--r-control); border: 1px solid transparent; text-decoration: none; cursor: pointer; } .ds-chip code { overflow: hidden; font: 0.9em var(--mono); text-overflow: ellipsis; white-space: nowrap; } .ds-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-linked { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font: 400 15px/1.5 var(--font); color: var(--muted); } .ds-linked .ds-chip { min-width: 0; max-width: 320px; } .ds-chip svg { flex: none; } .ds-chip:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
     },
     {
       "name": "Line with the hits and actions",
@@ -945,6 +945,14 @@
       "description": "The list of sources: a line under each row, one line for each name, a status column of fixed width. The whole row opens the source, the open one on the selected ground with the bookmark.",
       "html": "<table class=\"ds-table\"><thead><tr><th>Source</th><th>Status</th></tr></thead><tbody><tr class=\"ds-current\"><th scope=\"row\"><a href=\"#\" title=\"Auth service\">Auth service</a></th><td><div class=\"ds-state\">ok</div></td></tr><tr><th scope=\"row\"><a href=\"#\" title=\"Gateway\">Gateway</a></th><td><div class=\"ds-state\"><span>Duplicate</span><span>2 warnings</span></div></td></tr></tbody></table>",
       "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--font); color: var(--ink); } .ds-table tr { position: relative; } .ds-table th, .ds-table td { padding: 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); } .ds-table thead th { padding-block: 8px; font-size: 14px; font-weight: 500; color: var(--muted); border-top: 0; } .ds-table th:first-child { padding-left: 34px; } .ds-table tbody tr:not(.ds-current):hover { background: var(--hover); } .ds-table tbody .ds-current { background: var(--selected); } .ds-table td { color: var(--muted); font-size: 13px; font-weight: 500; } .ds-current th::before { content: ''; position: absolute; top: 17px; left: 0; width: 24px; height: 14px; background: var(--bookmark); clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); } .ds-table tbody th { width: 100%; max-width: 0; } .ds-state { display: flex; flex-wrap: wrap; gap: 1lh 12px; width: 200px; height: 1lh; overflow: hidden; } @media (min-width: 90rem) { .ds-state { width: 280px; } } .ds-state span { color: var(--attention); white-space: nowrap; } .ds-table a { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 500; text-decoration: none; } .ds-table a::after { content: ''; position: absolute; inset: 0; } .ds-table a:hover, .ds-table a:active { text-decoration: underline; } .ds-table a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Menu of a row",
+      "kind": "custom",
+      "refersTo": "menu-dark",
+      "description": "Every action on a row, behind three dots: the destructive ones last, one not available disabled with its reason below it.",
+      "html": "<div class=\"ds-menu\"><a href=\"#\">Your account</a><button aria-disabled=\"true\" aria-describedby=\"ds-menu-reason\">Give up admin role</button><p id=\"ds-menu-reason\">You are the last admin: make another user an admin first.</p><button class=\"ds-menu-danger\">Delete</button></div>",
+      "css": ".ds-menu { display: grid; box-sizing: border-box; width: max-content; min-width: 192px; max-width: 384px; padding: 4px; color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: var(--r-menu); box-shadow: 0 12px 30px var(--shade); } .ds-menu :is(a, button) { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 36px; padding: 4px 14px; font: 400 15px/1.5 var(--font); text-align: start; text-decoration: none; color: inherit; background: none; border: 0; border-radius: var(--r-mark); cursor: pointer; transition: background-color var(--t); } .ds-menu :is(a, button:not([aria-disabled='true'])):is(:hover, :active) { background: var(--hover); } .ds-menu :is(a, button):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; } .ds-menu button[aria-disabled='true'] { color: var(--muted); cursor: not-allowed; } .ds-menu .ds-menu-danger { color: var(--error); } .ds-menu p { max-width: 256px; margin: 0; padding: 4px 14px 8px; font: 400 13px/1.5 var(--font); color: var(--muted); }"
     }
   ],
   "narrative": {
@@ -1017,6 +1025,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "04b3b006a56cb67943f34b03d085b2389cab7a271d368406fa4a18d04d1e03ca"
+    "digest": "dccfac55e1093a8ca9ee334fda53758e3d1d5593cc5d1f09b7c405727bfba137"
   }
 }

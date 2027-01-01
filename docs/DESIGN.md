@@ -398,7 +398,8 @@ person. Every colour has a role and a value in each scheme.
 - **Error** (dark `#FFB3B0`, light `#8C1826`): something is broken or was refused. It also colours the
   text of a button that leads to something destructive.
 - **Attention** (dark `#F2D489`, light `#5C3F00`): something waits for a person but is not broken, such as
-  a paused source, a duplicate, the warnings of a sync or a key that expires soon.
+  a paused source, a duplicate, the warnings of a sync, a key that expires soon or an account with no way
+  to log in.
 - **Destructive** (dark `#FF5C6C`, light `#A51D2B`): the button that deletes, and the number of errors in
   the side menu.
 
@@ -532,14 +533,15 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - **Primary:** filled, one per page, panel or dialog; a page of separate forms has one per form.
 - **Others:** an edge and no fill; the edge turns to ink on hover.
 - **Leading to something destructive:** the text in the error colour, in a menu or a list. In the line
-  with the hits it has no edge until hovered, so it does not look like the button that copies.
+  with the hits it has no edge until hovered, so it does not look like the button that copies. Red also
+  marks what people cannot undo themselves, such as giving up their own admin role.
 - **Destructive:** filled red, only in the dialog that confirms. It does not change on hover.
 - **Size:** at least 40 px high with 14 px at the sides. Three dots, close, paging, "Clear
   filters", a chosen filter and the × of a chosen source are at least 34 px.
 - **Disabled:** no fill, a dashed edge and muted text. A button that must keep the focus is
   `aria-disabled` instead and looks the same.
-- **Running:** a spinner before the label, and no second click. The spinner takes its room from the
-  padding, so the button keeps its width.
+- **Running:** a spinner before the label, and no second click. The button keeps its fill and edge, so it
+  does not look disabled, and its width: the spinner takes its room from the padding.
 - **On a warning or an error note:** text and edge take the ink of the note, since the usual edge is too
   faint there.
 - **Focus:** a ring of 2 px in the link colour, 2 px away.
@@ -557,6 +559,9 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   an attention note below the hint, as soon as the value differs from the saved one and only until it is
   the same again. It does not keep anyone from saving.
 - **Required:** a star behind the label in the long form of a source.
+- **The own password,** asked for before something risky, has a field where the account has one. Where it
+  has none, an attention note stands in place of the field, with a link to where to set one, and the
+  button stays disabled.
 - **Checkbox and radio:** 18 px, the label after them. They are drawn: the ground and edge of a field, when
   ticked filled with ink, the mark in the field colour. In forced colours the native ones stay.
 - **Choosing sources:** a search with at most eight matches below it, each with a checkbox. The chosen ones
@@ -584,6 +589,10 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   one group stands at the far end of its head.
 - **A filter set by a link in the page** shows where it was chosen, as a chip on the selected ground with
   an ×. "Clear filters" clears it too. The focus goes to the chip, and to the search once it is cleared.
+- **A filter set by a link from another page,** such as the keys of one user, lists exactly what the link
+  means. Its chip stands beside "Clear filters", with its name in muted text before it. Where room is
+  short, the value in the chip is cut before the names of the other filters; the whole value is its
+  tooltip.
 - **With nothing found** the count is hidden, since the sentence in place of the table says it. It is still
   read aloud.
 - A list with a search alone may leave the search out while everything fits on one page. Once offered, the
@@ -612,8 +621,13 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 
 ### Secrets and commands
 
-- **A secret shown once** stands on the ground of a field with an edge, in mono, beside its copy button. One
-  click selects it whole.
+- **A secret shown once,** a link to pass on included, stands on the ground of a field with an edge, in
+  mono, beside its copy button. One click selects it whole.
+- **In a dialog** copying it is the main action. **On a page** its copy button has no fill, since the page
+  has its primary action already, and "Done" stands beside it. There it stays through search, filters and
+  paging until it is dismissed.
+- **One not copied yet** is not lost without a question: closing, "Done" and leaving the page ask first.
+  Copying by hand counts too.
 - **A long list** is fetched only when its copy button is clicked. When copying fails, the message links to
   the list, to be copied by hand.
 - **The outcome of a copy** stands 12 px beside its button: "Copied." in muted text, a failure in the error
@@ -641,7 +655,8 @@ Flat and quiet: controls show what can be used by an edge, and change only their
 - Links are underlined, faintly until hovered.
 - Names that open an entry in the list of sources are not; they are underlined on hover. Source names on
   Start lead to other sites and look like any link.
-- A link that opens a new tab says so in its text, such as "Connecting agents (new tab)".
+- A link that opens a new tab says so in its text, such as "Connecting agents (new tab)". The German label
+  of a link into the handbook says that it is in English: "Hilfe (englisch)".
 - **A link that means one field** opens the section the field is in and puts the focus on it. One that means
   an entry to change opens its form.
 - **The next step fits the reader:** a link where they can take it themselves, such as on a key of their
@@ -656,8 +671,11 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   stays with the last word of a heading that wraps.
 - Numbers are written in the reader's locale.
 - The head and the rows keep their place when a filter changes, and the column that explains has a width of
-  its own, so long texts beside it do not crush it.
-- Rows that belong together stand under a head of their own, across all columns.
+  its own, so long texts beside it do not crush it. Where the rows differ much, every column has one, so
+  none moves with the rows a search, a filter or the sort shows.
+- A table is a tab stop only while it scrolls.
+- Rows that belong together stand under a head of their own, across all columns. Heads that tell two kinds
+  apart, such as invitations and accounts, stand only while both exist, whatever the filters show.
 - In the list of sources the whole row opens the entry; the menu of the row stays a target of its own.
 - The row under the pointer is tinted; the open one has the selected ground and the bookmark.
 - Rows are equally high with and without their menu.
@@ -676,10 +694,23 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   from its AM or PM. In a column of the last weeks it has no year, and the heading names the time zone.
   What the date means stands below it at weight 500, without a well: "! expired" in the error colour,
   "expires soon" in the attention colour.
+- **A date within a sentence in a cell** has the month by name and breaks only before its time, never
+  within the date or the time.
+- **What no longer holds,** such as a role an invitation no longer gives, is struck through in muted text.
+  The next cell says so in words, with the reason and what to do.
+- **What is no longer configured,** such as a former identity provider, keeps its entry, so it can be
+  removed: by its host, with the whole address as its tooltip and "(former identity provider)" in muted
+  text.
 - **A disclosure in a cell** has the weight and height of the cells beside it.
-- **The menu of a row** opens from three dots without a frame; hovering gives them a ground.
-- **When a row is removed,** the focus goes to the menu of the next row, else of the one before, else to the
-  title of the page.
+- **The menu of a row** opens from three dots without a frame; hovering gives them a ground. It holds every
+  action on the row, also those that remove only a part of it, such as one login of a user. The
+  destructive ones come last.
+- **An action not available** stays in the menu, muted and without an edge, with its reason in small muted
+  text below it. A click on either leaves the menu open.
+- **Every menu and popover** opens below its button, or above it where there is room only there. It closes
+  when the focus leaves it.
+- **When a row is removed,** the focus goes to the menu of the next row that has one, past the heads of
+  groups, else of the one before, else to the title of the page.
 
 ### State marks and notes
 
@@ -737,11 +768,21 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   the tabs.
 - **Dialog:** for a few fields or for confirming something risky. It names the item and the consequence;
   for several items their number, the filters that chose them and that all pages are meant.
+- **The consequence** begins with one paragraph that says what matters most. What else follows stands below
+  it, several things as a list: what ends, what stays and what is left to do elsewhere.
+- **The way back** is "Cancel", or is named where that could mean something else, such as "Back to the
+  link".
+- **Typing to confirm** is for what takes more from agents than the item it names: deleting a source or a
+  user who has API keys, changing a slug. A slug must be typed exactly; in an address neither case nor
+  spaces around it count.
 - **The buttons of a dialog** stay in view at its foot while the content scrolls behind them. When its
   content is replaced, the dialog starts at its top.
 - **A dialog whose request may have created something** waits for the answer: "Cancel", Escape and a click
   beside it do not close it meanwhile. When no answer comes, it says that the thing may exist and where to
   look. One that shows a key not copied yet asks before it closes.
+- **A dialog that confirms** waits for the answer too, as closed it would seem cancelled. After 20 s it can
+  be closed again, and a refusal that comes later is said on the page. Where the item is gone meanwhile,
+  the dialog closes, the page is refreshed and its message says so.
 
 ### Icons
 
@@ -768,9 +809,13 @@ Flat and quiet: controls show what can be used by an edge, and change only their
   on a row it stands below the title, for one on an open source in its panel. It stays until the next
   action or page. Where the result may be out of view, the message ends with a link to it, such as "Show
   it in the list".
+- **A message below the title** stays in view while the page scrolls, directly below the top menu, in the
+  panel directly below its head.
 - **Errors** say what failed and what to do about it, at the field they belong to.
 - **Empty lists** say why they are empty and offer the action that changes it. Where it fills an empty
   page, it is the primary button, below the sentence. On the first login that sentence is the welcome.
+- **A search without a hit** names what was searched and whether filters limit it, and offers the next step
+  where there is one, such as "Invite name@example.com" for an address nobody has.
 - **What was not done is said too:** sources not searched, pages left out, access wider than chosen.
 - **Languages:** every text exists in English and German.
 
