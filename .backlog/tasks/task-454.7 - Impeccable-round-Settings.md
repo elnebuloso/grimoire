@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T12:28:45Z'
+updated_date: '2027-01-01T13:00:21Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T12:28:45.930Z'
+  content: '2027-01-01T13:00:21.552Z'
 labels:
   - admin
 dependencies: []
@@ -49,4 +49,6 @@ Measured: detector 0, audit 18/20. The three P1 of critique A were found indepen
 Round 1 committed (3c82fe4 account with the texts of both, 623c275 settings): all of F1 to F20 and M1 to M12. In lib/server/auth/ only LINK_MINUTES is exported now; no check changed, no migration. Checked by the agent: --changed 312 passed, lint clean, manage.e2e.ts 31 (before the last CSS rule). Known rest: a sole admin without a mail server who forgot the password has nobody to ask. For document: an unavailable action outside a menu is a dashed button with its reason below; an error note may end in links; a list without menus gives the focus to the next button, else to the heading of the section. Next: second blind critique; its round uses polish.
 
 Second blind critique: 30/40 (27, 30), no P0 or P1, 5 P2, 23 P3. Round 2 fixes all but F15 (the figure next to the heading says it) and F26 (a change in lib/server/auth, for the owner: refuse the present password as the new one; recommended yes). Decided: new passwords and the passphrase get a button that shows them, in every form that sets one, as they are typed once and a slip locks people out.
+
+Round 2 committed (5e67335 show button with the texts, 6470448 the rest): all 26. In lib/server/auth/ two constants exported and the texts chosen by mail server; no check changed, no migration. Checked by the agent: full make test 1891 passed, full e2e 37, lint clean. Decided on F5: the passphrase is a masked text field, as browsers take two equal password fields for a new password of the account and may save it over the login; the price is that a screen reader reads it out (told to the owner). For document: the show button of secret fields; the passphrase as masked text; the bookmark also marks the entry in the user menu. Next: third blind critique.
 <!-- SECTION:NOTES:END -->
