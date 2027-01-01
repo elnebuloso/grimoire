@@ -3,6 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import type { Refusal } from '#lib/forms.js';
 import { ENCRYPTION_KEY, GIT_ALLOWED_HOSTS, SYNC_SCHEDULE, TZ } from '$app/env/private';
 import { database } from '#lib/server/db/index.js';
+import { unreadableTokens } from '#lib/server/instance-export.js';
 import { deleteSource } from '#lib/server/db/sources.js';
 import { cancelSync, requestSyncInBackground, runningSyncs } from '#lib/server/sync/index.js';
 import { redactUrl } from '#lib/server/redact-url.js';
@@ -66,6 +67,10 @@ export const load: PageServerLoad = ({ params, url }) => {
 	return {
 		source,
 		tab,
+		// Only whether: the token itself never reaches the page.
+		tokenUnreadable:
+			source !== undefined &&
+			unreadableTokens(database(), ENCRYPTION_KEY.sourceTokens, [source.slug]).length > 0,
 		status,
 		unmatchedExclusions: unmatchedExclusions(status?.warnings ?? []),
 		overlaps: source ? overlapsOf(database(), source.id) : [],

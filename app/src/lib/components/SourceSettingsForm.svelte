@@ -7,12 +7,14 @@
 	import CopyButton from './CopyButton.svelte';
 	import DateTime from './DateTime.svelte';
 	import DescriptionList from './DescriptionList.svelte';
+	import FieldError from './FieldError.svelte';
 	import FormSection from './FormSection.svelte';
 	import NameField from './NameField.svelte';
 	import ScheduleField from './ScheduleField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { isLogin } from '#lib/login-address.js';
 	import { fieldError, submitWithMessage, type Refusal, type SubmitResult } from '#lib/forms.js';
 	import { MAX_NAME_LENGTH } from '#lib/slug.js';
 	import { VISIBILITY_LABEL } from '#lib/visibility-label.js';
@@ -40,6 +42,7 @@
 		refusal,
 		access,
 		source,
+		tokenUnreadable = false,
 		synced = false,
 		globalSchedule,
 		timeZone,
@@ -67,6 +70,8 @@
 			schedule: string | null;
 			path: string;
 		};
+		/** The stored token does not decrypt with the key of this instance. */
+		tokenUnreadable?: boolean;
 		/** Whether agents may know IDs of its pages. */
 		synced?: boolean;
 		globalSchedule: string;
@@ -206,7 +211,8 @@
 	// svelte-ignore state_referenced_locally
 	const opened = $state<Record<Section, boolean>>({
 		repository: !source || (syncError ? SECTION_OF_ERROR[syncError] === 'repository' : false),
-		access: !source || (syncError ? SECTION_OF_ERROR[syncError] === 'access' : false),
+		access:
+			!source || tokenUnreadable || (syncError ? SECTION_OF_ERROR[syncError] === 'access' : false),
 		schedule: !source,
 		general: !source
 	});
@@ -300,6 +306,12 @@
 	const reachable = $derived(access && 'message' in access ? access.message : undefined);
 	// The field changed since it was refused.
 	let corrected = $state<string>();
+	// Until it is replaced or removed.
+	const tokenLost = $derived(
+		tokenUnreadable &&
+			!values.encryptedToken &&
+			!(entered ? entered.token || 'removeToken' in entered : values.removeToken)
+	);
 	const errorAt = (field: string) => (field === corrected ? undefined : fieldError(refusal, field));
 </script>
 
@@ -518,6 +530,9 @@ scrolled to; saving a new source leads to it. -->
 			}
 		})(input) as SubmitResult;
 		return async (output) => {
+			// The session had ended: nothing came back, so what is entered stays until the user leaves.
+			if (output.result.type === 'redirect' && isLogin(output.result.location))
+				return submit(output);
 			// A new source leads to itself, saved.
 			if (output.result.type === 'redirect') forget();
 			const refused = output.result.type === 'failure' && String(output.result.data?.field);
@@ -625,13 +640,20 @@ scrolled to; saving a new source leads to it. -->
 						label={values.encryptedToken
 							? m.field_token_entered()
 							: source?.hasToken
-								? m.field_token_stored()
+								? tokenUnreadable
+									? m.field_token_unreadable()
+									: m.field_token_stored()
 								: m.field_token_none_stored()}
 						name="token"
 						type="password"
 						autocomplete="off"
+						aria-describedby={tokenLost && !errorAt('token') ? 'token-unreadable' : undefined}
 						error={errorAt('token')}
 					/>
+					<!-- Not as the error of the field, which would take the focus from whoever opens the form. -->
+					{#if tokenLost && !errorAt('token')}
+						<FieldError message={m.error_stored_token_unreadable()} id="token-unreadable" />
+					{/if}
 					{#if values.encryptedToken}
 						<ChoiceField name="discardToken" label={m.field_remove_entered_token()} />
 					{:else if source?.hasToken}

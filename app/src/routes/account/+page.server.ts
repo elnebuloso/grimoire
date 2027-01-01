@@ -2,6 +2,7 @@ import { error, fail } from '@sveltejs/kit';
 import { INSTANCE_TITLE } from '$app/env/private';
 import {
 	LINK_MINUTES,
+	REQUEST_WINDOW_MINUTES,
 	requestPasswordReset,
 	withdrawPasswordReset
 } from '#lib/server/auth/password-reset.js';
@@ -42,13 +43,26 @@ export const load: PageServerLoad = ({ locals, url }) => {
 		linkable: providers
 			.filter((provider) => !issuers.includes(provider.issuer))
 			.map(({ key, label }) => ({ key, label })),
-		problem: isAuthProblem(problem) ? namingProvider(authRefusal(problem), refusedBy) : undefined,
+		problem: isAuthProblem(problem)
+			? namingProvider(accountRefusal(problem), refusedBy)
+			: undefined,
 		linked: linked?.label
 	};
 };
 
+/** A wrong current password is `forgotten` where this page can mail a link for a new one. */
+function accountRefusal(problem: AuthProblem): Refusal & { forgotten?: true } {
+	const refusal = authRefusal(problem);
+	return problem === 'wrong-current-password' && mailer()
+		? { ...refusal, error: m.account_wrong_current_password(), forgotten: true }
+		: refusal;
+}
+
 // Several can be linked, and the browser was at another site in between.
-const namingProvider = (refusal: Refusal, provider?: { label: string }): Refusal =>
+const namingProvider = (
+	refusal: ReturnType<typeof accountRefusal>,
+	provider?: { label: string }
+): typeof refusal =>
 	provider
 		? {
 				...refusal,
@@ -65,14 +79,14 @@ export const actions = {
 		const lacks: AuthProblem[] = [];
 		if (!current) lacks.push('current-password-missing');
 		if (password.length < MIN_PASSWORD_LENGTH) lacks.push('new-password-too-short');
-		if (lacks.length > 0) return fail(400, { problems: lacks.map(authRefusal) });
+		if (lacks.length > 0) return fail(400, { problems: lacks.map(accountRefusal) });
 		const refused = await changePassword(
 			database(),
 			getClientAddress(),
 			cookies.get(SESSION_COOKIE)!,
 			{ current, password }
 		);
-		if (refused) return fail(400, { problems: [authRefusal(refused.error)] });
+		if (refused) return fail(400, { problems: [accountRefusal(refused.error)] });
 		return { changed: true };
 	},
 	/** Mails the own address a link to set a password, as "forgot password" would. */
@@ -82,7 +96,14 @@ export const actions = {
 		const email = locals.user!.email;
 		const link = requestPasswordReset(database(), getClientAddress(), email);
 		// Undefined when this address had its links for the hour: the same answer as blocked.
-		if (!link || 'error' in link) return fail(429, { error: authMessage('reset-blocked') });
+		if (!link || 'error' in link) {
+			return fail(429, {
+				error: m.account_password_link_blocked({
+					valid: LINK_MINUTES,
+					minutes: REQUEST_WINDOW_MINUTES
+				})
+			});
+		}
 		const sent = await mail.send({
 			to: link.to,
 			subject: m.mail_reset_subject({ name: INSTANCE_TITLE }),

@@ -8,6 +8,8 @@
 		const { selectionStart, selectionEnd } = input;
 		input.type = shown ? 'text' : button.dataset.hiddenAs;
 		button.setAttribute('aria-pressed', String(shown));
+		// The name stays, as its state says whether it is on; the tooltip says what a click does.
+		button.title = shown ? button.dataset.titleShown : button.getAttribute('aria-label');
 		// Changing the type moves the caret.
 		if (document.activeElement === input) input.setSelectionRange(selectionStart, selectionEnd);
 	}

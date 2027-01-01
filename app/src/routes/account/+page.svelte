@@ -29,6 +29,18 @@
 	const isLastWayIn = (link: PageProps['data']['links'][number]) =>
 		!canLogIn({ ...data, links: data.links.filter((other) => other !== link) });
 
+	/** Which form refused the current password: a link for a new one is offered there. */
+	function refusedAt(): 'password' | 'link' | undefined {
+		if (form?.problems?.some((refusal) => refusal.forgotten)) return 'password';
+		return data.problem?.forgotten ? 'link' : undefined;
+	}
+	let forgottenAt = $state(untrack(refusedAt));
+	const mailLink = submitWithMessage({
+		at: 'password-link',
+		success: () =>
+			m.account_password_link_sent({ email: data.email, minutes: data.passwordLinkMinutes })
+	});
+
 	// The provider the browser is leaving for.
 	let leavingFor = $state('');
 	function link(event: SubmitEvent) {
@@ -56,7 +68,10 @@
 		});
 	});
 	$effect(() => {
-		if (form) problem = undefined;
+		if (!form) return;
+		problem = undefined;
+		// The answer to the link itself stands beside its button.
+		if (!form.linkSent && !form.error) forgottenAt = refusedAt();
 	});
 
 	// As the password was refused, each until its field is changed.
@@ -69,8 +84,21 @@
 <!-- Back from the provider, a browser may show the page as it was left. -->
 <svelte:window onpageshow={() => (leavingFor = '')} />
 
+<!-- In a form of its own, outside of the one it stands in, whose Enter it must not take. -->
+{#snippet forgotten(at: 'password' | 'link')}
+	{#if forgottenAt === at}
+		<div class="forgotten">
+			<p class="reason" id="forgotten-{at}">{m.password_forgotten()}</p>
+			<FormError message={form?.error} />
+			<Message at="password-link"
+				><button form="password-link">{m.password_none_send_link()}</button></Message
+			>
+		</div>
+	{/if}
+{/snippet}
+
 <PageHead title={m.account_title()}>
-	<p>
+	<p class="lead">
 		{data.admin
 			? m.account_as_admin({ email: data.email })
 			: m.account_as_user({ email: data.email })}
@@ -81,16 +109,7 @@
 	<section class="sheet" aria-labelledby="no-password-title">
 		<h2 id="no-password-title">{m.field_password()}</h2>
 		{#if data.resetByMail}
-			<form
-				class="notice no-password"
-				method="post"
-				action="?/passwordLink"
-				use:enhance={submitWithMessage({
-					at: 'password-link',
-					success: () =>
-						m.account_password_link_sent({ email: data.email, minutes: data.passwordLinkMinutes })
-				})}
-			>
+			<form class="notice no-password" method="post" action="?/passwordLink" use:enhance={mailLink}>
 				<p>{m.password_none_reset()}</p>
 				<FormError message={form?.error} />
 				<Message at="password-link"><button>{m.password_none_send_link()}</button></Message>
@@ -103,6 +122,15 @@
 	<section class="sheet" aria-labelledby="password-title">
 		<h2 id="password-title">{m.password_title()}</h2>
 		<p class="muted">{m.password_lead()}</p>
+		{#if data.resetByMail}
+			<form
+				id="password-link"
+				class="detached"
+				method="post"
+				action="?/passwordLink"
+				use:enhance={mailLink}
+			></form>
+		{/if}
 		<form
 			method="post"
 			action="?/password"
@@ -116,23 +144,19 @@
 				success: () => m.password_changed()
 			})}
 		>
-			<!-- Tells a password manager which saved login the new password belongs to. -->
-			<TextField
-				label={m.field_email()}
-				name="email"
-				type="email"
-				readonly
-				autocomplete="username"
-				value={data.email}
-			/>
+			<!-- Tells a password manager which saved login the new password belongs to. Nameless, so it is
+			not posted; as `defaultValue`, so the reset of the form leaves it. -->
+			<input hidden autocomplete="username" defaultValue={data.email} />
 			<TextField
 				label={m.password_current_own()}
 				name="current"
 				type="password"
 				required
 				autocomplete="current-password"
+				aria-describedby={forgottenAt === 'password' ? 'forgotten-password' : undefined}
 				error={passwordError('current')}
 			/>
+			{@render forgotten('password')}
 			<TextField
 				label={m.password_new()}
 				name="password"
@@ -156,7 +180,7 @@
 			<div class="linked">
 				{#if data.hasPassword && data.linkable.length > 0}
 					<p class="muted">{m.account_providers_lead()}</p>
-				{:else if data.links.length > 0}
+				{:else if data.links.some((link) => !isLastWayIn(link))}
 					<p class="muted">{m.account_providers_lead_linked()}</p>
 				{/if}
 				{#if data.links.length > 0}<ul class="links">
@@ -175,7 +199,10 @@
 										aria-label={m.account_provider_unlink({ provider: link.label })}
 										aria-describedby="last-way-in-{index}">{m.users_unlink()}</button
 									>
-									<p class="reason" id="last-way-in-{index}">{m.auth_last_sign_in()}</p>
+									<p class="reason" id="last-way-in-{index}">
+										{m.auth_last_sign_in()}
+										{#if data.linkable.length > 0}{m.account_provider_link_then()}{/if}
+									</p>
 								{:else}
 									<ConfirmAction
 										action="?/unlink"
@@ -200,7 +227,9 @@
 		{#if data.linkable.length > 0}
 			{#if data.hasPassword}
 				<!-- A plain form: linking continues at the provider, outside this application. -->
+				<h3 id="link-title">{m.account_provider_link_title()}</h3>
 				<form
+					aria-labelledby="link-title"
 					method="post"
 					action={resolve('/account/link')}
 					novalidate
@@ -218,8 +247,10 @@
 						type="password"
 						required
 						autocomplete="current-password"
+						aria-describedby={forgottenAt === 'link' ? 'forgotten-link' : undefined}
 						error={fieldError(problem, 'current')}
 					/>
+					{@render forgotten('link')}
 					<FormError message={problem?.field ? undefined : problem?.error} />
 					<div class="buttons">
 						<!-- Enter presses the first button of a form: with several providers, it asks for one. -->
@@ -235,7 +266,7 @@
 						{/each}
 					</div>
 				</form>
-			{:else}
+			{:else if !data.links.some(isLastWayIn)}
 				<p class="muted">{m.account_provider_link_needs_password()}</p>
 			{/if}
 		{/if}
@@ -245,8 +276,16 @@
 
 <style>
 	/* Forms of a single column: as wide as one reads, not as wide as the page. */
-	.sheet {
+	.sheet,
+	.lead {
 		max-width: 30rem;
+	}
+	.detached {
+		display: none;
+	}
+	.forgotten {
+		display: grid;
+		gap: var(--s2);
 	}
 	.no-password {
 		display: grid;
@@ -285,8 +324,10 @@
 	.provider {
 		overflow-wrap: anywhere;
 	}
-	.reason {
+	.links .reason {
 		grid-column: 1 / -1;
+	}
+	.reason {
 		color: var(--muted);
 		font-size: var(--fs-3);
 	}

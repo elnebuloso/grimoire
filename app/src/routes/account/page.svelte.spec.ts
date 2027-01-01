@@ -2,6 +2,15 @@ import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Account from './+page.svelte';
 
+vi.mock('$app/forms', () => ({ enhance: () => {} }));
+vi.mock('$app/navigation', () => ({
+	afterNavigate: () => {},
+	beforeNavigate: () => {},
+	goto: vi.fn(async () => {}),
+	invalidateAll: () => {},
+	snapshot: () => {}
+}));
+
 const gitlab = { issuer: 'https://gitlab.example.com', label: 'GitLab', configured: true };
 const former = { issuer: 'https://old.example.com', label: 'old.example.com', configured: false };
 const linkable = [
@@ -11,7 +20,7 @@ const linkable = [
 
 let account: ReturnType<typeof mount>;
 
-function show(data: object) {
+function show(data: object, form: object | null = null) {
 	account = mount(Account, {
 		target: document.body,
 		props: {
@@ -26,7 +35,7 @@ function show(data: object) {
 				linkable: [],
 				...data
 			},
-			form: null
+			form
 		} as unknown as ComponentProps<typeof Account>
 	});
 	flushSync();
@@ -50,9 +59,40 @@ describe('removing a login', () => {
 		expect(button('Remove login with old.example.com').ariaHasPopup).toBe('dialog');
 	});
 
+	it('says once that a password comes first, for removing and for linking another', () => {
+		show({ hasPassword: false, links: [gitlab], linkable });
+		const text = document.body.textContent;
+		expect(text.match(/set a password first/gi)).toHaveLength(1);
+		expect(text).toContain('you can also link another identity provider');
+		// Nothing can be removed, so nothing is said about what follows.
+		expect(text).not.toContain('After removing one');
+	});
+
 	it('is available with a password', () => {
 		show({ links: [gitlab] });
 		expect(button('Remove login with GitLab').ariaDisabled).toBeNull();
+	});
+});
+
+describe('a forgotten current password', () => {
+	const refused = { error: 'Wrong current password.', field: 'current', forgotten: true };
+	const offer = () => button('Send me a link');
+
+	it('offers a link by mail in the form that refused it, and leaves Enter to that form', () => {
+		show({ linkable }, { problems: [refused] });
+		const change = document.querySelector<HTMLFormElement>('form[action="?/password"]')!;
+		expect(change.contains(offer())).toBe(true);
+		expect(offer().form?.getAttribute('action')).toBe('?/passwordLink');
+		expect([...change.elements]).not.toContain(offer());
+		unmount(account);
+
+		show({ linkable, problem: refused });
+		expect(document.querySelector('form[action$="/account/link"]')!.contains(offer())).toBe(true);
+	});
+
+	it('offers none for another refusal', () => {
+		show({}, { problems: [{ error: 'Enter your current password.', field: 'current' }] });
+		expect(offer()).toBeUndefined();
 	});
 });
 

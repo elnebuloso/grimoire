@@ -9,7 +9,8 @@
 	import FormError from '#lib/components/FormError.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { fieldError, focusRefusal, submitWithMessage } from '#lib/forms.js';
+	import { fieldError, focusRefusal, logInAgain, submitWithMessage } from '#lib/forms.js';
+	import { isLogin } from '#lib/login-address.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { describeRuns } from '#lib/schedule.js';
@@ -53,6 +54,8 @@
 				say(m.export_downloaded({ file: fileName }), { at: 'export' });
 				problems = [];
 				if (data.exportProblems.length > 0) await forget();
+			} else if (response.redirected && isLogin(response.url)) {
+				await logInAgain('export');
 			} else if (refusal) {
 				// The refusal comes back as the reason in the address of this page.
 				// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page, resolved, plus its query
@@ -92,15 +95,15 @@
 <section class="sheet" aria-labelledby="syncs">
 	<h2 id="syncs">{m.settings_syncs()}</h2>
 	<p class="muted">
-		{#if !data.settings.syncsPaused}{m.settings_syncs_lead()}{/if}
+		{m.settings_syncs_lead()}
 		{m.settings_syncs_hint()}
 	</p>
 	<form
 		method="post"
 		use:enhance={submitWithMessage({
 			at: 'syncs',
-			success: () =>
-				data.settings.syncsPaused ? m.settings_paused_done() : m.settings_resumed_done()
+			// That they are paused, the note says.
+			success: () => (data.settings.syncsPaused ? undefined : m.settings_resumed_done())
 		})}
 	>
 		{#if !data.settings.syncsPaused}<input type="hidden" name="syncsPaused" value="on" />{/if}
@@ -111,9 +114,10 @@
 		>
 	</form>
 	<!-- Below the button, which keeps its place as the notice comes and goes. -->
-	{#if data.settings.syncsPaused}
-		<p class="notice warn">{m.syncs_paused_notice()}</p>
-	{/if}
+	<!-- Present while empty: a live region announces only what is added to one already there. -->
+	<div role="status" class:sr-only={!data.settings.syncsPaused}>
+		{#if data.settings.syncsPaused}<p class="notice warn">{m.settings_syncs_paused()}</p>{/if}
+	</div>
 </section>
 
 {#snippet schedule()}
@@ -149,14 +153,16 @@
 
 <section class="sheet" aria-labelledby="export">
 	<h2 id="export">{m.export_title()}</h2>
+	<p class="muted">{m.export_lead()}</p>
 	<p class="muted">
-		{m.export_lead()}
+		{m.export_left_out()}
 		<!-- In a tab of its own: a passphrase typed below would be gone with the page. -->
 		<a href="https://elnebuloso.github.io/grimoire/moving/" target="_blank"
 			>{m.export_handbook_link()}</a
 		>
 	</p>
-	<p class="notice warn">{m.export_warning()}</p>
+	<!-- Without a password there is no file yet, and the note below says what comes first. -->
+	{#if data.hasPassword}<p class="notice warn">{m.export_warning()}</p>{/if}
 	<form
 		method="post"
 		action={resolve('/manage/settings/export')}

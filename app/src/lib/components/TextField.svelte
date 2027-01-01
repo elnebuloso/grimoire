@@ -61,6 +61,7 @@
 				aria-label={m.field_show_typed()}
 				aria-describedby={labelId}
 				title={m.field_show_typed()}
+				data-title-shown={m.field_hide_typed()}
 			>
 				<Eye size={18} aria-hidden="true" class="hidden-now" />
 				<EyeOff size={18} aria-hidden="true" class="shown-now" />

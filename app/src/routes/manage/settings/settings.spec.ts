@@ -93,9 +93,12 @@ describe('export refusals on the settings page', () => {
 		expect(problemsOf('export=wrong-current-password')).toEqual(refused('ask someone else'));
 	});
 
-	it('shows too many failed logins at the form, as the account page does', () => {
+	it('shows too many wrong passwords at the form, as the account page does', () => {
 		expect(problemsOf('export=blocked')).toEqual([
-			{ error: 'Too many failed logins. Wait up to 15 minutes, then try again.' }
+			{
+				error:
+					'Too many wrong passwords. Wait up to 15 minutes, then try again; until then even the right one is refused.'
+			}
 		]);
 	});
 

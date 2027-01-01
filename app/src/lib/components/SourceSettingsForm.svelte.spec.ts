@@ -13,6 +13,8 @@ vi.mock('$app/forms', () => ({
 	}
 }));
 
+vi.mock('$app/navigation', () => ({ goto: async () => {}, invalidateAll: async () => {} }));
+
 let form: ReturnType<typeof mount>;
 
 afterEach(() => unmount(form));
@@ -114,7 +116,7 @@ const VALUES = {
 };
 
 /** A saved source, with props the page may replace. */
-function showSaved(refusal?: { error: string; field: string }) {
+function showSaved(refusal?: { error: string; field: string }, { tokenUnreadable = false } = {}) {
 	const props = $state({
 		id: 'source',
 		values: VALUES,
@@ -130,7 +132,8 @@ function showSaved(refusal?: { error: string; field: string }) {
 		globalSchedule: '*/15 * * * *',
 		timeZone: 'UTC',
 		instanceTitle: 'Acme Docs',
-		syncError: undefined as SyncErrorKind | undefined
+		syncError: undefined as SyncErrorKind | undefined,
+		tokenUnreadable
 	});
 	form = mount(SourceSettingsForm, { target: document.body, props });
 	flushSync();
@@ -195,6 +198,48 @@ describe('the error of a refused field', () => {
 		// A screen reader reads out what is added, not what stands there.
 		expect(shown()).not.toBe(before);
 	});
+});
+
+describe('a stored token that cannot be read', () => {
+	it('is said at its field until another is entered or it is removed, without taking the focus', () => {
+		const { formElement, field, type } = showSaved(undefined, { tokenUnreadable: true });
+		const described = () => {
+			const id = field('token').getAttribute('aria-describedby');
+			return id ? document.getElementById(id)?.textContent : undefined;
+		};
+		expect(field('token').checkVisibility()).toBe(true);
+		expect(described()).toContain('cannot be decrypted');
+		expect(formElement.textContent).not.toContain('leave empty to keep it');
+		expect(document.activeElement).toBe(document.body);
+
+		type('token', 'glpat-new');
+		expect(described()).toBeUndefined();
+		type('token', '');
+		expect(described()).toContain('cannot be decrypted');
+		field('removeToken').click();
+		flushSync();
+		expect(described()).toBeUndefined();
+	});
+});
+
+it('keeps an entered token while the login is asked for again', async () => {
+	const { formElement, field, type } = showSaved();
+	const { unsaved } = form as unknown as { unsaved: () => boolean };
+	type('token', 'glpat-new');
+	const answer = await enhanced.submit!({
+		action: new URL('http://localhost/manage/sources/4?/save'),
+		formData: new FormData(formElement),
+		formElement,
+		submitter: null,
+		cancel: () => {}
+	} as never);
+	await answer!({
+		result: { type: 'redirect', status: 303, location: '/login?next=%2Fmanage&ended' },
+		formElement,
+		update: async () => {}
+	} as never);
+	expect(field('token').value).toBe('glpat-new');
+	expect(unsaved()).toBe(true);
 });
 
 it('names in a closed section what its fields hold after the page refreshed', () => {

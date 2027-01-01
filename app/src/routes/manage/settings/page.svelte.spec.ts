@@ -1,6 +1,16 @@
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
+import { goto } from '$app/navigation';
 import Settings from './+page.svelte';
+
+vi.mock('$app/forms', () => ({ enhance: () => {} }));
+vi.mock('$app/navigation', () => ({
+	afterNavigate: () => {},
+	beforeNavigate: () => {},
+	goto: vi.fn(async () => {}),
+	invalidateAll: () => {},
+	snapshot: () => {}
+}));
 
 let settings: ReturnType<typeof mount>;
 
@@ -49,6 +59,26 @@ it('offers an admin without a password the way to one instead of the export', ()
 	expect(locked.disabled).toBe(true);
 	const reason = document.getElementById(locked.getAttribute('aria-describedby')!);
 	expect(reason?.textContent).toContain('This needs your own password');
+	// One note, with the reason: there is no file to warn about yet.
+	expect(document.querySelectorAll('.notice.warn')).toHaveLength(1);
+});
+
+it('takes the way to the login when the session had ended, without calling the export failed', async () => {
+	show({});
+	const fetched = vi.spyOn(window, 'fetch').mockResolvedValueOnce({
+		ok: true,
+		redirected: true,
+		url: `${location.origin}/login?next=%2Fmanage%2Fsettings&ended`,
+		headers: new Headers()
+	} as Response);
+	button('Download export')!.click();
+	await vi.waitFor(() =>
+		expect(goto).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?next=.*&ended$/), {
+			refreshAll: true
+		})
+	);
+	expect(document.querySelector('[role="alert"]')).toBeNull();
+	fetched.mockRestore();
 });
 
 it('leads to the token of each source that keeps the export from being made', () => {

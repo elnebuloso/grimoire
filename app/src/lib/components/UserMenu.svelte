@@ -54,6 +54,10 @@
 		min-height: 34px;
 		font-size: var(--fs-5);
 	}
+	/* A long address is cut, not the icon. */
+	.trigger > :global(svg) {
+		flex-shrink: 0;
+	}
 	.email {
 		overflow: hidden;
 		text-overflow: ellipsis;

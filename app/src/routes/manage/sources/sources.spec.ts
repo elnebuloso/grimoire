@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { openDatabase } from '#lib/server/db/schema.js';
 import { setSourcePaused } from '#lib/server/admin/sources.js';
+import { encryptSecret } from '#lib/server/secret-encryption.js';
 import { saveSettings } from '#lib/server/settings.js';
 import type { RunningSyncs } from '#lib/source-state.js';
 import * as sourceList from './+layout.server';
@@ -912,4 +913,18 @@ describe('duplicate sources', () => {
 		});
 		expect(sourceCount()).toBe(1);
 	});
+});
+
+it('says that the stored token cannot be read, without sending it', async () => {
+	await saveSource('new', SOURCE).catch(() => {});
+	const loaded = () => loadSource('1', '', 'settings') as unknown as { tokenUnreadable: boolean };
+	expect(loaded().tokenUnreadable).toBe(false);
+
+	const foreign = encryptSecret(TOKEN, Buffer.alloc(32, 9));
+	db.prepare('UPDATE sources SET encrypted_token = ?').run(foreign);
+	expect(loaded().tokenUnreadable).toBe(true);
+	expect(JSON.stringify(loaded())).not.toContain(foreign);
+
+	db.exec('UPDATE sources SET encrypted_token = NULL');
+	expect(loaded().tokenUnreadable).toBe(false);
 });

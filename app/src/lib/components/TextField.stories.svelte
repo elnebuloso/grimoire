@@ -23,6 +23,8 @@
 		await expect(hidden(input)).toBe(true);
 		await userEvent.click(button);
 		await expect(button).toHaveAttribute('aria-pressed', 'true');
+		await expect(button).toHaveAttribute('title', 'Hide what is typed');
+		await expect(button).toHaveAccessibleName('Show what is typed');
 		await expect(hidden(input)).toBe(false);
 		await expect(input).toHaveFocus();
 		await expect([input.selectionStart, input.selectionEnd]).toEqual([3, 7]);
@@ -37,6 +39,7 @@
 		form.append(field);
 		form.addEventListener('submit', (event) => event.preventDefault());
 		form.requestSubmit();
+		await expect(button).toHaveAttribute('title', 'Show what is typed');
 		await expect(hidden(input)).toBe(true);
 		await expect(button).toHaveAttribute('aria-pressed', 'false');
 		form.replaceWith(field);

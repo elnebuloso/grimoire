@@ -191,7 +191,7 @@ function copyColumns(from: DatabaseSync, to: DatabaseSync, table: string, column
 	}
 }
 
-/** The sources among `slugs` whose token does not decrypt with `tokenKey`, which fails an export. */
+/** The sources among `slugs` whose token does not decrypt with `tokenKey`: it has to be entered again. */
 export function unreadableTokens(
 	db: DatabaseSync,
 	tokenKey: Buffer,

@@ -36,7 +36,8 @@ password and a new passphrase. An admin without a password sets one first (see
 ### `The access tokens of these sources cannot be read with the encryption key of this instance`
 
 The named sources stored their token under another `ENCRYPTION_KEY`. The message links each of them: an
-admin enters its token again, or removes it, and exports again.
+admin enters its token again, or removes it, and exports again. The form of such a source says at the token
+that the stored one cannot be decrypted.
 
 ## Import
 

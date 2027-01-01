@@ -94,8 +94,8 @@ done. Sources are indexed one after the other, so a large one delays the others.
   cancelled before the Git server named the latest commit starts again at the next check.
 - **While a repository moves or its token is replaced**, use **Pause** on the **Status** tab of the
   source. Agents keep reading its last state.
-- **To stop all syncs**, use **Pause all syncs** in `Management > Settings`. Sources paused on their
-  own stay paused when you resume all syncs there.
+- **To stop all syncs**, use **Pause all syncs** in `Management > Settings`. Agents keep reading the last
+  state of every source. Sources paused on their own stay paused when you resume all syncs there.
 
 ## Checking what agents get
 
