@@ -26,7 +26,8 @@ export const load: PageServerLoad = ({ url }) => {
 	}));
 	return {
 		keys: listPage(keys, params, KEY_LIST),
-		filtered: params.search !== ''
+		filtered: params.search !== '',
+		today
 	};
 };
 

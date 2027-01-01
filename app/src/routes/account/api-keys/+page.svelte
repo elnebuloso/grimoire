@@ -7,12 +7,13 @@
 	import ChoiceField from '#lib/components/ChoiceField.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
-	import CopyButton from '#lib/components/CopyButton.svelte';
+	import ConnectAgent from '#lib/components/ConnectAgent.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
-	import DateTime from '#lib/components/DateTime.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import FormError from '#lib/components/FormError.svelte';
+	import KeyExpiry from '#lib/components/KeyExpiry.svelte';
+	import KeyLastUse from '#lib/components/KeyLastUse.svelte';
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import ShownOnce from '#lib/components/ShownOnce.svelte';
@@ -20,10 +21,7 @@
 	import RequestsPerDay from '#lib/components/RequestsPerDay.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { formatDate } from '#lib/time-zone.js';
 	import { fieldError, submitWithMessage, type Refusal } from '#lib/forms.js';
-	import { connectCommand } from '#lib/connect-command.js';
 	import { PAGE_SIZE } from '#lib/list.js';
 	import { say } from '#lib/message.svelte.js';
 	import { revokeConsequence } from '#lib/revoke-consequence.js';
@@ -154,6 +152,7 @@
 	}
 
 	const createSubmit = submitWithMessage({
+		noAnswer: m.apikeys_error_no_answer(),
 		onfailure: (answer) => {
 			createRefusal = answer;
 			createValues = (answer?.values as typeof NEW_KEY | undefined) ?? createValues;
@@ -202,6 +201,7 @@
 </script>
 
 {#snippet accessFields(
+	formId: string,
 	access: Access,
 	refusal: Refusal | undefined,
 	corrected: (field: string) => void,
@@ -239,14 +239,18 @@
 			<p class="hint">{m.apikeys_scope_public_hint()}</p>
 		</div>
 	</fieldset>
-	<TextField
-		label={m.apikeys_valid_until()}
-		name="validUntil"
-		type="date"
-		min={data.today}
-		value={access.validUntil}
-		error={fieldError(refusal, 'validUntil')}
-	/>
+	<div class="stacked">
+		<TextField
+			label={m.apikeys_valid_until()}
+			name="validUntil"
+			type="date"
+			min={data.today}
+			value={access.validUntil}
+			aria-describedby="{formId}-until-hint"
+			error={fieldError(refusal, 'validUntil')}
+		/>
+		<p class="hint" id="{formId}-until-hint">{m.apikeys_valid_until_hint()}</p>
+	</div>
 {/snippet}
 
 <!-- A browser may keep the page as it was for its back button. -->
@@ -265,25 +269,19 @@
 			>
 		{/if}
 	{/snippet}
-	<p>
-		{m.apikeys_lead_before()} <code>Authorization: Bearer &lt;key&gt;</code>{m.apikeys_lead_after()}
-		<a href="https://elnebuloso.github.io/grimoire/agents/">{m.start_connect_handbook_link()}</a>.
-	</p>
+	<p>{m.apikeys_lead()}</p>
+	<p>{m.apikeys_lead_missed()}</p>
 </PageHead>
-
-<!-- Set on the first login of a new account: the key is what it came for. -->
-{#if page.url.searchParams.has('welcome')}
-	<p class="notice" role="status">
-		{m.apikeys_welcome({ name: page.data.instanceTitle })}
-		<button type="button" aria-haspopup="dialog" onclick={openNew}
-			>{m.apikeys_welcome_action()}</button
-		>
-	</p>
-{/if}
 
 <section class="sheet only" aria-label={m.api_keys()}>
 	{#if data.total === 0}
-		<EmptyState text={m.apikeys_none()} action={{ label: m.apikeys_new(), onclick: openNew }} />
+		<!-- Set on the first login of a new account: the key is what it came for. -->
+		<EmptyState
+			text={page.url.searchParams.has('welcome')
+				? m.apikeys_welcome({ name: page.data.instanceTitle })
+				: m.apikeys_none()}
+			action={{ label: m.apikeys_new(), onclick: openNew }}
+		/>
 	{:else}
 		<DataTable
 			label={m.apikeys_list()}
@@ -303,21 +301,14 @@
 				<th scope="row"><code>{key.name}</code></th>
 				<td><KeyScope sources={key.sources} /></td>
 				<td>
-					{#if key.lastUsedAt}<DateTime
-							value={key.lastUsedAt}
-							timeZone={data.timeZone}
-							short
-						/>{:else}{m.apikeys_never_used()}{/if}
+					<KeyLastUse
+						lastUsedAt={key.lastUsedAt}
+						createdAt={key.createdAt}
+						timeZone={data.timeZone}
+					/>
 				</td>
 				<td><RequestsPerDay days={key.requests} /></td>
-				<td class:expired={key.expired}>
-					{#if !key.validUntil}
-						{m.apikeys_no_expiry()}
-					{:else}
-						{formatDate(key.validUntil, getLocale())}
-						{#if key.expired}<br />{m.apikeys_expired_short()}{/if}
-					{/if}
-				</td>
+				<td><KeyExpiry validUntil={key.validUntil} today={data.today} /></td>
 				<td class="action">
 					<ActionMenu label={m.source_actions_named({ name: key.name })}>
 						<button
@@ -345,6 +336,13 @@
 	{/if}
 </section>
 
+{#if data.total > 0}
+	<section class="sheet" aria-labelledby="connect">
+		<h2 id="connect">{m.apikeys_connect_heading()}</h2>
+		<ConnectAgent origin={data.origin} mcpName={data.mcpName} apiKey="<YOUR_API_KEY>" />
+	</section>
+{/if}
+
 <Dialog
 	bind:open={creating}
 	title={created ? m.apikeys_created_title({ name: created.name }) : m.apikeys_new()}
@@ -352,7 +350,6 @@
 >
 	{#if created}
 		{@const { key } = created}
-		{@const command = connectCommand(data.origin, data.mcpName, key)}
 		<p id="created-note">
 			{created.sources === 'all'
 				? m.apikeys_created_reads_all()
@@ -374,15 +371,12 @@
 				main
 				oncopied={() => (copied = true)}
 			/>
-			<p>{m.apikeys_connect_intro()}</p>
-			<pre><code>{command}</code></pre>
-			<div class="copy">
-				<CopyButton
-					value={command}
-					label={m.start_connect_copy()}
-					oncopied={() => (copied = true)}
-				/>
-			</div>
+			<ConnectAgent
+				origin={data.origin}
+				mcpName={data.mcpName}
+				apiKey={key}
+				oncopied={() => (copied = true)}
+			/>
 		</div>
 	{:else}
 		{#key opened}
@@ -394,16 +388,20 @@
 				use:enhance={submitNew}
 				oninput={(event) => createCorrected((event.target as HTMLInputElement).name)}
 			>
-				<TextField
-					label={m.field_name()}
-					name="name"
-					required
-					maxlength={MAX_NAME_LENGTH}
-					value={createValues.name}
-					mono
-					error={fieldError(createRefusal, 'name')}
-				/>
-				{@render accessFields(createValues, createRefusal, createCorrected)}
+				<div class="stacked">
+					<TextField
+						label={m.field_name()}
+						name="name"
+						required
+						maxlength={MAX_NAME_LENGTH}
+						value={createValues.name}
+						mono
+						aria-describedby="name-hint"
+						error={fieldError(createRefusal, 'name')}
+					/>
+					<p class="hint" id="name-hint">{m.apikeys_name_hint()}</p>
+				</div>
+				{@render accessFields('create-key', createValues, createRefusal, createCorrected)}
 				<FormError message={createRefusal?.field ? undefined : createRefusal?.error} />
 			</form>
 		{/key}
@@ -445,8 +443,12 @@
 				oninput={(event) => editCorrected((event.target as HTMLInputElement).name)}
 			>
 				<input type="hidden" name="id" value={editing.id} />
+				{#if editing.sources.length === 0}
+					<p class="hint">{m.apikeys_sources_deleted()}</p>
+				{/if}
 				<!-- A public source chosen for the key before stays in view. -->
 				{@render accessFields(
+					'edit-key',
 					editValues,
 					editRefusal,
 					editCorrected,
@@ -467,6 +469,10 @@
 		display: grid;
 		gap: var(--s2);
 	}
+	.stacked {
+		display: grid;
+		gap: 6px;
+	}
 	.sources:not([hidden]) {
 		display: grid;
 		gap: var(--s2);
@@ -481,27 +487,14 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s4);
 	}
-	.copy {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--s2) var(--s3);
-	}
 	th code {
 		overflow-wrap: anywhere;
 	}
 	.action {
 		width: 1%;
 	}
-	.expired {
-		color: var(--error);
-		font-weight: 500;
-	}
 	form {
 		display: grid;
 		gap: var(--s4);
-	}
-	pre {
-		overflow-x: auto;
 	}
 </style>

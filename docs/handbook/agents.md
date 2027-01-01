@@ -11,14 +11,25 @@ Keep the key in an environment variable such as `GRIMOIRE_KEY`, never in a file 
 
 ## MCP
 
-With Claude Code:
+The page **API keys** has the command for Claude Code with the address of your instance, and with the
+key right after you create one. It works in every shell:
 
 ```bash
-claude mcp add --transport http --scope user grimoire https://grimoire.example.com/mcp \
-  --header "Authorization: Bearer <YOUR_API_KEY>"
+claude mcp add --transport http --scope user grimoire https://grimoire.example.com/mcp --header "Authorization: Bearer <YOUR_API_KEY>"
 ```
 
 `--scope user` makes grimoire available in all your projects; leave it out for the current one only.
+
+### Replacing the key
+
+`claude mcp add` does not change a connection that exists. If grimoire is already connected, for example
+with a key you replace, remove it first, with the name from your command, then run the command:
+
+```bash
+claude mcp remove --scope user grimoire
+```
+
+### Other clients
 
 In any other client, enter:
 
@@ -41,7 +52,10 @@ The routes are under [MCP and HTTP interface](agent-api.md).
 
 ## Checking the connection
 
-Ask the agent which sources grimoire has. If it names none or fewer than you expect, look at what its
+With Claude Code, `claude mcp list` shows `Connected` once the key is accepted, or that the server
+rejected it.
+
+Then ask the agent which sources grimoire has. If it names none or fewer than you expect, look at what its
 key reads under **API keys**. Errors are explained under [Errors](agent-api.md#errors).
 
 If it finds nothing on a topic, ask the same question on the start page of grimoire: logged in, you

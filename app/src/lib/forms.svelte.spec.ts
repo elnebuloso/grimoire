@@ -181,6 +181,15 @@ describe('submitWithMessage', () => {
 		expect(message.current).toBeUndefined();
 	});
 
+	it('says what the form has to say when no answer came', async () => {
+		const onfailure = vi.fn();
+		const noAnswer = 'It may exist already.';
+		const result = { type: 'error', error: { message: 'Failed to fetch' } } as ActionResult;
+		await submit({ onfailure, noAnswer }, result);
+
+		expect(onfailure).toHaveBeenCalledWith({ error: noAnswer });
+	});
+
 	it('refuses a date typed only in part instead of sending none', () => {
 		const { element, button } = form();
 		const date = element.querySelector('[name="email"]')!;

@@ -18,6 +18,14 @@
 	name="No source left"
 	args={{ sources: [] }}
 	play={async ({ canvas }) => {
+		await expect(canvas.getByText('only public sources')).toBeVisible();
+	}}
+/>
+
+<Story
+	name="No source by name"
+	args={{ sources: [], names: true }}
+	play={async ({ canvas }) => {
 		await expect(canvas.getByText('no sources')).toBeVisible();
 	}}
 />

@@ -1,15 +1,14 @@
 <script lang="ts">
 	import ActionMenu from '#lib/components/ActionMenu.svelte';
 	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
-	import DateTime from '#lib/components/DateTime.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import RequestsPerDay from '#lib/components/RequestsPerDay.svelte';
 	import DataTable from '#lib/components/DataTable.svelte';
+	import KeyExpiry from '#lib/components/KeyExpiry.svelte';
+	import KeyLastUse from '#lib/components/KeyLastUse.svelte';
 	import KeyScope from '#lib/components/KeyScope.svelte';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { formatDate } from '#lib/time-zone.js';
 	import { revokeConsequence } from '#lib/revoke-consequence.js';
 	import type { PageProps } from './$types';
 
@@ -54,21 +53,14 @@
 				<KeyScope sources={key.sources} />
 			</td>
 			<td>
-				{#if key.lastUsedAt}<DateTime
-						value={key.lastUsedAt}
-						timeZone={data.timeZone}
-						short
-					/>{:else}{m.apikeys_never_used()}{/if}
+				<KeyLastUse
+					lastUsedAt={key.lastUsedAt}
+					createdAt={key.createdAt}
+					timeZone={data.timeZone}
+				/>
 			</td>
 			<td><RequestsPerDay days={key.requests} /></td>
-			<td class:expired={key.expired}>
-				{#if !key.validUntil}
-					{m.apikeys_no_expiry()}
-				{:else}
-					{formatDate(key.validUntil, getLocale())}
-					{#if key.expired}<br />{m.apikeys_expired_short()}{/if}
-				{/if}
-			</td>
+			<td><KeyExpiry validUntil={key.validUntil} today={data.today} /></td>
 			<td class="action">
 				<ActionMenu label={m.source_actions_named({ name: key.name })}>
 					<ConfirmAction
@@ -101,9 +93,5 @@
 	.owner {
 		font-size: var(--fs-3);
 		font-weight: 400;
-	}
-	.expired {
-		color: var(--error);
-		font-weight: 500;
 	}
 </style>

@@ -69,4 +69,8 @@
 	.failed {
 		color: var(--error);
 	}
+	/* So that the error is not told by its colour alone. */
+	.failed::before {
+		content: '! ' / '';
+	}
 </style>

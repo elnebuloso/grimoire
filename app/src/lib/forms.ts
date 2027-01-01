@@ -62,6 +62,8 @@ interface SubmitOptions {
 	 * dialog that shows the refusal itself.
 	 */
 	onfailure?: (data: RefusalData | undefined) => void;
+	/** What to say when the server failed or gave no answer, where trying again is not all there is to it. */
+	noAnswer?: string;
 }
 
 /**
@@ -79,7 +81,8 @@ export function submitWithMessage({
 	atNextPage,
 	reset = false,
 	onsuccess,
-	onfailure
+	onfailure,
+	noAnswer = m.error_server_failed()
 }: SubmitOptions = {}): SubmitFunction {
 	return ({ submitter, formElement: form, cancel }) => {
 		if (submitter?.getAttribute('aria-disabled') === 'true') {
@@ -128,11 +131,10 @@ export function submitWithMessage({
 					await focusRefusal(formElement, data?.field);
 					return;
 				} else if (result.type === 'error' && (result.status ?? 500) >= 500) {
-					const error = m.error_server_failed();
 					if (onfailure) {
-						onfailure({ error });
+						onfailure({ error: noAnswer });
 						await focusRefusal(formElement);
-					} else say(error, { at, failed: true });
+					} else say(noAnswer, { at, failed: true });
 					return;
 				} else {
 					await update({ reset, navigate: false });

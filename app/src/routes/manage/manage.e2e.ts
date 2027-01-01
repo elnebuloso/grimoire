@@ -961,11 +961,7 @@ test('shows how to connect Claude Code to this instance', async ({ page }) => {
 		// The server derives the origin from `x-forwarded-proto`, as it would behind a proxy. A visitor
 		// has no key: the command connects without one.
 		await expect(page.locator('pre')).toHaveText(
-			'claude mcp add \\\n' +
-				'  --transport http \\\n' +
-				'  --scope user \\\n' +
-				'  grimoire \\\n' +
-				'  http://localhost:4173/mcp'
+			'claude mcp add --transport http --scope user grimoire http://localhost:4173/mcp'
 		);
 	} finally {
 		publish('internal');
@@ -1159,7 +1155,7 @@ test('creates an API key that works for its source until it is revoked', async (
 		() => page.goBack(),
 		// Copied is the key, not any text beside it.
 		async () => {
-			await created.getByText('Or connect Claude Code').selectText();
+			await created.getByText('Run this in a terminal').selectText();
 			await page.keyboard.press('ControlOrMeta+c');
 			await created.getByRole('button', { name: 'Done' }).click();
 		}
@@ -1180,6 +1176,10 @@ test('creates an API key that works for its source until it is revoked', async (
 	// The button of the empty list is gone: the one in the head takes the focus.
 	await expect(page.getByRole('row', { name: /^ci / })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'New key' })).toBeFocused();
+	// The command stays on the page, without the key.
+	await expect(page.getByRole('region', { name: 'Connect an agent' }).locator('pre')).toContainText(
+		'--header "Authorization: Bearer <YOUR_API_KEY>"'
+	);
 	const sources = () => request.get('/sources', { headers: { Authorization: `Bearer ${key}` } });
 	expect(await (await sources()).text()).toBe('- auth-service: Login and billing');
 
@@ -1248,7 +1248,7 @@ test('creates an API key that works for its source until it is revoked', async (
 	await page.getByRole('button', { name: 'New key' }).click();
 	await dialog.getByRole('textbox', { name: 'Name' }).fill('unseen');
 	await dialog.getByRole('button', { name: 'Create key' }).click();
-	await expect(dialog.getByRole('alert')).toContainText('The server did not answer');
+	await expect(dialog.getByRole('alert')).toContainText('The key may exist all the same.');
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	await page.unroute('**/*?/create');
 	await page.getByRole('button', { name: 'Actions for unseen' }).click();
@@ -1292,7 +1292,7 @@ test('invites a user who reads internal sources with their own key, but manages 
 	await page.getByLabel('Password').fill('writer battery horse');
 	await page.getByRole('button', { name: 'Create account' }).click();
 	await expect(page).toHaveURL('/account/api-keys?welcome');
-	await expect(notice(page)).toContainText('Welcome to grimoire.');
+	await expect(page.getByText('Welcome to grimoire.')).toBeVisible();
 
 	// The admin's source is internal: listed on the start page, but not open to manage.
 	await page.goto('/');

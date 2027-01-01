@@ -21,7 +21,8 @@
 {#if sources === 'all'}
 	<span>{m.apikeys_all_sources()}</span>
 {:else if slugs.length === 0}
-	<span>{m.apikeys_no_sources()}</span>
+	<!-- A list of names holds the public sources too: empty, there was nothing to read. -->
+	<span>{names ? m.apikeys_no_sources() : m.apikeys_only_public()}</span>
 {:else if rest <= 0}
 	<!-- Spaces as expressions here and below: Svelte trims whitespace at the edges of a block. -->
 	<span
