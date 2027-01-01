@@ -27,6 +27,7 @@ follows the table; a term not listed is chosen once and added here.
 | agent, agents | Agent, Agents | Agenten |
 | query without results | Abfrage ohne Treffer | |
 | question (the text of a query) | Frage | Abfrage for the text |
+| outcome (of a query, a sync) | Ergebnis | |
 | words not found (of a query) | nicht gefundene Wörter | unbekannte Wörter |
 | owner (of a key) | Besitzer | Owner |
 | operator (who runs grimoire) | Betreiber | Betrieb, die Person, die grimoire betreibt |
