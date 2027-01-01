@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T13:04:04Z'
+updated_date: '2027-01-01T13:10:23Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T13:04:04.236Z'
+  content: '2027-01-01T13:10:23.644Z'
 labels:
   - admin
 dependencies: []
@@ -53,4 +53,6 @@ Second blind critique: 30/40 (27, 30), no P0 or P1, 5 P2, 23 P3. Round 2 fixes a
 Round 2 committed (5e67335 show button with the texts, 6470448 the rest): all 26. In lib/server/auth/ two constants exported and the texts chosen by mail server; no check changed, no migration. Checked by the agent: full make test 1891 passed, full e2e 37, lint clean. Decided on F5: the passphrase is a masked text field, as browsers take two equal password fields for a new password of the account and may save it over the login; the price is that a screen reader reads it out (told to the owner). For document: the show button of secret fields; the passphrase as masked text; the bookmark also marks the entry in the user menu. Next: third blind critique.
 
 Owner: the passphrase stays a masked text field. Recorded in .impeccable/critique/ignore.md.
+
+Third blind critique: 28/40 (27, 30, 28), 1 P1, 3 P2, 22 P3. The P1 is in shared code: with the session over, every form with a success text says it on the login page although nothing was done (forms.ts). No progress for the first time. Round 3 fixes all but F5 (noted for the owner before), F14 and F16 (need a migration: when the syncs were paused, which account at the provider is linked; for the owner, recommended no and yes), F26 (the bookmark marks areas, decided).
 <!-- SECTION:NOTES:END -->
