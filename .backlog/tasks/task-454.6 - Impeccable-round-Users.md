@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T09:28:34Z'
+updated_date: '2027-01-01T09:56:10Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T09:28:34.508Z'
+  content: '2027-01-01T09:56:10.806Z'
 labels:
   - admin
 dependencies: []
@@ -61,4 +61,6 @@ Second blind critique: 29/40 (25, 29), no P0 or P1, 7 P2, 10 P3. Round 2 fixes F
 Round 2 committed (b4bc2d7 dialogs, 9d614fe users): F1 to F7, F9 to F16. lib/server/auth/ unchanged. Checked by the agent: --changed 289 passed, stories 44, manage.e2e.ts 31, lint clean. For document: confirming dialogs wait for the answer, Cancel works again after 20 s; a link shown on the page has an unfilled copy button with Done beside it; former providers appear by host. Known rest: the send button of the invite dialog loses the focus while it runs. Next: third blind critique.
 
 Third blind critique: 30/40 (25, 29, 30), no P0 or P1, 4 P2, 19 P3. One point above the best, so the stop rule does not apply. Round 3 fixes F1 to F4, F6 to F10, F12, F13, F15, F17, F18, F21 to F23. Left out: F11 (tried on the findings pages and taken back), F14, F16, F20 (actions stand in the row menu, destructive ones in red, in every list). For the owner: F5, inviting several addresses at once (a new feature; recommended no while instances have few users); F19, typing the address before deleting a user with keys (noted before).
+
+Round 3 committed (6832547 shared, 7b97ed6 users): all 17. lib/server/auth/ unchanged. Checked by the agent: --changed 446 passed, manage.e2e.ts 31, lint clean. For document: a filter set by a link from another page as a chip beside 'Clear filters'; the consequence of a dialog as a paragraph and a list; the role not granted struck through; a table as tab stop only while it scrolls; links in a row menu. Next: fourth blind critique.
 <!-- SECTION:NOTES:END -->
