@@ -4,6 +4,8 @@
 - **A file of its own in `.claude/rules/`** is only for rules bound to paths; it names them under
   `paths:` in its frontmatter. It loads once a matching file is opened with the Read tool, so read
   the rule itself before working on such files through the shell alone.
+- **`browser.md` is the exception:** it applies in every session and stands alone, as it may move to
+  the charter.
 - **What was learned goes to `.claude/memory/`:** facts about tools, libraries and the environment.
 - **Rules and memory are written in English.**
 - **`agent-plugin-charter/` is delivered by a plugin:** never edit it.
@@ -61,9 +63,8 @@ one is the developer's, with their `app/.env` and their database. `make agent-st
 `make agent-stop` stops it. Run `make agent-reset` after anything that changed its data or the
 schema. Read `.claude/memory/trying-by-hand.md` first.
 
-**Never open a browser with a window.** It comes to the front and takes the keyboard from whatever the
-user is typing. Use `open` of `.claude/skills/impeccable-rounds/browser.mjs`, or the Playwright MCP
-browser only where it runs headless. This goes before any rule that asks for a maximized window.
+Look at pages through `open` of `.claude/skills/impeccable-rounds/browser.mjs`, which keeps to
+`browser.md`; the Playwright MCP browser does so only with `PLAYWRIGHT_MCP_HEADLESS=true`.
 
 ## Design
 
