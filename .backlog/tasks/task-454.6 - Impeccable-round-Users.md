@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T09:02:44Z'
+updated_date: '2027-01-01T09:22:25Z'
 field_updated_at:
   status: '2027-01-01T07:19:02.868Z'
-  content: '2027-01-01T09:02:44.741Z'
+  content: '2027-01-01T09:22:25.106Z'
 labels:
   - admin
 dependencies: []
@@ -57,4 +57,6 @@ Round 1, clarify committed (febc260): C1 to C7; added by the orchestrator: the t
 Polish committed (453dac1): five defects, four of them texts untrue in one state. Checks: --changed 10 passed, users.spec.ts 17, manage.e2e.ts 31, lint clean. Left: two refusals speak of a mail or of sending again where there is no mail server; harmless. Next: second blind critique.
 
 Second blind critique: 29/40 (25, 29), no P0 or P1, 7 P2, 10 P3. Round 2 fixes F1 to F7, F9 to F16. Left out: F8 (rare actions belong into the row menu in every list), F17 (the order state, remedy, provider was chosen in round 1). For the owner: should deleting a user with API keys ask for the address to be typed, as principle 5 of docs/PRODUCT.md asks for the slug where data is destroyed; recommended yes with keys, no without.
+
+Round 2 committed (b4bc2d7 dialogs, 9d614fe users): F1 to F7, F9 to F16. lib/server/auth/ unchanged. Checked by the agent: --changed 289 passed, stories 44, manage.e2e.ts 31, lint clean. For document: confirming dialogs wait for the answer, Cancel works again after 20 s; a link shown on the page has an unfilled copy button with Done beside it; former providers appear by host. Known rest: the send button of the invite dialog loses the focus while it runs. Next: third blind critique.
 <!-- SECTION:NOTES:END -->
