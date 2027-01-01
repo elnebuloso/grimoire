@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:39:55Z'
+updated_date: '2027-01-01T14:40:26Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:39:55.902Z'
+  content: '2027-01-01T14:40:26.451Z'
 labels:
   - admin
 dependencies: []
@@ -70,4 +70,6 @@ Decided, 6: a source without pages says 'noch keine Seiten' in muted text in the
 Decided, 7: a field shows its error and its hint; docs/DESIGN.md is corrected by the next document run (error below the field, the hint stays below it), and the Git URL keeps its hint too. Settles criterion 2 of TASK-453. To be built.
 
 Decided, 8: every dialog keeps its top edge at a fixed distance from the top and grows downwards only. To be built after the running work.
+
+Decided, 9: no last login in the list of users; it misleads (agents go on with a key), is data about employees and needs a migration. The filter of unused keys serves the purpose.
 <!-- SECTION:NOTES:END -->
