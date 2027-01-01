@@ -4,10 +4,10 @@ title: 'Impeccable rounds: improve every area of the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T12:15:07Z'
-updated_date: '2027-01-01T14:38:19Z'
+updated_date: '2027-01-01T14:38:50Z'
 field_updated_at:
   status: '2026-12-31T18:32:36.781Z'
-  content: '2027-01-01T14:38:19.433Z'
+  content: '2027-01-01T14:38:50.881Z'
 labels:
   - admin
 dependencies: []
@@ -64,4 +64,6 @@ Decided, 3: the list of tokens per Git host leaves the section Access of a sourc
 Decided, 4: a source that does not exist says 'Diese Quelle gibt es nicht mehr.' and leads to the sources. To be built.
 
 Decided, 5: sync warnings stay under housekeeping, all of them.
+
+Decided, 6: a source without pages says 'noch keine Seiten' in muted text in the picker of API keys and stays selectable. To be built.
 <!-- SECTION:NOTES:END -->
