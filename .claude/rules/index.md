@@ -61,6 +61,10 @@ one is the developer's, with their `app/.env` and their database. `make agent-st
 `make agent-stop` stops it. Run `make agent-reset` after anything that changed its data or the
 schema. Read `.claude/memory/trying-by-hand.md` first.
 
+**Never open a browser with a window.** It comes to the front and takes the keyboard from whatever the
+user is typing. Use `open` of `.claude/skills/impeccable-rounds/browser.mjs`, or the Playwright MCP
+browser only where it runs headless. This goes before any rule that asks for a maximized window.
+
 ## Design
 
 - **Work on the interface goes through the skill `impeccable:impeccable`,** enabled in
