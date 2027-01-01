@@ -1,15 +1,17 @@
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, preloadData } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import SourceActions from '#lib/components/SourceActions.svelte';
 	import SourceTable from '#lib/components/SourceTable.svelte';
+	import { message, say } from '#lib/message.svelte.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { followSyncs, setRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { SOURCE_TABS } from '#lib/source-tabs.js';
 	import { listAddress, sourceAddress } from '#lib/source-address.js';
+	import { syncOutcome } from '#lib/sync-outcome.js';
 	import type { LayoutProps } from './$types';
 
 	/** The list of sources, with the open one beside it in a `Panel`. */
@@ -30,6 +32,29 @@
 	// Followed here once for the list and the open source, so both show the same.
 	const syncs = followSyncs(() => page.data.syncs ?? {});
 	setRunningSyncs(syncs);
+
+	// The sync last started or cancelled from the menu of a row, until its end is said. An open source
+	// says that itself.
+	let followed = $state.raw<{ id: number; name: string }>();
+	$effect(() => {
+		if (open) followed = undefined;
+		if (!followed || followed.id in syncs()) return;
+		void reportSync(followed);
+		followed = undefined;
+	});
+	async function reportSync({ id, name }: { id: number; name: string }) {
+		// Asked of the source, as a filter may have dropped its row with the end of the sync. Its
+		// history, which the list never links to: what is loaded here is kept for the next visit.
+		const answer = await preloadData(
+			resolve('/manage/sources/[id]/[[tab=tab]]', { id: String(id), tab: 'history' })
+		);
+		if (open || answer.type !== 'loaded' || !answer.data.status) return;
+		// Only in place of the message that announced the sync.
+		const said = message.current?.text;
+		if (said && said !== m.source_sync_started({ name })) return;
+		const { text, failed } = syncOutcome(name, answer.data.status, answer.data.unmatchedExclusions);
+		say(text, { failed });
+	}
 
 	// Closed, the panel gives the focus back to what opened it.
 	afterNavigate(({ from, to }) => {
@@ -81,7 +106,13 @@
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</span>
 		{/snippet}
-		{#snippet actions(source)}<SourceActions {source} />{/snippet}
+		{#snippet actions(source)}
+			<SourceActions
+				{source}
+				sync={{ paused: source.paused, running: source.id in syncs() }}
+				onsync={() => (followed = source)}
+			/>
+		{/snippet}
 		{#snippet empty()}
 			{#if data.filtered}
 				<p class="muted">{m.list_no_match()}</p>

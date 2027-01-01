@@ -9,6 +9,15 @@
 		args: { source: { id: 3, name: 'Billing docs', slug: 'billing-docs' } }
 	});
 
+	const OPEN = 'Actions for Billing docs';
+	const idle = { paused: false, running: false };
+
+	/** The entries of the open menu, in their order. */
+	const entries = (menu: HTMLElement) =>
+		[...menu.querySelectorAll('[popover] button')]
+			.filter((button) => button.checkVisibility())
+			.map((button) => button.textContent.trim());
+
 	/** The forms sent, by the action they post to: Storybook's `enhance` reports them. */
 	function recordPosts(): (string | null)[] {
 		const posts: (string | null)[] = [];
@@ -19,6 +28,59 @@
 		return posts;
 	}
 </script>
+
+<Story
+	name="In the panel, without the actions for its syncs"
+	play={async ({ canvas, canvasElement }) => {
+		await userEvent.click(canvas.getByRole('button', { name: OPEN }));
+		await expect(entries(canvasElement)).toEqual(['Change the slug', 'Delete']);
+	}}
+/>
+
+<Story
+	name="In the list, the actions for its syncs first"
+	args={{ sync: idle }}
+	play={async ({ canvas, canvasElement }) => {
+		const posts = recordPosts();
+		await userEvent.click(canvas.getByRole('button', { name: OPEN }));
+		await expect(entries(canvasElement)).toEqual([
+			'Sync now',
+			'Pause',
+			'Change the slug',
+			'Delete'
+		]);
+		await userEvent.click(canvas.getByRole('button', { name: 'Sync now: Billing docs' }));
+		await userEvent.click(canvas.getByRole('button', { name: OPEN }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Pause Billing docs' }));
+		await expect(posts).toEqual(['/manage/sources/3?/sync', '/manage/sources/3?/pause']);
+	}}
+/>
+
+<Story
+	name="Paused, it can be synced and resumed"
+	args={{ sync: { ...idle, paused: true } }}
+	play={async ({ canvas, canvasElement }) => {
+		await userEvent.click(canvas.getByRole('button', { name: OPEN }));
+		await expect(entries(canvasElement)).toEqual([
+			'Sync now',
+			'Resume',
+			'Change the slug',
+			'Delete'
+		]);
+	}}
+/>
+
+<Story
+	name="While it syncs, that can be cancelled"
+	args={{ sync: { ...idle, running: true } }}
+	play={async ({ canvas, canvasElement }) => {
+		const posts = recordPosts();
+		await userEvent.click(canvas.getByRole('button', { name: OPEN }));
+		await expect(entries(canvasElement)).toEqual(['Cancel sync', 'Change the slug', 'Delete']);
+		await userEvent.click(canvas.getByRole('button', { name: 'Cancel sync of Billing docs' }));
+		await expect(posts).toEqual(['/manage/sources/3?/cancel']);
+	}}
+/>
 
 <Story
 	name="The new slug is checked before anything is confirmed"

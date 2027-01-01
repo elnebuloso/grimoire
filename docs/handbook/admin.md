@@ -87,14 +87,16 @@ grimoire checks every source on a schedule, every 5 minutes unless the operator 
 another, and indexes it when the branch has a new commit. Agents get the previous state until that is
 done. Sources are indexed one after the other, so a large one delays the others.
 
-- **To take over a change at once**, use **Sync now** on the **Status** tab of the source. It also
-  works on a paused source.
-- **To stop a sync that runs or waits**, use **Cancel sync** on the same tab. Agents keep the previous
-  state, and the next waiting source starts. The schedule does not start that sync again: the source
-  waits for a new commit, **Sync now** or a change of its URL, branch, path or exclusions. Only a sync
-  cancelled before the Git server named the latest commit starts again at the next check.
-- **While a repository moves or its token is replaced**, use **Pause** on the **Status** tab of the
-  source. Agents keep reading its last state.
+**Sync now**, **Cancel sync**, **Pause** and **Resume** are in the menu of a source's row
+in `Management > Sources` and on its **Status** tab.
+
+- **To take over a change at once**, use **Sync now**. It also works on a paused source.
+- **To stop a sync that runs or waits**, use **Cancel sync**. Agents keep the previous state, and
+  the next waiting source starts. The schedule does not start that sync again: the source waits for a
+  new commit, **Sync now** or a change of its URL, branch, path or exclusions. Only a sync cancelled
+  before the Git server named the latest commit starts again at the next check.
+- **While a repository moves or its token is replaced**, use **Pause**. Agents keep reading the
+  last state of the source.
 - **To stop all syncs**, use **Pause all syncs** in `Management > Settings`. Agents keep reading the last
   state of every source. Sources paused on their own stay paused when you resume all syncs there.
 

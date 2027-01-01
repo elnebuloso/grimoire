@@ -20,6 +20,7 @@
 	import SyncFailure from '#lib/components/SyncFailure.svelte';
 	import { getRunningSyncs } from '#lib/running-syncs.svelte.js';
 	import { sourceState } from '#lib/source-state.js';
+	import { syncOutcome } from '#lib/sync-outcome.js';
 	import HistoryTab from './HistoryTab.svelte';
 	import PagesTab from './PagesTab.svelte';
 	import StatusTab from './StatusTab.svelte';
@@ -45,14 +46,8 @@
 		// In place of the message that announced the sync, wherever it stands.
 		const at = message.current?.at ?? 'panel';
 		const saved = at === 'save' && !message.current?.failed;
-		if (data.status?.cancelled) say(m.source_sync_cancelled({ name }), { at });
-		else if (data.status?.error) {
-			const text = saved ? m.source_saved_sync_failed({ name }) : m.source_sync_failed({ name });
-			say(text, { at, failed: true });
-		} else if (data.unmatchedExclusions.length > 0) {
-			const exclusions = data.unmatchedExclusions.join(', ');
-			say(m.source_sync_done_unmatched({ name, exclusions }), { at });
-		} else say(saved ? m.source_saved_synced({ name }) : m.source_sync_done({ name }), { at });
+		const { text, failed } = syncOutcome(name, data.status!, data.unmatchedExclusions, saved);
+		say(text, { at, failed });
 	}
 
 	let syncButton = $state<HTMLButtonElement>();

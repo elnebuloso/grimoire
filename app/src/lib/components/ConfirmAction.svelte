@@ -4,6 +4,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { focusRefusal, submitWithMessage, type Refusal, type RefusalData } from '#lib/forms.js';
 	import { say, type MessageLink } from '#lib/message.svelte.js';
+	import { rememberRow } from '#lib/row-focus.js';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	/**
@@ -67,18 +68,6 @@
 	let busy = $state(false);
 	let refusal = $state<Refusal>();
 
-	// The refresh after the action replaced this form, as a role change swaps the action, or
-	// removed its row: the dialog went without closing, so the focus is seen to here. In a list it
-	// stays at the place of the row, on the menu of the next one, or on its button where it has no
-	// menu; past the last one on the heading of the section, where that takes the focus.
-	function leftPage(trigger: HTMLElement | null, rows: Element[], heading?: HTMLElement | null) {
-		const buttons = rows.map((row) =>
-			row.querySelector<HTMLElement>(row.matches('li') ? 'button' : '[popovertarget]')
-		);
-		const target = [trigger, ...buttons, heading].find((element) => element?.isConnected);
-		(target ?? document.querySelector('h1'))?.focus();
-	}
-
 	const submit = $derived(
 		submitWithMessage({
 			at,
@@ -106,17 +95,7 @@
 	use:enhance={(input) => {
 		if (busy) return input.cancel();
 		refusal = undefined;
-		// The button of the menu the action sits in, as it is before the page refreshes.
-		const menu = input.formElement.closest<HTMLElement>('[popover]');
-		const trigger = menu && document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`);
-		const row = input.formElement.closest('tr, li');
-		const heading = input.formElement
-			.closest('section')
-			?.querySelector<HTMLElement>('h2[tabindex]');
-		// The rows after it, then those before it, the nearest first: a head among them has no menu.
-		const all = [...(row?.parentElement?.children ?? [])];
-		const place = all.findIndex((other) => other === row);
-		const rows = [...all.slice(place), ...all.slice(0, place).reverse()];
+		const returnFocus = rememberRow(input.formElement);
 		// Without the button, which would be disabled and lose the focus: the dialog marks it.
 		const done = submit({ ...input, submitter: null });
 		if (typeof done !== 'function') return;
@@ -137,7 +116,9 @@
 			} finally {
 				busy = false;
 			}
-			if (!input.formElement.isConnected) leftPage(trigger, rows, heading);
+			// The refresh replaced this form, as a role change swaps the action, or removed its row: the
+			// dialog went without closing, which would have given the focus back.
+			if (!input.formElement.isConnected) returnFocus();
 		};
 	}}
 >

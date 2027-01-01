@@ -89,7 +89,7 @@ interface SubmitOptions {
 /**
  * The submit handler of every form on a page with JavaScript: the button shows that its action is
  * running, the page stays where it is and only refreshes its data, and a `Message` says what was
- * done. On the same page the text is taken after the refresh, so it can read the page's new data. A
+ * done; so does a form that posts to the page of an entry from the list beside it. On the same page the text is taken after the refresh, so it can read the page's new data. A
  * refusal moves the focus to the field it names, once the page marked it. A server that fails or
  * cannot be reached is a message too: the page would give way to the error page, with all that was
  * entered. Nor is the way to the login a success: the session had ended, and the action never ran.
@@ -105,7 +105,7 @@ export function submitWithMessage({
 	onfailure,
 	noAnswer = m.error_server_failed()
 }: SubmitOptions = {}): SubmitFunction {
-	return ({ submitter, formElement: form, cancel }) => {
+	return ({ submitter, formElement: form, action, cancel }) => {
 		if (submitter?.getAttribute('aria-disabled') === 'true') {
 			cancel();
 			return;
@@ -139,8 +139,11 @@ export function submitWithMessage({
 					await logInAgain(at);
 					return;
 				}
-				if (result.type === 'redirect' && result.location === location.pathname) {
-					// Back to the page it was sent from: refreshed in place.
+				if (
+					result.type === 'redirect' &&
+					[location.pathname, action.pathname].includes(result.location)
+				) {
+					// Back to the page it was sent from, or as that page would: refreshed in place.
 					await invalidateAll();
 					if (reset) formElement.reset();
 					text = success?.(result);

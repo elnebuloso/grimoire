@@ -432,6 +432,23 @@ test('syncs a source now and shows why it failed', async ({ page }) => {
 	await page.keyboard.press('Escape');
 	await expect(page).toHaveURL('/manage/sources');
 
+	// The menu of its row does the same without opening it, and keeps the focus.
+	await expect(row).not.toContainText('syncing', { timeout: 15_000 });
+	const actions = page.getByRole('button', { name: 'Actions for Auth Service' });
+	const choose = async (name: string) => {
+		await actions.press('Enter');
+		await page.getByRole('button', { name }).press('Enter');
+	};
+	await choose('Sync now');
+	await expect(message(page)).toContainText('Sync of Auth Service failed.', { timeout: 15_000 });
+	await expect(actions).toBeFocused();
+	await choose('Pause');
+	await expect(message(page)).toContainText('Automatic sync of Auth Service is paused.');
+	await choose('Resume');
+	await expect(message(page)).toContainText('Automatic sync of Auth Service has resumed.');
+	await expect(actions).toBeFocused();
+	await expect(page).toHaveURL('/manage/sources');
+
 	// The number beside "Sources" leads to what it counts, the entry to every source.
 	const failing = sidebar(page).getByRole('link', { name: '1 source with a sync error' });
 	await failing.click();

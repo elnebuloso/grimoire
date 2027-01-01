@@ -18,11 +18,19 @@ function form() {
 }
 
 /** Runs a submit through `submitWithMessage` as `enhance` would, with the action's `result`. */
-async function submit(options: Parameters<typeof submitWithMessage>[0], result: ActionResult) {
+async function submit(
+	options: Parameters<typeof submitWithMessage>[0],
+	result: ActionResult,
+	action = new URL('?/save', location.href)
+) {
 	const { element, button } = form();
 	button.focus();
 	const update = vi.fn(async () => {});
-	const after = submitWithMessage(options)({ submitter: button, formElement: element } as never);
+	const after = submitWithMessage(options)({
+		submitter: button,
+		formElement: element,
+		action
+	} as never);
 	expect(button.disabled).toBe(true);
 	expect(button.getAttribute('aria-busy')).toBe('true');
 	// A browser takes the focus from a disabled button with the next frame.
@@ -52,6 +60,18 @@ describe('submitWithMessage', () => {
 		expect(button.disabled).toBe(false);
 		expect(button.hasAttribute('aria-busy')).toBe(false);
 		expect(document.activeElement).toBe(button);
+	});
+
+	it('stays on the list a form posted from to the page of an entry, which leads back to itself', async () => {
+		const { update } = await submit(
+			{ success: () => 'Sync started.' },
+			{ type: 'redirect', status: 303, location: '/manage/sources/3' },
+			new URL('/manage/sources/3?/sync', location.href)
+		);
+
+		expect(invalidateAll).toHaveBeenCalledOnce();
+		expect(update).not.toHaveBeenCalled();
+		expect(message.current?.text).toBe('Sync started.');
 	});
 
 	it('says it only once the page is done with the result, such as showing another list', async () => {
