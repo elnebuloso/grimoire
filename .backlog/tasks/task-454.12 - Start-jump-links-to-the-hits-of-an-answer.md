@@ -1,9 +1,12 @@
 ---
 id: TASK-454.12
 title: 'Start: jump links to the hits of an answer'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2027-01-01T18:33:00Z'
+updated_date: '2027-01-01T19:36:48Z'
+field_updated_at:
+  status: '2027-01-01T19:36:48.674Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-454
@@ -13,6 +16,9 @@ ordinal: 528000
 workflow_history:
   - at: '2027-01-01T18:33:03Z'
     status: To Do
+  - at: '2027-01-01T19:36:48Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
