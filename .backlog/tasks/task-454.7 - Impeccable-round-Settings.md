@@ -4,10 +4,10 @@ title: 'Impeccable round: Settings'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:47Z'
-updated_date: '2027-01-01T13:45:28Z'
+updated_date: '2027-01-01T13:55:40Z'
 field_updated_at:
   status: '2027-01-01T11:41:08.718Z'
-  content: '2027-01-01T13:45:28.653Z'
+  content: '2027-01-01T13:55:40.445Z'
 labels:
   - admin
 dependencies: []
@@ -57,4 +57,6 @@ Owner: the passphrase stays a masked text field. Recorded in .impeccable/critiqu
 Third blind critique: 28/40 (27, 30, 28), 1 P1, 3 P2, 22 P3. The P1 is in shared code: with the session over, every form with a success text says it on the login page although nothing was done (forms.ts). No progress for the first time. Round 3 fixes all but F5 (noted for the owner before), F14 and F16 (need a migration: when the syncs were paused, which account at the provider is linked; for the owner, recommended no and yes), F26 (the bookmark marks areas, decided).
 
 Round 3 committed (2b5dbb9 ended session, d080aa4 the rest): all given findings. lib/server/auth/, OIDC flow and account/link unchanged; no migration. Checked by the agent: full make test 1902 passed, manage.e2e.ts 31, lint clean. Known rest: a session that ends while the user is at the provider still reads 'did not complete', which is true of the link. For document: the login note after an ended session; the mail link at a refused current password; a stored value that cannot be read as an error text without the error edge. Next: fourth blind critique.
+
+Fourth blind critique: 30/40 (27, 30, 28, 30), no P0 or P1, 3 P2, 16 P3. Two critiques in a row did not beat the best, so the stop rule ends the area at 30 of the 36 wanted. Closing fixes: F1 to F13, F16 to F19. Left out: F15 (the help belongs to the refusal). For the owner: F20, a password set by a mailed link does not lift the block of failed logins (a change of the login protection; recommended yes, for that account only), F14 (noted before).
 <!-- SECTION:NOTES:END -->
