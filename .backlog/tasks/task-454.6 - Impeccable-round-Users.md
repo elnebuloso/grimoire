@@ -4,10 +4,10 @@ title: 'Impeccable round: Users'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:45Z'
-updated_date: '2027-01-01T07:19:02Z'
+updated_date: '2027-01-01T07:25:17Z'
 field_updated_at:
-  content: '2027-01-01T07:19:02.868Z'
   status: '2027-01-01T07:19:02.868Z'
+  content: '2027-01-01T07:25:17.604Z'
 labels:
   - admin
 dependencies: []
@@ -41,4 +41,6 @@ Rounds of the skill impeccable-rounds for /manage/users. The notes hold the stat
 Found while documenting the API keys: an expired invitation is in the error colour without "!" (routes/manage/users/+page.svelte:176); the dialog that invites can be closed while its request runs, and without an answer nothing says that the invitation may exist (:290, :348), as it was with API keys. Do not name them in a brief of the critics.
 
 Started. Images before exist (users, users-invite, users-invited, dark and light). First: blind critique A, then the measuring critique with the audit.
+
+First blind critique: 25/40, P1 2 (own only login can be removed; an admin without a password always reads wrong password), 17 P2, 14 P3. Next: measuring critique with audit, then the check of the findings.
 <!-- SECTION:NOTES:END -->
