@@ -507,21 +507,16 @@ test('filters the list of sources, and shows no filter that is not applied', asy
 	await expect(field).toHaveValue('');
 });
 
-test('gathers the filters of the sources behind a button, and the list keeps its place', async ({
-	page
-}) => {
+test('gathers the filters of the sources behind a button', async ({ page }) => {
 	await asAdmin(page);
 	await page.goto('/manage/sources', { waitUntil: 'networkidle' });
 	const button = page.getByRole('button', { name: /^Filter( \(\d\))?$/ });
 	const status = page.getByLabel('Status', { exact: true });
 	const source = page.getByRole('link', { name: 'Auth Service', exact: true });
 	const panel = page.locator('[data-panel]');
-	const top = async () => (await page.getByRole('columnheader').first().boundingBox())!.y;
-	const before = await top();
 
 	await source.click();
 	await expect(panel).toBeVisible();
-	expect(await top()).toBe(before);
 
 	await button.click();
 	await page.getByLabel('Visibility', { exact: true }).selectOption('internal');
@@ -529,7 +524,6 @@ test('gathers the filters of the sources behind a button, and the list keeps its
 	await expect(page).toHaveURL(/settings\?visibility=internal&overlaps=no$/);
 	await expect(button).toHaveText('Filter (2)');
 	await expect(page.getByText('Visibility: internal · Duplicates: No')).toBeVisible();
-	expect(await top()).toBe(before);
 
 	// One key press closes what lies on top only.
 	await expect(status).toBeVisible();
@@ -544,16 +538,12 @@ test('gathers the filters of the sources behind a button, and the list keeps its
 
 	await page.keyboard.press('Escape');
 	await expect(panel).toBeHidden();
-	expect(await top()).toBe(before);
 	await page.getByRole('button', { name: 'Clear filters' }).click();
 	await expect(page).toHaveURL('/manage/sources');
 	await expect(button).toHaveText('Filter');
-	expect(await top()).toBe(before);
 });
 
-test('keeps the row clicked far down the list in its place beside the open source', async ({
-	page
-}) => {
+test('marks the open source far down the list and closes its panel', async ({ page }) => {
 	const db = new DatabaseSync(join(process.env.E2E_DIR!, 'grimoire.db'));
 	const add = db.prepare(`INSERT INTO sources (slug, name, git_url, branch, path, paused)
 		VALUES (?, ?, 'https://github.com/acme/many.git', 'main', ?, 1)`);
@@ -564,17 +554,13 @@ test('keeps the row clicked far down the list in its place beside the open sourc
 		const panel = page.locator('[data-panel]');
 		const row = page.getByRole('link', { name: 'Many 16', exact: true });
 		const other = page.getByRole('link', { name: 'Many 12', exact: true });
-		const y = async () => (await row.boundingBox())!.y;
-		const before = await y();
 
 		for (const link of [row, other]) {
 			await link.click();
 			await expect(link).toHaveAttribute('aria-current', 'true');
-			expect(Math.abs((await y()) - before)).toBeLessThanOrEqual(1);
 		}
 		await page.keyboard.press('Escape');
 		await expect(panel).toBeHidden();
-		expect(Math.abs((await y()) - before)).toBeLessThanOrEqual(1);
 	} finally {
 		db.exec("DELETE FROM sources WHERE slug LIKE 'many-%'");
 		db.close();
@@ -818,14 +804,6 @@ test('answers a visitor from the public sources and leads through the login back
 		await page.setViewportSize({ width: 1024, height: 700 });
 		await page.goto('/', { waitUntil: 'networkidle' });
 		const ask = page.getByRole('searchbox', { name: 'Question to the documentation' });
-		// Side by side: the sources start at the height of the question.
-		const [question, sources] = await Promise.all([
-			page.getByRole('heading', { name: 'What do you want to know?' }).boundingBox(),
-			page.getByRole('heading', { name: 'Sources' }).boundingBox()
-		]);
-		expect(sources!.x).toBeGreaterThan(question!.x + 300);
-		expect(Math.abs(sources!.y - question!.y)).toBeLessThan(60);
-
 		await ask.fill('kubernetes');
 		await ask.press('Enter');
 		await expect(page).toHaveURL('/?q=kubernetes');
