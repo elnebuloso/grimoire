@@ -39,7 +39,7 @@
 	div,
 	label {
 		display: grid;
-		gap: 6px;
+		gap: var(--s1);
 		align-content: start;
 		min-width: 0;
 	}

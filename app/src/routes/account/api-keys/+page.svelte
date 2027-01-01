@@ -494,7 +494,7 @@
 	}
 	.stacked {
 		display: grid;
-		gap: 6px;
+		gap: var(--s1);
 	}
 	.sources:not([hidden]) {
 		display: grid;

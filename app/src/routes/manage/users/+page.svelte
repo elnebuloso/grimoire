@@ -460,7 +460,10 @@
 		{#if invitation.roleLapsed}
 			<!-- Expired, it has its mark already, and the same remedy. -->
 			{#if !invitation.expired}<p class="attention">{m.invitations_role_lapsed()}</p>{/if}
-			<p class="note">{lapsedText(invitation)}</p>
+			<p class="note">
+				{#if invitation.expired}{m.invitations_role_lapsed()}.{/if}
+				{lapsedText(invitation)}
+			</p>
 		{/if}
 	</td>
 	<td class="num"></td>
@@ -837,5 +840,14 @@
 	.num,
 	.action {
 		width: 8%;
+	}
+	/* The whole cell is the target: a figure alone is hard to hit. */
+	.num {
+		position: relative;
+	}
+	.num a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
 	}
 </style>

@@ -30,7 +30,7 @@
 	div,
 	label {
 		display: grid;
-		gap: 6px;
+		gap: var(--s1);
 		min-width: 0;
 	}
 </style>
