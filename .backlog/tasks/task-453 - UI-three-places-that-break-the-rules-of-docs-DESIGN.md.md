@@ -4,9 +4,9 @@ title: 'UI: three places that break the rules of docs/DESIGN.md'
 status: To Do
 assignee: []
 created_date: '2026-12-31T12:05:15Z'
-updated_date: '2026-12-31T12:15:12Z'
+updated_date: '2027-01-01T18:34:29Z'
 field_updated_at:
-  content: '2026-12-31T12:15:12.071Z'
+  content: '2027-01-01T18:34:29.236Z'
 labels:
   - admin
 dependencies: []
@@ -16,6 +16,8 @@ ordinal: 515000
 workflow_history:
   - at: '2026-12-31T12:05:17Z'
     status: To Do
+  - at: '2027-01-01T18:34:29Z'
+    checked: {ac: [2]}
 ---
 
 ## Description
@@ -32,7 +34,7 @@ Also found: `README.md` ("Connecting agents") still says a key adds "its owner's
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Every error in the interface carries "!" and a word
-- [ ] #2 A field with an error shows its message in place of the hint, or `docs/DESIGN.md` names the exception the owner agreed to
+- [x] #2 A field with an error shows its message in place of the hint, or `docs/DESIGN.md` names the exception the owner agreed to
 - [ ] #3 A visitor sees one primary button on Start
 - [ ] #4 The README describes keys and the menu as they are
 <!-- AC:END -->

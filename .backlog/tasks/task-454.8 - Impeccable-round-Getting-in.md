@@ -4,10 +4,10 @@ title: 'Impeccable round: Getting in'
 status: In Progress
 assignee: []
 created_date: '2026-12-31T18:32:49Z'
-updated_date: '2027-01-01T18:31:34Z'
+updated_date: '2027-01-01T18:34:28Z'
 field_updated_at:
   status: '2027-01-01T15:22:11.929Z'
-  content: '2027-01-01T18:31:34.551Z'
+  content: '2027-01-01T18:34:28.348Z'
 labels:
   - admin
 dependencies: []
@@ -59,4 +59,6 @@ Round 3 committed (754090d): all 21. hooks.server.ts and lib/server/auth/ unchan
 Fourth blind critique: 30/40 (27, 31, 31, 30), no P0 or P1, 6 P2, 25 P3. Two critiques in a row did not beat the best, so the stop rule ends the area at 31 of the 36 wanted. Closing fixes: F2, F3 (the address only), F5, F6, F10, F12 to F18, F20, F24, F27, F29 to F31. Left out: F1 (one more form that carries an address, for one field typed again), F4 (a switch of language or theme while getting in is rare), F7 (a warning tells a guesser where the limit is), F8, F9, F11, F19, F21 to F23, F25, F26, F28.
 
 Closing fixes committed (386d9ac): all 18. Checked by the agent: full make test 2005 passed, lint clean. NOT proven: manage.e2e.ts broke off in three runs at three different source or sync tests while builds of other projects loaded the machine; to be repeated when it is quiet. For document: the focus on the single field of invitation and reset; the lead above the provider buttons. Next: measuring critique with audit, after images, document, full run.
+
+docs/DESIGN.md refreshed (36533d7) with the owner's two corrections; otherwise only additions. ignore.md now says that who proved an address at a provider may learn of its account. Noted, not built: a cancel while linking a provider on Account is still an error; a login refused for its address empties the password without a hint.
 <!-- SECTION:NOTES:END -->
