@@ -1,39 +1,103 @@
 <p align="center">
-  <img src="logo.png" alt="grimoire" width="128">
+  <img src="logo.png" alt="" width="128">
 </p>
 
 <h1 align="center">grimoire</h1>
 
 <p align="center">
-  Self-hosted knowledge base for AI agents. Indexes Markdown docs from your Git repositories into
-  searchable snippets and serves them via MCP and HTTP.
+  <strong>Self-hosted MCP server for the Markdown docs in your Git repositories.</strong><br>
+  Your AI agent asks a question and gets the few sections that answer it, not the whole documentation.
 </p>
 
 <p align="center">
+  <a href="https://github.com/elnebuloso/grimoire/releases"><img src="https://img.shields.io/github/v/release/elnebuloso/grimoire?label=release" alt="Latest release"></a>
+  <a href="https://github.com/elnebuloso/grimoire/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/elnebuloso/grimoire/ci.yml?branch=main&label=CI" alt="CI status"></a>
+  <a href="https://hub.docker.com/r/elnebuloso/grimoire"><img src="https://img.shields.io/docker/pulls/elnebuloso/grimoire" alt="Docker pulls"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/elnebuloso/grimoire" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
   <a href="https://elnebuloso.github.io/grimoire/">Handbook</a> ·
   <a href="https://github.com/elnebuloso/grimoire/releases">Releases</a>
 </p>
 
-## How it works
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.png">
+  <img src="docs/images/search-light.png" alt="A question on the start page of grimoire, and the sections of the documentation that answer it">
+</picture>
 
-- **Git is the source of truth.** People and agents write Markdown in Git repositories (GitLab,
-  GitHub, Forgejo, Gitea …). History, review and permissions come from Git.
-- **grimoire only reads.** It syncs the repositories over HTTPS, splits every page into snippets
-  along its headings and keeps them in a full-text index. MkDocs and Zensical syntax (admonitions,
-  tabs, snippet includes) is understood.
-- **Agents get little context.** A query returns only the matching sections within a token
-  budget. Each snippet carries its ID, to read more, and the repository, branch and file, to edit
-  it.
-- **Humans read the docs where they already do**, for example in MkDocs or Zensical.
-- **The web interface is for running it.** Admins add sources, invite users, and see which syncs fail,
-  which links are dead and which questions of agents found nothing. Users create API keys and try a
-  search.
+## Why grimoire
+
+- **Little context, the right one.** An agent gets only the matching sections, within a token budget it
+  sets. What did not fit is named, so the agent can read on.
+- **Git stays the source of truth.** grimoire only reads. Every answer names the repository, branch and
+  file, so an agent knows where to change the documentation.
+- **No embeddings, no vector database, no model.** One container with a full-text index in SQLite. The
+  search matches words, not meaning.
+- **You see what is missing.** Admins get the questions the documentation did not answer, the links that
+  lead nowhere and the sources that fail to sync.
+- **Made for teams.** Public and internal sources, an API key per agent, login through GitLab, Microsoft
+  Entra ID, Google or any other OpenID Connect provider.
+- **Your docs stay as they are.** Plain Markdown works, and so does most MkDocs and Zensical syntax.
+  Repositories can be on GitHub, GitLab, Forgejo, Gitea or any other Git server with HTTPS.
+
+## What an agent gets
+
+For the question "how do I roll back a deploy", the first section of the answer is:
+
+```markdown
+### platform-docs › Rolling back a deploy › When to roll back
+Source: platform-docs/runbooks/rollback#when_to_roll_back
+Edit: https://github.com/elnebuloso/grimoire-fixture-docs (main) zensical/docs/runbooks/rollback.md
+
+Roll back as soon as a deploy causes errors that users see, or when the health checks of a service
+stay red for more than five minutes after a deploy. […]
+```
+
+## Quick start
+
+You need Docker. Save this as `compose.yaml`:
+
+```yaml
+services:
+  grimoire:
+    image: elnebuloso/grimoire:1.17.0
+    environment:
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+      PROTOCOL_HEADER: x-forwarded-proto
+      ADDRESS_HEADER: x-forwarded-for
+    volumes:
+      - grimoire-data:/data
+  proxy:
+    image: caddy:2.11.7
+    command: caddy reverse-proxy --from :8080 --to grimoire:3000
+    ports:
+      - "8080:8080"
+volumes:
+  grimoire-data:
+```
+
+Create the encryption key, start, and read the setup token from the log:
+
+```bash
+echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env
+docker compose up --detach
+docker compose logs grimoire
+```
+
+1. Open `http://localhost:8080`, enter the setup token and create the admin account.
+2. Add a source under **Management** > **Sources**: a Git URL, a branch and the folder with the Markdown
+   files.
+3. Create a key under **API keys** and run the command shown there. It connects Claude Code.
+
+Keep the `.env` file: every start needs the same key. For a real domain with TLS, Kubernetes, backups and
+mail, see [Running grimoire](https://elnebuloso.github.io/grimoire/docker/).
 
 ## Connecting agents
 
 Without an API key, agents read and search the public sources. A key adds the internal ones, all of
-them or a selection. Every user creates their own keys under **API keys** in the top menu. An agent
-sends its key as `Authorization: Bearer <YOUR_API_KEY>`.
+them or a selection.
 
 ### MCP
 
@@ -72,14 +136,18 @@ once per session and follow it.
 
 Errors and examples are under [MCP and HTTP interface](https://elnebuloso.github.io/grimoire/agent-api/).
 
-## Running
+## The management area
 
-With Docker: the image of every release is `elnebuloso/grimoire:<version>` (no `latest`). It
-expects a reverse proxy in front; the handbook has a ready
-[Docker Compose setup](https://elnebuloso.github.io/grimoire/docker/#docker-compose) and a
-[Kubernetes manifest](https://elnebuloso.github.io/grimoire/docker/#kubernetes).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview-light.png" alt="The overview names a source that fails to sync, why it fails and how to fix it">
+</picture>
 
-Without Docker, grimoire needs Node 24.22.1 or newer and `git`:
+Admins add sources, invite users and see what needs attention. The interface is in English and German.
+
+## Without Docker
+
+grimoire needs Node 24.22.1 or newer and `git`:
 
 ```bash
 make setup   # creates app/.env with a new ENCRYPTION_KEY, installs the dependencies
@@ -101,53 +169,10 @@ All environment variables are under [Configuration](https://elnebuloso.github.io
 the volume for the SQLite file, the encryption key and backups under
 [Database](https://elnebuloso.github.io/grimoire/database/).
 
-## Development
+## Contributing
 
-`make help` lists every target. The ones for daily work:
-
-| Target | Does |
-|---|---|
-| `make setup` | Checks Node, creates `app/.env` with a new `ENCRYPTION_KEY`, installs the dependencies |
-| `make dev` | Dev server at `http://localhost:5173` with test data, in the background; its mails are at `http://localhost:8025` |
-| `make dev-stop` | Stops it |
-| `make dev-reset` | Replaces everything in its database by the test data |
-| `make test` | Unit tests and component stories; `TEST=<file>` runs one file |
-| `make e2e` | Browser tests against the production build with a fresh database; `E2E=<file>` runs one file |
-| `make lint` | Formatting, lint rules and types; `make format` fixes the formatting |
-| `make storybook` | Component catalog at `http://localhost:6006` |
-| `make image` | Builds the image `grimoire:latest` from the checkout |
-
-`make test` and `make e2e` download Chromium on first use. `make e2e` and `make image` need
-Docker. How components and their stories are written:
-[.claude/rules/ui-components.md](.claude/rules/ui-components.md).
-
-### Design
-
-The rules of the interface are in [docs/DESIGN.md](docs/DESIGN.md). For work on it with Claude Code we
-recommend the plugin [Impeccable](https://github.com/pbakaus/impeccable), which checks changes against
-them. The repository enables it; install it once per clone:
-
-```bash
-claude plugin marketplace add pbakaus/impeccable
-claude plugin install impeccable@impeccable --scope project
-```
-
-Its hooks then run on your machine when a session starts, after edits and when Claude finishes. To
-work without it, set
-`"enabledPlugins": { "impeccable@impeccable": false }` in `.claude/settings.local.json`.
-
-### Schema changes
-
-A schema change is a new migration file in `app/src/lib/server/db/migrations/`. A released
-migration is never edited: it has already run on every installation.
-
-### Commits and releases
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org). On every push to
-`main`, the `CI` workflow runs lint, unit and browser tests, builds the handbook and the image, and then
-cuts a release from the commits since the last one: a breaking change raises the major version, `feat`
-the minor, `fix` and `perf` the patch version. `docs`, `chore` and the like release nothing by themselves.
-Pull requests run the same checks without releasing.
+Bug reports and ideas are welcome as [issues](https://github.com/elnebuloso/grimoire/issues). How to work on
+the code is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

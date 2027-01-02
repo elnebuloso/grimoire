@@ -27,6 +27,9 @@ vite.config.ts.timestamp-*
 /.benchmark/
 # Playwright
 test-results
+# Vitest: screenshots of failed browser tests
+/.vitest-attachments/
+__screenshots__/
 # Storybook
 *storybook.log
 storybook-static
