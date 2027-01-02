@@ -1,8 +1,8 @@
 # Release notes
 
 semantic-release writes the list of commits. Once the pipeline has published a release, put a
-summary above that list with `gh release edit <tag> --notes-file …`, keeping the generated list
-below it unchanged. The reader is the operator who decides whether and how to upgrade.
+summary above that list with `gh release edit <tag> --notes-file …`, the generated list unchanged
+below it, folded in `<details>`. The reader is the operator who decides whether and how to upgrade.
 
 ```markdown
 ## What this release is about
@@ -18,6 +18,13 @@ below it unchanged. The reader is the operator who decides whether and how to up
   to do about it.>
 
 ---
+
+<details>
+<summary>All changes</summary>
+
+<the generated list>
+
+</details>
 ```
 
 - **One bullet per topic** under "about", the topic in bold, most important first. A security fix

@@ -2,9 +2,8 @@
 
 ## Where we stand
 
-- **1.17.0 is pushed to `main` but not released:** CI run 53214772115 fails twice in `make e2e` at the same test, which passes
-  locally (TASK-459). Lint and tests are green there. A push to `main` runs the release again. Until the
-  release two crashes stay in production: the search on Start, and the overview with overlapping sources.
+- **1.17.0 is released** (2027-01-02), with its summary on top of the release text, the image and the handbook. The owner's
+  instance still has to be updated: back up first, as 1.16.0 does not start with a migrated database.
 - 79 interface texts were reworded (TASK-457). `docs/DESIGN.md` and `.impeccable/design.json` still quote a few old ones as
   examples; the next `document` of the skill refreshes them.
 - The Impeccable rounds and the design rules are finished (TASK-453, TASK-454). The owner wants no second pass.
@@ -13,20 +12,7 @@
 
 ## Next, in the owner's order
 
-1. **The release, on the owner's word.** The commits stay as they are, not squashed. Afterwards a short summary stands on
-   top of the release text, the generated list folded below it (`<details>`); adjust `.claude/memory/release-notes.md`.
-   It has to say:
-   - the new menu and wide layout, white light scheme, language and theme in the footer
-   - sources in a panel, created in two steps, synced and paused from the row menu; cancelling a sync
-   - dead links with their line; admins see which key and whose asked a question without a result
-   - invitations with a role; the address is typed before a user with API keys is deleted
-   - API keys renamed and filtered; answers begin with links to their hits
-   - `DEFAULT_LANGUAGE` and `DEFAULT_THEME` set both for browsers in which nobody picked one; a browser that visited
-     before keeps the language stored then
-   - a form sent after the session ended no longer reports success; a password set by a mailed link ends the wait
-   - **Updating:** migrations 0012 to 0016, back up first, as 1.16.0 does not start with a migrated database; sources with
-     dead links are indexed again once; an exclusion that matches no page is now a sync warning
-2. **The backlog with the owner:** nine ideas of low priority, TASK-374 to 377, 393 to 396 and 420.
+1. **The backlog with the owner:** nine ideas of low priority, TASK-374 to 377, 393 to 396 and 420.
 
 ## Open decisions (owner)
 
